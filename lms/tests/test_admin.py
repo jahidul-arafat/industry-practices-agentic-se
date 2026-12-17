@@ -144,7 +144,7 @@ def test_ta_reads_and_marks_only(content, login):
 def test_view_as_student_is_read_only_and_audited(content, login):
     owner(content)
     s = make_user(content, 'stu')
-    content.add(Feedback(student_id=s.id, text='Keep going'))
+    content.add(Feedback(course_id=1, student_id=s.id, text='Keep going'))
     content.commit()
     c = login('owner')
     c.get(f'/admin/people/{s.id}')
@@ -167,7 +167,7 @@ def test_view_as_student_is_read_only_and_audited(content, login):
 def test_rollover_archives_then_cleans(content, login):
     owner(content)
     s = make_user(content, 'stu')
-    t = Task(title='Gate task', description='x', week=1, category='gate1', max_points=10)
+    t = Task(course_id=1, title='Gate task', description='x', week=1, category='gate1', max_points=10)
     content.add(t)
     content.commit()
     st = login('stu')
@@ -189,12 +189,18 @@ def test_rollover_archives_then_cleans(content, login):
         assert any(n.endswith('grades.xlsx') for n in names) and any('/quizzes/' in n for n in names)
         task_zip = zipfile.ZipFile(io.BytesIO(z.read([n for n in names if '/tasks/' in n][0])))
         assert any(n.endswith('/a.txt') for n in task_zip.namelist())
-    assert content.query(Attempt).count() == 0 and content.query(Submission).count() == 0 and content.query(Task).count() == 0
-    assert not content.get(User, s.id).active
-    o = content.query(User).filter_by(email=OWNER).one()
-    assert o.active                                                                     # staff stay
-    assert all(x.locked for x in content.query(Quiz))
-    assert policy.get('course')['semester_label'] == '2027-28'
+    # 2.0: nothing is deleted; the old offering is archived (read-only) and the course starts again in the new term
+    assert content.query(Attempt).count() == 1 and content.query(Submission).count() == 1 and content.query(Task).count() == 1
+    from app.models import Course
+    old, new = content.query(Course).order_by(Course.id).all()
+    assert old.status == 'archived' and old.read_only() and new.status == 'active' and new.term.name == '2027-28'
+    assert new.settings['sync_repo'] and not old.settings['sync_repo']
+    assert all(x.locked for x in content.query(Quiz).filter_by(course_id=new.id))
+    assert content.query(Quiz).filter_by(course_id=new.id).count() == content.query(Quiz).filter_by(course_id=old.id).count()
+    assert content.get(User, s.id).active and 'student' not in content.get(User, s.id).course_roles(new.id)
+    from app import ctx
+    with ctx.using(new.id):
+        assert policy.get('course')['semester_label'] == '2027-28'
     assert c.get(f'/admin/archives/{arch.id}').content[:2] == b'PK'
 
 
@@ -209,7 +215,7 @@ def test_policies(content, login):
     policy.clear()
     assert policy.get('policies')['max_files'] == 2 and policy.allowed_ext() == ('pdf', 'txt')
     make_user(content, 'stu')
-    t = Task(title='T', description='x', max_points=10)
+    t = Task(course_id=1, title='T', description='x', max_points=10)
     content.add(t)
     content.commit()
     s = login('stu')
@@ -297,10 +303,10 @@ def test_email_log_and_previews(db, login):
     row = db.query(EmailLog).one()
     assert row.to == OWNER and row.status == 'sent' and 'link' not in (row.error or '')
     page = c.get('/admin/email').text
-    assert 'Test email from the Agentic SE course portal' in page
+    assert 'Test email from Orangebd LMS' in page
     for name in ('verify', 'reset', 'invite', 'announcement', 'test', 'digest'):
         r = c.get(f'/admin/email/preview/{name}')
-        assert r.status_code == 200 and '/static/mbstu-logo.png' in r.text, name
+        assert r.status_code == 200 and '/static/orangebd-logo.png' in r.text and 'Orangebd LMS' in r.text, name
 
 
 def test_content_bulk_and_void(content, login):

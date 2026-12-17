@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% set title = 'Bulk setup applied' %}
+{% block content %}
+<h1>Applied</h1>
+<p>{{ done }} change(s) written.{% if invited %} {{ invited }} new faculty/TA account(s) got an invitation email.{% endif %} <a href="/admin/bulk/{{ token }}/report.csv">Download the report (CSV)</a> · <a href="/admin/courses">Courses</a></p>
+{% if rows %}
+<p class="note"><b>New accounts: copy these first passwords now. They are shown only once.</b> Each person must choose a new password at first login.</p>
+<table><tr><th>Name</th><th>Email</th><th>First password</th></tr>{% for u, pw in rows %}<tr><td>{{ u.full_name }}</td><td>{{ u.email }}</td><td class="pw">{{ pw }}</td></tr>{% endfor %}</table>
+{% endif %}
+<table class="bulk"><tr><th>Sheet</th><th>Row</th><th>Item</th><th>Action</th><th>Result</th></tr>
+{% for a in results %}<tr class="act-{{ a.action }}"><td>{{ a.sheet }}</td><td>{{ a.row }}</td><td>{{ a.key }}</td><td>{{ a.action }}</td><td>{{ a.result }}{% if a.error %}: {{ a.error }}{% endif %}</td></tr>{% endfor %}</table>
+{% endblock %}

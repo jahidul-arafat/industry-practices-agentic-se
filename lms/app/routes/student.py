@@ -9,15 +9,17 @@ from sqlalchemy.orm import Session
 from .. import config, logic, quizfmt
 from .. import policy
 from ..db import get_db
-from ..models import Attempt, Feedback, Quiz, Submission, now
+from ..models import Attempt, Feedback, Quiz, Submission, Task, now
 from ..security import audit, csrf_protect, flash, require_student
 from ..web import render
+from ..ctx import course_id as cid
+from ..scope import scoped
 
 router = APIRouter(prefix='/student', dependencies=[Depends(csrf_protect)])
 
 
 def week_quizzes(db, week=None):
-    q = select(Quiz).where(Quiz.present.is_(True))
+    q = select(Quiz).where(Quiz.course_id == cid(), Quiz.present.is_(True))
     if week:
         q = q.where(Quiz.week == week)
     return [x for x in db.scalars(q.order_by(Quiz.week, Quiz.kind, Quiz.set_no)) if policy.week_open(x.week)]
@@ -38,7 +40,7 @@ def dashboard(request: Request, user=Depends(require_student), db: Session = Dep
     subs = {s.task_id: s for s in db.scalars(select(Submission).where(Submission.user_id == user.id))}
     upcoming = [x for x in tasks if x.due_at and x.due_at > t and x.id not in subs][:8]
     closing = [q for q in open_quizzes if q.closes_at]
-    feedback = list(db.scalars(select(Feedback).where(Feedback.student_id == user.id).order_by(Feedback.created_at.desc()).limit(5)))
+    feedback = list(db.scalars(select(Feedback).where(Feedback.course_id == cid(), Feedback.student_id == user.id).order_by(Feedback.created_at.desc()).limit(5)))
     graded_subs = [s for s in subs.values() if s.graded_at]
     return render(request, 'student/dashboard.html', user=user, prog=prog, announcements=announcements_for(db, user), weeks=weeks_with_content, open_quizzes=open_quizzes,
                   upcoming=upcoming, closing=closing, feedback=feedback, unread=sum(1 for f in feedback if not f.read_at),
@@ -47,7 +49,7 @@ def dashboard(request: Request, user=Depends(require_student), db: Session = Dep
 
 @router.get('/week/{week}')
 def week_page(week: int, request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
-    if not 1 <= week <= 14 or not policy.week_open(week):
+    if not 1 <= week <= policy.n_units() or not policy.week_open(week):
         raise HTTPException(404)
     quizzes = week_quizzes(db, week)
     rows = []
@@ -57,13 +59,13 @@ def week_page(week: int, request: Request, user=Depends(require_student), db: Se
                      'best': logic.best_attempt(atts), 'attempts': atts, 'visible': logic.results_visible(q)})
     tasks = [t for t in visible_tasks(db, user) if t.week == week]
     subs = {s.task_id: s for s in db.scalars(select(Submission).where(Submission.user_id == user.id))}
-    feedback = list(db.scalars(select(Feedback).where(Feedback.student_id == user.id, Feedback.week == week).order_by(Feedback.created_at.desc())))
+    feedback = list(db.scalars(select(Feedback).where(Feedback.course_id == cid(), Feedback.student_id == user.id, Feedback.week == week).order_by(Feedback.created_at.desc())))
     return render(request, 'student/week.html', user=user, week=week, graded=[r for r in rows if r['quiz'].kind == 'graded'],
                   practice=[r for r in rows if r['quiz'].kind == 'practice'], tasks=tasks, subs=subs, feedback=feedback)
 
 
 def get_quiz(db, quiz_id):
-    quiz = db.get(Quiz, quiz_id)
+    quiz = scoped(db, Quiz, quiz_id, 'student')
     if not quiz or not quiz.present or not policy.week_open(quiz.week):
         raise HTTPException(404)
     return quiz
@@ -94,7 +96,7 @@ def start(quiz_id: int, request: Request, user=Depends(require_student), db: Ses
 
 
 def own_attempt(db, attempt_id, user):
-    a = db.get(Attempt, attempt_id)
+    a = scoped(db, Attempt, attempt_id, 'student')
     if not a or a.user_id != user.id:
         raise HTTPException(404)
     return a
@@ -160,7 +162,7 @@ def tasks_page(request: Request, user=Depends(require_student), db: Session = De
 
 def visible_task(db, task_id, user):
     from ..models import Task
-    t = db.get(Task, task_id)
+    t = scoped(db, Task, task_id, 'student')
     if not t or not logic.task_visible(t, user) or (t.week and not policy.week_open(t.week)):
         raise HTTPException(404)
     return t
@@ -211,9 +213,11 @@ async def submit_task(task_id: int, request: Request, text: str = Form(''), file
 
 @router.get('/feedback')
 def feedback_page(request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
-    items = list(db.scalars(select(Feedback).where(Feedback.student_id == user.id).order_by(Feedback.created_at.desc())))
-    subs = [s for s in db.scalars(select(Submission).where(Submission.user_id == user.id)) if s.feedback or s.graded_at]
-    atts = [a for a in db.scalars(select(Attempt).where(Attempt.user_id == user.id, Attempt.feedback.is_not(None)))
+    items = list(db.scalars(select(Feedback).where(Feedback.course_id == cid(), Feedback.student_id == user.id).order_by(Feedback.created_at.desc())))
+    subs = [s for s in db.scalars(select(Submission).join(Task, Task.id == Submission.task_id).where(Submission.user_id == user.id, Task.course_id == cid()))
+            if s.feedback or s.graded_at]
+    atts = [a for a in db.scalars(select(Attempt).join(Quiz, Quiz.id == Attempt.quiz_id).where(Attempt.user_id == user.id, Attempt.feedback.is_not(None),
+                                                                                         Quiz.course_id == cid()))
             if logic.results_visible(a.quiz) and a.status == 'submitted']
     page = render(request, 'student/feedback.html', user=user, items=items, subs=subs, atts=atts, effective_grade=logic.effective_grade)
     if not request.session.get('view_as'):          # an admin viewing as the student changes nothing
@@ -234,7 +238,7 @@ from ..models import Announcement, User  # noqa: E402
 
 
 def announcements_for(db, user, limit=5):
-    q = select(Announcement).where(Announcement.active.is_(True)).order_by(Announcement.created_at.desc()).limit(limit * 3)
+    q = select(Announcement).where(Announcement.course_id == cid(), Announcement.active.is_(True)).order_by(Announcement.created_at.desc()).limit(limit * 3)
     return [a for a in db.scalars(q) if a.target == 'all' or (a.target == 'team' and a.target_team and a.target_team == user.team)][:limit]
 
 
@@ -245,7 +249,7 @@ def class_medians(db):
     studs = list(db.scalars(select(User).where(User.class_member(), User.active.is_(True))))
     prog = logic.progress(db, studs, for_student=True)       # unreleased graded scores never reach a student, not even as a median
     med = {}
-    for w in range(1, 15):
+    for w in policy.units():
         vals = [p[w]['graded'] for p in prog.values() if p[w]['graded'] is not None]
         pvals = [p[w]['practice_best'] for p in prog.values() if p[w]['practice_best'] is not None]
         med[w] = {'graded': _st.median(vals) if vals else None, 'practice': _st.median(pvals) if pvals else None}
@@ -257,7 +261,7 @@ def class_medians(db):
 def progress_page(request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
     prog = logic.progress(db, [user], for_student=True)[user.id]
     med = class_medians(db)
-    weeks = [w for w in range(1, 15) if prog[w]['graded'] is not None or prog[w]['practice_n'] or prog[w]['tasks'] or med[w]['graded'] is not None]
+    weeks = [w for w in policy.units() if prog[w]['graded'] is not None or prog[w]['practice_n'] or prog[w]['tasks'] or med[w]['graded'] is not None]
     lab = [f'W{w}' for w in weeks]
     quiz_chart = {'max': 100, 'labels': lab, 'series': [{'name': 'My graded quiz %', 'values': [prog[w]['graded'] or 0 for w in weeks]},
                                             {'name': 'Class median %', 'values': [med[w]['graded'] or 0 for w in weeks]}]}
@@ -266,7 +270,7 @@ def progress_page(request: Request, user=Depends(require_student), db: Session =
     task_chart = {'labels': lab, 'series': [{'name': 'Tasks submitted', 'values': [prog[w]['submitted'] for w in weeks]},
                                             {'name': 'Tasks assigned', 'values': [prog[w]['tasks'] for w in weeks]}]}
     weights, res = grades.compute(db, [user], for_student=True)
-    awaiting = [q.title for q in db.scalars(select(Quiz).where(Quiz.kind == 'graded', Quiz.present.is_(True)).order_by(Quiz.week))
+    awaiting = [q.title for q in db.scalars(select(Quiz).where(Quiz.course_id == cid(), Quiz.kind == 'graded', Quiz.present.is_(True)).order_by(Quiz.week))
                 if not logic.results_visible(q) and db.scalar(select(Attempt.id).where(Attempt.quiz_id == q.id, Attempt.user_id == user.id,
                                                                                          Attempt.status == 'submitted').limit(1))]
     return render(request, 'student/progress.html', user=user, quiz_chart=quiz_chart, practice_chart=practice_chart, task_chart=task_chart, awaiting=awaiting,

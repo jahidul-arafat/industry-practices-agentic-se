@@ -15,6 +15,7 @@ from . import ai, config, jobs, quizfmt
 from .db import SessionLocal
 from .models import AIJob, Answer, Attempt, Quiz, Submission, Task, now
 from .security import audit
+from .ctx import course_id as cid
 
 KEY = 'batch:{}'
 RETRIES = 2
@@ -207,6 +208,17 @@ def class_summary(db, job):
 
 
 def run_batch(job_id, only_failed=False):
+    from . import ctx
+    db = SessionLocal()
+    try:
+        cid = db.get(AIJob, job_id).course_id
+    finally:
+        db.close()
+    with ctx.using(cid):
+        return _run_batch(job_id, only_failed)
+
+
+def _run_batch(job_id, only_failed=False):
     db = SessionLocal()
     try:
         job = db.get(AIJob, job_id)
@@ -277,10 +289,10 @@ def start(db, target, user, quick=False):
     from . import policy
     if not policy.ai_on('assess'):
         raise HTTPException(403, 'AI Assessment is turned off on this portal (Admin → AI).')
-    running = db.scalar(select(AIJob).where(AIJob.kind == 'batch', AIJob.target == target, AIJob.status.in_(('queued', 'running'))))
+    running = db.scalar(select(AIJob).where(AIJob.course_id == cid(), AIJob.kind == 'batch', AIJob.target == target, AIJob.status.in_(('queued', 'running'))))
     if running:
         return running
-    job = AIJob(kind='batch', target=target, requested_by=user.id, params={'quick': bool(quick)}, status='queued')
+    job = AIJob(kind='batch', course_id=cid(), target=target, requested_by=user.id, params={'quick': bool(quick)}, status='queued')
     db.add(job)
     db.commit()
     jobs.cache_set(_key(job.id), json.dumps({'state': 'queued', 'done': 0, 'total': 0, 'percent': 0, 'started': time.time(), 'log': [], 'failed': [],
@@ -292,4 +304,4 @@ def start(db, target, user, quick=False):
 
 
 def latest(db, target):
-    return db.scalar(select(AIJob).where(AIJob.kind == 'batch', AIJob.target == target).order_by(AIJob.id.desc()).limit(1))
+    return db.scalar(select(AIJob).where(AIJob.course_id == cid(), AIJob.kind == 'batch', AIJob.target == target).order_by(AIJob.id.desc()).limit(1))

@@ -278,7 +278,7 @@ def test_ai_batch_failures_retry_and_cancel(content, login, fake_ai, monkeypatch
 
 def test_ai_batch_on_task_publishes_only_on_accept(content, login, fake_ai):
     from app.models import Submission, Task
-    task = Task(title='Essay', description='Explain ownership.', max_points=2, rubric='1 point each.')
+    task = Task(course_id=1, title='Essay', description='Explain ownership.', max_points=2, rubric='1 point each.')
     content.add(task)
     content.commit()
     make_user(content, 'ann')

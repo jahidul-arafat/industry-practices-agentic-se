@@ -18,12 +18,13 @@ from sqlalchemy.orm import Session
 
 from .. import config, digest, exports, grades, jobs, logic, mailer, policy, rollover, settings
 from ..db import get_db
-from ..models import (AIJob, Archive, Attempt, AuditLog, EmailLog, EmailToken, LoginFailure, Quiz, Submission, SubmissionFile, Task,
+from ..models import (AIJob, Archive, CourseMember, Attempt, AuditLog, EmailLog, EmailToken, LoginFailure, Quiz, Submission, SubmissionFile, Task,
                       User, now)
 from ..security import (audit, check_danger, csrf_protect, email_allowed, flash, hash_password, new_token, random_password,
                         require_admin)
 from ..sync import sync as run_sync
 from ..web import parse_local, render
+from ..ctx import course_id as cid
 
 router = APIRouter(prefix='/admin', dependencies=[Depends(csrf_protect)])
 ROLE_NAMES = ('admin', 'faculty', 'ta', 'student')
@@ -179,8 +180,8 @@ def team_rename(request: Request, old: str = Form(''), new: str = Form(''), user
     old, new = old.strip(), new.strip()[:60]
     if not old or not new:
         return back('/admin/teams', request, 'Give the old and the new name.', 'error')
-    n = db.query(User).filter(User.team == old).update({User.team: new})
-    db.query(Task).filter(Task.target_team == old).update({Task.target_team: new})
+    n = db.query(CourseMember).filter(CourseMember.course_id == cid(), CourseMember.team == old).update({CourseMember.team: new})
+    db.query(Task).filter(Task.course_id == cid(), Task.target_team == old).update({Task.target_team: new})
     teams = [new if t == old else t for t in policy.get('teams')]
     policy.put(db, 'teams', sorted(set(teams + [new])), user)
     audit(db, request, user, 'team_rename', f'team:{old}', new=new, students=n)
@@ -258,7 +259,9 @@ def rollover_page(request: Request, user=Depends(require_admin), db: Session = D
     archives = list(db.scalars(select(Archive).order_by(Archive.id.desc())))
     label = policy.get('course').get('semester_label')
     return render(request, 'admin/rollover.html', user=user, archives=archives, label=label,
-                  counts={'attempts': db.query(Attempt).count(), 'submissions': db.query(Submission).count(), 'tasks': db.query(Task).count(),
+                  counts={'attempts': db.query(Attempt).join(Quiz, Quiz.id == Attempt.quiz_id).filter(Quiz.course_id == cid()).count(),
+                          'submissions': db.query(Submission).join(Task, Task.id == Submission.task_id).filter(Task.course_id == cid()).count(),
+                          'tasks': db.query(Task).filter(Task.course_id == cid()).count(),
                           'students': db.query(User).filter(User.class_member(), User.active.is_(True)).count()})
 
 
@@ -274,10 +277,13 @@ def rollover_run(request: Request, new_label: str = Form(''), password: str = Fo
         audit(db, request, user, 'rollover_refused', None, reason=err)
         db.commit()
         return back('/admin/rollover', request, err, 'error')
-    arch = rollover.rollover(db, request, user, new_label)
+    arch, new = rollover.rollover(db, request, user, new_label)
+    from ..security import switch_course
+    switch_course(request, db, new.id)
     policy.clear()
     jobs.cache_clear('analysis')
-    return back('/admin/rollover', request, f'Semester {old} archived ({arch.size // 1024} KB). Semester {new_label} has started.')
+    return back('/admin/rollover', request, f'{old} archived ({arch.size // 1024} KB) and kept read-only. The course now runs in {new_label} '
+                f'as a new offering (join code {new.join_code}); enrol this term\'s students there.')
 
 
 @router.get('/archives/{aid}')
@@ -363,7 +369,7 @@ def person(uid: int, request: Request, user=Depends(require_admin), db: Session 
 def _send_invite(db, u, purpose_label='invite'):
     raw = new_token(db, u, 'reset', 7 * 24 * 60, {'invite': True})
     db.commit()
-    jobs.enqueue('app.tasks.send_email', u.email, 'Your account on the Agentic SE course portal', 'invite',
+    jobs.enqueue('app.tasks.send_email', u.email, 'Your account on ' + mailer.site_name(), 'invite',
                  {'name': u.full_name, 'username': u.username, 'link': f'{config.SITE_URL}/reset?token={raw}', 'roles': ', '.join(u.roles)})
 
 
@@ -375,13 +381,22 @@ def person_add(request: Request, full_name: str = Form(''), email: str = Form(''
         return back('/admin/people', request, 'Add faculty or TA accounts here; grant admin on the person\'s page.', 'error')
     if not full_name.strip() or not email_allowed(email):
         return back('/admin/people', request, 'Give a name and an email at an allowed domain.', 'error')
-    if db.scalar(select(User).where(or_(func.lower(User.email) == email, func.lower(User.username) == email))):
-        return back('/admin/people', request, 'Someone already uses that email.', 'error')
+    from .. import courses
+    ex = db.scalar(select(User).where(or_(func.lower(User.email) == email, func.lower(User.username) == email)))
+    if ex:
+        if not cid():
+            return back('/admin/people', request, 'Someone already uses that email.', 'error')
+        courses.enrol(db, ex, cid(), role)
+        audit(db, request, user, 'staff_link', f'user:{ex.id}', role=role, course=cid())
+        db.commit()
+        return back(f'/admin/people/{ex.id}', request, f'{ex.full_name} already had an account and is now {role} in this course.')
     pw = random_password()
     u = User(username=email, email=email, full_name=full_name.strip()[:200], role=role, roles=[role], password_hash=hash_password(pw),
              must_change_password=True)
     db.add(u)
     db.flush()
+    if cid():
+        courses.enrol(db, u, cid(), role)
     audit(db, request, user, 'staff_create', f'user:{u.id}', username=email, role=role, invite=config.email_configured())
     db.commit()
     if config.email_configured():
@@ -408,8 +423,20 @@ async def person_roles(uid: int, request: Request, user=Depends(require_admin), 
             return back(f'/admin/people/{uid}', request, 'The owner admin can never lose the admin role.', 'error')
         if u.active and len(active_admins(db)) <= 1:
             return back(f'/admin/people/{uid}', request, 'This is the last admin: make someone else an admin first.', 'error')
-    u.roles = new
-    u.role = 'admin' if 'admin' in new else ('faculty' if 'faculty' in new else new[0])
+    from .. import courses
+    if cid():        # faculty, TA and student are roles in the current course; admin is global
+        have = u.course_roles(cid())
+        for r in courses.COURSE_ROLES:
+            if r in new and r not in have:
+                courses.enrol(db, u, cid(), r)
+            elif r not in new and r in have:
+                courses.unenrol(db, u, cid(), r)
+    if cid():
+        courses.sync_roles(u, db)
+        u.roles = sorted(set(r for r in u.roles if r != 'admin') | ({'admin'} if 'admin' in new else set())) or ['student']
+    else:
+        u.roles = new
+    u.role = 'admin' if 'admin' in u.roles else ('faculty' if 'faculty' in u.roles else u.roles[0])
     u.session_version += 1
     audit(db, request, user, 'roles_change', f'user:{u.id}', before=old, after=new)
     db.commit()
@@ -463,7 +490,7 @@ def person_reset(uid: int, request: Request, mode: str = Form('otp'), user=Depen
         raw = new_token(db, u, 'reset', config.RESET_MINUTES)
         audit(db, request, user, 'password_reset_link', f'user:{u.id}')
         db.commit()
-        jobs.enqueue('app.tasks.send_email', u.email, 'Reset your Agentic SE course portal password', 'reset',
+        jobs.enqueue('app.tasks.send_email', u.email, 'Reset your password for ' + mailer.site_name(), 'reset',
                      {'name': u.full_name, 'username': u.username, 'link': f'{config.SITE_URL}/reset?token={raw}', 'minutes': config.RESET_MINUTES})
         return back(f'/admin/people/{uid}', request, f'A reset link was emailed to {u.email}.')
     pw = random_password()
@@ -493,7 +520,7 @@ def person_resend(uid: int, request: Request, user=Depends(require_admin), db: S
     raw = new_token(db, u, 'verify', config.VERIFY_HOURS * 60)
     audit(db, request, user, 'verification_resend', f'user:{u.id}')
     db.commit()
-    jobs.enqueue('app.tasks.send_email', u.email, 'Confirm your email for the Agentic SE course portal', 'verify',
+    jobs.enqueue('app.tasks.send_email', u.email, 'Confirm your email for ' + mailer.site_name(), 'verify',
                  {'name': u.full_name, 'link': f'{config.SITE_URL}/verify?token={raw}', 'hours': config.VERIFY_HOURS, 'pending': u.approval == 'pending'})
     return back(f'/admin/people/{uid}', request, f'Verification email sent again to {u.email}.')
 
@@ -644,7 +671,7 @@ def email_digest(request: Request, time: str = Form('08:00'), recipients: str = 
 def email_test(request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
     if not config.email_configured() or not user.email:
         return back('/admin/email', request, 'Email is not configured, or your account has no email.', 'error')
-    jobs.enqueue('app.tasks.send_email', user.email, 'Test email from the Agentic SE course portal', 'test', {'who': user.full_name})
+    jobs.enqueue('app.tasks.send_email', user.email, 'Test email from ' + mailer.site_name(), 'test', {'who': user.full_name})
     audit(db, request, user, 'email_test', None, to=user.email)
     db.commit()
     return back('/admin/email', request, f'Test email queued to {user.email} only.')
@@ -654,7 +681,7 @@ def email_test(request: Request, user=Depends(require_admin), db: Session = Depe
 def email_digest_me(request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
     if not config.email_configured() or not user.email:
         return back('/admin/email', request, 'Email is not configured, or your account has no email.', 'error')
-    jobs.enqueue('app.tasks.send_digest', True, user.email, timeout=config.AI_TIMEOUT + 120)
+    jobs.enqueue('app.tasks.send_digest', True, user.email, cid(), timeout=config.AI_TIMEOUT + 120)
     audit(db, request, user, 'digest_test', None, to=user.email)
     db.commit()
     return back('/admin/email', request, f'Today\'s digest queued to {user.email} only.')
@@ -669,7 +696,7 @@ def email_preview(name: str, user=Depends(require_admin), db: Session = Depends(
         subject, ctx = TEMPLATES[name]
     else:
         raise HTTPException(404)
-    html = templates.get_template(f'email/{name}.html').render(cid_mbstu='x', cid_obd='y', subject=subject, site_url=config.SITE_URL, **ctx)
+    html = templates.get_template(f'email/{name}.html').render(cid_mbstu='x', cid_obd='y', subject=subject, site_url=config.SITE_URL, site_name=mailer.site_name(), **ctx)
     html = html.replace('cid:x', '/static/mbstu-logo.png').replace('cid:y', '/static/orangebd-logo.png')
     return HTMLResponse(html, headers={'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"})
 
@@ -678,16 +705,16 @@ def email_preview(name: str, user=Depends(require_admin), db: Session = Depends(
 
 @router.get('/content')
 def content_page(request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
-    quizzes = list(db.scalars(select(Quiz).where(Quiz.present.is_(True))))
+    quizzes = list(db.scalars(select(Quiz).where(Quiz.course_id == cid(), Quiz.present.is_(True))))
     counts = dict(db.execute(select(Attempt.quiz_id, func.count()).where(Attempt.status == 'submitted').group_by(Attempt.quiz_id)).all())
-    grid = {w: {'graded': None, 1: None, 2: None, 3: None} for w in range(1, 15)}
+    grid = {w: {'graded': None, 1: None, 2: None, 3: None} for w in policy.units()}
     for q in quizzes:
-        if 1 <= q.week <= 14:
+        if 1 <= q.week <= policy.n_units():
             grid[q.week]['graded' if q.kind == 'graded' else q.set_no] = {'q': q, 'state': logic.quiz_state(q), 'n': counts.get(q.id, 0)}
-    tasks = list(db.scalars(select(Task).order_by(Task.week, Task.id)))
+    tasks = list(db.scalars(select(Task).where(Task.course_id == cid()).order_by(Task.week, Task.id)))
     tcounts = dict(db.execute(select(Submission.task_id, func.count()).group_by(Submission.task_id)).all())
     return render(request, 'admin/content.html', user=user, grid=grid, tasks=tasks, tcounts=tcounts, sync=settings.get(db, 'sync_status') or {},
-                  week_open={w: policy.week_open(w) for w in range(1, 15)})
+                  week_open={w: policy.week_open(w) for w in policy.units()})
 
 
 @router.post('/content/bulk')
@@ -695,7 +722,7 @@ def content_bulk(request: Request, action: str = Form(''), week: str = Form('all
                  db: Session = Depends(get_db)):
     if action not in ('lock', 'unlock'):
         raise HTTPException(400)
-    stmt = select(Quiz).where(Quiz.present.is_(True))
+    stmt = select(Quiz).where(Quiz.course_id == cid(), Quiz.present.is_(True))
     if week != 'all':
         stmt = stmt.where(Quiz.week == int(week))
     if kind in ('graded', 'practice'):
@@ -772,7 +799,53 @@ def ai_page(request: Request, user=Depends(require_admin), db: Session = Depends
                                            .where(AIJob.created_at > since).group_by(AIJob.kind)):
         stats.append({'kind': kind, 'n': n, 'avg': round(avg or 0, 1), 'failed': failed or 0})
     return render(request, 'admin/ai.html', user=user, a=policy.get('ai'), features=policy.AI_FEATURES, llm=llm_status(config.LLM_URL),
-                  embed=llm_status(config.EMBED_URL), queue=queue_info(), stats=stats, configured=config.ai_configured())
+                  embed=llm_status(config.EMBED_URL), queue=queue_info(), stats=stats, configured=config.ai_configured(),
+                  marker=policy.get('llm_model'), models=host_models(), model_req=model_request())
+
+
+MODEL_FILE = re.compile(r'[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.gguf')
+
+
+def host_models():
+    """Chat model files present on the server (listed by the host's status script); embedding models left out."""
+    try:
+        with open(config.HOST_STATUS_FILE) as fh:
+            ms = json.load(fh).get('models') or []
+    except (OSError, ValueError):
+        ms = []
+    return [m for m in ms if MODEL_FILE.fullmatch(str(m.get('file', ''))) and 'embed' not in m['file'].lower()]
+
+
+def model_request():
+    try:
+        with open(os.path.join(config.HOST_BACKUPS_DIR, '.model-requested')) as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return None
+
+
+@router.post('/ai/model')
+def ai_model(request: Request, file: str = Form(''), password: str = Form(''), typed: str = Form(''), user=Depends(require_admin),
+             db: Session = Depends(get_db)):
+    """Switch the AI marker model: one change, admin only. The host swaps the model within a minute (deploy/model.sh)."""
+    names = {m['file'] for m in host_models()}
+    if file not in names:
+        return back('/admin/ai', request, 'Choose one of the model files on the server.', 'error')
+    err = check_danger(user, password, typed, 'SWITCH MODEL')
+    if err:
+        return back('/admin/ai', request, err, 'error')
+    alias = re.sub(r'(?i)[-.]?(q\d[_a-z0-9]*|f16|f32|bf16)?\.gguf$', '', file).lower()[:60] or 'model'
+    before = policy.get('llm_model')
+    try:
+        with open(os.path.join(config.HOST_BACKUPS_DIR, '.model-requested'), 'w') as fh:
+            json.dump({'file': file, 'alias': alias, 'by': user.username, 'at': now().isoformat()}, fh)
+    except OSError:
+        return back('/admin/ai', request, 'The server folder for this request is not available in this installation.', 'error')
+    policy.put(db, 'llm_model', {'file': file, 'alias': alias}, user)
+    audit(db, request, user, 'ai_model_switch', 'llm_model', before=before, after={'file': file, 'alias': alias})
+    db.commit()
+    return back('/admin/ai', request, f'Marker model set to {file}. The server loads it within a minute; jobs already queued '
+                'use the new model once it is loaded. Results always record which model marked them.')
 
 
 @router.post('/ai')

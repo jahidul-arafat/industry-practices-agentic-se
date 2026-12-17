@@ -1,6 +1,6 @@
 Hello {{ name }},
 
-An account was made for you on the course portal of Industry Practices in Agentic Software Engineering (roles: {{ roles }}).
+An account was made for you on {{ site_name }} (roles: {{ roles }}).
 Your username is {{ username }}. Choose your password here (valid 7 days, once):
 
 {{ link }}

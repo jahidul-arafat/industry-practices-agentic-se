@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% set title = 'Bulk setup' %}
+{% block content %}
+<h1>Bulk course setup</h1>
+<ol>
+<li><a class="btn" href="/admin/bulk/template.xlsx">Download the template (.xlsx)</a> It has a README sheet, an example row on each sheet, and the sheets Courses, Faculty and Students.</li>
+<li>Fill it in. Courses are matched by code and term, people by email: uploading the same file again changes nothing.</li>
+<li>Upload it. You get a dry run that checks every row. <b>Nothing is written until you press Apply.</b></li>
+</ol>
+<form method="post" action="/admin/bulk/dry-run" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="bf">Workbook (.xlsx), or CSV files named courses.csv, faculty.csv, students.csv</label>
+<input type="file" id="bf" name="files" accept=".xlsx,.csv" multiple required>
+<p><button class="btn">Check (dry run)</button></p></form>
+{% endblock %}

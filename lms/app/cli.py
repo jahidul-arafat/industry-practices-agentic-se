@@ -53,6 +53,13 @@ def main(argv=None):
                      password_hash=hash_password(pw), must_change_password=True)
             db.add(u)
             db.flush()
+            from .models import Course
+            from . import courses
+            course = db.query(Course).order_by(Course.id).first()
+            if course:
+                for r in list(u.roles):
+                    if r in courses.COURSE_ROLES:
+                        courses.enrol(db, u, course.id, r, student_id=args.student_id)
             audit(db, None, None, 'user_create_cli', f'user:{u.id}', username=u.username, roles=u.roles, preview=u.is_preview)
             db.commit()
             print(f'{u.username}\t{pw}')

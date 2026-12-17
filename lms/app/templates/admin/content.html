@@ -10,7 +10,7 @@ New graded quizzes arrive through <code>tools/sync_assessments.sh</code>; practi
 {% for w, row in grid.items() %}<tr><td>{{ w }}</td><td>{{ 'yes' if week_open[w] else 'no' }}</td>
 {% for k in ('graded', 1, 2, 3) %}{% set c = row[k] %}<td>{% if c %}<a href="/teacher/quiz/{{ c.q.id }}">{{ badge(c.state) }}</a><br><span class="muted">{{ c.n }} done · {{ c.q.max_attempts }} att.{% if c.q.closes_at %} · until {{ c.q.closes_at|dt }}{% endif %}</span>{% else %}<span class="muted">–</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</table></div>
 <form method="post" action="/admin/content/bulk" class="card row"><input type="hidden" name="csrf" value="{{ csrf }}">
-<label class="plain">Week <select name="week"><option value="all">all</option>{% for w in range(1, 15) %}<option>{{ w }}</option>{% endfor %}</select></label>
+<label class="plain">Week <select name="week"><option value="all">all</option>{% for w in units() %}<option>{{ w }}</option>{% endfor %}</select></label>
 <label class="plain">Kind <select name="kind"><option value="all">all</option><option value="graded">graded</option><option value="practice">practice</option></select></label>
 <button class="btn small" name="action" value="unlock">Unlock</button> <button class="btn small secondary" name="action" value="lock">Lock</button></form>
 <div class="danger-zone"><h3>Void every attempt on one quiz</h3>

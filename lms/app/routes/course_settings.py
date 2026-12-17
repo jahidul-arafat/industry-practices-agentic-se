@@ -1,0 +1,137 @@
+"""Faculty set up their own course (/teacher/course): structure (weeks or modules, titles, dates, release, streams, sections,
+teams), insights (description, outcomes, CO-PO map, syllabus, schedule, reading, policies), defaults and AI within the
+admin's limits, and the daily digest. Students read the insights on /student/course. Every change is audited."""
+import re
+from datetime import date
+
+from fastapi import APIRouter, Depends, Form, Request
+from fastapi.responses import RedirectResponse
+from sqlalchemy.orm import Session
+
+from .. import policy, settings
+from ..db import get_db
+from ..security import audit, csrf_protect, flash, require_staff, require_student
+from ..web import render
+
+router = APIRouter(dependencies=[Depends(csrf_protect)])
+INSIGHTS = [('description', 'Description'), ('outcomes', 'Course outcomes (COs)'), ('co_po', 'CO-PO map'), ('syllabus', 'Syllabus'),
+            ('schedule', 'Schedule'), ('reading', 'Reading list'), ('policies', 'Course policies')]
+
+
+def back(request, msg, kind='ok', anchor=''):
+    flash(request, msg, kind)
+    return RedirectResponse('/teacher/course' + anchor, status_code=303)
+
+
+def _list(text, n=60, most=40):
+    return [x.strip()[:n] for x in re.split(r'[,\n]+', text or '') if x.strip()][:most]
+
+
+@router.get('/teacher/course')
+def course_page(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    st = settings.get(db, 'structure')
+    return render(request, 'teacher/course.html', user=user, st=st, cal=settings.get(db, 'calendar'), weeks=settings.get(db, 'weeks'),
+                  sem=settings.get(db, 'semester'), ins=settings.get(db, 'insights'), insights=INSIGHTS, d=settings.get(db, 'defaults'),
+                  ca=settings.get(db, 'course_ai'), admin_ai=policy.get('ai'), features=policy.AI_FEATURES, dg=settings.get(db, 'digest'),
+                  teams=settings.get(db, 'teams'), pol=policy.get('policies'))
+
+
+@router.post('/teacher/course/structure')
+async def structure_save(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    form = await request.form()
+    unit = (form.get('unit') or 'Week').strip()
+    if unit not in ('Week', 'Module', 'Unit', 'Topic'):
+        unit = 'Week'
+    try:
+        n = int(form.get('n') or 14)
+        assert 1 <= n <= 52
+        start = date.fromisoformat(form['start']).isoformat() if form.get('start') else None
+        end = date.fromisoformat(form['end']).isoformat() if form.get('end') else None
+        assert not (start and end and end < start)
+    except (ValueError, AssertionError):
+        return back(request, 'The number of weeks must be 1 to 52 and the dates valid (end after start).', 'error', '#structure')
+    titles, weeks = {}, {}
+    for w in range(1, n + 1):
+        t = (form.get(f'title_{w}') or '').strip()[:120]
+        if t:
+            titles[str(w)] = t
+        rel = (form.get(f'release_{w}') or '').strip()
+        if rel:
+            try:
+                rel = date.fromisoformat(rel).isoformat()
+            except ValueError:
+                return back(request, f'{unit} {w}: the release date is not valid.', 'error', '#structure')
+        weeks[str(w)] = {'visible': bool(form.get(f'visible_{w}')), 'release': rel or None}
+    before = {k: settings.get(db, k) for k in ('structure', 'calendar', 'weeks', 'semester', 'teams')}
+    st = settings.get(db, 'structure')
+    st.update(unit=unit, titles=titles, streams=_list(form.get('streams')), sections=_list(form.get('sections')))
+    cal = settings.get(db, 'calendar')
+    cal['weeks'] = n
+    settings.put(db, 'structure', st, user)
+    settings.put(db, 'calendar', cal, user)
+    settings.put(db, 'weeks', weeks, user)
+    settings.put(db, 'semester', {'start': start, 'end': end}, user)
+    settings.put(db, 'teams', sorted(set(_list(form.get('teams')))), user)
+    audit(db, request, user, 'course_structure', 'structure', before=before)
+    db.commit()
+    policy.clear()
+    return back(request, 'Structure saved.', anchor='#structure')
+
+
+@router.post('/teacher/course/insights')
+async def insights_save(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    form = await request.form()
+    before = settings.get(db, 'insights')
+    after = {k: (form.get(k) or '').strip()[:20000] for k, _ in INSIGHTS}
+    settings.put(db, 'insights', after, user)
+    audit(db, request, user, 'course_insights', 'insights', changed=[k for k in after if after[k] != before.get(k)])
+    db.commit()
+    policy.clear()
+    return back(request, 'Course insights saved. Students see them on their Course page.', anchor='#insights')
+
+
+@router.post('/teacher/course/defaults')
+async def defaults_save(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    form = await request.form()
+    try:
+        ga, lp = int(form.get('graded_attempts') or 1), int(form.get('late_penalty') or 0)
+        assert ga in (1, 2) and 0 <= lp <= 100
+    except (ValueError, AssertionError):
+        return back(request, 'Attempts must be 1 or 2 and the late penalty 0 to 100.', 'error', '#defaults')
+    before = {'defaults': settings.get(db, 'defaults'), 'course_ai': settings.get(db, 'course_ai')}
+    settings.put(db, 'defaults', {'graded_attempts': ga, 'late_penalty': lp}, user)
+    admin_ai = policy.get('ai')
+    ca = {'enabled': bool(form.get('ai_enabled')),
+          'features': {k: bool(form.get(f'f_{k}')) and bool(admin_ai['features'].get(k, True)) for k in policy.AI_FEATURES}}
+    settings.put(db, 'course_ai', ca, user)
+    audit(db, request, user, 'course_defaults', 'defaults', before=before, after={'graded_attempts': ga, 'late_penalty': lp, 'course_ai': ca})
+    db.commit()
+    policy.clear()
+    return back(request, 'Defaults and AI settings saved.', anchor='#defaults')
+
+
+@router.post('/teacher/course/digest')
+def digest_save(request: Request, time: str = Form('08:00'), recipients: str = Form(''), enabled: str = Form(''),
+                user=Depends(require_staff), db: Session = Depends(get_db)):
+    from .. import config
+    if not re.fullmatch(r'([01]\d|2[0-3]):[0-5]\d', time):
+        return back(request, 'Send time must look like 08:00.', 'error', '#digest')
+    rcp = sorted({r.strip().lower() for r in re.split(r'[,\s]+', recipients) if r.strip()})
+    if any(not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', r) for r in rcp):
+        return back(request, 'Recipients must be email addresses.', 'error', '#digest')
+    dg = settings.get(db, 'digest')
+    before = dict(dg)
+    owner = config.OWNER_ADMIN_EMAIL
+    if owner and owner in rcp and owner not in (before.get('recipients') or []) and not policy.is_owner(user):
+        return back(request, f'Only {owner} can add {owner} to the digest.', 'error', '#digest')
+    dg.update(time=time, recipients=rcp, enabled=bool(enabled))
+    settings.put(db, 'digest', dg, user)
+    audit(db, request, user, 'digest_settings', 'digest', before=before, after=dg)
+    db.commit()
+    return back(request, 'Digest settings saved.', anchor='#digest')
+
+
+@router.get('/student/course')
+def student_course(request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
+    return render(request, 'student/course.html', user=user, ins=settings.get(db, 'insights'), insights=INSIGHTS,
+                  st=settings.get(db, 'structure'), sem=settings.get(db, 'semester'))

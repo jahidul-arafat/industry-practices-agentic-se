@@ -30,12 +30,21 @@ def _text_env():
     return _TEXT_ENV
 
 
+def site_name():
+    try:
+        from . import policy
+        return (policy.get('site') or {}).get('name') or 'Orangebd LMS'
+    except Exception:
+        return 'Orangebd LMS'
+
+
 def allowed(to):
     return not config.MAIL_ALLOWLIST or to.lower() in config.MAIL_ALLOWLIST
 
 
 def build(to, subject, template, **ctx):
     ctx.setdefault('site_url', config.SITE_URL)
+    ctx.setdefault('site_name', site_name())
     html_tpl = templates.get_template(f'email/{template}.html')
     text_tpl = _text_env().get_template(f'email/{template}.txt')       # plain text: no HTML escaping
     cid_mbstu, cid_obd = make_msgid(domain='agentic-se')[1:-1], make_msgid(domain='agentic-se')[1:-1]
@@ -46,7 +55,7 @@ def build(to, subject, template, **ctx):
     msg.set_content(text_tpl.render(**ctx))
     msg.add_alternative(html_tpl.render(cid_mbstu=cid_mbstu, cid_obd=cid_obd, subject=subject, **ctx), subtype='html')
     html_part = msg.get_payload()[1]
-    for cid, name in ((cid_mbstu, 'mbstu-logo.png'), (cid_obd, 'orangebd-logo.png')):
+    for cid, name in ((cid_obd, 'orangebd-logo.png'),):       # the neutral 2.0 header carries only the site operator's logo
         with open(os.path.join(STATIC, name), 'rb') as fh:
             html_part.add_related(fh.read(), 'image', 'png', cid=f'<{cid}>', filename=name)
     return msg

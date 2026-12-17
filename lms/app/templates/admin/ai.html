@@ -5,6 +5,15 @@
 <tr><td>Embedding model</td><td>{{ embed.state }}{% if embed.model %} · {{ embed.model }}{% endif %}</td></tr>
 <tr><td>Queue</td><td>{% if queue.ok %}{{ queue.queued }} waiting · {{ queue.running }} running · {{ queue.failed }} failed (<a href="/admin/jobs">jobs</a>){% else %}off{% endif %}</td></tr></table>
 {% if not configured %}<p class="note">No local model is configured on this server.</p>{% endif %}
+<h2>Marker model</h2>
+<p>Setting: <b>{{ marker.file }}</b> (name {{ marker.alias }}). Running now: <b>{{ llm.model or 'unknown' }}</b>.
+{% if model_req %}<span class="badge">switch to {{ model_req.file }} waiting for the server (within a minute)</span>{% elif llm.model and llm.model != marker.file %}<span class="badge">the server runs a different file than the setting</span>{% endif %}</p>
+{% if models %}<form method="post" action="/admin/ai/model" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="mf">Model file on the server</label><select id="mf" name="file">{% for m in models %}<option value="{{ m.file }}" {{ 'selected' if m.file == marker.file }}>{{ m.file }} ({{ m.size }})</option>{% endfor %}</select>
+<p class="small muted">Switching changes marking speed and quality for every course. The current model was chosen by benchmark (Admin docs: details.md, Marking speed and quality).</p>
+{% with id='mm', phrase='SWITCH MODEL' %}{% include 'admin/_danger.html' %}{% endwith %}
+<p><button class="btn">Switch the marker model</button></p></form>
+{% else %}<p class="muted small">The list of model files appears once the server reports it (every 5 minutes).</p>{% endif %}
 <form method="post" action="/admin/ai" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
 <label class="plain"><input type="checkbox" name="enabled" value="1" {{ 'checked' if a.enabled }}> AI features on</label><br>
 <label class="plain"><input type="checkbox" name="draft_only" value="1" {{ 'checked' if a.draft_only }}> Draft only: an AI score never becomes final without a teacher (overrides "AI score is final")</label>

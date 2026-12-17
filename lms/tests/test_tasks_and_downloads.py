@@ -10,7 +10,7 @@ from conftest import make_user
 
 
 def task(db, **kw):
-    t = Task(title=kw.pop('title', 'Write a problem statement'), description='Do it.', week=kw.pop('week', 1), **kw)
+    t = Task(course_id=1, title=kw.pop('title', 'Write a problem statement'), description='Do it.', week=kw.pop('week', 1), **kw)
     db.add(t)
     db.commit()
     return t

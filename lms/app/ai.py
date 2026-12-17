@@ -25,11 +25,21 @@ def _post(url, payload, timeout):
         raise AIUnavailable(f'the local model did not answer ({e})') from e
 
 
+def marker_alias():
+    """The marker model's name (admin setting, AI page); the server loads the file named in the same setting."""
+    from . import policy
+    try:
+        return (policy.get('llm_model') or {}).get('alias') or config.LLM_MODEL
+    except Exception:
+        return config.LLM_MODEL
+
+
 def chat(system, user, max_tokens=400, json_mode=False, temperature=0.2, schema=None):
     """Returns (text, model). Raises AIUnavailable. schema: a JSON schema the server enforces with a grammar (no retries needed)."""
     if not config.LLM_URL:
         raise AIUnavailable('the local model is not configured on this server')
-    payload = {'model': config.LLM_MODEL, 'temperature': temperature, 'max_tokens': max_tokens, 'cache_prompt': True,
+    model = marker_alias()
+    payload = {'model': model, 'temperature': temperature, 'max_tokens': max_tokens, 'cache_prompt': True,
                'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}]}
     if schema:
         payload['response_format'] = {'type': 'json_schema', 'json_schema': {'name': 'reply', 'schema': schema}}
@@ -40,7 +50,7 @@ def chat(system, user, max_tokens=400, json_mode=False, temperature=0.2, schema=
         text = out['choices'][0]['message']['content'].strip()
     except (KeyError, IndexError, TypeError) as e:
         raise AIUnavailable('the local model sent an unexpected reply') from e
-    return text, f'{out.get("model") or config.LLM_MODEL} (llama.cpp)'
+    return text, f'{out.get("model") or model} (llama.cpp)'
 
 
 def embed(texts):

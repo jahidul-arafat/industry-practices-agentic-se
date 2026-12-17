@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% set title = 'My courses' %}
+{% block content %}
+<h1>My courses</h1>
+{% if not groups %}<p>You are not in a course yet. If your teacher gave you a join code, enter it below.</p>{% endif %}
+{% for label, terms in groups %}
+<h2>{{ label }}</h2>
+{% for term, rows in terms %}
+<h3 class="term">{{ term.name }}{% if term.start %} <span class="muted small">{{ term.start }} to {{ term.end or '' }}</span>{% endif %}{% if label == 'Past' %} <span class="badge">read-only</span>{% endif %}</h3>
+<div class="course-grid">
+{% for c, roles in rows %}
+<div class="card course-card{{ ' current' if c.id == current }}">
+  <div class="small muted">{{ c.code }} · {{ c.institution or '' }}</div>
+  <h3><a href="/c/{{ c.id }}">{{ c.title }}</a></h3>
+  <div class="small">{% for r in roles %}<span class="badge">{{ 'TA' if r == 'ta' else r }}</span> {% endfor %}{% if c.status == 'draft' %}<span class="badge">draft</span>{% endif %}</div>
+  <p class="small">
+  {% if 'faculty' in roles or 'ta' in roles %}<a href="/c/{{ c.id }}?to=teacher">Teach</a>{% if pending.get(c.id) %} · <b>{{ pending[c.id] }}</b> waiting to be marked{% else %} · nothing waiting{% endif %}{% endif %}
+  {% if 'student' in roles %}{% if 'faculty' in roles or 'ta' in roles %} · {% endif %}<a href="/c/{{ c.id }}?to=student">Study</a>{% endif %}
+  </p>
+</div>
+{% endfor %}
+</div>
+{% endfor %}
+{% endfor %}
+<h2>Join a course</h2>
+<form method="post" action="/courses/join" class="inline-form"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="code">Join code from your teacher</label> <input type="text" id="code" name="code" maxlength="16" autocomplete="off" required> <button class="btn">Join</button></form>
+<p class="small">{% if 'student' in user.roles %}<a href="/record">My record across all terms</a>{% endif %}{% if is_admin %} · <a href="/admin/courses">All {{ n_all }} courses (admin)</a>{% endif %}</p>
+{% endblock %}

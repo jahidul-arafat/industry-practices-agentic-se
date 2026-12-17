@@ -10,6 +10,7 @@ from .. import logic
 from ..db import get_db
 from ..models import Attempt, Quiz, SubmissionFile
 from ..security import require_user
+from ..scope import scoped_any
 from ..sync import figure_file
 
 router = APIRouter()
@@ -21,7 +22,7 @@ def find_question(content, qid):
 
 @router.get('/figure/{quiz_id}/{qid}')
 def figure(quiz_id: int, qid: str, attempt: int = 0, user=Depends(require_user), db: Session = Depends(get_db)):
-    quiz = db.get(Quiz, quiz_id)
+    quiz = scoped_any(db, Quiz, quiz_id)
     if not quiz:
         raise HTTPException(404)
     content = quiz.content
@@ -48,7 +49,7 @@ def download(f: SubmissionFile):
 
 @router.get('/file/{file_id}')
 def get_file(file_id: int, user=Depends(require_user), db: Session = Depends(get_db)):
-    f = db.get(SubmissionFile, file_id)
+    f = scoped_any(db, SubmissionFile, file_id)
     if not f or (f.submission.user_id != user.id and not user.is_grader):
         raise HTTPException(404)
     return download(f)

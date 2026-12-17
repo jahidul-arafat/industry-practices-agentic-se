@@ -11,7 +11,7 @@
 <form method="post" action="/teacher/tasks"><input type="hidden" name="csrf" value="{{ csrf }}">
 <div class="grid">
 <div><label for="f_title">Title</label><input id="f_title" type="text" name="title" required maxlength="300">
-<label for="f_week">Week</label><select id="f_week" name="week"><option value="">No week</option>{% for w in range(1, 15) %}<option value="{{ w }}">Week {{ w }}</option>{% endfor %}</select>
+<label for="f_week">Week</label><select id="f_week" name="week"><option value="">No week</option>{% for w in units() %}<option value="{{ w }}">{{ unit(w) }}</option>{% endfor %}</select>
 <label for="f_target">Assign to</label><select id="f_target" name="target"><option value="all">Everyone</option><option value="team">One team</option><option value="student">One student</option></select>
 <label for="f_team">Team (if one team)</label><input id="f_team" type="text" name="team" list="teams"><datalist id="teams">{% for t in teams %}<option value="{{ t }}">{% endfor %}</datalist>
 <label for="f_student">Student username or ID (if one student)</label><input id="f_student" type="text" name="student"></div>

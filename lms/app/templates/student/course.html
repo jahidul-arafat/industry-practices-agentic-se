@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% set title = 'Course' %}
+{% block content %}
+<h1>{{ course.name }}</h1>
+<p class="muted">{{ course.code }} · {{ course.semester_label }}{% if sem.start %} · {{ sem.start }} to {{ sem.end or '' }}{% endif %}{% if course.department %} · {{ course.department }}{% endif %}</p>
+{% set any = namespace(v=false) %}
+{% for k, label in insights %}{% if ins.get(k) %}{% set any.v = true %}<h2>{{ label }}</h2>{% for p in ins[k].split('\n\n') %}<p class="pre">{{ p }}</p>{% endfor %}{% endif %}{% endfor %}
+{% if not any.v %}<p class="muted">Your teacher has not written the course information yet.</p>{% endif %}
+{% if st.titles %}<h2>{{ st.unit or 'Week' }}s</h2><ol>{% for w in units() %}<li>{{ unit(w) }}</li>{% endfor %}</ol>{% endif %}
+{% endblock %}

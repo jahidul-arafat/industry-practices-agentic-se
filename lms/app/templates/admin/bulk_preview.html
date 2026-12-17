@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% set title = 'Dry run' %}
+{% block content %}
+<h1>Dry run: nothing has been written yet</h1>
+<p class="muted">{{ files|join(', ') }}</p>
+{% if problems %}<div class="flash error">{% for p in problems %}{{ p }}<br>{% endfor %}</div>{% endif %}
+<div class="stats">{% for sheet, s in summary.items() %}<div class="stat"><b>{{ sheet }}</b>{% for k, v in s.items() %}<span class="small">{{ v }} {{ k }}</span> {% endfor %}</div>{% endfor %}</div>
+<table class="bulk"><tr><th>Sheet</th><th>Row</th><th>Item</th><th>What Apply will do</th><th>Detail</th></tr>
+{% for a in acts %}<tr class="act-{{ a.action }}"><td>{{ a.sheet }}</td><td>{{ a.row }}</td><td>{{ a.key }}</td><td><span class="badge">{{ a.action }}</span></td>
+<td>{% if a.error %}<span class="bad-t">{{ a.error }}</span>{% else %}{{ a.detail }}{% endif %}</td></tr>{% endfor %}</table>
+<p><a href="/admin/bulk/{{ token }}/report.csv?kind=dry-run">Download this check as CSV</a></p>
+{% if n_changes %}
+<form method="post" action="/admin/bulk/apply"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="token" value="{{ token }}">
+<p>{% if n_errors %}<b>{{ n_errors }} row(s) with errors will be skipped.</b> {% endif %}Apply writes {{ n_changes }} change(s) and is recorded in the audit log.</p>
+<p><button class="btn">Apply</button> <a href="/admin/bulk">Cancel</a></p></form>
+{% else %}<p>Nothing to change. <a href="/admin/bulk">Upload another file</a></p>{% endif %}
+{% endblock %}

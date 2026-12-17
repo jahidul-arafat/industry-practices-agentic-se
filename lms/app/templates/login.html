@@ -2,7 +2,7 @@
 {% block mainclass %}narrow{% endblock %}
 {% block content %}
 <h1>Log in</h1>
-<p class="muted">Industry Practices in Agentic Software Engineering: student and teacher portal.</p>
+<p class="muted">{{ site.name }}: courses for students and teachers.</p>
 {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
 <form method="post" action="/login">
   <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="next" value="{{ next }}">

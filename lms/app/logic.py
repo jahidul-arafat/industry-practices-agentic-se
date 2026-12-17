@@ -11,7 +11,7 @@ from fastapi import HTTPException
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from . import config, quizfmt
+from . import config, policy, quizfmt
 from .models import Answer, Attempt, AttemptGrant, Quiz, Submission, SubmissionFile, Task, User, now
 
 # ---------------- quizzes ----------------
@@ -150,8 +150,13 @@ def best_attempt(attempts):
 
 # ---------------- tasks and submissions ----------------
 
+def cid():
+    from . import ctx
+    return ctx.course_id()
+
+
 def tasks_for(db: Session, user: User):
-    q = select(Task).where(Task.active.is_(True), or_(
+    q = select(Task).where(Task.course_id == cid(), Task.active.is_(True), or_(
         Task.target == 'all',
         (Task.target == 'team') & (Task.target_team == user.team) & (Task.target_team.is_not(None)),
         (Task.target == 'student') & (Task.target_user_id == user.id)))
@@ -159,14 +164,14 @@ def tasks_for(db: Session, user: User):
 
 
 def task_visible(task: Task, user: User):
-    return task.active and (task.target == 'all' or (task.target == 'team' and task.target_team and task.target_team == user.team)
+    return task.active and task.course_id == cid() and (task.target == 'all' or (task.target == 'team' and task.target_team and task.target_team == user.team)
                             or (task.target == 'student' and task.target_user_id == user.id))
 
 
 def students_for_task(db: Session, task: Task, include_preview=False):
     q = select(User).where(User.class_member() if not include_preview else User.with_role('student'), User.active.is_(True))
     if task.target == 'team':
-        q = q.where(User.team == task.target_team)
+        q = q.where(User.in_team(task.target_team))
     elif task.target == 'student':
         q = q.where(User.id == task.target_user_id)
     return list(db.scalars(q.order_by(User.student_id, User.username)))
@@ -273,15 +278,16 @@ def progress(db: Session, students, for_student=False):
     ids = [s.id for s in students]
     if not ids:
         return {}
-    quizzes = {q.id: q for q in db.scalars(select(Quiz).where(Quiz.present.is_(True)))}
-    attempts = list(db.scalars(select(Attempt).where(Attempt.user_id.in_(ids), Attempt.status == 'submitted')))
-    subs = list(db.scalars(select(Submission).where(Submission.user_id.in_(ids))))
-    tasks = list(db.scalars(select(Task).where(Task.active.is_(True))))
+    quizzes = {q.id: q for q in db.scalars(select(Quiz).where(Quiz.course_id == cid(), Quiz.present.is_(True)))}
+    attempts = [a for a in db.scalars(select(Attempt).where(Attempt.user_id.in_(ids), Attempt.status == 'submitted',
+                                                            Attempt.quiz_id.in_(list(quizzes) or [-1])))]
+    tasks = list(db.scalars(select(Task).where(Task.course_id == cid(), Task.active.is_(True))))
+    subs = list(db.scalars(select(Submission).where(Submission.user_id.in_(ids), Submission.task_id.in_([t.id for t in tasks] or [-1]))))
     out = {s.id: {w: {'graded': None, 'graded_pending': False, 'practice_best': None, 'practice_n': 0,
-                      'tasks': 0, 'submitted': 0, 'graded_hidden': False} for w in range(1, 15)} for s in students}
+                      'tasks': 0, 'submitted': 0, 'graded_hidden': False} for w in policy.units()} for s in students}
     for a in attempts:
         qz = quizzes.get(a.quiz_id)
-        if not qz or not 1 <= qz.week <= 14:
+        if not qz or not 1 <= qz.week <= policy.n_units():
             continue
         cell = out[a.user_id][qz.week]
         pct = a.percent
@@ -297,7 +303,7 @@ def progress(db: Session, students, for_student=False):
                 cell['practice_best'] = pct
     by_student = {s.id: s for s in students}
     for t in tasks:
-        if not t.week or not 1 <= t.week <= 14:
+        if not t.week or not 1 <= t.week <= policy.n_units():
             continue
         for sid, s in by_student.items():
             if task_visible(t, s):
@@ -305,7 +311,7 @@ def progress(db: Session, students, for_student=False):
     task_week = {t.id: t.week for t in tasks}
     for sub in subs:
         w = task_week.get(sub.task_id)
-        if w and 1 <= w <= 14:
+        if w and 1 <= w <= policy.n_units():
             out[sub.user_id][w]['submitted'] += 1
     return out
 
@@ -341,11 +347,12 @@ def at_risk(db: Session, students, t=None):
     if not students:
         return out
     ids = [s.id for s in students]
-    tasks = [x for x in db.scalars(select(Task).where(Task.active.is_(True), Task.due_at.is_not(None), Task.due_at < t))]
+    tasks = [x for x in db.scalars(select(Task).where(Task.course_id == cid(), Task.active.is_(True), Task.due_at.is_not(None), Task.due_at < t))]
     subs = {(x.task_id, x.user_id) for x in db.scalars(select(Submission).where(Submission.user_id.in_(ids)))}
     low = {}
     for a in db.scalars(select(Attempt).join(Quiz, Quiz.id == Attempt.quiz_id).where(
-            Attempt.user_id.in_(ids), Attempt.status == 'submitted', Quiz.kind == 'graded', Attempt.needs_grading.is_(False))):
+            Attempt.user_id.in_(ids), Attempt.status == 'submitted', Quiz.kind == 'graded', Quiz.course_id == cid(),
+            Attempt.needs_grading.is_(False))):
         if a.percent < 50:
             low.setdefault(a.user_id, []).append(f'{a.quiz.title.split(":")[0]} {a.percent}%')
     for s in students:

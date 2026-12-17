@@ -18,6 +18,8 @@ DEFAULTS = {
            'features': {'assess': True, 'explain': True, 'feedback': True, 'questions': True, 'similarity': True, 'digest': True, 'at_risk': True}},
     'teams': [],
     'weights_locked': False,
+    'site': {'name': 'Orangebd LMS', 'logo': None},            # the neutral header; courses show their own logos inside
+    'llm_model': {'file': 'qwen2.5-1.5b-instruct-q4_k_m.gguf', 'alias': 'qwen2.5-1.5b-instruct'},   # the AI marker (admin only)
 }
 AI_FEATURES = {'assess': 'AI Assessment (scores)', 'explain': 'Explain my mistake (students)', 'feedback': 'Feedback drafts',
                'questions': 'Practice-question drafts', 'similarity': 'Similarity check', 'digest': 'AI summary in the digest',
@@ -35,12 +37,19 @@ def _db():
 
 
 def get(key, db=None):
-    hit = _cache.get(key)
+    from . import ctx, settings as _s
+    scoped = key in _s.COURSE_KEYS and ctx.course_id()
+    ck = (key, ctx.course_id() if scoped else None)
+    hit = _cache.get(ck)
     if hit and hit[0] > time.time():
         return copy.deepcopy(hit[1])
     own = db is None
     db = db or _db()
     try:
+        if scoped:
+            value = _s.get(db, key)
+            _cache[ck] = (time.time() + 5, value)
+            return copy.deepcopy(value)
         from .models import Setting
         row = db.get(Setting, key)
         value = row.value if row else None
@@ -55,18 +64,20 @@ def get(key, db=None):
         value = default
     elif value is None:
         value = default
-    _cache[key] = (time.time() + 5, value)
+    _cache[ck] = (time.time() + 5, value)
     return copy.deepcopy(value)
 
 
 def put(db, key, value, user=None):
     from . import settings
     settings.put(db, key, value, user)
-    _cache.pop(key, None)
+    _cache.clear()
 
 
 def clear():
     _cache.clear()
+    from . import ctx
+    ctx.reset_home()
 
 
 # ---------------- convenience ----------------
@@ -103,7 +114,48 @@ def ai_on(feature=None):
     if not config.ai_configured():
         return False
     a = get('ai')
-    return bool(a.get('enabled')) and (feature is None or bool(a['features'].get(feature, True)))
+    if not (bool(a.get('enabled')) and (feature is None or bool(a['features'].get(feature, True)))):
+        return False
+    from . import ctx
+    if ctx.course_id():                      # a course may turn AI (or a feature) off, never on beyond the admin's limits
+        ca = get('course_ai') or {}
+        if ca.get('enabled') is False:
+            return False
+        if feature is not None and (ca.get('features') or {}).get(feature) is False:
+            return False
+    return True
+
+
+def n_units():
+    """How many weeks (or modules) the current course has (faculty setting; default 14)."""
+    try:
+        return max(1, min(52, int((get('calendar') or {}).get('weeks') or 14)))
+    except (TypeError, ValueError):
+        return 14
+
+
+def units():
+    return range(1, n_units() + 1)
+
+
+def unit_label(w, titled=True):
+    """'Week 3' or 'Module 3', with the faculty's title when there is one: 'Week 3: Requirements with AI'."""
+    st = get('structure') or {}
+    name = st.get('unit') or 'Week'
+    t = (st.get('titles') or {}).get(str(w)) if titled else None
+    return f'{name} {w}' + (f': {t}' if t else '')
+
+
+def course_default(key):
+    """A course default (faculty setting) inside the admin's limits; falls back to the admin's policy."""
+    p = get('policies')
+    d = get('defaults') or {}
+    v = d.get(key, p.get(key))
+    if key == 'graded_attempts':
+        return v if v in (1, 2) else p['graded_attempts']
+    if key == 'late_penalty':
+        return v if isinstance(v, int) and 0 <= v <= 100 else p['late_penalty']
+    return v
 
 
 def week_open(week, today=None):

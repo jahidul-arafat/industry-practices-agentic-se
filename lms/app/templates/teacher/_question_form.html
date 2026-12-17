@@ -1,0 +1,23 @@
+{# one question: f = fields, qid = existing id or '' for a new one #}
+<form method="post" action="/teacher/author/{{ q.id }}/question" enctype="multipart/form-data" class="card qform" id="{{ qid or 'new' }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="qid" value="{{ qid }}">
+<div class="row-form">
+<label for="id_{{ qid }}">Id</label><input type="text" id="id_{{ qid }}" name="id" value="{{ qid }}" class="narrow" placeholder="auto" maxlength="40">
+<label for="ty_{{ qid }}">Type</label><select id="ty_{{ qid }}" name="type">{% for t in types %}<option value="{{ t }}" {{ 'selected' if f.type == t }}>{{ type_labels.get(t, t) }}</option>{% endfor %}</select>
+<label for="pt_{{ qid }}">Points</label><input type="number" id="pt_{{ qid }}" name="points" value="{{ f.points }}" min="0.25" step="any" class="narrow">
+<label for="co_{{ qid }}">CO</label><input type="text" id="co_{{ qid }}" name="co" value="{{ f.co }}" class="narrow" placeholder="CO1">
+<label for="tp_{{ qid }}">Topic</label><input type="text" id="tp_{{ qid }}" name="topic" value="{{ f.topic }}"></div>
+<label for="qt_{{ qid }}">Question (for fill in the blanks, write ___ for each blank)</label><textarea id="qt_{{ qid }}" name="question" rows="2" required>{{ f.question }}</textarea>
+<label for="op_{{ qid }}">Options or items, one per line. Single and multiple choice: * in front of each correct option. Matching: <code>left =&gt; right</code> (and <code>=&gt; extra</code> for a distractor). Ordering: in the correct order.</label>
+<textarea id="op_{{ qid }}" name="options" rows="4">{{ f.options }}</textarea>
+<div class="row-form"><label for="an_{{ qid }}">True or false answer</label><select id="an_{{ qid }}" name="answer"><option value="">–</option><option {{ 'selected' if f.answer == 'true' }}>true</option><option {{ 'selected' if f.answer == 'false' }}>false</option></select>
+<label class="plain"><input type="checkbox" name="partial_credit" value="1" {{ 'checked' if f.partial_credit }}> partial credit</label></div>
+<label for="ac_{{ qid }}">Accepted answers (short answer: one per line; fill in the blanks: one line per blank, alternatives separated by |)</label><textarea id="ac_{{ qid }}" name="accepted" rows="2">{{ f.accepted }}</textarea>
+<label for="ex_{{ qid }}">Explanation (students see it after answering)</label><textarea id="ex_{{ qid }}" name="explanation" rows="2">{{ f.explanation }}</textarea>
+<label for="ru_{{ qid }}">Rubric (open answers: what the marker looks for)</label><textarea id="ru_{{ qid }}" name="rubric" rows="2">{{ f.rubric }}</textarea>
+<label for="sa_{{ qid }}">Sample answer (open answers, optional)</label><textarea id="sa_{{ qid }}" name="sample_answer" rows="2">{{ f.sample_answer }}</textarea>
+<div class="row-form"><label for="fg_{{ qid }}">Figure (PNG, JPEG, GIF or WebP)</label><input type="file" id="fg_{{ qid }}" name="figure" accept=".png,.jpg,.jpeg,.gif,.webp">
+<label for="fa_{{ qid }}">Figure alt text</label><input type="text" id="fa_{{ qid }}" name="figure_alt" value="{{ f.figure_alt }}">
+{% if f.figure_src %}<img class="logo-thumb" src="/figure/{{ q.id }}/{{ qid }}" alt="{{ f.figure_alt }}"><label class="plain"><input type="checkbox" name="remove_figure" value="1"> remove figure</label>{% endif %}</div>
+<p><button class="btn small">{{ 'Save question' if qid else 'Add question' }}</button></p>
+</form>

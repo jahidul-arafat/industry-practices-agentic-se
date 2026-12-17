@@ -39,7 +39,7 @@ def find_files(content_dir, assessments_dir):
 
 def _graded_default(db):
     from . import policy
-    return int(policy.get('policies', db).get('graded_attempts') or 1)
+    return int(policy.course_default('graded_attempts') or 1)
 
 
 def is_private(kind, set_no):
@@ -50,7 +50,26 @@ def root_for(kind, content_dir=None, assessments_dir=None, set_no=0):
     return (assessments_dir or config.ASSESSMENTS_DIR) if is_private(kind, set_no) else (content_dir or config.CONTENT_DIR)
 
 
+def repo_course(db: Session):
+    """The course the repo content belongs to (2.0: the course whose settings say sync_repo; normally course 1)."""
+    from .models import Course
+    for c in db.query(Course).order_by(Course.id):
+        if (c.settings or {}).get('sync_repo'):
+            return c
+    return None
+
+
 def sync(db: Session, content_dir=None, assessments_dir=None, log=print):
+    course = repo_course(db)
+    if course is None:
+        log('NOTE no course is linked to the content repo (courses.settings.sync_repo): nothing imported')
+        return 0
+    from . import ctx
+    with ctx.using(course.id):
+        return _sync(db, course, content_dir, assessments_dir, log)
+
+
+def _sync(db: Session, course, content_dir=None, assessments_dir=None, log=print):
     content_dir = content_dir or config.CONTENT_DIR
     assessments_dir = assessments_dir or config.ASSESSMENTS_DIR
     have = {'graded': os.path.isdir(os.path.join(assessments_dir, 'weeks')), 'practice': os.path.isdir(os.path.join(content_dir, 'weeks'))}
@@ -74,10 +93,10 @@ def sync(db: Session, content_dir=None, assessments_dir=None, log=print):
         content.setdefault('kind', kind)
         content['week'] = week
         h = hashlib.sha256(raw).hexdigest()
-        quiz = db.scalar(select(Quiz).where(Quiz.key == key))
+        quiz = db.scalar(select(Quiz).where(Quiz.course_id == course.id, Quiz.key == key))
         seen.add(key)
         if quiz is None:
-            quiz = Quiz(key=key, week=week, kind=kind, set_no=set_no, locked=True,
+            quiz = Quiz(course_id=course.id, source='repo', key=key, week=week, kind=kind, set_no=set_no, locked=True,
                         max_attempts=_graded_default(db) if kind == 'graded' else config.PRACTICE_ATTEMPTS,
                         show_results='after_release' if kind == 'graded' else 'immediate')
             db.add(quiz)
@@ -99,7 +118,7 @@ def sync(db: Session, content_dir=None, assessments_dir=None, log=print):
         pass
     _settings.put(db, 'sync_status', {'at': now().isoformat(), 'private_commit': commit, 'private_folder': have['graded'],
                                       'quizzes': len(seen), 'problems': problems})
-    for quiz in db.scalars(select(Quiz).where(Quiz.present.is_(True))):
+    for quiz in db.scalars(select(Quiz).where(Quiz.course_id == course.id, Quiz.source == 'repo', Quiz.present.is_(True))):
         if quiz.key not in seen and have['graded' if is_private(quiz.kind, quiz.set_no) else 'practice']:
             quiz.present = False
             log(f'GONE {quiz.key}: file no longer in the repo (attempts are kept)')
@@ -113,7 +132,10 @@ def figure_file(quiz: Quiz, q, content_dir=None):
     src = fig.get('src')
     if not src:
         return None
-    base = os.path.abspath(os.path.join(root_for(quiz.kind, content_dir, None, quiz.set_no), os.path.dirname(quiz.source_path)))
+    if quiz.source in ('portal', 'import'):        # figures uploaded in the portal live with the uploads
+        base = os.path.abspath(os.path.join(config.UPLOAD_DIR, '_figures', str(quiz.id)))
+    else:
+        base = os.path.abspath(os.path.join(root_for(quiz.kind, content_dir, None, quiz.set_no), os.path.dirname(quiz.source_path)))
     path = os.path.abspath(os.path.join(base, src))
     if not path.startswith(base + os.sep) or not path.lower().endswith(quizfmt.FIGURE_EXT) or not os.path.isfile(path):
         return None

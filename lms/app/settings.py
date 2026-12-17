@@ -19,16 +19,90 @@ DEFAULT_WEIGHTS = [
 DEFAULTS = {
     'weights': DEFAULT_WEIGHTS,
     'semester': {'start': None, 'end': None},
-    'digest': {'time': '08:00', 'recipients': ['shamim@orangebd.com'], 'enabled': True, 'last_sent': None},
+    'digest': {'time': '08:00', 'recipients': [], 'enabled': True, 'last_sent': None},
+    'weights_locked': False,
+    'weeks': {},
+    'calendar': {'weeks': 14, 'holidays': []},
+    'teams': [],
+    'insights': {'description': '', 'outcomes': '', 'co_po': '', 'syllabus': '', 'schedule': '', 'reading': '', 'policies': ''},
+    'defaults': {'graded_attempts': 1, 'late_penalty': 10},
+    'course_ai': {'enabled': True, 'features': {}},
+    'structure': {'unit': 'Week', 'titles': {}, 'streams': []},
 }
+# settings that belong to a course (2.0): inside a course they live in courses.settings
+COURSE_KEYS = ('weights', 'weights_locked', 'digest', 'semester', 'weeks', 'calendar', 'teams', 'course', 'insights', 'defaults',
+               'course_ai', 'structure')
+
+
+def course_value(course, key):
+    s = course.settings or {}
+    if key == 'course':
+        return {'name': course.title, 'code': course.code, 'department': course.department or '', 'institution': course.institution or '',
+                'partner': s.get('partner', ''), 'semester_label': course.term.name if course.term else '', 'id': course.id,
+                'logos': list((course.branding or {}).get('logos') or []), 'status': course.status, 'read_only': course.read_only(),
+                'join_code': course.join_code, 'website': s.get('website') or (_site() if s.get('sync_repo') else '')}
+    if key == 'semester':
+        sem = s.get('semester') or {}
+        t = course.term
+        return {'start': sem.get('start') or (t.start.isoformat() if t and t.start else None),
+                'end': sem.get('end') or (t.end.isoformat() if t and t.end else None)}
+    default = copy.deepcopy(DEFAULTS.get(key))
+    value = copy.deepcopy(s.get(key))
+    if isinstance(default, dict) and isinstance(value, dict):
+        default.update(value)
+        return default
+    return default if value is None else value
+
+
+def _site():
+    from . import config
+    return config.COURSE_SITE
+
+
+def course_put(course, key, value):
+    from sqlalchemy.orm.attributes import flag_modified
+    if key == 'course':
+        course.title = value.get('name') or course.title
+        course.code = value.get('code') or course.code
+        course.department = value.get('department', course.department)
+        course.institution = value.get('institution', course.institution)
+        value = {k: value[k] for k in ('partner', 'website') if k in value}
+        s = dict(course.settings or {})
+        s.update(value)
+    else:
+        s = dict(course.settings or {})
+        s[key] = value
+    course.settings = s
+    flag_modified(course, 'settings')
+
+
+def _course(db):
+    from . import ctx
+    from .models import Course
+    cid = ctx.course_id()
+    if cid:
+        return db.get(Course, cid)
+    # no course in context (CLI, old single-course callers): the first course, which is course 1 after the 2.0 move
+    return db.query(Course).order_by(Course.id).first()
 
 
 def get(db: Session, key):
+    if key in COURSE_KEYS:
+        c = _course(db)
+        if c:
+            return course_value(c, key)
     row = db.get(Setting, key)
     return copy.deepcopy(row.value) if row else copy.deepcopy(DEFAULTS.get(key))
 
 
 def put(db: Session, key, value, user=None):
+    if key in COURSE_KEYS:
+        c = _course(db)
+        if c:
+            course_put(c, key, value)
+            from . import policy
+            policy.clear()
+            return
     row = db.get(Setting, key)
     if not row:
         row = Setting(key=key)

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% set title = 'Edit ' ~ q.title %}
+{% block content %}
+<h1>{{ q.title }}</h1>
+<p class="muted">{{ unit(q.week) }} · {{ 'graded quiz' if q.kind == 'graded' else 'practice set ' ~ q.set_no }} · {{ q.content.get('questions', [])|length }} questions · {{ 'locked' if q.locked else 'unlocked' }} · <a href="/teacher/quiz/{{ q.id }}">quiz page (lock, window, results)</a></p>
+{% if n_attempts %}<p class="note">{{ n_attempts }} attempt(s) exist. They keep the questions as they were when each attempt started; your changes apply to new attempts.</p>{% endif %}
+{% if errors %}<div class="flash error"><b>Not ready to unlock:</b><br>{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% elif warnings %}<div class="note small">{% for w in warnings %}{{ w }}<br>{% endfor %}</div>{% else %}<p class="ok-t">Ready: passes every check.</p>{% endif %}
+<details><summary>Quiz details</summary>
+<form method="post" action="/teacher/author/{{ q.id }}/meta" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">{% include 'teacher/_quiz_meta.html' %}<p><button class="btn small">Save details</button></p></form></details>
+<h2>Questions</h2>
+{% for x, f in rows %}{% set qid = x.id %}
+<div class="qhead"><b>{{ loop.index }}. {{ x.id }}</b> · {{ type_labels.get(f.type, f.type) }} · {{ f.points }} pt
+{% for act, label in (('up', '↑'), ('down', '↓'), ('delete', 'Delete')) %}<form class="inline" method="post" action="/teacher/author/{{ q.id }}/question/{{ x.id }}/{{ act }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary" aria-label="{{ act }} {{ x.id }}">{{ label }}</button></form>{% endfor %}</div>
+{% include 'teacher/_question_form.html' %}
+{% else %}<p class="muted">No questions yet.</p>{% endfor %}
+<h2>Add a question</h2>
+{% with qid='', f=blank %}{% include 'teacher/_question_form.html' %}{% endwith %}
+<details id="json"><summary>Edit as JSON (format 2)</summary>
+<form method="post" action="/teacher/author/{{ q.id }}/json"><input type="hidden" name="csrf" value="{{ csrf }}">
+<textarea name="text" rows="24" class="mono" aria-label="Quiz JSON">{{ json_text }}</textarea><p><button class="btn small">Save JSON</button></p></form></details>
+{% endblock %}

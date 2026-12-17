@@ -6,9 +6,9 @@ from fastapi.responses import PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import __version__, config
-from .routes import admin, auth, common, manage, student, teacher
-from .security import LoginRequired, PasswordChangeRequired
+from . import __version__, config, ctx
+from .routes import admin, admin_courses, auth, authoring, common, course_settings, courses, manage, student, teacher
+from .security import LoginRequired, NoCourse, PasswordChangeRequired
 from .web import render
 
 if not config.SECRET_KEY or len(config.SECRET_KEY) < 32:
@@ -20,6 +20,8 @@ MAX_BODY = 34 * 1024 * 1024   # just under nginx's client_max_body_size (35 MB);
 
 @app.middleware('http')
 async def guard(request: Request, call_next):
+    ctx.set_request(request)
+    request.state.course_id = request.session.get('course_id') if 'session' in request.scope else None
     length = request.headers.get('content-length')
     if length and length.isdigit() and int(length) > MAX_BODY:
         return PlainTextResponse('Upload too large.', status_code=413)
@@ -41,13 +43,18 @@ app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, session_cook
                    max_age=14 * 24 * 3600,   # the admin's session timeout is checked on every request (security.current_user)
                    same_site='lax', https_only=config.COOKIE_SECURE)
 app.mount('/static', StaticFiles(directory=os.path.join(os.path.dirname(__file__), 'static')), name='static')
-for r in (auth.router, common.router, student.router, teacher.router, manage.router, admin.router):
+for r in (auth.router, common.router, courses.router, admin_courses.router, course_settings.router, authoring.router, student.router, teacher.router, manage.router, admin.router):
     app.include_router(r)
 
 
 @app.exception_handler(LoginRequired)
 async def _login(request: Request, exc):
     return RedirectResponse('/login?next=' + request.url.path, status_code=303)
+
+
+@app.exception_handler(NoCourse)
+async def _nocourse(request: Request, exc):
+    return RedirectResponse('/courses', status_code=303)
 
 
 @app.exception_handler(PasswordChangeRequired)

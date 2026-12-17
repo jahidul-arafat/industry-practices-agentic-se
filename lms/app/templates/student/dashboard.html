@@ -29,8 +29,8 @@
 <p class="small"><a href="/student/progress">See my progress as figures, against the class median</a></p>
 <div class="matrix"><table>
 <tr><th>Week</th><th>Graded quiz</th><th>Practice (best, attempts)</th><th>Home tasks submitted</th><th></th></tr>
-{% for w in range(1, 15) %}{% set c = prog[w] %}
-<tr><td>Week {{ w }}</td>
+{% for w in units() %}{% set c = prog[w] %}
+<tr><td>{{ unit(w) }}</td>
 <td class="{% if c.graded is not none %}{{ 'cell-pend' if c.graded_pending else ('cell-ok' if c.graded >= 60 else 'cell-low') }}{% endif %}">{% if c.graded is not none %}{{ c.graded }}%{% if c.graded_pending %} (marking){% endif %}{% elif c.graded_hidden %}submitted, awaiting release{% else %}–{% endif %}</td>
 <td>{% if c.practice_n %}{{ c.practice_best }}% · {{ c.practice_n }}{% else %}–{% endif %}</td>
 <td>{% if c.tasks %}{{ c.submitted }} / {{ c.tasks }}{% else %}–{% endif %}</td>

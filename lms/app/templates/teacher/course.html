@@ -1,0 +1,44 @@
+{% extends 'base.html' %}{% set title = 'Course setup' %}
+{% block content %}
+<h1>Course setup</h1>
+<p class="muted">{{ course.code }} · {{ course.name }} · {{ course.semester_label }}{% if course.join_code %} · students join with code <code>{{ course.join_code }}</code>{% endif %}.
+Weighting is on <a href="/teacher/weights">Weighting</a>; quizzes on <a href="/teacher/quizzes">Quizzes</a>.</p>
+<h2 id="structure">Structure</h2>
+<form method="post" action="/teacher/course/structure" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="row-form">
+<label for="un">The course is divided into</label><select id="un" name="unit">{% for u in ('Week', 'Module', 'Unit', 'Topic') %}<option {{ 'selected' if st.unit == u }}>{{ u }}</option>{% endfor %}</select>
+<label for="nn">How many</label><input type="number" id="nn" name="n" min="1" max="52" value="{{ cal.weeks }}" class="narrow">
+<label for="ss">Starts</label><input type="date" id="ss" name="start" value="{{ sem.start or '' }}">
+<label for="se">Ends</label><input type="date" id="se" name="end" value="{{ sem.end or '' }}"></div>
+<table><tr><th>{{ st.unit or 'Week' }}</th><th>Title</th><th>Students see it</th><th>Release date (optional)</th></tr>
+{% for w in units() %}{% set wk = weeks.get(w|string, {}) %}<tr><td>{{ w }}</td>
+<td><input type="text" name="title_{{ w }}" value="{{ (st.titles or {}).get(w|string, '') }}" maxlength="120" aria-label="Title of {{ w }}"></td>
+<td><input type="checkbox" name="visible_{{ w }}" value="1" {{ 'checked' if wk.get('visible', True) is not false }} aria-label="Visible {{ w }}"></td>
+<td><input type="date" name="release_{{ w }}" value="{{ wk.get('release') or '' }}" aria-label="Release {{ w }}"></td></tr>{% endfor %}</table>
+<p class="small muted">Change "how many" and save to get more or fewer rows.</p>
+<label for="sm">Streams (comma separated, e.g. Theory, Lab)</label><input type="text" id="sm" name="streams" value="{{ (st.streams or [])|join(', ') }}">
+<label for="sc">Sections (comma separated)</label><input type="text" id="sc" name="sections" value="{{ (st.sections or [])|join(', ') }}">
+<label for="tm">Teams (comma separated)</label><input type="text" id="tm" name="teams" value="{{ teams|join(', ') }}">
+<p><button class="btn">Save structure</button></p></form>
+<h2 id="insights">Course insights</h2>
+<form method="post" action="/teacher/course/insights" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% for k, label in insights %}<label for="i_{{ k }}">{{ label }}</label><textarea id="i_{{ k }}" name="{{ k }}" rows="{{ 6 if k in ('syllabus', 'co_po', 'schedule') else 3 }}">{{ ins.get(k, '') }}</textarea>{% endfor %}
+<p class="small muted">Plain text; blank lines start a new paragraph. Students read these on their Course page.</p>
+<p><button class="btn">Save insights</button></p></form>
+<h2 id="defaults">Defaults and AI</h2>
+<form method="post" action="/teacher/course/defaults" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="ga">Graded quiz attempts for new quizzes</label><select id="ga" name="graded_attempts"><option {{ 'selected' if d.graded_attempts == 1 }}>1</option><option {{ 'selected' if d.graded_attempts == 2 }}>2</option></select>
+<label for="lp">Default late penalty for new tasks (%)</label><input type="number" id="lp" name="late_penalty" min="0" max="100" value="{{ d.late_penalty }}" class="narrow">
+<fieldset><legend>AI in this course (within the admin's limits)</legend>
+{% if not admin_ai.enabled %}<p class="muted small">The admin has turned AI off for the whole site.</p>{% endif %}
+<label class="plain"><input type="checkbox" name="ai_enabled" value="1" {{ 'checked' if ca.enabled }}> AI features on in this course</label><br>
+{% for k, label in features.items() %}{% set allowed = admin_ai.features.get(k, True) %}<label class="plain"><input type="checkbox" name="f_{{ k }}" value="1" {{ 'checked' if ca.features.get(k, True) and allowed }} {{ 'disabled' if not allowed }}> {{ label }}{% if not allowed %} <span class="muted">(off by the admin)</span>{% endif %}</label><br>{% endfor %}</fieldset>
+<p><button class="btn">Save defaults and AI</button></p></form>
+<h2 id="digest">Daily digest</h2>
+<form method="post" action="/teacher/course/digest" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label class="plain"><input type="checkbox" name="enabled" value="1" {{ 'checked' if dg.enabled }}> Send this course's daily digest</label>
+<label for="dt">Send time</label><input type="text" id="dt" name="time" value="{{ dg.time }}" pattern="[0-2][0-9]:[0-5][0-9]">
+<label for="dr">Recipients (comma separated)</label><input type="text" id="dr" name="recipients" value="{{ dg.recipients|join(', ') }}">
+<p class="muted small">Last sent: {{ dg.last_sent or 'never' }}</p>
+<p><button class="btn">Save digest</button></p></form>
+{% endblock %}

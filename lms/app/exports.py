@@ -9,8 +9,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import logic, quizfmt
-from .models import Attempt, Quiz, Submission, Task, User
+from .models import Attempt, Quiz, Submission, Task, User, now
 from .web import fmt_dt, templates
+from .ctx import course_id as cid
 
 FONT_DIRS = ('/usr/share/fonts/truetype/dejavu', os.path.join(os.path.dirname(__file__), 'static', 'fonts'))
 
@@ -54,12 +55,19 @@ def script_items(attempt: Attempt):
 def record_html(db: Session, student: User, attempts=None, submissions=None, standalone=True):
     """A printable HTML record of one student: every quiz script and every task submission."""
     if attempts is None:
-        attempts = list(db.scalars(select(Attempt).where(Attempt.user_id == student.id).order_by(Attempt.quiz_id, Attempt.number)))
+        attempts = list(db.scalars(select(Attempt).join(Quiz, Quiz.id == Attempt.quiz_id).where(Attempt.user_id == student.id, Quiz.course_id == cid())
+                                   .order_by(Attempt.quiz_id, Attempt.number)))
     if submissions is None:
-        submissions = list(db.scalars(select(Submission).where(Submission.user_id == student.id).order_by(Submission.task_id)))
+        submissions = list(db.scalars(select(Submission).join(Task, Task.id == Submission.task_id).where(Submission.user_id == student.id, Task.course_id == cid())
+                                      .order_by(Submission.task_id)))
     tpl = templates.get_template('export/record.html')
     return tpl.render(student=student, attempts=[(a, script_items(a)) for a in attempts], submissions=submissions,
-                      dt=fmt_dt, effective_grade=logic.effective_grade, css=_css())
+                      dt=fmt_dt, effective_grade=logic.effective_grade, css=_css(), course=_course())
+
+
+def _course():
+    from . import policy
+    return policy.get('course')
 
 
 def _css():
@@ -69,9 +77,11 @@ def _css():
 def record_pdf(db: Session, student: User, attempts=None, submissions=None):
     from fpdf import FPDF
     if attempts is None:
-        attempts = list(db.scalars(select(Attempt).where(Attempt.user_id == student.id).order_by(Attempt.quiz_id, Attempt.number)))
+        attempts = list(db.scalars(select(Attempt).join(Quiz, Quiz.id == Attempt.quiz_id).where(Attempt.user_id == student.id, Quiz.course_id == cid())
+                                   .order_by(Attempt.quiz_id, Attempt.number)))
     if submissions is None:
-        submissions = list(db.scalars(select(Submission).where(Submission.user_id == student.id).order_by(Submission.task_id)))
+        submissions = list(db.scalars(select(Submission).join(Task, Task.id == Submission.task_id).where(Submission.user_id == student.id, Task.course_id == cid())
+                                      .order_by(Submission.task_id)))
     pdf = FPDF(format='A4')
     pdf.set_auto_page_break(True, 15)
     pdf.set_margins(18, 16, 18)
@@ -94,7 +104,8 @@ def record_pdf(db: Session, student: User, attempts=None, submissions=None):
         pdf.ln(gap)
 
     pdf.add_page()
-    para('Industry Practices in Agentic Software Engineering', 9, color=(92, 99, 107))
+    from . import policy
+    para(policy.get('course')['name'], 9, color=(92, 99, 107))
     para(f'Student record: {student.full_name}', 16, True)
     para(f'Student ID {student.student_id or "-"} · username {student.username} · team {student.team or "-"}', 10, color=(92, 99, 107), gap=4)
     for a in attempts:
@@ -129,6 +140,71 @@ def record_pdf(db: Session, student: User, attempts=None, submissions=None):
         pdf.ln(3)
     if not attempts and not submissions:
         para('No quiz attempts or submissions yet.', 10)
+    return bytes(pdf.output())
+
+
+def unofficial_record_pdf(student: User, groups, site=None):
+    """The student's record across every term: released results only, clearly marked UNOFFICIAL on every page."""
+    from fpdf import FPDF
+
+    class PDF(FPDF):
+        def header(self):
+            self.set_font(font, 'B', 9)
+            self.set_text_color(176, 0, 32)
+            self.cell(0, 6, txt('UNOFFICIAL RECORD - not a transcript'), align='R', new_x='LMARGIN', new_y='NEXT')
+
+        def footer(self):
+            self.set_y(-12)
+            self.set_font(font, '', 8)
+            self.set_text_color(92, 99, 107)
+            self.cell(0, 6, txt(f'Unofficial: made by {site or "the LMS"} on {fmt_dt(now())} from released results only. Page {self.page_no()}'),
+                      align='C')
+
+    font = 'Helvetica'
+    pdf = PDF(format='A4')
+    for d in FONT_DIRS:
+        if os.path.exists(os.path.join(d, 'DejaVuSans.ttf')):
+            pdf.add_font('DejaVu', '', os.path.join(d, 'DejaVuSans.ttf'))
+            pdf.add_font('DejaVu', 'B', os.path.join(d, 'DejaVuSans-Bold.ttf'))
+            font = 'DejaVu'
+            break
+
+    def txt(s):
+        s = str(s if s is not None else '')
+        return s if font == 'DejaVu' else s.encode('latin-1', 'replace').decode('latin-1')
+
+    def para(s, size=10, bold=False, color=(34, 38, 43), gap=1):
+        pdf.set_font(font, 'B' if bold else '', size)
+        pdf.set_text_color(*color)
+        pdf.multi_cell(0, size * 0.5, txt(s), new_x='LMARGIN', new_y='NEXT', align='L')
+        pdf.ln(gap)
+
+    pdf.set_title('Unofficial record')
+    pdf.set_subject('Unofficial record: released results only, not a transcript')
+    pdf.set_auto_page_break(True, 18)
+    pdf.set_margins(18, 14, 18)
+    pdf.add_page()
+    para('Unofficial student record', 18, True)
+    para(f'{student.full_name} - {student.email or student.username}', 11, color=(92, 99, 107), gap=4)
+    any_course = False
+    for label, terms in groups:
+        for term, rows in terms:
+            para(f'{term.name} ({label.lower()})', 13, True, color=(31, 58, 95), gap=2)
+            for r in rows:
+                any_course = True
+                c = r['course']
+                para(f'{c.code} - {c.title}', 11, True)
+                para(f'{c.institution or ""} {("- " + c.department) if c.department else ""}'.strip() +
+                     f' - student ID {r["student_id"] or "-"}', 9, color=(92, 99, 107))
+                grade = f'{r["final"]}%' if r['phase'] == 'past' else (f'{r["to_date"]}% so far' if r['to_date'] is not None else 'nothing released yet')
+                para(f'{"Final grade" if r["phase"] == "past" else "Grade"}: {grade}', 10)
+                for q in r['quizzes']:
+                    para(f'  {q["title"]}: {q["result"]}', 9)
+                for t in r['tasks']:
+                    para(f'  {t["title"]}: {t["result"]}', 9)
+                pdf.ln(2)
+    if not any_course:
+        para('No courses yet.', 10)
     return bytes(pdf.output())
 
 
@@ -191,8 +267,8 @@ def task_zip(db: Session, task: Task):
 
 def gradebook_csv(db: Session):
     students = list(db.scalars(select(User).where(User.class_member()).order_by(User.student_id, User.username)))
-    quizzes = list(db.scalars(select(Quiz).where(Quiz.kind == 'graded', Quiz.present.is_(True)).order_by(Quiz.week)))
-    tasks = list(db.scalars(select(Task).where(Task.active.is_(True)).order_by(Task.week, Task.id)))
+    quizzes = list(db.scalars(select(Quiz).where(Quiz.course_id == cid(), Quiz.kind == 'graded', Quiz.present.is_(True)).order_by(Quiz.week)))
+    tasks = list(db.scalars(select(Task).where(Task.course_id == cid(), Task.active.is_(True)).order_by(Task.week, Task.id)))
     attempts = list(db.scalars(select(Attempt).where(Attempt.status == 'submitted')))
     subs = {(s.task_id, s.user_id): s for s in db.scalars(select(Submission))}  # rows of preview students are never read: they are not in `students`
     best = {}

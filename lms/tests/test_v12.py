@@ -92,8 +92,8 @@ def test_cli_creates_multi_role_preview_account(db, capsys):
 def test_preview_student_excluded_from_every_statistic_and_export(content, login, monkeypatch):
     make_user(content, 'boss', role='admin', roles=['admin', 'faculty', 'student'], preview=True, student_id='PREVIEW1')
     make_user(content, 'stu', student_id='REAL0001')
-    t = Task(title='Gate task', description='x', week=1, category='gate1', max_points=10, due_at=now() - timedelta(days=2))
-    t2 = Task(title='Second task', description='x', week=1, category='gate1', max_points=10, due_at=now() - timedelta(days=1))
+    t = Task(course_id=1, title='Gate task', description='x', week=1, category='gate1', max_points=10, due_at=now() - timedelta(days=2))
+    t2 = Task(course_id=1, title='Second task', description='x', week=1, category='gate1', max_points=10, due_at=now() - timedelta(days=1))
     content.add_all([t, t2])
     content.commit()
     q = unlock(content, 'week-01/graded')
@@ -171,8 +171,8 @@ def test_weighting_must_sum_to_100_and_is_audited(db, login):
 def test_overall_grade_recomputes(db, login):
     s = make_user(db, 'stu', student_id='S1')
     make_user(db, 'teach', role='faculty')
-    t1 = Task(title='Gate 1', category='gate1', max_points=10, description='')
-    t2 = Task(title='Participation', category='participation', max_points=5, description='')
+    t1 = Task(course_id=1, title='Gate 1', category='gate1', max_points=10, description='')
+    t2 = Task(course_id=1, title='Participation', category='participation', max_points=5, description='')
     db.add_all([t1, t2])
     db.commit()
     te = login('teach')
@@ -224,7 +224,7 @@ def test_announcements_to_team_with_email(db, login):
     assert 'Lab moved' not in login('blue').get('/student').text
     assert [m['To'] for m in mailer.OUTBOX] == ['red@example.edu']
     msg = mailer.OUTBOX[0]
-    assert msg.get_body(('html',)).get_content().count('cid:') == 2 and 'Room 301' in msg.get_body(('plain',)).get_content()
+    assert msg.get_body(('html',)).get_content().count('cid:') == 1 and 'Room 301' in msg.get_body(('plain',)).get_content()
 
 
 # ---------------- sign-up, verification, reset ----------------
@@ -382,7 +382,7 @@ def test_ai_assessment_draft_then_accept(content, login, fake_ai):
 def test_ai_final_mode_on_task(content, login, fake_ai):
     stu = make_user(content, 'stu')
     make_user(content, 'teach', role='faculty')
-    t = Task(title='Essay', description='Explain ownership.', max_points=2, ai_enabled=True, ai_mode='final', rubric='1 point each.')
+    t = Task(course_id=1, title='Essay', description='Explain ownership.', max_points=2, ai_enabled=True, ai_mode='final', rubric='1 point each.')
     content.add(t)
     content.commit()
     s = login('stu')
@@ -434,7 +434,7 @@ def test_question_drafts_are_validated(db, login, fake_ai):
 
 
 def test_similarity_check(content, login, fake_ai):
-    t = Task(title='Essay', description='x', max_points=10)
+    t = Task(course_id=1, title='Essay', description='x', max_points=10)
     content.add(t)
     content.commit()
     for name, text in (('ann', 'the quick brown fox jumps over the lazy dog'), ('ben', 'the quick brown fox jumps over the lazy dog!'),

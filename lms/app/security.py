@@ -98,6 +98,55 @@ class PasswordChangeRequired(Exception):
     pass
 
 
+class NoCourse(Exception):
+    """The user has no course to work in yet: send them to My courses."""
+
+
+def resolve_course(request: Request, db: Session, user: User):
+    """The course this request works in: the one chosen in the session if the user may use it, else their first course."""
+    from .models import Course, CourseMember, Term
+    cid = request.session.get('course_id')
+    if cid and db.get(Course, cid) and (user.has('admin') or db.query(CourseMember).filter_by(course_id=cid, user_id=user.id, active=True).count()):
+        return cid
+    rows = (db.query(Course).join(CourseMember, CourseMember.course_id == Course.id).join(Term, Term.id == Course.term_id)
+            .filter(CourseMember.user_id == user.id, CourseMember.active.is_(True), Course.status != 'draft')
+            .order_by(Term.position.desc(), Course.id).all())
+    from .courses import PHASE_ORDER, course_phase
+    rows.sort(key=lambda c: PHASE_ORDER[course_phase(c)])        # a current course first, then past, then upcoming
+    cid = rows[0].id if rows else None
+    if not cid and user.has('admin'):
+        c = db.query(Course).order_by(Course.id).first()
+        cid = c.id if c else None
+    if cid:
+        request.session['course_id'] = cid
+    return cid
+
+
+def switch_course(request: Request, db: Session, cid):
+    request.session['course_id'] = cid
+    request.state.course_id = cid
+    u = getattr(request.state, 'user', None)
+    if u is not None:
+        u.__dict__.pop('_mcache', None)
+
+
+def enter_course(db: Session, cid, need='staff'):
+    """An object belongs to course `cid`: allow it if the user may act there (switching the current course), else 403.
+    need: 'staff' (faculty or admin), 'grader' (faculty, TA or admin) or 'student'."""
+    from . import ctx
+    request = ctx.request()
+    user = getattr(request.state, 'user', None) if request is not None else None
+    if user is None:
+        raise HTTPException(403)
+    if cid != ctx.course_id():
+        roles = user.course_roles(cid)
+        ok = user.has('admin') if need != 'student' else False
+        ok = ok or (need == 'staff' and 'faculty' in roles) or (need == 'grader' and roles & {'faculty', 'ta'}) or (need == 'student' and 'student' in roles)
+        if not ok:
+            raise HTTPException(403, 'This belongs to a course you are not part of.')
+        switch_course(request, db, cid)
+
+
 def current_user(request: Request, db: Session = Depends(get_db)):
     uid = request.session.get('uid')
     if not uid:
@@ -118,17 +167,42 @@ def current_user(request: Request, db: Session = Depends(get_db)):
     return user
 
 
-def require_user(request: Request, user: User | None = Depends(current_user)):
+def require_user(request: Request, user: User | None = Depends(current_user), db: Session = Depends(get_db)):
     if not user:
         raise LoginRequired()
     if user.must_change_password and request.url.path not in ('/account/password', '/logout'):
         raise PasswordChangeRequired()
     request.state.user = user
+    request.state.course_id = resolve_course(request, db, user)
     return user
+
+
+def _first_course_with(db: Session, user: User, roles):
+    from .models import CourseMember
+    row = db.query(CourseMember.course_id).filter(CourseMember.user_id == user.id, CourseMember.active.is_(True),
+                                                  CourseMember.role.in_(roles)).order_by(CourseMember.course_id.desc()).first()
+    return row[0] if row else None
+
+
+def read_only_guard(request: Request, db: Session):
+    """Courses of a past or archived term are read-only for everyone in the course portals: pages open, nothing changes."""
+    if request.method in ('GET', 'HEAD'):
+        return
+    from .models import Course
+    c = db.get(Course, request.state.course_id)
+    if c is not None and c.read_only():
+        raise HTTPException(403, 'This course belongs to a past term and is read-only.')
 
 
 def require_student(request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
     """A student, or an admin viewing as a student: then the page shows that student, read-only."""
+    if not request.state.course_id:
+        raise NoCourse()
+    if not user.has('student') and not request.session.get('view_as'):
+        cid = _first_course_with(db, user, ('student',))      # a student in another course: work there
+        if cid:
+            switch_course(request, db, cid)
+    read_only_guard(request, db)
     va = request.session.get('view_as')
     if va and user.has('admin'):
         if request.method not in ('GET', 'HEAD'):
@@ -148,8 +222,17 @@ def require_student(request: Request, user: User = Depends(require_user), db: Se
 GRADING_POSTS = re.compile(r'^/teacher/(attempt/\d+/grade|submission/\d+/grade|answer/\d+/ai|submission/\d+/ai(-feedback)?)$')
 
 
-def require_staff(request: Request, user: User = Depends(require_user)):
+def require_staff(request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
     """Faculty and admins. A TA (read-only grader) may read teacher pages and enter marks, nothing else."""
+    if not request.state.course_id:
+        if user.has('admin'):
+            raise NoCourse()
+        raise HTTPException(403, 'This page is for teachers.')
+    if not user.is_grader:
+        cid = _first_course_with(db, user, ('faculty', 'ta'))   # a teacher in another course: work there
+        if cid:
+            switch_course(request, db, cid)
+    read_only_guard(request, db)
     if user.is_staff:
         return user
     if user.has('ta') and (request.method in ('GET', 'HEAD') or GRADING_POSTS.match(request.url.path)):
@@ -199,7 +282,8 @@ def clear_login_failures(db: Session, username: str):
 # ---------------- audit ----------------
 
 def audit(db: Session, request: Request | None, actor: User | None, action: str, target: str = None, **detail):
-    db.add(AuditLog(actor_id=actor.id if actor else None, action=action, target=target,
+    from . import ctx
+    db.add(AuditLog(actor_id=actor.id if actor else None, action=action, target=target, course_id=ctx.course_id(),
                     detail=detail or None, ip=client_ip(request) if request else 'cli'))
 
 

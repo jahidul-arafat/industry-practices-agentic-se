@@ -51,8 +51,8 @@ def validate(quiz, kind=None):
     for key in ('week', 'title', 'questions'):
         if key not in quiz:
             errors.append(f'missing "{key}"')
-    if 'week' in quiz and not (isinstance(quiz['week'], int) and 1 <= quiz['week'] <= 14):
-        errors.append('"week" must be a number 1-14')
+    if 'week' in quiz and not (isinstance(quiz['week'], int) and 1 <= quiz['week'] <= 52):
+        errors.append('"week" must be a number 1-52')
     if quiz.get('kind', kind or 'graded') not in KINDS:
         errors.append('"kind" must be "graded" or "practice"')
     if kind and quiz.get('kind') and quiz['kind'] != kind:

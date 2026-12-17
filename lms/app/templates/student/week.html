@@ -1,7 +1,7 @@
 {% extends 'base.html' %}{% set title = 'Week ' ~ week %}
 {% from '_macros.html' import badge %}
 {% block content %}
-<h1>Week {{ week }}</h1>
+<h1>{{ unit(week) }}</h1>
 <p><a href="/student">← My dashboard</a></p>
 <h2>Graded quiz</h2>
 {% for r in graded %}

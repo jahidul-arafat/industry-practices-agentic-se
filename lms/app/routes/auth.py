@@ -3,6 +3,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from .. import mailer
 from ..db import get_db
 from ..models import User, now
 from ..security import (audit, clear_login_failures, client_ip, csrf_protect, current_user, flash, hash_password, login_blocked,
@@ -13,7 +14,14 @@ router = APIRouter(dependencies=[Depends(csrf_protect)])
 
 
 def home_for(user):
-    return '/teacher' if user.is_grader else '/student'
+    """One course: straight into it (as before 2.0). Several courses, none, or an admin: My courses."""
+    from sqlalchemy.orm import object_session
+    from .. import courses
+    ms = courses.memberships(object_session(user), user) if object_session(user) else []
+    cids = {m.course_id for m in ms}
+    if len(cids) == 1 and not user.has('admin'):
+        return '/teacher' if {m.role for m in ms} & {'faculty', 'ta'} else '/student'
+    return '/courses'
 
 
 def safe_next(nxt):
@@ -106,10 +114,10 @@ GENERIC_SENT = ('If this address can use the portal, we have sent it an email. O
 
 def send_link(user, purpose, raw, pending=False):
     if purpose == 'verify':
-        enqueue('app.tasks.send_email', user.email, 'Confirm your email for the Agentic SE course portal', 'verify',
+        enqueue('app.tasks.send_email', user.email, 'Confirm your email for ' + mailer.site_name(), 'verify',
                 {'name': user.full_name, 'link': f'{config.SITE_URL}/verify?token={raw}', 'hours': config.VERIFY_HOURS, 'pending': pending})
     else:
-        enqueue('app.tasks.send_email', user.email, 'Reset your Agentic SE course portal password', 'reset',
+        enqueue('app.tasks.send_email', user.email, 'Reset your password for ' + mailer.site_name(), 'reset',
                 {'name': user.full_name, 'username': user.username, 'link': f'{config.SITE_URL}/reset?token={raw}', 'minutes': config.RESET_MINUTES})
 
 
@@ -128,9 +136,10 @@ def _domains_text():
 
 @router.post('/signup')
 def signup(request: Request, email: str = Form(''), full_name: str = Form(''), student_id: str = Form(''), password: str = Form(''),
-           confirm: str = Form(''), db: Session = Depends(get_db)):
+           confirm: str = Form(''), join_code: str = Form(''), db: Session = Depends(get_db)):
     email, full_name, student_id = email.strip().lower()[:200], full_name.strip()[:200], student_id.strip()[:40]
-    form = dict(email=email, full_name=full_name, student_id=student_id)
+    join_code = join_code.strip().upper()[:16]
+    form = dict(email=email, full_name=full_name, student_id=student_id, join_code=join_code)
     from .. import policy
     if not policy.get('access')['signup_open']:
         return render(request, 'signup.html', status_code=403, email_ok=config.email_configured(), closed=True, **form)
@@ -174,17 +183,28 @@ def signup(request: Request, email: str = Form(''), full_name: str = Form(''), s
             send_link(existing, 'verify', raw, pending=True)
         db.commit()
         return render(request, 'message.html', title='Check your email', text=GENERIC_SENT.format(when=f'{config.VERIFY_HOURS} hours'))
-    if student_id and db.scalar(select(User).where(User.student_id == student_id)):
+    from .. import courses
+    from ..models import Course
+    if join_code:
+        course = db.scalar(select(Course).where(Course.join_code == join_code, Course.status == 'active'))
+        if not course:
+            return fail('That course join code is not right. Ask your teacher for it.')
+    else:      # no code: the course that takes open sign-ups (course 1 after the move to 2.0)
+        course = next((c for c in db.scalars(select(Course).where(Course.status == 'active').order_by(Course.id))
+                       if (c.settings or {}).get('signup_default')), None)
+    if student_id and db.scalar(select(User).where(User.student_id_default == student_id)):
         return fail('This student ID belongs to another account. Ask your teacher.')
-    u = User(username=email, email=email, full_name=full_name, student_id=student_id or None, role='student', roles=['student'],
+    u = User(username=email, email=email, full_name=full_name, student_id_default=student_id or None, role='student', roles=['student'],
              password_hash=hash_password(password), must_change_password=False, active=False, approval='pending', email_verified=False)
     prob = password_problem(password, u)
     if prob:
         return fail(prob)
     db.add(u)
     db.flush()
+    if course:
+        courses.enrol(db, u, course.id, 'student', student_id=student_id or None)
     raw = new_token(db, u, 'verify', config.VERIFY_HOURS * 60)
-    audit(db, request, None, 'signup', f'user:{u.id}', email=email)
+    audit(db, request, None, 'signup', f'user:{u.id}', email=email, course=course.id if course else None)
     db.commit()
     send_link(u, 'verify', raw, pending=True)
     return render(request, 'message.html', title='Check your email', text=GENERIC_SENT.format(when=f'{config.VERIFY_HOURS} hours'))

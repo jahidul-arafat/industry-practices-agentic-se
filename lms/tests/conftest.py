@@ -51,6 +51,17 @@ def clean():
     shutil.rmtree(config.UPLOAD_DIR, ignore_errors=True)
     from app import policy
     policy.clear()
+    from app.models import Course, Term
+    s = SessionLocal()
+    t = Term(name='2026-27', position=1)
+    s.add(t)
+    s.flush()
+    s.add(Course(code='CSE-AgenticSE', title='Industry Practices in Agentic Software Engineering', department='Department of CSE, MBSTU',
+                 institution='MBSTU', term_id=t.id, status='active', join_code='COURSE01',
+                 settings={'sync_repo': True, 'signup_default': True, 'partner': 'Orangebd',
+                           'digest': {'time': '08:00', 'recipients': ['shamim@orangebd.com'], 'enabled': True, 'last_sent': None}}, branding={}))
+    s.commit()
+    s.close()
     yield
     policy.clear()
 
@@ -68,6 +79,13 @@ def make_user(db, username, role='student', team=None, must_change=False, studen
              student_id=student_id or (f'ST{abs(hash(username)) % 10 ** 6:06d}' if role == 'student' else None),
              password_hash=hash_password(PASSWORD), must_change_password=must_change)
     db.add(u)
+    db.flush()
+    from app import courses
+    for r in list(u.roles):
+        if r in courses.COURSE_ROLES:
+            courses.enrol(db, u, 1, r, student_id=u.student_id_default, team=team)
+    if 'admin' in u.roles:
+        u.roles = sorted(set(u.roles) | {'admin'})
     db.commit()
     return u
 

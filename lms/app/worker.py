@@ -20,9 +20,14 @@ def scheduler(q):
         try:
             db = SessionLocal()
             try:
-                if digest.due(db) and not q.fetch_job('daily-digest-' + time.strftime('%Y%m%d')):
-                    q.enqueue('app.tasks.send_digest', job_id='daily-digest-' + time.strftime('%Y%m%d'), job_timeout=config.AI_TIMEOUT + 120)
-                    log.info('daily digest queued')
+                from . import ctx
+                from .models import Course
+                for course in db.query(Course).filter(Course.status == 'active'):
+                    with ctx.using(course.id):
+                        jid = f'daily-digest-{course.id}-' + time.strftime('%Y%m%d')
+                        if digest.due(db) and not q.fetch_job(jid):
+                            q.enqueue('app.tasks.send_digest', course_id=course.id, job_id=jid, job_timeout=config.AI_TIMEOUT + 120)
+                            log.info('daily digest queued for course %s', course.code)
             finally:
                 db.close()
             for qid in tasks.due_release_notices():

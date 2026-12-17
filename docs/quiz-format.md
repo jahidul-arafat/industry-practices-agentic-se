@@ -13,6 +13,7 @@ weeks/week-NN/quiz.json              graded quiz: ONLY in the private repo
 `tools/check_quiz.py` fails if it finds one here.
 
 The [course LMS](../lms/README.md) imports both kinds. New quizzes arrive **locked**; a teacher unlocks them.
+In LMS 2.0 a teacher can also write a quiz in the portal or import a format-2 file (or the .xlsx question bank) into any course.
 Graded quizzes allow 1 attempt (the teacher can allow 2, or give one student an extra attempt).
 Practice sets allow 5 attempts and show the score and explanations straight away.
 The course website and the course image also show the single-choice and true/false questions of practice set 1, checked in the browser.
@@ -49,7 +50,7 @@ The course website and the course image also show the single-choice and true/fal
 | `kind` | `practice` (in `practice/set-K.json`; set 1 public, sets 2–3 private) or `graded` (in `quiz.json`, private) |
 | `set` | Practice sets only: `1`, `2` or `3`, matching the file name |
 | `sample` | Optional `true`: marks a sample set (shown with a "sample" label) |
-| `week`, `title` | Week number 1–14 and the title students see |
+| `week`, `title` | Week number (1–14 for this course; up to 52 in the LMS) and the title students see |
 | `time_limit_minutes`, `pass_mark` | Optional. Over-time submissions are accepted but flagged to the teacher. |
 
 Every question has `id` (unique in the file), `type`, `question` and `explanation`.

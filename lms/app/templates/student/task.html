@@ -1,7 +1,7 @@
 {% extends 'base.html' %}{% set title = task.title %}
 {% block content %}
 <h1>{{ task.title }}</h1>
-<p class="muted">{% if task.week %}Week {{ task.week }} · {% endif %}{% if task.due_at %}due {{ task.due_at|dt }}{% else %}no deadline{% endif %} · out of {{ task.max_points|num }} marks
+<p class="muted">{% if task.week %}{{ unit(task.week) }} · {% endif %}{% if task.due_at %}due {{ task.due_at|dt }}{% else %}no deadline{% endif %} · out of {{ task.max_points|num }} marks
 {% if task.due_at %} · late work: {% if task.late_policy == 'allow' %}accepted, marked late{% elif task.late_policy == 'penalty' %}accepted with {{ task.late_penalty }}% off{% else %}not accepted{% endif %}{% endif %}</p>
 <div class="card prewrap">{{ task.description or 'No description.' }}</div>
 

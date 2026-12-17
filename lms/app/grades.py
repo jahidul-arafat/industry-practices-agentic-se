@@ -10,13 +10,14 @@ from sqlalchemy.orm import Session
 
 from . import logic, settings
 from .models import Attempt, Quiz, Submission, Task, User
+from .ctx import course_id as cid
 
 
 def compute(db: Session, students, for_student=False):
     """for_student: leave out graded quizzes whose results are not released yet."""
     weights = settings.get(db, 'weights')
-    tasks = [t for t in db.scalars(select(Task).where(Task.active.is_(True))) if t.category != 'other']
-    quizzes = [q for q in db.scalars(select(Quiz).where(Quiz.kind == 'graded', Quiz.present.is_(True))) if not for_student or logic.results_visible(q)]
+    tasks = [t for t in db.scalars(select(Task).where(Task.course_id == cid(), Task.active.is_(True))) if t.category != 'other']
+    quizzes = [q for q in db.scalars(select(Quiz).where(Quiz.course_id == cid(), Quiz.kind == 'graded', Quiz.present.is_(True))) if not for_student or logic.results_visible(q)]
     ids = [s.id for s in students]
     subs = {(x.task_id, x.user_id): x for x in db.scalars(select(Submission).where(Submission.user_id.in_(ids)))} if ids else {}
     best = {}

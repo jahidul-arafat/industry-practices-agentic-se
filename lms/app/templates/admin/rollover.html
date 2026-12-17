@@ -1,16 +1,16 @@
 {% extends 'base.html' %}{% set title = 'New semester' %}
 {% block content %}
-<h1>New semester</h1>
+<h1>New term for this course</h1>
 <p>Semester <b>{{ label }}</b> holds {{ counts.attempts }} quiz attempts, {{ counts.submissions }} submissions, {{ counts.tasks }} tasks and {{ counts.students }} active students.</p>
-<div class="danger-zone"><h3>Archive this semester and start a new one</h3>
-<ol class="small"><li>Writes a read-only ZIP of everything: grade spreadsheet, grade book, every quiz's results and scripts, every task's submissions with files, feedback, announcements, people and the audit log. It is checked before anything is removed.</li>
-<li>Then removes attempts, submissions and files, tasks, feedback, announcements and AI jobs from the live portal, locks every quiz, clears windows and semester dates.</li>
-<li>Deactivates this semester's students (staff accounts stay). The quizzes, practice sets, teams list, weighting and settings stay.</li></ol>
+<div class="danger-zone"><h3>Archive this offering and start the course in a new term</h3>
+<ol class="small"><li>Writes a read-only ZIP of this offering: grade spreadsheet, grade book, every quiz's results and scripts, every task's submissions with files, feedback, announcements, people and the audit log.</li>
+<li>Archives this offering. <b>Nothing is deleted</b>: its students and teachers can still read their released results, files and feedback.</li>
+<li>Starts a new offering in the new term (created if it does not exist) with the same quizzes (all locked), practice sets, structure, weighting, settings and teachers. Students are not carried over: enrol them or give them the new join code.</li></ol>
 <form method="post" action="/admin/rollover"><input type="hidden" name="csrf" value="{{ csrf }}">
 <label for="nl">Name of the new semester</label><input type="text" id="nl" name="new_label" required placeholder="2027-28">
 {% with id='ro', phrase='ROLLOVER ' ~ label %}{% include 'admin/_danger.html' %}{% endwith %}
-<p><button class="btn danger">Archive and start the new semester</button></p></form></div>
-<h2>Archived semesters</h2>
+<p><button class="btn danger">Archive and start the new term</button></p></form></div>
+<h2>Archives</h2>
 {% if archives %}<table><tr><th>Semester</th><th>Archived</th><th>Size</th><th>Contents</th><th></th></tr>
 {% for a in archives %}<tr><td>{{ a.label }}</td><td>{{ a.created_at|dt }}</td><td>{{ a.size|size }}</td><td class="small">{{ a.counts }}</td><td><a href="/admin/archives/{{ a.id }}">Download ZIP</a></td></tr>{% endfor %}</table>
 {% else %}<p class="muted">None yet.</p>{% endif %}

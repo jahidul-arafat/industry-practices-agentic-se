@@ -6,11 +6,12 @@ from datetime import timedelta
 
 from sqlalchemy import select
 
-from . import ai, config, digest, logic, mailer, quizfmt, settings
+from . import ai, config, digest, logic, mailer, policy, quizfmt, settings
 from .db import SessionLocal
 from .models import AIJob, Announcement, Answer, Attempt, Submission, User, now
 from .security import audit
 from .web import fmt_dt, tz
+from .ctx import course_id as cid
 
 log = logging.getLogger('lms.tasks')
 TEXT_EXT = ('txt', 'md', 'py', 'js', 'ts', 'java')
@@ -22,7 +23,25 @@ def send_email(to, subject, template, ctx):
     return mailer.send(to, subject, template, **ctx)
 
 
+def _in_course_of(model, oid):
+    """The course id of a row, for jobs that must run inside that course."""
+    db = SessionLocal()
+    try:
+        obj = db.get(model, oid)
+        if obj is None:
+            return None
+        return obj.course_id
+    finally:
+        db.close()
+
+
 def announce(announcement_id):
+    from . import ctx
+    with ctx.using(_in_course_of(Announcement, announcement_id)):
+        return _announce(announcement_id)
+
+
+def _announce(announcement_id):
     db = SessionLocal()
     try:
         a = db.get(Announcement, announcement_id)
@@ -46,7 +65,21 @@ def announce(announcement_id):
         db.close()
 
 
-def send_digest(force=False, to=None):
+def send_digest(force=False, to=None, course_id=None):
+    from . import ctx
+    from .models import Course
+    if course_id is None:
+        db = SessionLocal()
+        try:
+            c = db.query(Course).order_by(Course.id).first()
+            course_id = c.id if c else None
+        finally:
+            db.close()
+    with ctx.using(course_id):
+        return _send_digest(force, to)
+
+
+def _send_digest(force=False, to=None):
     """Build and send the daily digest. to: send only to this address (the admin's test); otherwise the configured recipients."""
     db = SessionLocal()
     try:
@@ -58,7 +91,7 @@ def send_digest(force=False, to=None):
         sent = 0
         for r in recipients:
             u = db.scalar(select(User).where(User.email == r))
-            if mailer.send(r, f'Agentic SE daily digest · {data["day"]}', 'digest', name=(u.full_name.split()[-1] if u else 'colleague'), **data) == 'sent':
+            if mailer.send(r, f'{policy.get("course")["code"]} daily digest · {data["day"]}', 'digest', name=(u.full_name.split()[-1] if u else 'colleague'), **data) == 'sent':
                 sent += 1
         if not to:
             cfg['last_sent'] = now().astimezone(tz()).date().isoformat()
@@ -86,6 +119,12 @@ def _finish(db, job, result=None, error=None, model=None):
 
 
 def run_ai(job_id):
+    from . import ctx
+    with ctx.using(_in_course_of(AIJob, job_id)):
+        return _run_ai(job_id)
+
+
+def _run_ai(job_id):
     """Dispatch one AI job by its kind. Errors are stored on the job, never raised to the page."""
     db = SessionLocal()
     try:
@@ -241,7 +280,7 @@ def start_ai(db, kind, target, user, **params):
     from . import policy
     if not policy.ai_on(policy.KIND_FEATURE.get(kind)):
         raise HTTPException(403, 'This AI feature is turned off on this portal (Admin → AI).')
-    job = AIJob(kind=kind, target=target, requested_by=user.id if user else None, params=params)
+    job = AIJob(kind=kind, course_id=cid(), target=target, requested_by=user.id if user else None, params=params)
     db.add(job)
     db.commit()
     from .jobs import enqueue
@@ -251,7 +290,7 @@ def start_ai(db, kind, target, user, **params):
 
 
 def latest_job(db, kind, target):
-    return db.scalar(select(AIJob).where(AIJob.kind == kind, AIJob.target == target).order_by(AIJob.id.desc()).limit(1))
+    return db.scalar(select(AIJob).where(AIJob.course_id == cid(), AIJob.kind == kind, AIJob.target == target).order_by(AIJob.id.desc()).limit(1))
 
 
 def clean_old_jobs():
@@ -297,6 +336,13 @@ def release_payload(db, quiz, attempt):
 
 
 def notify_release(quiz_id):
+    from . import ctx
+    from .models import Quiz
+    with ctx.using(_in_course_of(Quiz, quiz_id)):
+        return _notify_release(quiz_id)
+
+
+def _notify_release(quiz_id):
     """Email each student their released result: one email per student (their latest counted attempt)."""
     from .models import Quiz
     from . import logic as _l

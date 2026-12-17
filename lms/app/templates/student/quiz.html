@@ -4,7 +4,7 @@
 <h1>{{ quiz.title }}</h1>
 {% if quiz.is_sample %}<p><span class="sample">Sample set: it tests the question types; the real practice sets come later.</span></p>{% endif %}
 {% if preview %}<p class="note">Teacher preview: this is what students see. Nothing here is recorded.</p>{% endif %}
-<p class="muted">{{ 'Graded quiz' if quiz.kind == 'graded' else 'Practice set (does not count towards your grade)' }} · Week {{ quiz.week }}
+<p class="muted">{{ 'Graded quiz' if quiz.kind == 'graded' else 'Practice set (does not count towards your grade)' }} · {{ unit(quiz.week) }}
 {% if quiz.content.time_limit_minutes %} · time limit {{ quiz.content.time_limit_minutes }} minutes{% endif %}
 {% if quiz.content.pass_mark %} · pass mark {{ quiz.content.pass_mark }}%{% endif %}</p>
 

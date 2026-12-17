@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% set title = 'Import a quiz' %}
+{% block content %}
+<h1>Import a quiz or practice set</h1>
+<p>Upload a quiz file in <b>format 2 (.json)</b>, with its figure images if it has any, or the <b>question bank (.xlsx)</b>: <a class="btn small" href="/teacher/author-import/question-bank.xlsx">Download the question bank template</a></p>
+<p class="muted small">Every question is checked first; nothing is saved if anything is wrong. The imported quiz starts locked.</p>
+{% if errors %}<div class="flash error"><b>{{ filename or 'The file' }} was not imported:</b><br>{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+<form method="post" action="/teacher/author-import" enctype="multipart/form-data" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="qf">Quiz file (.json or .xlsx)</label><input type="file" id="qf" name="file" accept=".json,.xlsx" required>
+<label for="qg">Figure images (optional; the names used in the file)</label><input type="file" id="qg" name="figures" accept=".png,.jpg,.jpeg,.gif,.webp" multiple>
+<p><button class="btn">Import</button></p></form>
+<p><a href="/teacher/author/new">Or write a new one here</a></p>
+{% endblock %}

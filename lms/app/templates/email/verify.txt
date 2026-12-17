@@ -1,6 +1,6 @@
 Hello {{ name }},
 
-You (or someone using your address) signed up for the course portal of Industry Practices in Agentic Software Engineering.
+You (or someone using your address) signed up for {{ site_name }}.
 Confirm your email by opening this link (valid {{ hours }} hours, once):
 
 {{ link }}

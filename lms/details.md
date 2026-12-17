@@ -1,8 +1,46 @@
-# Course LMS: details and operations
+# Orangebd LMS: details and operations
 
 The LMS is a small Python web app (FastAPI, server-rendered pages, no JavaScript) with a PostgreSQL 17 database.
 Practice sets live in this repo; graded quizzes live in the private repo `agentic-se-assessments` ([assessments](../docs/assessments.md)).
 The **database** keeps people, lock state, attempts, grades, tasks, files and the audit log.
+
+## 2.0: courses, terms and one account
+
+- **Courses and terms.** A *term* (Admin → Terms: name, dates, order) holds course *offerings* (code, title, department, institution,
+  status draft/active/archived, join code, logos). Everything else belongs to one course: quizzes, tasks, grades, announcements, feedback,
+  weighting, calendar, teams, digest, AI jobs and the audit trail. A past or archived term makes its courses read-only: pages open, nothing
+  changes, nothing is deleted. Admins browse every term on Admin → Courses; clone a course into a new term (structure, settings, quizzes
+  and teachers; no students or results); reassign faculty; archive with password and typed confirmation.
+- **One account, a role per course.** Membership is its own table (person, course, role faculty/TA/student, with the student ID, team and
+  section of that course). The same person can be a student in one course and faculty in another; adding someone by email (one at a time,
+  CSV or spreadsheet) links the existing account and never makes a second one. Admin is the only global role. Everyone lands on
+  *My courses* (current, then past newest first, then upcoming), with work waiting to be marked per course for teachers. A person in one
+  course goes straight into it, as before. Any URL of another course answers 403.
+- **Bulk setup** (Admin → Bulk setup): the template [samples/bulk-setup-template.xlsx](samples/bulk-setup-template.xlsx) (also downloadable
+  on the page) has a README sheet and the sheets Courses, Faculty and Students, each with an example row; CSV files named courses.csv,
+  faculty.csv and students.csv work too. Upload gives a **dry run** that checks every row and shows create / update / link / unchanged /
+  error; nothing is written until *Apply*. New terms are created from the term names. New faculty get an invitation email. Courses match
+  by code + term and people by email, so uploading the same file twice changes nothing. Every run is audited and has a CSV report.
+  [samples/bulk-setup-sample-3-courses.xlsx](samples/bulk-setup-sample-3-courses.xlsx) is a worked example (three courses with faculty).
+- **Faculty course setup** (Teacher → Course setup): weeks or modules, how many, titles, dates, visibility and release per unit, streams,
+  sections, teams; insights students read on their *Course* page (description, outcomes, CO–PO map, syllabus, schedule, reading,
+  policies); default attempts and late penalty; AI on/off per feature within the admin's switches; the daily digest (each course has its
+  own; course 1 keeps Shamim as the only recipient).
+- **Quiz authoring and import** (Teacher → Quizzes): write quizzes and practice sets in the portal with all eight question types and
+  figures, edit as JSON, or import a format-2 JSON file (with its figures) or the .xlsx question bank (template on the import page). A
+  quiz written here unlocks only when it passes the same checks as a repo file. Course 1 keeps its private-repo sync; repo quizzes are
+  read-only in the portal (make an editable copy).
+- **Record across terms** (*My record*): every course a student took, by term, with released results only (unreleased stay "awaiting
+  release"), and an *unofficial* PDF.
+- **Branding:** a neutral "Orangebd LMS" header (Admin → Site: name and logo); course logos only inside a course.
+- **Marker model** (Admin → AI, admin only): pick a model file that is on the server; the host swaps it within a minute
+  (`deploy/model.sh`, cron every minute, writes `LLM_MODEL_FILE` / `LLM_MODEL_ALIAS` into `.env` and recreates only `llm`). The default stays
+  Qwen2.5-1.5B-Instruct Q4_K_M (see [Marking speed and quality](#marking-speed-and-quality-local-ai)).
+- **The move to 2.0** (migration 0005) makes the existing course *course 1* in term 2026-27: every row is kept and tagged with course 1,
+  every faculty, TA and student role becomes a course-1 membership (student ID and team copied), and course 1 keeps the repo sync, the
+  sign-up default and its digest recipients. Tested on a copy of the live database before the release.
+- **Rollover** (Admin → New term) now archives the offering as a ZIP, starts the course again in the new term as a new offering, and keeps
+  the old one read-only; it no longer deletes anything.
 
 ## Features
 
@@ -143,6 +181,7 @@ The five newest releases are in [README.md](README.md#releases). Older ones:
 
 | Tag | Date | What changed |
 |---|---|---|
+| 1.3.0 | 2026-12-17 | Admin portal: course setup, people, access, email, content, AI and system pages; semester rollover |
 | 1.2.0 | 2026-12-17 | Sign-up by email, several roles, weighting and .xlsx grades, announcements, daily digest, figures, local AI |
 | 1.1.1 | 2026-12-17 | Practice sets 2–3 private, like graded quizzes |
 | 1.1.0 | 2026-12-17 | Graded quizzes read only from the private assessments folder |
@@ -164,7 +203,8 @@ OrangeAIServer (62.171.148.12), folder `/opt/agentic-se/` (root only):
 | `pgdata/`, `uploads/` | database files and submitted files |
 | `assessments/` | the private graded quizzes (mode 700, owned by the app user), filled by `tools/sync_assessments.sh` |
 | `backups/` | nightly `pg_dump` at 02:30, kept 7 days; `backup.log` records sizes and disk use |
-| `status.sh`, `status/` | every 5 minutes, writes the LMS containers' state for Admin → System (read-only) |
+| `status.sh`, `status/` | every 5 minutes, writes the LMS containers' state and the model files for Admin → System and AI (read-only) |
+| `model.sh`, `model.log` | every minute: if an admin switched the marker model on Admin → AI, sets it in `.env` and recreates only `llm` |
 | `archives/` | semester archives made by the rollover (read-only ZIPs) |
 | `initial-credentials.txt` | the first teacher passwords (chmod 600); delete it once both teachers have logged in |
 

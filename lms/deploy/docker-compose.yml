@@ -57,7 +57,8 @@ services:
   llm:
     image: ghcr.io/ggml-org/llama.cpp:server@sha256:9222db8bf58b508a36df219e16c9c9d6e2e15c6e0b80df03896bba09a14b8ccf   # llama.cpp build b12679
     restart: unless-stopped
-    command: ["-m", "/models/qwen2.5-1.5b-instruct-q4_k_m.gguf", "--alias", "qwen2.5-1.5b-instruct", "--host", "0.0.0.0", "--port", "8080",
+    # the marker model: LLM_MODEL_FILE / LLM_MODEL_ALIAS in .env (Admin > AI switches it through model.sh)
+    command: ["-m", "/models/${LLM_MODEL_FILE:-qwen2.5-1.5b-instruct-q4_k_m.gguf}", "--alias", "${LLM_MODEL_ALIAS:-qwen2.5-1.5b-instruct}", "--host", "0.0.0.0", "--port", "8080",
               "-c", "4096", "-t", "3", "--parallel", "1", "--sleep-idle-seconds", "300"]
     volumes: [/opt/agentic-se/models:/models:ro]
     mem_limit: 2g

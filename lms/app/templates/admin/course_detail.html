@@ -1,0 +1,42 @@
+{% extends 'base.html' %}{% set title = c.code %}
+{% block content %}
+<h1>{{ c.code }} · {{ c.title }}</h1>
+<p class="muted">{{ c.term.name }} · {{ c.status }}{% if phase == 'past' %} · read-only{% endif %} · {{ n_students }} students · join code <code>{{ c.join_code }}</code>
+{% if c.cloned_from %} · cloned from <a href="/admin/courses/{{ c.cloned_from }}">an earlier offering</a>{% endif %}</p>
+<form method="post" action="/admin/courses/{{ c.id }}/open" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn">Open this course</button></form>
+<h2>Details</h2>
+<form method="post" action="/admin/courses/{{ c.id }}/edit"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="cc">Code</label><input type="text" id="cc" name="code" value="{{ c.code }}" maxlength="40">
+<label for="ct">Title</label><input type="text" id="ct" name="title" value="{{ c.title }}" maxlength="200">
+<label for="cd">Department</label><input type="text" id="cd" name="department" value="{{ c.department or '' }}">
+<label for="ci">Institution</label><input type="text" id="ci" name="institution" value="{{ c.institution or '' }}">
+<label for="cterm">Term</label><select id="cterm" name="term_id">{% for t in terms %}<option value="{{ t.id }}" {{ 'selected' if t.id == c.term_id }}>{{ t.name }}</option>{% endfor %}</select>
+<label for="cs">Status</label><select id="cs" name="status">{% for s in ('draft', 'active', 'archived') %}<option {{ 'selected' if s == c.status }}>{{ s }}</option>{% endfor %}</select>
+<p><button class="btn">Save</button></p></form>
+<h2>Faculty and TAs</h2>
+<table><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr>
+{% for m in staff %}<tr><td>{{ m.user.full_name }}</td><td>{{ m.user.email }}</td><td>{{ 'TA' if m.role == 'ta' else m.role }}</td>
+<td><form method="post" action="/admin/courses/{{ c.id }}/staff/{{ m.user_id }}/remove" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="role" value="{{ m.role }}"><button class="btn small">Remove</button></form></td></tr>
+{% else %}<tr><td colspan="4" class="bad-t">No faculty yet.</td></tr>{% endfor %}</table>
+<form method="post" action="/admin/courses/{{ c.id }}/staff"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="se">Email (an existing account is linked, never duplicated)</label><input type="email" id="se" name="email" required>
+<label for="sn">Name (only for a new account)</label><input type="text" id="sn" name="name">
+<label for="sr">Role</label><select id="sr" name="role"><option value="faculty">faculty</option><option value="ta">TA (read and mark only)</option></select>
+<p><button class="btn">Add or reassign</button></p></form>
+<h2>Logos shown inside the course</h2>
+<p>{% for l in (c.branding or {}).get('logos', []) %}<img class="logo-thumb" src="/brand/course/{{ c.id }}/{{ l }}" alt="">
+<form method="post" action="/admin/courses/{{ c.id }}/logo" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="remove" value="{{ l }}"><button class="btn small">Remove</button></form>{% else %}<span class="muted">None.</span>{% endfor %}</p>
+<form method="post" action="/admin/courses/{{ c.id }}/logo" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="lg">Add a logo (PNG, JPEG or WebP, up to 1 MB; at most 3)</label><input type="file" id="lg" name="logo" accept=".png,.jpg,.jpeg,.webp"> <button class="btn small">Upload</button></form>
+<h2>Join code</h2>
+<form method="post" action="/admin/courses/{{ c.id }}/join-code" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">Make a new join code</button></form>
+<h2>Clone into a new term</h2>
+<form method="post" action="/admin/courses/{{ c.id }}/clone"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="kt">Term</label><select id="kt" name="term_id">{% for t in terms if t.id != c.term_id %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}</select>
+<label for="kc">Code (empty: the same)</label><input type="text" id="kc" name="code" maxlength="40">
+<p class="small muted">Copies structure, insights, weighting, settings, quizzes (locked) and teachers. Students and results stay with this offering.</p>
+<p><button class="btn">Clone</button></p></form>
+{% if c.status != 'archived' %}<div class="danger-zone"><h3>Archive this course</h3><p class="small">Makes it read-only for everyone. Nothing is deleted; students keep seeing their released results.</p>
+<form method="post" action="/admin/courses/{{ c.id }}/archive"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% with id='ar', phrase='ARCHIVE ' ~ c.code %}{% include 'admin/_danger.html' %}{% endwith %}<p><button class="btn danger">Archive</button></p></form></div>{% endif %}
+{% endblock %}

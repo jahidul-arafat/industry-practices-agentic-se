@@ -2,7 +2,7 @@
 {% block heading %}Your account on the course portal{% endblock %}
 {% block body %}
 <p>Hello {{ name }},</p>
-<p>An account was made for you on the course portal of <i>Industry Practices in Agentic Software Engineering</i> (roles: {{ roles }}). Your username is <b>{{ username }}</b>.</p>
+<p>An account was made for you on {{ site_name }} (roles: {{ roles }}). Your username is <b>{{ username }}</b>.</p>
 {% with link=link, label='Choose your password' %}{% include 'email/_button.html' %}{% endwith %}
 <p>The link works for 7 days and only once.</p>
 {% endblock %}

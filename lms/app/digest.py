@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from . import ai, logic, settings
 from .models import Attempt, AuditLog, Quiz, Submission, User, now
 from .web import fmt_dt, tz
+from .ctx import course_id as cid
 
 
 def semester_week(db, day=None):
@@ -41,7 +42,7 @@ def build(db: Session, use_ai=True):
               [{'what': f'Task: {s.task.title}', 'who': s.user.full_name, 'when': fmt_dt(s.submitted_at)} for s in pend_s]
     risk = logic.at_risk(db, students, t)
     quizzes = []
-    for q in db.scalars(select(Quiz).where(Quiz.kind == 'graded', Quiz.present.is_(True)).order_by(Quiz.week)):
+    for q in db.scalars(select(Quiz).where(Quiz.course_id == cid(), Quiz.kind == 'graded', Quiz.present.is_(True)).order_by(Quiz.week)):
         st = logic.quiz_stats(db, q)
         quizzes.append({'title': q.title, 'state': logic.STATE_TEXT[logic.quiz_state(q)], 'n': st['students'],
                         'median': f'{st["median"]}%' if st['median'] is not None else '–'})

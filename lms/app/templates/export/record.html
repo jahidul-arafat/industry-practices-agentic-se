@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>{{ student.full_name }} · record</title><style>{{ css }} main{max-width:900px}</style></head><body><main>
-<p class="muted">Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd</p>
+<p class="muted">{{ course.name }} · {{ course.department }}{% if course.partner %}, with {{ course.partner }}{% endif %}</p>
 <h1>{{ student.full_name }}</h1>
 <p class="muted">Student ID {{ student.student_id or '–' }} · username {{ student.username }} · team {{ student.team or '–' }}</p>
 {% for a, items in attempts %}

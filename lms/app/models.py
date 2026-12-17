@@ -2,9 +2,11 @@
 attempts, grades, tasks, submissions, feedback and the audit log."""
 from datetime import datetime, timezone
 
-from sqlalchemy import (JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, Index, BigInteger, or_)
+from sqlalchemy import (JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, Index, BigInteger, or_)
+from datetime import date
 from sqlalchemy.dialects.postgresql import ARRAY
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.ext.hybrid import hybrid_property
+from sqlalchemy.orm import Mapped, mapped_column, object_session, relationship
 
 from .db import Base
 
@@ -16,20 +18,79 @@ def now():
 ROLES = ('admin', 'faculty', 'ta', 'student')
 
 
+class Term(Base):
+    """A semester or term, e.g. "Spring 2027". Every course offering belongs to one."""
+    __tablename__ = 'terms'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(60), unique=True)
+    start: Mapped[date | None] = mapped_column(Date)
+    end: Mapped[date | None] = mapped_column(Date)
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    archived: Mapped[bool] = mapped_column(Boolean, default=False)        # archived: its courses are read-only
+
+    def phase(self, today=None):
+        """current | past | upcoming"""
+        today = today or date.today()
+        if self.archived or (self.end and today > self.end):
+            return 'past'
+        if self.start and today < self.start:
+            return 'upcoming'
+        return 'current'
+
+
+class Course(Base):
+    """One course offering (a course in a term)."""
+    __tablename__ = 'courses'
+    __table_args__ = (UniqueConstraint('code', 'term_id', name='uq_course_code_term'),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(40))
+    title: Mapped[str] = mapped_column(String(200))
+    department: Mapped[str | None] = mapped_column(String(120))
+    institution: Mapped[str | None] = mapped_column(String(120))
+    term_id: Mapped[int] = mapped_column(ForeignKey('terms.id'))
+    status: Mapped[str] = mapped_column(String(10), default='active')     # draft | active | archived
+    join_code: Mapped[str | None] = mapped_column(String(16), unique=True)
+    settings: Mapped[dict | None] = mapped_column(JSON)                    # weighting, weeks, teams, digest, insights, defaults, AI
+    branding: Mapped[dict | None] = mapped_column(JSON)                    # logos shown inside the course
+    cloned_from: Mapped[int | None] = mapped_column(ForeignKey('courses.id', ondelete='SET NULL'))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    term: Mapped[Term] = relationship(foreign_keys=[term_id])
+
+    def read_only(self, today=None):
+        return self.status == 'archived' or self.term.phase(today) == 'past'
+
+
+class CourseMember(Base):
+    """A person's place in a course. One account, many courses; the same person can be a student in one and faculty in another."""
+    __tablename__ = 'course_members'
+    __table_args__ = (UniqueConstraint('course_id', 'user_id', 'role', name='uq_member_course_user_role'),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    course_id: Mapped[int] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), index=True)
+    role: Mapped[str] = mapped_column(String(10))                          # faculty | ta | student
+    student_id: Mapped[str | None] = mapped_column(String(40))             # per-course ID; the account's ID is the default
+    team: Mapped[str | None] = mapped_column(String(60))
+    section: Mapped[str | None] = mapped_column(String(60))
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    course: Mapped['Course'] = relationship()
+    user: Mapped['User'] = relationship()
+
+
 class User(Base):
     __tablename__ = 'users'
     id: Mapped[int] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(String(200), unique=True)
     email: Mapped[str | None] = mapped_column(String(200), unique=True)
     full_name: Mapped[str] = mapped_column(String(200))
-    student_id: Mapped[str | None] = mapped_column(String(40), unique=True)
+    student_id_default: Mapped[str | None] = mapped_column('student_id', String(40), unique=True)   # the account's ID
     role: Mapped[str] = mapped_column(String(10), default='student')      # primary role (shown first)
     roles: Mapped[list[str]] = mapped_column(ARRAY(String(10)), default=lambda: ['student'])   # every role the user holds
     is_preview: Mapped[bool] = mapped_column(Boolean, default=False)   # staff member's own student record: left out of all class statistics
     email_verified: Mapped[bool] = mapped_column(Boolean, default=False)
     approval: Mapped[str] = mapped_column(String(10), default='approved')   # approved | pending (self sign-up waiting for a teacher)
-    team: Mapped[str | None] = mapped_column(String(60))
-    section: Mapped[str | None] = mapped_column(String(60))
+    team_default: Mapped[str | None] = mapped_column('team', String(60))
+    section_default: Mapped[str | None] = mapped_column('section', String(60))
     password_hash: Mapped[str] = mapped_column(String(200))
     must_change_password: Mapped[bool] = mapped_column(Boolean, default=True)
     session_version: Mapped[int] = mapped_column(Integer, default=1)
@@ -37,8 +98,116 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+    # ---- course-aware values: inside a course they come from the person's membership, else from the account ----
+    def membership(self, role=None, cid=None):
+        from . import ctx
+        cid = cid or ctx.course_id()
+        if not cid or not self.id:
+            return None
+        cache = self.__dict__.setdefault('_mcache', {})
+        key = (cid, role)
+        if key not in cache:
+            s = object_session(self)
+            q = s.query(CourseMember).filter(CourseMember.course_id == cid, CourseMember.user_id == self.id) if s else None
+            if q is not None and role:
+                q = q.filter(CourseMember.role == role)
+            rows = q.all() if q is not None else []
+            rows.sort(key=lambda m: {'student': 0, 'ta': 1, 'faculty': 2}.get(m.role, 3))
+            cache[key] = rows[0] if rows else None
+        return cache[key]
+
+    def _set_default(self, col, v):
+        """Outside a course: change the account value, and every enrolment that still carried the old account value."""
+        old = getattr(self, col + '_default')
+        setattr(self, col + '_default', v)
+        s = object_session(self)
+        if s is not None and self.id:
+            for m in s.query(CourseMember).filter(CourseMember.user_id == self.id, CourseMember.role == 'student'):
+                if getattr(m, col) == old:
+                    setattr(m, col, v)
+        self.__dict__.pop('_mcache', None)
+
+    def course_roles(self, cid=None):
+        from . import ctx
+        cid = cid or ctx.course_id()
+        s = object_session(self)
+        if not cid or not s:
+            return set()
+        return {m.role for m in s.query(CourseMember).filter(CourseMember.course_id == cid, CourseMember.user_id == self.id,
+                                                             CourseMember.active.is_(True))}
+
+    @hybrid_property
+    def student_id(self):
+        m = self.membership('student')
+        return m.student_id if m else self.student_id_default
+
+    @student_id.inplace.setter
+    def _student_id_set(self, v):
+        m = self.membership('student')
+        if m:
+            m.student_id = v
+        else:
+            self._set_default('student_id', v)
+
+    @student_id.inplace.expression
+    @classmethod
+    def _student_id_expr(cls):
+        return cls._member_col('student_id', cls.student_id_default)
+
+    @classmethod
+    def _member_col(cls, col, default):
+        """SQL: the value on the person's student enrolment in the current course (the account value outside a course)."""
+        from sqlalchemy import select as _select, func as _func
+        from . import ctx
+        cid = ctx.course_id()
+        if not cid:
+            return default
+        sub = (_select(getattr(CourseMember, col)).where(CourseMember.user_id == cls.id, CourseMember.course_id == cid,
+                                                         CourseMember.role == 'student').limit(1).scalar_subquery())
+        return sub
+
+    @hybrid_property
+    def team(self):
+        m = self.membership('student')
+        return m.team if m else self.team_default
+
+    @team.inplace.setter
+    def _team_set(self, v):
+        m = self.membership('student')
+        if m:
+            m.team = v
+        else:
+            self._set_default('team', v)
+
+    @team.inplace.expression
+    @classmethod
+    def _team_expr(cls):
+        return cls._member_col('team', cls.team_default)
+
+    @hybrid_property
+    def section(self):
+        m = self.membership('student')
+        return m.section if m else self.section_default
+
+    @section.inplace.setter
+    def _section_set(self, v):
+        m = self.membership('student')
+        if m:
+            m.section = v
+        else:
+            self._set_default('section', v)
+
+    @section.inplace.expression
+    @classmethod
+    def _section_expr(cls):
+        return cls._member_col('section', cls.section_default)
+
     def has(self, role):
-        return role in (self.roles or [self.role])
+        """admin is global; faculty, ta and student are per course (the current course when there is one)."""
+        from . import ctx
+        if role == 'admin' or not ctx.course_id() or not self.id:
+            return role in (self.roles or [self.role])
+        return role in self.course_roles()
 
     @property
     def is_staff(self):
@@ -55,23 +224,39 @@ class User(Base):
 
     @classmethod
     def with_role(cls, role):
-        return cls.roles.any(role)
+        """SQL: people with this role in the current course (admin: anywhere)."""
+        from sqlalchemy import select as _select
+        from . import ctx
+        cid = ctx.course_id()
+        if role == 'admin' or not cid:
+            return cls.roles.any(role)
+        return cls.id.in_(_select(CourseMember.user_id).where(CourseMember.course_id == cid, CourseMember.role == role))
+
+    @classmethod
+    def in_team(cls, team):
+        from sqlalchemy import select as _select
+        from . import ctx
+        return cls.id.in_(_select(CourseMember.user_id).where(CourseMember.course_id == ctx.course_id(), CourseMember.role == 'student',
+                                                             CourseMember.team == team))
 
     @classmethod
     def staff_expr(cls):
-        return or_(cls.roles.any('admin'), cls.roles.any('faculty'))
+        return or_(cls.roles.any('admin'), cls.with_role('faculty'))
 
     @classmethod
     def class_member(cls):
         """Students who count in class statistics, grade books and digests (not staff preview records)."""
-        return cls.roles.any('student') & cls.is_preview.is_(False)
+        return cls.with_role('student') & cls.is_preview.is_(False)
 
 
 class Quiz(Base):
-    """One graded quiz or one practice set, imported from the repo by `sync`."""
+    """One graded quiz or one practice set of a course: imported from the repo by `sync` (course 1), written in the portal or imported."""
     __tablename__ = 'quizzes'
+    __table_args__ = (UniqueConstraint('course_id', 'key', name='uq_quiz_course_key'),)
     id: Mapped[int] = mapped_column(primary_key=True)
-    key: Mapped[str] = mapped_column(String(40), unique=True)          # week-01/graded, week-01/practice-1
+    course_id: Mapped[int] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'), index=True)
+    source: Mapped[str] = mapped_column(String(10), default='repo')      # repo | portal | import
+    key: Mapped[str] = mapped_column(String(40))                         # week-01/graded, week-01/practice-1
     week: Mapped[int] = mapped_column(Integer)
     kind: Mapped[str] = mapped_column(String(10))                      # graded | practice
     set_no: Mapped[int] = mapped_column(Integer, default=0)
@@ -169,6 +354,7 @@ class Answer(Base):
 class Task(Base):
     __tablename__ = 'tasks'
     id: Mapped[int] = mapped_column(primary_key=True)
+    course_id: Mapped[int] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'), index=True)
     category: Mapped[str] = mapped_column(String(30), default='other')     # a key of the course weighting
     rubric: Mapped[str | None] = mapped_column(Text)
     ai_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -230,6 +416,7 @@ class Feedback(Base):
     """A note from a teacher to one student (not tied to a submission)."""
     __tablename__ = 'feedback'
     id: Mapped[int] = mapped_column(primary_key=True)
+    course_id: Mapped[int | None] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'), index=True)
     student_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))
     author_id: Mapped[int | None] = mapped_column(ForeignKey('users.id'))
     week: Mapped[int | None] = mapped_column(Integer)
@@ -242,6 +429,7 @@ class Feedback(Base):
 class AuditLog(Base):
     __tablename__ = 'audit_log'
     id: Mapped[int] = mapped_column(primary_key=True)
+    course_id: Mapped[int | None] = mapped_column(ForeignKey('courses.id', ondelete='SET NULL'), index=True)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
     actor_id: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
     action: Mapped[str] = mapped_column(String(60))
@@ -284,6 +472,7 @@ class Setting(Base):
 class Announcement(Base):
     __tablename__ = 'announcements'
     id: Mapped[int] = mapped_column(primary_key=True)
+    course_id: Mapped[int] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'), index=True)
     title: Mapped[str] = mapped_column(String(200))
     body: Mapped[str] = mapped_column(Text)
     target: Mapped[str] = mapped_column(String(10), default='all')        # all | team
@@ -300,6 +489,7 @@ class AIJob(Base):
     """Every AI request: what was asked, which model answered, and the result. Advisory unless a teacher says otherwise."""
     __tablename__ = 'ai_jobs'
     id: Mapped[int] = mapped_column(primary_key=True)
+    course_id: Mapped[int | None] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'), index=True)
     kind: Mapped[str] = mapped_column(String(30))       # assess_answer, assess_submission, explain, draft_feedback, questions, digest, at_risk, similarity
     target: Mapped[str | None] = mapped_column(String(60))
     status: Mapped[str] = mapped_column(String(10), default='queued')   # queued | running | done | failed
@@ -328,6 +518,7 @@ class Archive(Base):
     """A finished semester: a read-only ZIP of every grade, script and submission, made by the rollover."""
     __tablename__ = 'archives'
     id: Mapped[int] = mapped_column(primary_key=True)
+    course_id: Mapped[int | None] = mapped_column(ForeignKey('courses.id', ondelete='SET NULL'))
     label: Mapped[str] = mapped_column(String(60))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     created_by: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
