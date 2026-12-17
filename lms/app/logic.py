@@ -46,8 +46,19 @@ def attempts_of(db: Session, quiz: Quiz, user: User, include_void=False):
     return list(db.scalars(q.order_by(Attempt.number)))
 
 
-def results_visible(quiz: Quiz):
-    return quiz.kind == 'practice' or quiz.show_results == 'immediate' or quiz.results_released
+def released(quiz: Quiz, t=None):
+    """A graded quiz's results are out: released now, or its scheduled release time has passed."""
+    return bool(quiz.results_released or (quiz.release_at and (t or now()) >= quiz.release_at))
+
+
+def results_visible(quiz: Quiz, t=None):
+    """Students may see their score. Practice: always. Graded: only when the teacher chose 'immediate' or released it."""
+    return quiz.kind == 'practice' or quiz.show_results == 'immediate' or released(quiz, t)
+
+
+def answers_visible(quiz: Quiz, t=None):
+    """Students may see correct answers, explanations and per-question marks and feedback."""
+    return quiz.kind == 'practice' or quiz.show_results == 'immediate' or (released(quiz, t) and quiz.release_level == 'full')
 
 
 def _lock_user(db: Session, user: User):

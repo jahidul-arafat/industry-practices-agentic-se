@@ -1,0 +1,32 @@
+{# One-click AI Assessment panel. Needs: target_kind ('quiz'|'task'), target_id, ai_batch (latest batch job or none), ai_ok #}
+{% set st = (ai_batch.result or {}).get('progress', {}) if ai_batch else {} %}
+<section class="ai-batch" id="ai-assessment" {% if ai_batch %}data-status="/teacher/ai-batch/{{ ai_batch.id }}/status"{% endif %}>
+  <div class="ai-batch-head">
+    <form method="post" action="/teacher/{{ target_kind }}/{{ target_id }}/ai-batch"><input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="btn ai-orange" {{ '' if ai_ok else 'disabled' }} {% if ai_batch and ai_batch.status in ('queued', 'running') %}disabled{% endif %}>AI Assessment</button>
+      {% if target_kind == 'quiz' %}<br><label class="plain small"><input type="checkbox" name="quick" value="1"> Quick: mark written answers only (about half the time)</label>{% endif %}</form>
+    <p class="small">{% if target_kind == 'quiz' %}Marks every written answer against its rubric, writes feedback for each wrong or partly wrong answer and a summary per student, then a class summary.{% else %}Assesses every submission against the rubric and writes feedback, then a class summary.{% endif %}
+    <b>Nothing reaches students</b> until you review and {{ 'release the results' if target_kind == 'quiz' else 'publish the grades' }}.{% if not ai_ok %} (The local AI is off on this portal.){% endif %}</p>
+  </div>
+  {% if ai_batch %}
+  <div class="ai-progress">
+    <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Progress"><circle cx="60" cy="60" r="52" class="ring-bg"/><circle cx="60" cy="60" r="52" class="ring-fg" data-ring
+      stroke-dasharray="326.7" stroke-dashoffset="{{ 326.7 * (1 - (st.percent or 0) / 100) }}" transform="rotate(-90 60 60)"/>
+      <text x="60" y="66" text-anchor="middle" class="ring-pct" data-pct>{{ st.percent or 0 }}%</text></svg>
+    <div class="ai-progress-text">
+      <div><b data-state>{{ st.state or ai_batch.status }}</b> · <span data-current>{{ st.current or '' }}</span></div>
+      <div data-step class="small">{{ st.step or '' }}</div>
+      <div class="small">Elapsed <span data-elapsed>{{ '%02d:%02d' % ((st.elapsed or 0) // 60, (st.elapsed or 0) % 60) }}</span>
+        · <span data-eta>{% if st.eta %}about {{ (st.eta // 60) }} min left{% endif %}</span> · <span data-count>{{ st.done or 0 }} of {{ st.total or 0 }} items</span></div>
+      <div class="row">
+      {% if ai_batch.status in ('queued', 'running') %}<form method="post" action="/teacher/ai-batch/{{ ai_batch.id }}/cancel" data-cancel><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small danger">Cancel</button></form>{% endif %}
+      <a class="btn small secondary" data-review href="/teacher/{{ target_kind }}/{{ target_id }}/ai-review" {% if ai_batch.status in ('queued', 'running') %}hidden{% endif %}>Review the AI marks</a>
+      {% if st.failed and ai_batch.status not in ('queued', 'running') %}<form method="post" action="/teacher/ai-batch/{{ ai_batch.id }}/retry"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Retry {{ st.failed|length }} failed</button></form>{% endif %}
+      </div>
+    </div>
+  </div>
+  <details class="small" {% if ai_batch.status in ('queued', 'running') %}open{% endif %}><summary>What has finished</summary><ol class="ai-log" data-log>{% for l in (st.log or [])|reverse %}<li>{{ l }}</li>{% endfor %}</ol></details>
+  <div class="small error" data-failed>{% if st.failed %}Failed: {% for f in st.failed %}{{ f.who }} ({{ f.error }}){{ '; ' if not loop.last }}{% endfor %}{% endif %}</div>
+  {% endif %}
+</section>
+<script src="/static/batch.js"></script>

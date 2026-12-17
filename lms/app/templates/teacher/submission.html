@@ -17,7 +17,7 @@
 <h2>Grade and feedback</h2>
 <form method="post" action="/teacher/submission/{{ s.id }}/grade"><input type="hidden" name="csrf" value="{{ csrf }}">
 <label>Grade (out of {{ s.task.max_points|num }}{% if s.is_late and s.task.late_policy == 'penalty' %}; the {{ s.task.late_penalty }}% late penalty is applied automatically{% endif %})</label>
-<input type="number" name="grade" step="0.25" min="0" max="{{ s.task.max_points }}" value="{{ s.grade if s.grade is not none else '' }}">
+<input type="number" name="grade" step="any" min="0" max="{{ s.task.max_points }}" value="{{ s.grade if s.grade is not none else '' }}">
 <label for="f_feedback">Feedback</label><textarea id="f_feedback" name="feedback">{{ s.feedback or '' }}</textarea>
 <p class="muted small">Leave the grade empty to send feedback only; the student can then resubmit. Once graded, the submission is closed.</p>
 <p><button class="btn">Save</button></p></form>

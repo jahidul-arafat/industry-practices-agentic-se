@@ -22,7 +22,7 @@
   {% if state == 'locked' %}<p>This quiz is locked. Your teacher unlocks it in class.</p>
   {% elif state == 'not_open' %}<p>This quiz opens {{ quiz.opens_at|dt }}.</p>
   {% elif state == 'closed' %}<p>This quiz has closed.</p>{% endif %}
-  {% for a in attempts %}<p><a href="/student/attempt/{{ a.id }}">Attempt {{ a.number }}</a>: {% if a.status == 'in_progress' %}in progress{% elif visible %}{{ a.score|num }} / {{ a.max_score|num }} ({{ a.percent }}%){% else %}submitted{% endif %}</p>{% endfor %}
+  {% for a in attempts %}<p><a href="/student/attempt/{{ a.id }}">Attempt {{ a.number }}</a>: {% if a.status == 'in_progress' %}in progress{% elif visible %}{{ a.score|num }} / {{ a.max_score|num }} ({{ a.percent }}%){% else %}submitted, awaiting release{% endif %}</p>{% endfor %}
   {% if state == 'open' and quiz.kind == 'graded' %}
     {% set resume = attempts|selectattr('status', 'equalto', 'in_progress')|list %}
     {% if resume or used < allowed %}

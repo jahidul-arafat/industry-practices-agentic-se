@@ -2,6 +2,7 @@
 {% from '_macros.html' import badge %}
 {% block content %}
 <h1>{{ q.title }}</h1>
+{% if q.kind == 'graded' %}{% with target_kind='quiz', target_id=q.id %}{% include 'teacher/_ai_batch.html' %}{% endwith %}{% endif %}
 <p class="muted">Week {{ q.week }} · {{ 'graded quiz' if q.kind == 'graded' else 'practice set ' ~ q.set_no }} · {{ questions|length }} questions · source {{ 'private assessments repo' if q.kind == 'graded' or q.set_no > 1 else 'public course repo' }} <code>{{ q.source_path }}</code>{% if q.is_sample %} · <span class="sample">sample</span>{% endif %}{% if not q.present %} · <b>file removed from the repo</b>{% endif %}</p>
 <div class="row">{{ badge(state) }}
 {% if q.present %}<form class="inline" method="post" action="/teacher/quiz/{{ q.id }}/{{ 'unlock' if q.locked else 'lock' }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">{{ 'Unlock now' if q.locked else 'Lock now' }}</button></form>{% endif %}
@@ -24,14 +25,26 @@
 <label for="f_opens_at">Opens (optional, Bangladesh time)</label><input id="f_opens_at" type="datetime-local" name="opens_at" value="{{ q.opens_at|local_input }}">
 <label for="f_closes_at">Closes (optional)</label><input id="f_closes_at" type="datetime-local" name="closes_at" value="{{ q.closes_at|local_input }}">
 {% if q.kind == 'graded' %}<label for="f_show_results">Students see score and explanations</label><select id="f_show_results" name="show_results">
-<option value="immediate" {{ 'selected' if q.show_results == 'immediate' }}>straight after they submit</option>
-<option value="after_release" {{ 'selected' if q.show_results == 'after_release' }}>only after I release results</option></select>{% endif %}
+<option value="after_release" {{ 'selected' if q.show_results == 'after_release' }}>only after I release them (default)</option>
+<option value="immediate" {{ 'selected' if q.show_results == 'immediate' }}>straight after they submit</option></select>{% endif %}
 <p class="muted small">The window applies only while the quiz is unlocked.</p>
 <p><button class="btn small">Save settings</button></p></form>
-{% if q.kind == 'graded' and q.show_results == 'after_release' %}
-<form method="post" action="/teacher/quiz/{{ q.id }}/release"><input type="hidden" name="csrf" value="{{ csrf }}">
-<p>Results are <b>{{ 'released' if q.results_released else 'not released' }}</b>. <button class="btn small secondary">{{ 'Hide results again' if q.results_released else 'Release results now' }}</button></p></form>{% endif %}
+
 </div>
+
+{% if q.kind == 'graded' %}<div class="card" id="release"><h3>Results release</h3>
+{% if q.show_results == 'immediate' %}<p class="small">Students see everything straight after they submit (your choice in Settings).</p>
+{% else %}<p>Now: <b>{% if q.results_released %}released ({{ 'score only' if q.release_level == 'score' else 'score, answers and explanations' }}){% elif q.release_at %}scheduled for {{ q.release_at|dt }} ({{ 'score only' if q.release_level == 'score' else 'full' }}){% else %}not released{% endif %}</b>.
+Before release, students see only "Submitted, awaiting release".</p>
+<form method="post" action="/teacher/quiz/{{ q.id }}/release"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label class="plain"><input type="radio" name="level" value="score" {{ 'checked' if q.release_level == 'score' }}> Score only</label><br>
+<label class="plain"><input type="radio" name="level" value="full" {{ 'checked' if q.release_level != 'score' }}> Score + answers + explanations</label>
+<label for="rw">Release at (optional; empty = now)</label><input type="datetime-local" id="rw" name="when">
+<label class="plain"><input type="checkbox" name="notify" value="1"> Email each student their result</label>
+{% if stats.pending %}<label class="plain"><input type="checkbox" name="force" value="1"> Release anyway, although {{ stats.pending }} scripts have unmarked written answers</label>{% endif %}
+<p><button class="btn small">Release results</button></p></form>
+{% if q.results_released or q.release_at %}<form method="post" action="/teacher/quiz/{{ q.id }}/withdraw"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small danger">Withdraw release</button></form>{% endif %}
+{% endif %}</div>{% endif %}
 
 <div class="card"><h3>Extra attempt for one student</h3>
 <form method="post" action="/teacher/quiz/{{ q.id }}/grant"><input type="hidden" name="csrf" value="{{ csrf }}">

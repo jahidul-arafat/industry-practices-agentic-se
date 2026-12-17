@@ -122,6 +122,34 @@ answered against, so editing a quiz later never changes old scores. An admin can
 <p>Every deployable change gets a new semver tag plus <code>latest</code>, built for amd64 and arm64 and pushed to Docker Hub. The server runs exactly that
 published tag (<code>LMS_VERSION</code> in <code>.env</code>), never a local build. Add a row to the Releases table in <a href="/industry-practices-agentic-se/view/lms/README.html">README.md</a>.
 Third-party images (Postgres, Redis, llama.cpp) are official images pinned by version and digest in the compose files.</p>
+<h3 id="release-history">Release history</h3>
+<p>The five newest releases are in <a href="/industry-practices-agentic-se/view/lms/README.html#releases">README.md</a>. Older ones:</p>
+<table>
+<thead>
+<tr>
+<th>Tag</th>
+<th>Date</th>
+<th>What changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.1.1</td>
+<td>2026-12-17</td>
+<td>Practice sets 2–3 private, like graded quizzes</td>
+</tr>
+<tr>
+<td>1.1.0</td>
+<td>2026-12-17</td>
+<td>Graded quizzes read only from the private assessments folder</td>
+</tr>
+<tr>
+<td>1.0.0</td>
+<td>2026-12-17</td>
+<td>First release: both portals, quizzes, tasks, grading, downloads</td>
+</tr>
+</tbody>
+</table>
 <p>From the repo root on the Mac (builder <code>agentic-se</code>):</p>
 <pre><code class="language-bash">docker buildx build --builder agentic-se --platform linux/amd64,linux/arm64 -f lms/Dockerfile --target base -t jahidularafat/agentic-se-lms:VERSION -t jahidularafat/agentic-se-lms:latest --push .
 </code></pre>

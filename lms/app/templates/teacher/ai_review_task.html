@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% set title = 'Review AI marks' %}
+{% block content %}
+<h1>Review the AI marks: {{ t.title }}</h1>
+<p><a href="/teacher/task/{{ t.id }}">← Task page</a>{% if job %} · AI run #{{ job.id }} · {{ job.status }}{% endif %}</p>
+<p class="note"><b>Students see nothing yet.</b> A task grade becomes visible to the student when you publish it here.</p>
+{% if klass %}<div class="ai"><b>Class summary</b> <span class="muted small">({{ klass.model or 'no model' }})</span><div class="prewrap">{{ klass.text }}</div></div>{% endif %}
+<form method="post" action="/teacher/task/{{ t.id }}/ai-review"><input type="hidden" name="csrf" value="{{ csrf }}">
+<table class="review"><tr><th>Student</th><th>AI score</th><th>Grade</th><th>Feedback</th></tr>
+{% for s in subs %}<tr><td><b>{{ s.user.full_name }}</b><br><a class="small" href="/teacher/submission/{{ s.id }}">submission</a></td>
+<td>{{ s.ai_score|num }}<br><span class="small muted">{{ s.ai_model or '' }}</span></td>
+<td><input type="number" step="any" min="0" max="{{ t.max_points }}" name="grade_{{ s.id }}" value="{{ '%g' % (s.grade if s.grade is not none else (s.ai_score or 0)) }}" aria-label="Grade for {{ s.user.full_name }}"> / {{ t.max_points|num }}</td>
+<td><textarea name="fb_{{ s.id }}" aria-label="Feedback for {{ s.user.full_name }}">{{ s.feedback or s.ai_feedback or '' }}</textarea></td></tr>
+{% else %}<tr><td colspan="4" class="muted">No submissions.</td></tr>{% endfor %}</table>
+<p><button class="btn" name="publish" value="1">Accept and publish grades to students</button></p></form>
+{% endblock %}

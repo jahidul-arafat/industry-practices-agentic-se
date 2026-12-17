@@ -112,7 +112,8 @@ def attempt_page(attempt_id: int, request: Request, user=Depends(require_student
                       questions=quizfmt.public_quiz(a.snapshot, a.seed), action=f'/student/attempt/{a.id}/submit',
                       attempts=[], used=0, allowed=0, visible=False)
     visible = logic.results_visible(quiz) and a.status == 'submitted'
-    qs = {q['id']: q for q in a.snapshot['questions']}
+    answers = visible and logic.answers_visible(quiz)
+    qs = {q['id']: q for q in a.snapshot['questions']} if answers else {}
     explains = {}
     if a.quiz.kind == 'practice':
         from .. import tasks as _t
@@ -121,7 +122,7 @@ def attempt_page(attempt_id: int, request: Request, user=Depends(require_student
             if j:
                 explains[x.question_id] = j
     from .. import config as _c
-    return render(request, 'student/result.html', user=user, quiz=quiz, attempt=a, visible=visible, qs=qs, explains=explains, ai_ok=policy.ai_on("explain"),
+    return render(request, 'student/result.html', user=user, quiz=quiz, attempt=a, visible=visible, answers_ok=answers, qs=qs, explains=explains, ai_ok=policy.ai_on("explain"),
                   public={q['id']: quizfmt.public_question(q, a.seed) for q in a.snapshot['questions']})
 
 
@@ -238,17 +239,17 @@ def announcements_for(db, user, limit=5):
 
 
 def class_medians(db):
-    cached = jobs.cache_get('analysis:medians')
+    cached = jobs.cache_get('student:medians')
     if cached:
         return {int(k): v for k, v in _json.loads(cached).items()}
     studs = list(db.scalars(select(User).where(User.class_member(), User.active.is_(True))))
-    prog = logic.progress(db, studs)
+    prog = logic.progress(db, studs, for_student=True)       # unreleased graded scores never reach a student, not even as a median
     med = {}
     for w in range(1, 15):
         vals = [p[w]['graded'] for p in prog.values() if p[w]['graded'] is not None]
         pvals = [p[w]['practice_best'] for p in prog.values() if p[w]['practice_best'] is not None]
         med[w] = {'graded': _st.median(vals) if vals else None, 'practice': _st.median(pvals) if pvals else None}
-    jobs.cache_set('analysis:medians', _json.dumps(med), 120)
+    jobs.cache_set('student:medians', _json.dumps(med), 120)
     return med
 
 
@@ -265,7 +266,10 @@ def progress_page(request: Request, user=Depends(require_student), db: Session =
     task_chart = {'labels': lab, 'series': [{'name': 'Tasks submitted', 'values': [prog[w]['submitted'] for w in weeks]},
                                             {'name': 'Tasks assigned', 'values': [prog[w]['tasks'] for w in weeks]}]}
     weights, res = grades.compute(db, [user], for_student=True)
-    return render(request, 'student/progress.html', user=user, quiz_chart=quiz_chart, practice_chart=practice_chart, task_chart=task_chart,
+    awaiting = [q.title for q in db.scalars(select(Quiz).where(Quiz.kind == 'graded', Quiz.present.is_(True)).order_by(Quiz.week))
+                if not logic.results_visible(q) and db.scalar(select(Attempt.id).where(Attempt.quiz_id == q.id, Attempt.user_id == user.id,
+                                                                                         Attempt.status == 'submitted').limit(1))]
+    return render(request, 'student/progress.html', user=user, quiz_chart=quiz_chart, practice_chart=practice_chart, task_chart=task_chart, awaiting=awaiting,
                   weights=weights, mine=res[user.id], hidden_any=any(prog[w].get('graded_hidden') for w in weeks))
 
 

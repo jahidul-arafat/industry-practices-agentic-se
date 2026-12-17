@@ -16,7 +16,7 @@
 {{ figure(a.quiz, r.q, a) }}
 <div class="opt {% if ans.status == 'correct' %}right{% elif ans.status in ('wrong', 'blank') %}wrong{% endif %}"><b>Answer:</b> <span class="prewrap">{{ r.response }}</span></div>
 {% if r.type != 'open' %}<div class="small"><b>Key:</b> {{ r.key }}</div>{% else %}{% if r.rubric %}<div class="small"><b>Rubric:</b> {{ r.rubric }}</div>{% endif %}{% if r.key %}<div class="small"><b>Sample answer:</b> {{ r.key }}</div>{% endif %}{% endif %}
-<div class="row small"><label class="plain">Marks <input type="number" step="0.25" min="0" max="{{ ans.max_points }}" name="pts_{{ ans.id }}" value="{{ ans.manual_points if ans.manual_points is not none else ('' if ans.status == 'manual' else ans.auto_points) }}"> / {{ ans.max_points|num }}</label>
+<div class="row small"><label class="plain">Marks <input type="number" step="any" min="0" max="{{ ans.max_points }}" name="pts_{{ ans.id }}" value="{{ ans.manual_points if ans.manual_points is not none else ('' if ans.status == 'manual' else ans.auto_points) }}"> / {{ ans.max_points|num }}</label>
 {% if r.type != 'open' and ans.manual_points is not none %}<label class="plain"><input type="checkbox" name="auto_{{ ans.id }}" value="1"> back to automatic mark ({{ ans.auto_points|num }})</label>{% endif %}</div>
 {% if r.type == 'open' %}{% set j = ai_jobs.get(ans.id) %}<div id="ans{{ ans.id }}">
 {% if ans.ai_points is not none %}<div class="ai"><b>AI score:</b> {{ ans.ai_points|num }} / {{ ans.max_points|num }} · {{ ans.ai_feedback }}<div class="muted small">{{ ans.ai_model }} · {{ ans.ai_at|dt }} · {{ 'final' if a.quiz.ai_mode == 'final' else 'draft' }}</div></div>{% endif %}

@@ -274,3 +274,64 @@ def week_material(week):
         except OSError:
             pass
     return '\n\n'.join(out)
+
+
+# ---------------- results release email ----------------
+
+def release_payload(db, quiz, attempt):
+    """What a student may receive about one released attempt (respects score-only vs full release)."""
+    from . import logic as _l
+    full = _l.answers_visible(quiz)
+    qs = {q['id']: q for q in attempt.snapshot['questions']}
+    items = []
+    if full:
+        for i, a in enumerate(attempt.answers, 1):
+            if a.status == 'correct' or a.question_id not in qs:
+                continue
+            q = qs[a.question_id]
+            items.append({'n': i, 'question': q['question'], 'yours': quizfmt.response_text(q, a.response),
+                          'right': quizfmt.answer_text(q) if quizfmt.qtype(q) != 'open' else '', 'marks': f'{a.points:g} / {a.max_points:g}',
+                          'feedback': a.feedback or ''})
+    return {'title': quiz.title, 'score': f'{attempt.score:g} / {attempt.max_score:g}', 'percent': attempt.percent, 'full': full,
+            'items': items, 'summary': attempt.feedback or '', 'link': f'{config.SITE_URL}/student/attempt/{attempt.id}'}
+
+
+def notify_release(quiz_id):
+    """Email each student their released result: one email per student (their latest counted attempt)."""
+    from .models import Quiz
+    from . import logic as _l
+    db = SessionLocal()
+    try:
+        quiz = db.get(Quiz, quiz_id)
+        if not quiz or quiz.release_notified_at or not _l.results_visible(quiz) or not config.email_configured():
+            return 0
+        latest = {}
+        for a in db.scalars(select(Attempt).where(Attempt.quiz_id == quiz.id, Attempt.status == 'submitted').order_by(Attempt.number)):
+            latest[a.user_id] = a
+        sent = 0
+        for uid, a in latest.items():
+            u = db.get(User, uid)
+            if not u or not u.active or not u.email:
+                continue
+            try:
+                if mailer.send(u.email, f'Your result: {quiz.title}', 'results', name=u.full_name, **release_payload(db, quiz, a)) == 'sent':
+                    sent += 1
+            except Exception:
+                log.exception('result mail to %s failed', u.email)
+        quiz.release_notified_at = now()
+        audit(db, None, None, 'results_emailed', f'quiz:{quiz.key}', sent=sent, students=len(latest))
+        db.commit()
+        return sent
+    finally:
+        db.close()
+
+
+def due_release_notices():
+    """Scheduled releases whose time has come and that asked for an email."""
+    from .models import Quiz
+    db = SessionLocal()
+    try:
+        return [q.id for q in db.scalars(select(Quiz).where(Quiz.notify_on_release.is_(True), Quiz.release_notified_at.is_(None),
+                                                             Quiz.release_at.is_not(None), Quiz.release_at <= now()))]
+    finally:
+        db.close()

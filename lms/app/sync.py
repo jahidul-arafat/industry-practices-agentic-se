@@ -79,7 +79,7 @@ def sync(db: Session, content_dir=None, assessments_dir=None, log=print):
         if quiz is None:
             quiz = Quiz(key=key, week=week, kind=kind, set_no=set_no, locked=True,
                         max_attempts=_graded_default(db) if kind == 'graded' else config.PRACTICE_ATTEMPTS,
-                        show_results='immediate')
+                        show_results='after_release' if kind == 'graded' else 'immediate')
             db.add(quiz)
             log(f'NEW  {key} ({rel}), locked')
         elif quiz.content_hash != h or not quiz.present:

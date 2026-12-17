@@ -137,7 +137,12 @@ def test_preview_student_excluded_from_every_statistic_and_export(content, login
     assert dict(data['headline'])['quiz attempts'] == 1
     # class median for students ignores the preview
     from app.routes.student import class_medians
-    assert class_medians(content)[1]['graded'] == 100
+    assert class_medians(content)[1]['graded'] is None             # unreleased: no median for students
+    rq = content.query(Quiz).filter_by(key='week-01/graded').one()
+    rq.results_released = True
+    content.commit()
+    from app import jobs as _j
+    assert class_medians(content)[1]['graded'] == 100               # released: counts only the real student, not the preview
     assert boss.is_preview
 
 

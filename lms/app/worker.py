@@ -5,7 +5,7 @@ import threading
 import time
 
 from redis import Redis
-from rq import Queue, Worker
+from rq import Queue, SimpleWorker
 
 from . import config, digest, tasks
 from .db import SessionLocal
@@ -25,6 +25,10 @@ def scheduler(q):
                     log.info('daily digest queued')
             finally:
                 db.close()
+            for qid in tasks.due_release_notices():
+                jid = f'release-notice-{qid}'
+                if not q.fetch_job(jid):
+                    q.enqueue('app.tasks.notify_release', qid, job_id=jid)
             if time.time() - last_clean > 86400:
                 tasks.clean_old_jobs()
                 last_clean = time.time()
@@ -37,7 +41,9 @@ def main():
     conn = Redis.from_url(config.REDIS_URL)
     q = Queue('lms', connection=conn)
     threading.Thread(target=scheduler, args=(q,), daemon=True).start()
-    Worker([q], connection=conn).work(with_scheduler=False)
+    # SimpleWorker runs each job in this process (no fork), so jobs never share database connections
+    # with the scheduler thread; jobs still run strictly one at a time.
+    SimpleWorker([q], connection=conn).work(with_scheduler=False)
 
 
 if __name__ == '__main__':

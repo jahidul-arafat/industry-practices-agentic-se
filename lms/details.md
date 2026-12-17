@@ -111,6 +111,16 @@ Every deployable change gets a new semver tag plus `latest`, built for amd64 and
 published tag (`LMS_VERSION` in `.env`), never a local build. Add a row to the Releases table in [README.md](README.md).
 Third-party images (Postgres, Redis, llama.cpp) are official images pinned by version and digest in the compose files.
 
+### Release history
+
+The five newest releases are in [README.md](README.md#releases). Older ones:
+
+| Tag | Date | What changed |
+|---|---|---|
+| 1.1.1 | 2026-12-17 | Practice sets 2–3 private, like graded quizzes |
+| 1.1.0 | 2026-12-17 | Graded quizzes read only from the private assessments folder |
+| 1.0.0 | 2026-12-17 | First release: both portals, quizzes, tasks, grading, downloads |
+
 From the repo root on the Mac (builder `agentic-se`):
 
 ```bash

@@ -85,8 +85,12 @@ class Quiz(Base):
     opens_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     closes_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     max_attempts: Mapped[int] = mapped_column(Integer, default=1)
-    show_results: Mapped[str] = mapped_column(String(15), default='immediate')   # immediate | after_release
+    show_results: Mapped[str] = mapped_column(String(15), default='after_release')   # graded: after_release (default) | immediate
     results_released: Mapped[bool] = mapped_column(Boolean, default=False)
+    release_level: Mapped[str] = mapped_column(String(6), default='full')    # score (score only) | full (score + answers + explanations)
+    release_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))   # scheduled release
+    notify_on_release: Mapped[bool] = mapped_column(Boolean, default=False)
+    release_notified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     ai_enabled: Mapped[bool] = mapped_column(Boolean, default=False)       # AI assessment of written answers
     ai_mode: Mapped[str] = mapped_column(String(6), default='draft')
     synced_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
@@ -126,6 +130,8 @@ class Attempt(Base):
     graded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     feedback: Mapped[str | None] = mapped_column(Text)
     void_reason: Mapped[str | None] = mapped_column(Text)
+    ai_summary: Mapped[str | None] = mapped_column(Text)          # AI draft of the overall feedback (teacher reviews it)
+    ai_summary_model: Mapped[str | None] = mapped_column(String(120))
 
     quiz: Mapped[Quiz] = relationship(foreign_keys=[quiz_id])
     user: Mapped[User] = relationship(foreign_keys=[user_id])

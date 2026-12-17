@@ -1,0 +1,14 @@
+{% extends 'email/_layout.html' %}
+{% block heading %}Your result: {{ title }}{% endblock %}
+{% block body %}
+<p>Hello {{ name }},</p>
+<p>Your teacher has released the results of <b>{{ title }}</b>.</p>
+<p style="font-family:Georgia,serif;font-size:26px;color:#1F3A5F;margin:10px 0;">{{ score }} ({{ percent }}%)</p>
+{% if summary %}<div style="border-left:3px solid #1F3A5F;background:#F4F6F9;padding:10px 14px;margin:12px 0;"><b>Feedback</b><br><span style="white-space:pre-wrap;">{{ summary }}</span></div>{% endif %}
+{% if full and items %}<h3 style="font-family:Georgia,serif;font-weight:normal;margin:18px 0 6px;">Questions to review</h3>
+{% for it in items %}<div style="border-top:1px solid #E1E4E8;padding:8px 0;font-size:14px;"><b>{{ it.n }}. {{ it.question }}</b><br>
+Your answer: {{ it.yours }}{% if it.right %}<br>Correct answer: {{ it.right }}{% endif %}<br>Marks: {{ it.marks }}
+{% if it.feedback %}<br><i>{{ it.feedback }}</i>{% endif %}</div>{% endfor %}
+{% elif not full %}<p style="color:#5C636B;">Your teacher released the score only; the answers are not released yet.</p>{% endif %}
+{% with link=link, label='See it in the course portal' %}{% include 'email/_button.html' %}{% endwith %}
+{% endblock %}

@@ -1,0 +1,19 @@
+Hello {{ name }},
+
+Your teacher has released the results of {{ title }}.
+Score: {{ score }} ({{ percent }}%)
+{% if summary %}
+Feedback:
+{{ summary }}
+{% endif %}{% if full and items %}
+Questions to review:
+{% for it in items %}
+{{ it.n }}. {{ it.question }}
+   Your answer: {{ it.yours }}{% if it.right %}
+   Correct answer: {{ it.right }}{% endif %}
+   Marks: {{ it.marks }}{% if it.feedback %}
+   {{ it.feedback }}{% endif %}
+{% endfor %}{% elif not full %}
+Your teacher released the score only; the answers are not released yet.
+{% endif %}
+See it in the course portal: {{ link }}

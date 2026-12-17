@@ -9,7 +9,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from .. import config, exports, logic, quizfmt, settings, tasks as ai_tasks
-from .. import policy
+from .. import batch as _batch, policy
 from ..db import get_db
 from ..models import AuditLog, Attempt, AttemptGrant, Feedback, Quiz, Submission, Task, User, now
 from ..security import audit, csrf_protect, email_allowed, flash, hash_password, random_password, require_admin, require_staff
@@ -260,12 +260,12 @@ def quiz_page(qid: int, request: Request, user=Depends(require_staff), db: Sessi
     grants = list(db.execute(select(AttemptGrant, User).join(User, User.id == AttemptGrant.user_id).where(AttemptGrant.quiz_id == q.id)).all())
     return render(request, 'teacher/quiz.html', user=user, q=q, state=logic.quiz_state(q), stats=logic.quiz_stats(db, q), atts=atts,
                   grants=grants, questions=q.content['questions'], qtype=quizfmt.qtype, points=quizfmt.points, ai_ok=policy.ai_on(),
-                  has_open=any(quizfmt.qtype(x) == 'open' for x in q.content['questions']))
+                  has_open=any(quizfmt.qtype(x) == 'open' for x in q.content['questions']), ai_batch=_batch.latest(db, f'quiz:{q.id}'))
 
 
 @router.post('/quiz/{qid}/settings')
 def quiz_settings(qid: int, request: Request, max_attempts: int = Form(1), opens_at: str = Form(''), closes_at: str = Form(''),
-                  show_results: str = Form('immediate'), user=Depends(require_staff), db: Session = Depends(get_db)):
+                  show_results: str = Form('after_release'), user=Depends(require_staff), db: Session = Depends(get_db)):
     q = get_quiz(db, qid)
     limit = 2 if q.kind == 'graded' else config.PRACTICE_ATTEMPTS
     if not 1 <= max_attempts <= limit:
@@ -338,12 +338,48 @@ def quiz_reseal(qid: int, request: Request, reason: str = Form(''), void_attempt
 
 
 @router.post('/quiz/{qid}/release')
-def quiz_release(qid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+def quiz_release(qid: int, request: Request, level: str = Form('full'), when: str = Form(''), notify: str = Form(''), back_to: str = Form(''),
+                 force: str = Form(''), user=Depends(require_staff), db: Session = Depends(get_db)):
+    """Release a graded quiz's results now or at a set time: score only, or score + answers + explanations."""
     q = get_quiz(db, qid)
-    q.results_released = not q.results_released
-    audit(db, request, user, 'results_release' if q.results_released else 'results_hide', f'quiz:{q.key}')
+    url = back_to if back_to.startswith('/teacher/') else f'/teacher/quiz/{qid}'
+    if q.kind != 'graded':
+        return back(url, request, 'Practice sets always show results.', 'error')
+    if level not in ('score', 'full'):
+        raise HTTPException(400)
+    unmarked = db.scalar(select(func.count()).select_from(Attempt).where(Attempt.quiz_id == q.id, Attempt.status == 'submitted',
+                                                                         Attempt.needs_grading.is_(True)))
+    if unmarked and not force:
+        return back(url, request, f'{unmarked} scripts still have unmarked written answers (their totals would be too low). Mark them or press '
+                    '"Accept all" in the AI review first, or tick "release anyway".', 'error')
+    at = parse_local(when) if when.strip() else None
+    if when.strip() and not at:
+        return back(url, request, 'The release time is not valid.', 'error')
+    q.release_level, q.notify_on_release = level, bool(notify)
+    q.release_notified_at = None
+    if at and at > now():
+        q.results_released, q.release_at = False, at
+        msg = f'Results ({"score only" if level == "score" else "score, answers and explanations"}) will be released {at:%d %b %Y %H:%M}.'
+    else:
+        q.results_released, q.release_at = True, None
+        msg = 'Results released: ' + ('students see their score only.' if level == 'score' else 'students see their score, the answers and the explanations.')
+    audit(db, request, user, 'results_release_scheduled' if q.release_at else 'results_release', f'quiz:{q.key}', level=level,
+          at=str(q.release_at) if q.release_at else 'now', notify=bool(notify))
     db.commit()
-    return back(f'/teacher/quiz/{qid}', request, 'Results are now ' + ('visible to students.' if q.results_released else 'hidden from students.'))
+    if q.results_released and q.notify_on_release:
+        from ..jobs import enqueue
+        enqueue('app.tasks.notify_release', q.id)
+        msg += ' Students are being emailed.'
+    return back(url, request, msg)
+
+
+@router.post('/quiz/{qid}/withdraw')
+def quiz_withdraw(qid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    q = get_quiz(db, qid)
+    q.results_released, q.release_at, q.notify_on_release = False, None, False
+    audit(db, request, user, 'results_withdraw', f'quiz:{q.key}')
+    db.commit()
+    return back(f'/teacher/quiz/{qid}', request, 'Release withdrawn: students no longer see the results.')
 
 
 @router.post('/quiz/{qid}/grant')
@@ -514,7 +550,7 @@ def task_page(tid: int, request: Request, user=Depends(require_staff), db: Sessi
     subs = {s.user_id: s for s in db.scalars(select(Submission).where(Submission.task_id == t.id))}
     return render(request, 'teacher/task.html', user=user, t=t, subs=subs, studs=logic.students_for_task(db, t, include_preview=True),
                   effective_grade=logic.effective_grade, sim=ai_tasks.latest_job(db, 'similarity', f'task:{t.id}'), ai_ok=policy.ai_on(),
-                  categories=dict(settings.categories(db)))
+                  categories=dict(settings.categories(db)), ai_batch=_batch.latest(db, f'task:{t.id}'))
 
 
 @router.post('/task/{tid}/edit')

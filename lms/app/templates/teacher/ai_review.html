@@ -1,0 +1,34 @@
+{% extends 'base.html' %}{% set title = 'Review AI marks' %}
+{% block content %}
+<h1>Review the AI marks: {{ q.title }}</h1>
+<p><a href="/teacher/quiz/{{ q.id }}">← Quiz page</a>{% if job %} · AI run #{{ job.id }} · {{ job.status }}{% if job.finished_at %} · finished {{ job.finished_at|dt }}{% endif %}{% endif %}</p>
+{% if q.results_released or q.show_results == 'immediate' %}<p class="note"><b>Released:</b> students see {{ 'their score only' if q.release_level == 'score' and q.show_results != 'immediate' else 'their score, the answers and the feedback' }}. Changes you save here show to them at once.</p>
+{% else %}<p class="note"><b>Students see nothing yet.</b> Check the marks and feedback, change anything you disagree with, accept, then release.{% endif %}
+Every AI mark and text stores the model that wrote it; your changes are kept in the audit log.</p>
+{% if klass %}<div class="ai"><b>Class summary</b> <span class="muted small">({{ klass.model or 'no model' }})</span><div class="prewrap">{{ klass.text }}</div>
+<div class="small muted">{{ klass.stats.students }} students · median {{ klass.stats.median }}% · distribution by 20% bands: {{ klass.stats.distribution|join(' · ') if klass.stats.distribution }}
+{% if klass.stats.most_missed %}· most missed: {% for m in klass.stats.most_missed %}{{ m.id }} ({{ m.missed }}){{ ', ' if not loop.last }}{% endfor %}{% endif %}</div></div>{% endif %}
+<form method="post" action="/teacher/quiz/{{ q.id }}/ai-review"><input type="hidden" name="csrf" value="{{ csrf }}">
+<table class="review"><tr><th>Student</th><th>Auto score</th><th>AI score (written)</th><th>Total</th><th>Marks and feedback</th></tr>
+{% for r in rows %}{% set a = r.a %}<tr><td><b>{{ a.user.full_name }}</b><br><span class="small muted">{{ a.user.student_id or a.user.username }} · attempt {{ a.number }}</span></td>
+<td>{{ r.auto|num }}</td><td>{{ r.ai_open|num }}</td><td><b>{{ r.total|num }}</b> / {{ a.max_score|num }}</td>
+<td><details><summary class="small">{{ (r.summary or 'No summary yet')|truncate(110) }}</summary>
+{% for it in r.qitems %}{% if it.open or it.got < it.ans.max_points %}<div class="small review-item">
+<b>{{ it.ans.question_id }}</b> {{ it.q.question|truncate(80) }}<br>Answer: {{ response_text(it.q, it.ans.response)|truncate(160) }}<br>
+<label class="plain">Marks <input type="number" step="any" min="0" max="{{ it.ans.max_points }}" name="pts_{{ it.ans.id }}" value="{{ '%g' % it.got }}"> / {{ it.ans.max_points|num }}</label>
+{% if it.open and it.ans.ai_points is not none %}<span class="muted">(AI {{ it.ans.ai_points|num }}, {{ it.ans.ai_model }})</span>{% endif %}
+<textarea name="fb_{{ it.ans.id }}" aria-label="Feedback on {{ it.ans.question_id }}">{{ it.fb }}</textarea></div>{% endif %}{% endfor %}
+<label class="small" for="sum_{{ a.id }}">Summary for {{ a.user.full_name }}</label><textarea id="sum_{{ a.id }}" name="sum_{{ a.id }}">{{ r.summary }}</textarea>
+</details></td></tr>
+{% else %}<tr><td colspan="5" class="muted">No submitted attempts.</td></tr>{% endfor %}</table>
+<p class="row"><button class="btn secondary">Save my changes</button> <button class="btn" name="accept_all" value="1">Accept all (marks and feedback)</button></p></form>
+{% if q.kind == 'graded' %}<div class="card"><h3>Release results and send feedback to students</h3>
+<form method="post" action="/teacher/quiz/{{ q.id }}/release"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back_to" value="/teacher/quiz/{{ q.id }}/ai-review">
+<label class="plain"><input type="radio" name="level" value="score"> Score only</label><br>
+<label class="plain"><input type="radio" name="level" value="full" checked> Score + answers + explanations + feedback</label><br>
+<label class="plain"><input type="checkbox" name="notify" value="1" checked> Email each student their total, per-question feedback and summary</label>
+{% set unmarked = rows|selectattr('a.needs_grading')|list|length %}
+{% if unmarked %}<label class="plain"><input type="checkbox" name="force" value="1"> Release anyway, although {{ unmarked }} scripts have unmarked written answers</label>{% endif %}
+<p><button class="btn">Release results and send feedback to students</button></p></form>
+<p class="muted small">Release uses the marks and feedback saved above. Press "Accept all" first if you agree with the AI.</p></div>{% endif %}
+{% endblock %}

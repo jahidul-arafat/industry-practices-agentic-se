@@ -7,7 +7,7 @@
 {% for r in graded %}
 <div class="card"><h3>{{ r.quiz.title }}</h3>
 {{ badge(r.state) }} · attempts used {{ r.used }} of {{ r.allowed }}{% if r.quiz.closes_at %} · closes {{ r.quiz.closes_at|dt }}{% endif %}
-{% for a in r.attempts %}<br><a href="/student/attempt/{{ a.id }}">Attempt {{ a.number }}</a>: {% if a.status == 'in_progress' %}in progress{% elif r.visible %}{{ a.score|num }} / {{ a.max_score|num }} ({{ a.percent }}%){% if a.needs_grading %}, written answers not marked yet{% endif %}{% else %}submitted; results come later{% endif %}{% endfor %}
+{% for a in r.attempts %}<br><a href="/student/attempt/{{ a.id }}">Attempt {{ a.number }}</a>: {% if a.status == 'in_progress' %}in progress{% elif r.visible %}{{ a.score|num }} / {{ a.max_score|num }} ({{ a.percent }}%){% if a.needs_grading %}, written answers not marked yet{% endif %}{% else %}submitted, awaiting release{% endif %}{% endfor %}
 {% if r.state == 'open' %}<p><a class="btn small" href="/student/quiz/{{ r.quiz.id }}">Open the quiz</a></p>{% endif %}
 </div>
 {% else %}<p class="muted">No graded quiz for this week yet.</p>{% endfor %}

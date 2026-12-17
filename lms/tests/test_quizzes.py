@@ -214,7 +214,7 @@ def test_results_after_release(content, login):
     aid = int(s.post(f'/student/quiz/{q.id}/start').headers['location'].rsplit('/', 1)[1])
     s.post(f'/student/attempt/{aid}/submit', full_answers(q))
     res = s.get(f'/student/attempt/{aid}')
-    assert 'releases the results' in res.text and q.content['questions'][0]['explanation'] not in res.text
+    assert 'Your teacher will release the results' in res.text and q.content['questions'][0]['explanation'] not in res.text
     dash = s.get('/student')
     assert '100%' not in dash.text
     t.get(f'/teacher/quiz/{q.id}')

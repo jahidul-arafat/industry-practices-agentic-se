@@ -79,7 +79,7 @@ def assess(question, rubric, sample, answer, max_points):
               + f'Student answer:\n"""\n{(answer or "").strip()[:6000]}\n"""\n\n'
               f'Check each rubric point, then give the score from 0 to {max_points:g} (steps of 0.5) as the points met, '
               'and short feedback that names what is good and what is missing.')
-    text, model = chat(SYSTEM_ASSESS, prompt, max_tokens=450, json_mode=True, temperature=0.1)
+    text, model = chat(SYSTEM_ASSESS, prompt, max_tokens=320, json_mode=True, temperature=0.1)
     data = parse_json(text)
     score = float(data.get('score'))
     if math.isnan(score):
@@ -126,3 +126,17 @@ def question_drafts(material, week, n, types):
 
 def summarise(system, facts, max_tokens=350):
     return chat(system, facts, max_tokens=max_tokens, temperature=0.3)
+
+
+def student_feedback(items):
+    """items: [{id, question, yours, right, marks}] for one student's wrong or partly wrong answers.
+    Returns ({id: feedback}, summary, model)."""
+    system = ('You write short, specific feedback for a university student on their quiz. For each listed question write ONE sentence '
+              '(at most 25 words): what was wrong, the right idea, and what to review. Then a 2-sentence overall summary, encouraging and concrete. '
+              'Talk to the student as "you". Reply with JSON only: {"feedback": {"<id>": "<text>", ...}, "summary": "<text>"}.')
+    lines = '\n\n'.join(f'[{i["id"]}] Question: {i["question"][:600]}\nStudent answered: {i["yours"][:600]}\n'
+                        + (f'Correct answer: {i["right"][:400]}\n' if i.get('right') else '') + f'Marks: {i["marks"]}' for i in items)
+    text, model = chat(system, lines or 'All answers were correct.', max_tokens=160 + 80 * len(items), json_mode=True, temperature=0.3)
+    data = parse_json(text)
+    fb = data.get('feedback') if isinstance(data.get('feedback'), dict) else {}
+    return {str(k): str(v).strip()[:1000] for k, v in fb.items()}, str(data.get('summary', '')).strip()[:1500], model

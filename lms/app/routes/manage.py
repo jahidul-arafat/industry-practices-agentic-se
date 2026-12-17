@@ -425,3 +425,190 @@ def digest_to_me(request: Request, user=Depends(require_admin), db: Session = De
         return back('/teacher/settings', request, 'Email is not configured, or your account has no email.', 'error')
     jobs.enqueue('app.tasks.send_digest', True, user.email, timeout=config.AI_TIMEOUT + 120)
     return back('/teacher/settings', request, f'Digest queued to {user.email} only.')
+
+
+# ---------------- one-click AI Assessment of a whole quiz or task (always reviewed before release) ----------------
+
+from fastapi.responses import JSONResponse  # noqa: E402
+
+from .. import batch, quizfmt as _qf  # noqa: E402
+
+
+@router.post('/quiz/{qid}/ai-batch')
+def quiz_ai_batch(qid: int, request: Request, quick: str = Form(''), user=Depends(require_staff), db: Session = Depends(get_db)):
+    q = db.get(Quiz, qid)
+    if not q or q.kind != 'graded':
+        raise HTTPException(404)
+    batch.start(db, f'quiz:{qid}', user, quick=bool(quick))
+    return back(f'/teacher/quiz/{qid}#ai-assessment', request)
+
+
+@router.post('/task/{tid}/ai-batch')
+def task_ai_batch(tid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    if not db.get(Task, tid):
+        raise HTTPException(404)
+    batch.start(db, f'task:{tid}', user)
+    return back(f'/teacher/task/{tid}#ai-assessment', request)
+
+
+def get_batch(db, jid):
+    j = db.get(AIJob, jid)
+    if not j or j.kind != 'batch':
+        raise HTTPException(404)
+    return j
+
+
+@router.get('/ai-batch/{jid}/status')
+def batch_status(jid: int, user=Depends(require_staff), db: Session = Depends(get_db)):
+    j = get_batch(db, jid)
+    st = batch.read_state(db, j)
+    if st.get('state') in ('queued', 'running') and st.get('started'):
+        import time as _t
+        st['elapsed'] = int(_t.time() - st['started'])
+    return JSONResponse(st, headers={'Cache-Control': 'no-store'})
+
+
+@router.post('/ai-batch/{jid}/cancel')
+def batch_cancel(jid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    j = get_batch(db, jid)
+    batch.request_cancel(j.id)
+    audit(db, request, user, 'ai_batch_cancel', j.target)
+    db.commit()
+    kind, tid = j.target.split(':')
+    return back(f'/teacher/{kind}/{tid}#ai-assessment', request, 'Cancelling: the current item finishes first.')
+
+
+@router.post('/ai-batch/{jid}/retry')
+def batch_retry(jid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    j = get_batch(db, jid)
+    if j.status in ('queued', 'running'):
+        return back('/teacher', request, 'That assessment is still running.', 'error')
+    j.status = 'queued'
+    audit(db, request, user, 'ai_batch_retry', j.target)
+    db.commit()
+    jobs.enqueue('app.batch.run_batch', j.id, True, timeout=6 * 3600)
+    kind, tid = j.target.split(':')
+    return back(f'/teacher/{kind}/{tid}#ai-assessment', request, 'Retrying the failed items.')
+
+
+def review_rows(db, quiz):
+    rows = []
+    atts = list(db.scalars(select(Attempt).where(Attempt.quiz_id == quiz.id, Attempt.status == 'submitted').order_by(Attempt.user_id, Attempt.number)))
+    for a in atts:
+        qs = {q['id']: q for q in a.snapshot['questions']}
+        auto = ai_open = total = 0.0
+        items = []
+        for ans in a.answers:
+            q = qs.get(ans.question_id, {})
+            is_open = _qf.qtype(q) == 'open'
+            if ans.manual_points is not None:
+                got = ans.manual_points
+            elif is_open and ans.ai_points is not None:
+                got = ans.ai_points
+            else:
+                got = ans.auto_points
+            if is_open:
+                ai_open += ans.ai_points or 0
+            else:
+                auto += ans.points
+            total += got
+            items.append({'ans': ans, 'q': q, 'open': is_open, 'got': got, 'fb': ans.feedback if ans.feedback is not None else (ans.ai_feedback or '')})
+        rows.append({'a': a, 'auto': auto, 'ai_open': ai_open, 'total': total, 'qitems': items,
+                     'summary': a.feedback if a.feedback is not None else (a.ai_summary or '')})
+    return rows
+
+
+@router.get('/quiz/{qid}/ai-review')
+def ai_review(qid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    q = db.get(Quiz, qid)
+    if not q:
+        raise HTTPException(404)
+    j = batch.latest(db, f'quiz:{qid}')
+    return render(request, 'teacher/ai_review.html', user=user, q=q, job=j, rows=review_rows(db, q),
+                  klass=(j.result or {}).get('class') if j else None)
+
+
+@router.post('/quiz/{qid}/ai-review')
+async def ai_review_save(qid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    """Save the teacher's edits; with accept_all, every AI mark and feedback still untouched becomes the teacher's."""
+    q = db.get(Quiz, qid)
+    if not q:
+        raise HTTPException(404)
+    form = await request.form()
+    accept_all = bool(form.get('accept_all'))
+    changes, accepted = [], 0
+    for row in review_rows(db, q):
+        a = row['a']
+        for it in row['qitems']:
+            ans = it['ans']
+            raw = (form.get(f'pts_{ans.id}') or '').strip()
+            fb = form.get(f'fb_{ans.id}')
+            if raw:
+                try:
+                    v = float(raw)
+                except ValueError:
+                    return back(f'/teacher/quiz/{qid}/ai-review', request, f'Marks for {a.user.full_name}, {ans.question_id} must be a number.', 'error')
+                if not 0 <= v <= ans.max_points:
+                    return back(f'/teacher/quiz/{qid}/ai-review', request, f'Marks for {ans.question_id} must be 0 to {ans.max_points:g}.', 'error')
+                if v != it['got'] or (it['open'] and ans.manual_points is None and accept_all):
+                    if v != it['got']:
+                        changes.append({'student': a.user.username, 'q': ans.question_id, 'from': it['got'], 'to': v, 'ai': ans.ai_points})
+                    if it['open'] or v != ans.auto_points:
+                        ans.manual_points = v
+            elif accept_all and it['open'] and ans.manual_points is None and ans.ai_points is not None:
+                ans.manual_points = ans.ai_points
+                accepted += 1
+            if fb is not None and fb.strip() != (it['fb'] or '').strip():
+                changes.append({'student': a.user.username, 'q': ans.question_id, 'feedback': 'edited'})
+                ans.feedback = fb.strip()[:5000] or None
+            elif accept_all and ans.feedback is None and ans.ai_feedback:
+                ans.feedback = ans.ai_feedback
+        summ = form.get(f'sum_{a.id}')
+        if summ is not None and summ.strip() != (row['summary'] or '').strip():
+            a.feedback = summ.strip()[:10000] or None
+            changes.append({'student': a.user.username, 'summary': 'edited'})
+        elif accept_all and a.feedback is None and a.ai_summary:
+            a.feedback = a.ai_summary
+        logic.recompute(a)
+        if accept_all or changes:
+            a.graded_by, a.graded_at = user.id, now()
+    audit(db, request, user, 'ai_review_accept_all' if accept_all else 'ai_review_edit', f'quiz:{q.key}', changes=changes[:200],
+          accepted_ai_marks=accepted)
+    db.commit()
+    return back(f'/teacher/quiz/{qid}/ai-review', request,
+                ('All marks and feedback accepted. ' if accept_all else 'Saved. ') + 'Students see nothing until you release the results.')
+
+
+@router.get('/task/{tid}/ai-review')
+def task_ai_review(tid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    t = db.get(Task, tid)
+    if not t:
+        raise HTTPException(404)
+    j = batch.latest(db, f'task:{tid}')
+    subs = list(db.scalars(select(Submission).where(Submission.task_id == tid).order_by(Submission.user_id)))
+    return render(request, 'teacher/ai_review_task.html', user=user, t=t, job=j, subs=subs, klass=(j.result or {}).get('class') if j else None)
+
+
+@router.post('/task/{tid}/ai-review')
+async def task_ai_review_save(tid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    """Tasks: a grade is visible to the student once saved, so this is the release step for tasks."""
+    t = db.get(Task, tid)
+    if not t:
+        raise HTTPException(404)
+    form = await request.form()
+    publish = bool(form.get('publish'))
+    changes = []
+    for s in db.scalars(select(Submission).where(Submission.task_id == tid)):
+        raw = (form.get(f'grade_{s.id}') or '').strip()
+        fb = (form.get(f'fb_{s.id}') or '').strip()
+        if not publish and not raw:
+            continue
+        g = float(raw) if raw else s.ai_score
+        if g is None or not 0 <= g <= t.max_points:
+            continue
+        if g != s.grade or fb != (s.feedback or ''):
+            changes.append({'student': s.user.username, 'from': s.grade, 'to': g, 'ai': s.ai_score})
+            s.grade, s.feedback, s.graded_by, s.graded_at = g, fb or s.ai_feedback, user.id, now()
+    audit(db, request, user, 'ai_review_publish' if publish else 'ai_review_edit', f'task:{tid}', changes=changes[:200])
+    db.commit()
+    return back(f'/teacher/task/{tid}/ai-review', request, f'{len(changes)} grades saved; students now see them.')

@@ -23,7 +23,7 @@ AI_FEATURES = {'assess': 'AI Assessment (scores)', 'explain': 'Explain my mistak
                'questions': 'Practice-question drafts', 'similarity': 'Similarity check', 'digest': 'AI summary in the digest',
                'at_risk': 'At-risk explanations'}
 KIND_FEATURE = {'assess_answer': 'assess', 'assess_submission': 'assess', 'explain': 'explain', 'draft_feedback': 'feedback',
-                'questions': 'questions', 'similarity': 'similarity', 'digest': 'digest', 'at_risk': 'at_risk'}
+                'questions': 'questions', 'similarity': 'similarity', 'digest': 'digest', 'at_risk': 'at_risk', 'batch': 'assess'}
 NGINX_BODY_MB = 35          # client_max_body_size on the server; uploads per submission must fit under it
 UPLOAD_BUDGET_MB = 32       # leaves room for the form itself
 _cache = {}

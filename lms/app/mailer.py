@@ -19,6 +19,17 @@ class EmailNotConfigured(Exception):
     pass
 
 
+_TEXT_ENV = None
+
+
+def _text_env():
+    global _TEXT_ENV
+    if _TEXT_ENV is None:
+        import jinja2
+        _TEXT_ENV = jinja2.Environment(loader=templates.env.loader, autoescape=False)
+    return _TEXT_ENV
+
+
 def allowed(to):
     return not config.MAIL_ALLOWLIST or to.lower() in config.MAIL_ALLOWLIST
 
@@ -26,7 +37,7 @@ def allowed(to):
 def build(to, subject, template, **ctx):
     ctx.setdefault('site_url', config.SITE_URL)
     html_tpl = templates.get_template(f'email/{template}.html')
-    text_tpl = templates.get_template(f'email/{template}.txt')
+    text_tpl = _text_env().get_template(f'email/{template}.txt')       # plain text: no HTML escaping
     cid_mbstu, cid_obd = make_msgid(domain='agentic-se')[1:-1], make_msgid(domain='agentic-se')[1:-1]
     msg = EmailMessage()
     msg['Subject'] = subject
