@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% set title = 'Script' %}
+{% from '_macros.html' import figure %}
+{% block content %}
+<h1>Script: {{ a.user.full_name }}</h1>
+<p class="muted"><a href="/teacher/student/{{ a.user.id }}">{{ a.user.student_id or a.user.username }}</a> · <a href="/teacher/quiz/{{ a.quiz.id }}">{{ a.quiz.title }}</a> · attempt {{ a.number }} · started {{ a.started_at|dt }} · submitted {{ a.submitted_at|dt or 'not yet' }}
+{% if a.over_time %} · <span class="badge late">over time</span>{% endif %}</p>
+<p class="row"><a class="btn secondary small" href="/teacher/attempt/{{ a.id }}/script.pdf">Download PDF</a> <a class="btn secondary small" href="/teacher/attempt/{{ a.id }}/script.html">Download HTML</a></p>
+{% if a.status == 'voided' %}<p class="flash error">Voided: {{ a.void_reason }}</p>{% endif %}
+{% if a.status == 'submitted' %}<div class="card"><div class="score">{{ a.score|num }} / {{ a.max_score|num }} ({{ a.percent }}%)</div>{% if a.needs_grading %}Written answers are waiting for your marks.{% endif %}{% if a.graded_at %}<div class="muted small">Last marked {{ a.graded_at|dt }}</div>{% endif %}</div>{% endif %}
+
+{% if a.status == 'in_progress' %}<p class="note">The student has not submitted yet.</p>{% else %}
+<form method="post" action="/teacher/attempt/{{ a.id }}/grade"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% for r in items %}{% set ans = r.ans %}
+<div class="q"><h3>{{ loop.index }}. {{ r.q.question }}</h3>
+<div class="meta">{{ type_labels[r.type] }} · {{ ans.status }}{% if ans.manual_points is not none %} · marked by teacher{% endif %}</div>
+{{ figure(a.quiz, r.q, a) }}
+<div class="opt {% if ans.status == 'correct' %}right{% elif ans.status in ('wrong', 'blank') %}wrong{% endif %}"><b>Answer:</b> <span class="prewrap">{{ r.response }}</span></div>
+{% if r.type != 'open' %}<div class="small"><b>Key:</b> {{ r.key }}</div>{% else %}{% if r.rubric %}<div class="small"><b>Rubric:</b> {{ r.rubric }}</div>{% endif %}{% if r.key %}<div class="small"><b>Sample answer:</b> {{ r.key }}</div>{% endif %}{% endif %}
+<div class="row small"><label class="plain">Marks <input type="number" step="0.25" min="0" max="{{ ans.max_points }}" name="pts_{{ ans.id }}" value="{{ ans.manual_points if ans.manual_points is not none else ('' if ans.status == 'manual' else ans.auto_points) }}"> / {{ ans.max_points|num }}</label>
+{% if r.type != 'open' and ans.manual_points is not none %}<label class="plain"><input type="checkbox" name="auto_{{ ans.id }}" value="1"> back to automatic mark ({{ ans.auto_points|num }})</label>{% endif %}</div>
+<label class="small" for="fb_{{ ans.id }}">Feedback on this answer</label><input type="text" id="fb_{{ ans.id }}" name="fb_{{ ans.id }}" value="{{ ans.feedback or '' }}">
+</div>{% endfor %}
+<label for="ofb">Overall feedback</label><textarea id="ofb" name="feedback">{{ a.feedback or '' }}</textarea>
+{% if a.status == 'submitted' %}<p><button class="btn">Save marks and feedback</button></p>{% endif %}
+</form>
+{% endif %}
+{% if a.status != 'voided' %}
+<div class="card"><h3>Void this attempt</h3><p class="small">A voided attempt does not count: the student may attempt again while the quiz is open.</p>
+<form method="post" action="/teacher/attempt/{{ a.id }}/void"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="f_reason">Reason</label><input id="f_reason" type="text" name="reason" required minlength="5"><p><button class="btn small danger">Void attempt</button></p></form></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,206 @@
+"""Database tables. Content (questions) comes from the repo; the database keeps people, lock state,
+attempts, grades, tasks, submissions, feedback and the audit log."""
+from datetime import datetime, timezone
+
+from sqlalchemy import (JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, Index, BigInteger)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from .db import Base
+
+
+def now():
+    return datetime.now(timezone.utc)
+
+
+ROLES = ('admin', 'faculty', 'student')
+
+
+class User(Base):
+    __tablename__ = 'users'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(60), unique=True)
+    email: Mapped[str | None] = mapped_column(String(200), unique=True)
+    full_name: Mapped[str] = mapped_column(String(200))
+    student_id: Mapped[str | None] = mapped_column(String(40), unique=True)
+    role: Mapped[str] = mapped_column(String(10), default='student')
+    team: Mapped[str | None] = mapped_column(String(60))
+    password_hash: Mapped[str] = mapped_column(String(200))
+    must_change_password: Mapped[bool] = mapped_column(Boolean, default=True)
+    session_version: Mapped[int] = mapped_column(Integer, default=1)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    @property
+    def is_staff(self):
+        return self.role in ('admin', 'faculty')
+
+
+class Quiz(Base):
+    """One graded quiz or one practice set, imported from the repo by `sync`."""
+    __tablename__ = 'quizzes'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    key: Mapped[str] = mapped_column(String(40), unique=True)          # week-01/graded, week-01/practice-1
+    week: Mapped[int] = mapped_column(Integer)
+    kind: Mapped[str] = mapped_column(String(10))                      # graded | practice
+    set_no: Mapped[int] = mapped_column(Integer, default=0)
+    title: Mapped[str] = mapped_column(String(300))
+    content: Mapped[dict] = mapped_column(JSON)                        # the full file, answer key included
+    content_hash: Mapped[str] = mapped_column(String(64))
+    source_path: Mapped[str] = mapped_column(String(300))
+    is_sample: Mapped[bool] = mapped_column(Boolean, default=False)
+    present: Mapped[bool] = mapped_column(Boolean, default=True)       # false when the file left the repo
+    locked: Mapped[bool] = mapped_column(Boolean, default=True)
+    opens_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    closes_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    max_attempts: Mapped[int] = mapped_column(Integer, default=1)
+    show_results: Mapped[str] = mapped_column(String(15), default='immediate')   # immediate | after_release
+    results_released: Mapped[bool] = mapped_column(Boolean, default=False)
+    synced_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class AttemptGrant(Base):
+    """Extra attempts on one quiz for one student."""
+    __tablename__ = 'attempt_grants'
+    __table_args__ = (UniqueConstraint('quiz_id', 'user_id'),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    quiz_id: Mapped[int] = mapped_column(ForeignKey('quizzes.id', ondelete='CASCADE'))
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))
+    extra: Mapped[int] = mapped_column(Integer, default=1)
+    granted_by: Mapped[int | None] = mapped_column(ForeignKey('users.id'))
+    granted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class Attempt(Base):
+    __tablename__ = 'attempts'
+    __table_args__ = (Index('ix_attempts_quiz_user', 'quiz_id', 'user_id'),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    quiz_id: Mapped[int] = mapped_column(ForeignKey('quizzes.id', ondelete='CASCADE'))
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))
+    number: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(12), default='in_progress')   # in_progress | submitted | voided
+    snapshot: Mapped[dict] = mapped_column(JSON)                  # the quiz content as it was when the attempt started
+    seed: Mapped[int] = mapped_column(Integer, default=0)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    over_time: Mapped[bool] = mapped_column(Boolean, default=False)
+    auto_points: Mapped[float] = mapped_column(Float, default=0)
+    score: Mapped[float] = mapped_column(Float, default=0)
+    max_score: Mapped[float] = mapped_column(Float, default=0)
+    needs_grading: Mapped[bool] = mapped_column(Boolean, default=False)
+    graded_by: Mapped[int | None] = mapped_column(ForeignKey('users.id'))
+    graded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    feedback: Mapped[str | None] = mapped_column(Text)
+    void_reason: Mapped[str | None] = mapped_column(Text)
+
+    quiz: Mapped[Quiz] = relationship(foreign_keys=[quiz_id])
+    user: Mapped[User] = relationship(foreign_keys=[user_id])
+    answers: Mapped[list['Answer']] = relationship(back_populates='attempt', cascade='all, delete-orphan', order_by='Answer.position')
+
+    @property
+    def percent(self):
+        return round(100 * self.score / self.max_score) if self.max_score else 0
+
+
+class Answer(Base):
+    __tablename__ = 'answers'
+    __table_args__ = (UniqueConstraint('attempt_id', 'question_id'),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    attempt_id: Mapped[int] = mapped_column(ForeignKey('attempts.id', ondelete='CASCADE'))
+    question_id: Mapped[str] = mapped_column(String(40))
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    response: Mapped[object] = mapped_column(JSON, nullable=True)
+    status: Mapped[str] = mapped_column(String(10))               # correct | partial | wrong | blank | manual | graded
+    auto_points: Mapped[float] = mapped_column(Float, default=0)
+    manual_points: Mapped[float | None] = mapped_column(Float)    # teacher's mark; overrides auto_points when set
+    max_points: Mapped[float] = mapped_column(Float, default=1)
+    feedback: Mapped[str | None] = mapped_column(Text)
+    attempt: Mapped[Attempt] = relationship(back_populates='answers')
+
+    @property
+    def points(self):
+        return self.manual_points if self.manual_points is not None else self.auto_points
+
+
+class Task(Base):
+    __tablename__ = 'tasks'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(300))
+    description: Mapped[str] = mapped_column(Text, default='')
+    week: Mapped[int | None] = mapped_column(Integer)
+    target: Mapped[str] = mapped_column(String(10), default='all')        # all | team | student
+    target_team: Mapped[str | None] = mapped_column(String(60))
+    target_user_id: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))
+    due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    late_policy: Mapped[str] = mapped_column(String(10), default='allow')  # allow | penalty | block
+    late_penalty: Mapped[int] = mapped_column(Integer, default=0)          # percent off when late_policy = penalty
+    max_points: Mapped[float] = mapped_column(Float, default=10)
+    allow_files: Mapped[bool] = mapped_column(Boolean, default=True)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_by: Mapped[int | None] = mapped_column(ForeignKey('users.id'))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    target_user: Mapped[User | None] = relationship(foreign_keys=[target_user_id])
+
+
+class Submission(Base):
+    __tablename__ = 'submissions'
+    __table_args__ = (UniqueConstraint('task_id', 'user_id'),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    task_id: Mapped[int] = mapped_column(ForeignKey('tasks.id', ondelete='CASCADE'))
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))
+    text: Mapped[str] = mapped_column(Text, default='')
+    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    is_late: Mapped[bool] = mapped_column(Boolean, default=False)
+    grade: Mapped[float | None] = mapped_column(Float)
+    feedback: Mapped[str | None] = mapped_column(Text)
+    graded_by: Mapped[int | None] = mapped_column(ForeignKey('users.id'))
+    graded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    task: Mapped[Task] = relationship()
+    user: Mapped[User] = relationship(foreign_keys=[user_id])
+    files: Mapped[list['SubmissionFile']] = relationship(back_populates='submission', cascade='all, delete-orphan', order_by='SubmissionFile.id')
+
+
+class SubmissionFile(Base):
+    __tablename__ = 'submission_files'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    submission_id: Mapped[int] = mapped_column(ForeignKey('submissions.id', ondelete='CASCADE'))
+    original_name: Mapped[str] = mapped_column(String(255))
+    stored_name: Mapped[str] = mapped_column(String(255))
+    size: Mapped[int] = mapped_column(BigInteger)
+    sha256: Mapped[str] = mapped_column(String(64))
+    uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    submission: Mapped[Submission] = relationship(back_populates='files')
+
+
+class Feedback(Base):
+    """A note from a teacher to one student (not tied to a submission)."""
+    __tablename__ = 'feedback'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    student_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))
+    author_id: Mapped[int | None] = mapped_column(ForeignKey('users.id'))
+    week: Mapped[int | None] = mapped_column(Integer)
+    text: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    author: Mapped[User | None] = relationship(foreign_keys=[author_id])
+
+
+class AuditLog(Base):
+    __tablename__ = 'audit_log'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+    actor_id: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    action: Mapped[str] = mapped_column(String(60))
+    target: Mapped[str | None] = mapped_column(String(120))
+    detail: Mapped[dict | None] = mapped_column(JSON)
+    ip: Mapped[str | None] = mapped_column(String(64))
+    actor: Mapped[User | None] = relationship()
+
+
+class LoginFailure(Base):
+    __tablename__ = 'login_failures'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+    username: Mapped[str] = mapped_column(String(200), index=True)
+    ip: Mapped[str] = mapped_column(String(64), index=True)

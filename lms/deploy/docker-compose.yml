@@ -1,0 +1,27 @@
+# Production on OrangeAIServer: /opt/agentic-se/docker-compose.yml
+# Secrets come from /opt/agentic-se/.env (chmod 600, never committed); see env.example.
+name: agentic-se
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lms
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: lms
+    command: ["postgres", "-c", "shared_buffers=48MB", "-c", "max_connections=30", "-c", "work_mem=2MB"]
+    volumes: [/opt/agentic-se/pgdata:/var/lib/postgresql/data]
+    mem_limit: 256m
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U lms -d lms"], interval: 10s, timeout: 5s, retries: 10}
+  app:
+    image: jahidularafat/agentic-se-lms:${LMS_VERSION:-latest}
+    restart: unless-stopped
+    depends_on: {db: {condition: service_healthy}}
+    environment:
+      DATABASE_URL: postgresql+psycopg://lms:${POSTGRES_PASSWORD}@db:5432/lms
+      SECRET_KEY: ${SECRET_KEY:?set in .env}
+      COOKIE_SECURE: "1"
+      SITE_URL: https://agentic-se.62-171-148-12.sslip.io
+    ports: ["127.0.0.1:8110:8000"]
+    volumes: [/opt/agentic-se/uploads:/data/uploads]
+    mem_limit: 384m

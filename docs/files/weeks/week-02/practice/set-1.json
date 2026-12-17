@@ -1,0 +1,107 @@
+{
+  "format": 2,
+  "kind": "practice",
+  "sample": true,
+  "week": 2,
+  "set": 1,
+  "title": "Week 2 practice set 1 (sample: tests every question type)",
+  "pass_mark": 60,
+  "questions": [
+    {
+      "id": "p01",
+      "type": "single",
+      "co": "CO2",
+      "topic": "Stream A · problem before solution",
+      "question": "A client asks for \"a mobile app\". What does the team find out first?",
+      "options": [
+        "Which app framework to use",
+        "What problem the app should solve, and for whom",
+        "How many screens the app needs",
+        "Which agent writes the fastest code"
+      ],
+      "answer": 1,
+      "explanation": "A request often arrives as a solution. Find the real problem and who feels it first."
+    },
+    {
+      "id": "p02",
+      "type": "single",
+      "co": "CO2",
+      "topic": "Stream A · reading evidence",
+      "question": "Look at the chart. Which problem should the team look at first?",
+      "figure": {"src": "figures/complaints.svg", "alt": "Bar chart of 225 complaints: missing documents 110, office queue time 50, fee payment 30, staff attitude 20, no online app 15."},
+      "options": ["No online app", "Staff attitude", "Missing documents", "Fee payment"],
+      "answer": 2,
+      "explanation": "Missing documents cause almost half of all complaints. \"No online app\" is the smallest bar."
+    },
+    {
+      "id": "p03",
+      "type": "true_false",
+      "co": "CO2",
+      "topic": "Stream A · 5 Whys",
+      "question": "If the AI's 5 Whys chain ends with \"because there is no app\", the team has found the root cause.",
+      "answer": false,
+      "explanation": "A missing solution is not a cause. Keep asking why until you reach something people do or experience."
+    },
+    {
+      "id": "p04",
+      "type": "multiple",
+      "co": "CO2",
+      "topic": "Stream A · good problem statements",
+      "question": "Which belong in a good problem statement? Choose all that apply.",
+      "options": ["Who has the problem", "The technology to use", "What the problem costs them", "The evidence you have"],
+      "answer": [0, 2, 3],
+      "explanation": "A problem statement names who, what it costs and the evidence. The technology comes later."
+    },
+    {
+      "id": "p05",
+      "type": "matching",
+      "co": "CO2",
+      "topic": "Stream A · methods",
+      "question": "Match each method to its purpose.",
+      "pairs": [
+        ["5 Whys", "Find a root cause"],
+        ["Stakeholder map", "See who is affected and who decides"],
+        ["Assumption log", "Track what you have not checked yet"]
+      ],
+      "explanation": "Each method answers a different question before anything is built."
+    },
+    {
+      "id": "p06",
+      "type": "ordering",
+      "partial_credit": true,
+      "co": "CO2",
+      "topic": "Stream A · thinking before building",
+      "question": "Put these steps in a sensible order.",
+      "items": ["Hear the request", "Find the real problem", "Check the evidence", "Decide what to build"],
+      "explanation": "Hear the request, find the problem, check the evidence, then decide."
+    },
+    {
+      "id": "p07",
+      "type": "short_answer",
+      "co": "CO2",
+      "topic": "Stream A · 5 Whys",
+      "question": "How many times do you usually ask \"why\" in the 5 Whys method? Write a number.",
+      "accepted": ["5", "five"],
+      "explanation": "About five times, but stop when you reach a cause you can act on."
+    },
+    {
+      "id": "p08",
+      "type": "fill_blank",
+      "co": "CO2",
+      "topic": "Stream A · problem statements",
+      "question": "A good problem statement says ___ has the problem and what it ___ them.",
+      "blanks": [["who"], ["costs", "cost"]],
+      "explanation": "Who has it and what it costs them."
+    },
+    {
+      "id": "p09",
+      "type": "open",
+      "points": 2,
+      "co": "CO2",
+      "topic": "Stream A · reflection",
+      "question": "Write one assumption your team made this week and how you could check it.",
+      "rubric": "1 point: a clear, specific assumption. 1 point: a practical way to check it with evidence.",
+      "sample_answer": "We assumed most applicants have a smartphone. We could ask 20 applicants at the licence office."
+    }
+  ]
+}

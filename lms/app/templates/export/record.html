@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{{ student.full_name }} · record</title><style>{{ css }} main{max-width:900px}</style></head><body><main>
+<p class="muted">Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd</p>
+<h1>{{ student.full_name }}</h1>
+<p class="muted">Student ID {{ student.student_id or '–' }} · username {{ student.username }} · team {{ student.team or '–' }}</p>
+{% for a, items in attempts %}
+<h2>{{ a.quiz.title }} · attempt {{ a.number }}</h2>
+<p class="muted">Started {{ dt(a.started_at) }} · submitted {{ dt(a.submitted_at) or 'not submitted' }}{% if a.over_time %} · over time{% endif %} ·
+{% if a.status == 'voided' %}<b>voided</b>: {{ a.void_reason }}{% else %}<b>{{ '%g' % a.score }} / {{ '%g' % a.max_score }} ({{ a.percent }}%)</b>{% if a.needs_grading %} · written answers not marked yet{% endif %}{% endif %}</p>
+{% for r in items %}<div class="q"><h3>{{ loop.index }}. {{ r.q.question }}</h3>
+{% if r.q.figure %}<p class="muted">[Figure: {{ r.q.figure.alt }}]</p>{% endif %}
+<div class="opt {{ 'right' if r.ans.status == 'correct' else ('wrong' if r.ans.status in ('wrong', 'blank') else '') }}"><b>Answer:</b> <span class="prewrap">{{ r.response }}</span></div>
+{% if r.type != 'open' %}<div class="small"><b>Key:</b> {{ r.key }}</div>{% endif %}
+<div class="small"><b>Marks:</b> {{ '%g' % r.ans.points }} / {{ '%g' % r.ans.max_points }}{% if r.ans.feedback %} · <b>Feedback:</b> {{ r.ans.feedback }}{% endif %}</div></div>{% endfor %}
+{% if a.feedback %}<div class="expl"><b>Teacher feedback:</b> {{ a.feedback }}</div>{% endif %}
+{% endfor %}
+{% for s in submissions %}<h2>Task: {{ s.task.title }}</h2>
+<p class="muted">Submitted {{ dt(s.submitted_at) }}{% if s.is_late %} (late){% endif %}{% if s.grade is not none %} · grade {{ '%g' % effective_grade(s) }} / {{ '%g' % s.task.max_points }}{% endif %}</p>
+{% if s.text %}<div class="card prewrap">{{ s.text }}</div>{% endif %}
+{% if s.files %}<p class="small">Files: {% for f in s.files %}{{ f.original_name }}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+{% if s.feedback %}<div class="expl"><b>Feedback:</b> {{ s.feedback }}</div>{% endif %}{% endfor %}
+</main></body></html>

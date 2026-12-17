@@ -1,0 +1,35 @@
+# Local run and tests on a laptop (http://localhost:8110). Run from the lms/ folder:
+#   docker compose up --build            the app with a fresh local database
+#   docker compose run --rm test         the automated tests (uses its own database)
+name: agentic-se-lms-local
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: lms
+      POSTGRES_PASSWORD: local-only-password
+      POSTGRES_DB: lms
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U lms -d lms"], interval: 3s, timeout: 3s, retries: 20}
+  app:
+    build: {context: .., dockerfile: lms/Dockerfile, target: base}
+    image: agentic-se-lms:local
+    depends_on: {db: {condition: service_healthy}}
+    environment:
+      DATABASE_URL: postgresql+psycopg://lms:local-only-password@db:5432/lms
+      SECRET_KEY: local-development-secret-key-not-for-production-0123456789
+      COOKIE_SECURE: "0"
+    ports: ["127.0.0.1:8110:8000"]
+    volumes: [uploads:/data/uploads]
+  test:
+    build: {context: .., dockerfile: lms/Dockerfile, target: test}
+    image: agentic-se-lms:test
+    depends_on: {db: {condition: service_healthy}}
+    profiles: [test]
+    environment:
+      DATABASE_URL: postgresql+psycopg://lms:local-only-password@db:5432/lms_test
+      ADMIN_DATABASE_URL: postgresql+psycopg://lms:local-only-password@db:5432/postgres
+      SECRET_KEY: test-secret-key-test-secret-key-test-secret-key-0123
+      COOKIE_SECURE: "0"
+      UPLOAD_DIR: /tmp/uploads
+volumes: {dbdata: {}, uploads: {}}

@@ -1,0 +1,77 @@
+"""Command line for the server operator.
+
+  python -m app.cli sync                       import quizzes from CONTENT_DIR (new ones arrive locked)
+  python -m app.cli create-user --role admin --username NAME --email EMAIL --name "Full Name"
+        creates the account with a random password and prints ONE line "username<TAB>password" to stdout:
+        redirect it straight into a root-only file, never to a terminal you share.
+  python -m app.cli reset-password --username NAME     same output format
+  python -m app.cli list-staff
+"""
+import argparse
+import sys
+
+from sqlalchemy import func, select
+
+from .db import SessionLocal
+from .models import User
+from .security import audit, hash_password, random_password
+from .sync import sync
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog='app.cli')
+    sub = p.add_subparsers(dest='cmd', required=True)
+    sub.add_parser('sync')
+    c = sub.add_parser('create-user')
+    c.add_argument('--role', choices=('admin', 'faculty', 'student'), required=True)
+    c.add_argument('--username', required=True)
+    c.add_argument('--email', default=None)
+    c.add_argument('--name', required=True)
+    c.add_argument('--student-id', default=None)
+    c.add_argument('--if-missing', action='store_true', help='do nothing (and print nothing) if the username exists')
+    r = sub.add_parser('reset-password')
+    r.add_argument('--username', required=True)
+    sub.add_parser('list-staff')
+    args = p.parse_args(argv)
+    db = SessionLocal()
+    try:
+        if args.cmd == 'sync':
+            problems = sync(db, log=lambda m: print(m, file=sys.stderr))
+            return 1 if problems else 0
+        if args.cmd == 'create-user':
+            if db.scalar(select(User).where(func.lower(User.username) == args.username.lower())):
+                if args.if_missing:
+                    return 0
+                print(f'username {args.username} already exists', file=sys.stderr)
+                return 1
+            pw = random_password(16)
+            u = User(username=args.username.lower(), email=args.email, full_name=args.name, role=args.role, student_id=args.student_id,
+                     password_hash=hash_password(pw), must_change_password=True)
+            db.add(u)
+            db.flush()
+            audit(db, None, None, 'user_create_cli', f'user:{u.id}', username=u.username, role=u.role)
+            db.commit()
+            print(f'{u.username}\t{pw}')
+            return 0
+        if args.cmd == 'reset-password':
+            u = db.scalar(select(User).where(func.lower(User.username) == args.username.lower()))
+            if not u:
+                print('no such user', file=sys.stderr)
+                return 1
+            pw = random_password(16)
+            u.password_hash, u.must_change_password = hash_password(pw), True
+            u.session_version += 1
+            audit(db, None, None, 'password_reset_cli', f'user:{u.id}', username=u.username)
+            db.commit()
+            print(f'{u.username}\t{pw}')
+            return 0
+        if args.cmd == 'list-staff':
+            for u in db.scalars(select(User).where(User.role != 'student').order_by(User.username)):
+                print(f'{u.username}\t{u.role}\t{u.email or ""}\t{"active" if u.active else "inactive"}')
+            return 0
+    finally:
+        db.close()
+
+
+if __name__ == '__main__':
+    sys.exit(main())

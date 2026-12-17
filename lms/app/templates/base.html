@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ title or 'Course LMS' }}{% endblock %} · Agentic SE</title>
+<link rel="icon" href="/static/mbstu-logo.png"><link rel="stylesheet" href="/static/style.css"></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/static/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/static/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav>
+{% if user and not user.must_change_password %}
+  {% if user.is_staff %}
+  <a href="/teacher">Dashboard</a><a href="/teacher/students">Students</a><a href="/teacher/quizzes">Quizzes</a><a href="/teacher/grading">Grading</a><a href="/teacher/tasks">Tasks</a><a href="/teacher/audit">Audit log</a>{% if user.role == 'admin' %}<a href="/teacher/staff">Admin</a>{% endif %}
+  {% else %}
+  <a href="/student">My dashboard</a><a href="/student/tasks">Home tasks</a><a href="/student/feedback">Feedback</a>
+  {% endif %}
+{% endif %}
+  <a href="{{ course_site }}">Course website</a>
+{% if user %}
+  <span class="who">{{ user.full_name }} · {{ user.role }} <a href="/account/password">Password</a>
+  <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkbtn">Log out</button></form></span>
+{% endif %}
+</nav>
+<main class="{% block mainclass %}{% endblock %}">
+{% for kind, text in flashes %}<div class="flash {{ kind }}">{{ text }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · LMS {{ version }}</footer>
+</body></html>

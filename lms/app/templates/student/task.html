@@ -1,0 +1,33 @@
+{% extends 'base.html' %}{% set title = task.title %}
+{% block content %}
+<h1>{{ task.title }}</h1>
+<p class="muted">{% if task.week %}Week {{ task.week }} · {% endif %}{% if task.due_at %}due {{ task.due_at|dt }}{% else %}no deadline{% endif %} · out of {{ task.max_points|num }} marks
+{% if task.due_at %} · late work: {% if task.late_policy == 'allow' %}accepted, marked late{% elif task.late_policy == 'penalty' %}accepted with {{ task.late_penalty }}% off{% else %}not accepted{% endif %}{% endif %}</p>
+<div class="card prewrap">{{ task.description or 'No description.' }}</div>
+
+{% if sub %}
+<h2>My submission</h2>
+<p>Submitted {{ sub.submitted_at|dt }}{% if sub.is_late %} <span class="badge late">late</span>{% endif %}</p>
+{% if sub.text %}<div class="card prewrap">{{ sub.text }}</div>{% endif %}
+{% if sub.files %}<ul>{% for f in sub.files %}<li><a href="/file/{{ f.id }}">{{ f.original_name }}</a> <span class="muted">({{ f.size|size }})</span></li>{% endfor %}</ul>{% endif %}
+{% if sub.grade is not none %}<p class="score">{{ effective_grade(sub)|num }} / {{ task.max_points|num }}</p>{% if sub.is_late and task.late_policy == 'penalty' %}<p class="muted small">Includes the {{ task.late_penalty }}% late penalty (grade before penalty {{ sub.grade|num }}).</p>{% endif %}{% endif %}
+{% if sub.feedback %}<div class="expl"><b>Feedback:</b> <span class="prewrap">{{ sub.feedback }}</span></div>{% endif %}
+{% endif %}
+
+{% if errors %}<div class="flash error">{% for e in errors %}{{ e }}<br>{% endfor %}</div>{% endif %}
+{% if blocked %}<p class="note">{{ blocked }}</p>
+{% else %}
+<h2>{{ 'Change my submission' if sub else 'Submit my work' }}</h2>
+<form method="post" action="/student/task/{{ task.id }}" enctype="multipart/form-data">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="t">Your answer</label><textarea id="t" name="text" maxlength="100000">{{ text if text is defined and text else (sub.text if sub else '') }}</textarea>
+  {% if task.allow_files %}
+  <label for="f">Files (up to {{ max_files }}, {{ max_mb }} MB each)</label><input type="file" id="f" name="files" multiple>
+  <p class="muted small">Allowed: {{ allowed_ext|join(', ') }}.{% if sub and sub.files %} New files replace the files you sent before; send none to keep them.{% endif %}</p>
+  {% endif %}
+  <p><button class="btn">{{ 'Submit again' if sub else 'Submit' }}</button></p>
+</form>
+{% if task.due_at and task.due_at < now %}<p class="muted small">The deadline has passed, so this will be marked late.</p>{% endif %}
+{% endif %}
+<p><a href="/student/tasks">← All home tasks</a></p>
+{% endblock %}

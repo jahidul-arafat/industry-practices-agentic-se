@@ -1,0 +1,51 @@
+{% macro badge(state) %}<span class="badge {{ state }}">{{ state_text[state] }}</span>{% endmacro %}
+
+{% macro figure(quiz, q, attempt=None) %}{% if q.figure %}
+<figure><img src="/figure/{{ quiz.id }}/{{ q.id }}{% if attempt %}?attempt={{ attempt.id }}{% endif %}" alt="{{ q.figure.alt }}">{% if q.figure.caption %}<figcaption>{{ q.figure.caption }}</figcaption>{% endif %}</figure>
+{% endif %}{% endmacro %}
+
+{# a question as a form input; p is the public view from quizfmt.public_question #}
+{% macro question_input(quiz, p, n, attempt=None) %}
+<div class="q" id="q_{{ p.id }}">
+  <h3>{{ n }}. {% if p.type != 'fill_blank' %}{{ p.question }}{% else %}Fill in the blanks{% endif %}</h3>
+  <div class="meta">{{ p.label }} · {{ p.points|num }} mark{{ '' if p.points == 1 else 's' }}{% if p.topic %} · {{ p.topic }}{% endif %}</div>
+  {{ figure(quiz, p, attempt) }}
+  {% if p.type in ('single', 'true_false') %}
+    {% for val, text in p.options %}<label class="opt"><input type="radio" name="q_{{ p.id }}" value="{{ val }}">{{ text }}</label>{% endfor %}
+  {% elif p.type == 'multiple' %}
+    {% for val, text in p.options %}<label class="opt"><input type="checkbox" name="q_{{ p.id }}" value="{{ val }}">{{ text }}</label>{% endfor %}
+  {% elif p.type == 'matching' %}
+    {% for left in p.lefts %}<div class="pair"><span>{{ left }}</span>
+      <select name="q_{{ p.id }}_{{ loop.index0 }}" aria-label="Match for {{ left }}"><option value="">Choose…</option>
+      {% for val, text in p.rights %}<option value="{{ val }}">{{ text }}</option>{% endfor %}</select></div>{% endfor %}
+  {% elif p.type == 'ordering' %}
+    <p class="muted small">Give each item its position: 1 is first.</p>
+    {% for val, text in p.order_items %}<div class="pair"><span>{{ text }}</span>
+      <select name="q_{{ p.id }}_{{ val }}" aria-label="Position of {{ text }}"><option value="">Position…</option>
+      {% for pos in p.positions %}<option value="{{ pos }}">{{ pos }}</option>{% endfor %}</select></div>{% endfor %}
+  {% elif p.type == 'short_answer' %}
+    <input type="text" name="q_{{ p.id }}" maxlength="500" autocomplete="off" aria-label="Your answer">
+  {% elif p.type == 'fill_blank' %}
+    <p>{% for part in p.parts %}{{ part }}{% if not loop.last %}<input class="blank" type="text" name="q_{{ p.id }}_{{ loop.index0 }}" maxlength="200" autocomplete="off" aria-label="Blank {{ loop.index }}">{% endif %}{% endfor %}</p>
+  {% elif p.type == 'open' %}
+    <textarea name="q_{{ p.id }}" maxlength="20000" aria-label="Your answer"></textarea>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{# a submitted answer with marks; q is the full question (with key), ans the Answer row #}
+{% macro answer_view(quiz, attempt, q, ans, n, show_key=True) %}
+<div class="q">
+  <h3>{{ n }}. {{ q.question }}</h3>
+  <div class="meta">{{ type_labels[q.type or 'single'] }}{% if q.topic %} · {{ q.topic }}{% endif %}</div>
+  {{ figure(quiz, q, attempt) }}
+  <div class="opt {% if show_key and ans.status == 'correct' %}right{% elif show_key and ans.status in ('wrong', 'blank') and ans.manual_points is none %}wrong{% endif %}">
+    <b>Your answer:</b> <span class="prewrap">{{ response_text(q, ans.response) }}</span></div>
+  {% if show_key %}
+    {% if (q.type or 'single') != 'open' %}<div class="small"><b>Correct answer:</b> {{ answer_text(q) }}</div>{% endif %}
+    <div class="small"><b>Marks:</b> {% if ans.status == 'manual' and ans.manual_points is none %}waiting for your teacher{% else %}{{ ans.points|num }} / {{ ans.max_points|num }}{% endif %}</div>
+    {% if q.explanation %}<div class="expl">{{ q.explanation }}</div>{% endif %}
+    {% if ans.feedback %}<div class="expl"><b>Teacher:</b> {{ ans.feedback }}</div>{% endif %}
+  {% endif %}
+</div>
+{% endmacro %}

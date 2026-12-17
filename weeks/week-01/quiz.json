@@ -1,4 +1,6 @@
 {
+  "format": 2,
+  "kind": "graded",
   "week": 1,
   "title": "Week 1 quiz: How industry really works, and working with agents",
   "time_limit_minutes": 15,
@@ -6,6 +8,7 @@
   "questions": [
     {
       "id": "q01",
+      "type": "single",
       "co": "CO1",
       "topic": "Stream A · client and user",
       "question": "Your team builds a trade licence system for a city corporation. Who is most likely the client, and who are the users?",
@@ -20,6 +23,7 @@
     },
     {
       "id": "q02",
+      "type": "single",
       "co": "CO1",
       "topic": "Stream A · why projects fail",
       "question": "A team delivered every listed feature on time. Six months later almost nobody uses the system. What is the most likely root cause?",
@@ -34,6 +38,7 @@
     },
     {
       "id": "q03",
+      "type": "single",
       "co": "CO1",
       "topic": "Stream A · project life cycle",
       "question": "Where does most of the cost and effort of a typical government software product go?",
@@ -48,6 +53,7 @@
     },
     {
       "id": "q04",
+      "type": "single",
       "co": "CO2",
       "topic": "Stream A · judging AI output",
       "question": "In the 'who does what' exercise, the AI's map lists developers, testers and a project manager, but no field inspector or bank. What should your group do?",
@@ -62,6 +68,7 @@
     },
     {
       "id": "q05",
+      "type": "single",
       "co": "CO7",
       "topic": "Stream A · ownership",
       "question": "Code your AI agent wrote has a security hole that reaches production. Who is responsible?",
@@ -76,6 +83,7 @@
     },
     {
       "id": "q06",
+      "type": "single",
       "co": "CO7",
       "topic": "Stream A · first 90 days",
       "question": "In your first month at a company, you are stuck on a task for two hours after trying several ideas. What is the best next step?",
@@ -90,6 +98,7 @@
     },
     {
       "id": "q07",
+      "type": "single",
       "co": "CO6",
       "topic": "Stream A · team roles",
       "question": "Your team charter gives roles until Gate 1. What does the 'quality and release lead' role mean?",
@@ -104,6 +113,7 @@
     },
     {
       "id": "q08",
+      "type": "single",
       "co": "CO5",
       "topic": "Stream B · reading a diff",
       "question": "You asked Copilot to add your row to the team table in README.md. `git diff` shows your row plus changes to the charter title. What do you do?",
@@ -118,6 +128,7 @@
     },
     {
       "id": "q09",
+      "type": "single",
       "co": "CO5",
       "topic": "Stream B · planted bug",
       "question": "Aider 'fixed' the fee bug and all tests now pass. The diff shows it changed the expected numbers in test_fee.py, not fee.py. What is your decision?",
@@ -132,6 +143,7 @@
     },
     {
       "id": "q10",
+      "type": "single",
       "co": "CO5",
       "topic": "Stream B · choosing a track",
       "question": "Your team has anonymised interview notes from a client office. Which agent should summarise them?",
@@ -146,6 +158,7 @@
     },
     {
       "id": "q11",
+      "type": "single",
       "co": "CO5",
       "topic": "Stream B · agent safety",
       "question": "Copilot agent mode offers to auto-approve all terminal commands for this session to save time. What should you do?",
@@ -160,6 +173,7 @@
     },
     {
       "id": "q12",
+      "type": "single",
       "co": "CO4",
       "topic": "Stream B · local vs cloud",
       "question": "In the comparison experiment, the local 3b model needed three prompts; Copilot solved it first time. What is the best conclusion?",
@@ -174,6 +188,7 @@
     },
     {
       "id": "q13",
+      "type": "single",
       "co": "CO6",
       "topic": "Stream B · merge conflict",
       "question": "During a merge conflict in CHARTER.md, the agent suggests keeping only your version of the title. What should happen next?",
@@ -188,6 +203,7 @@
     },
     {
       "id": "q14",
+      "type": "single",
       "co": "CO5",
       "topic": "Stream B · setup check",
       "question": "The setup check prints `FAIL coding model missing`, but Ollama is installed and running. What is the most likely fix?",
@@ -202,6 +218,7 @@
     },
     {
       "id": "q15",
+      "type": "single",
       "co": "CO5",
       "topic": "Stream B · explain-back",
       "question": "A teammate merged an agent's change but cannot explain what it does in the viva. How does the course treat that change?",

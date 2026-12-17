@@ -1,0 +1,68 @@
+"""FastAPI application: student portal (/student), teacher portal (/teacher), login (/login)."""
+import os
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import PlainTextResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.sessions import SessionMiddleware
+
+from . import __version__, config
+from .routes import auth, common, student, teacher
+from .security import LoginRequired, PasswordChangeRequired
+from .web import render
+
+if not config.SECRET_KEY or len(config.SECRET_KEY) < 32:
+    raise RuntimeError('Set SECRET_KEY (at least 32 random characters) in the environment.')
+
+app = FastAPI(title='Course LMS', version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
+MAX_BODY = config.MAX_FILES * config.MAX_FILE_BYTES + 2 * 1024 * 1024
+
+
+@app.middleware('http')
+async def guard(request: Request, call_next):
+    length = request.headers.get('content-length')
+    if length and length.isdigit() and int(length) > MAX_BODY:
+        return PlainTextResponse('Upload too large.', status_code=413)
+    response = await call_next(request)
+    response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+    response.headers.setdefault('X-Frame-Options', 'DENY')
+    response.headers.setdefault('Referrer-Policy', 'same-origin')
+    response.headers.setdefault('Content-Security-Policy',
+                                "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
+    if request.url.path.startswith(('/student', '/teacher', '/account')):
+        response.headers.setdefault('Cache-Control', 'no-store')
+    if config.COOKIE_SECURE:
+        response.headers.setdefault('Strict-Transport-Security', 'max-age=31536000')
+    return response
+
+
+# added last = runs first, so the session is ready for everything above
+app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, session_cookie='lms_session',
+                   max_age=config.SESSION_HOURS * 3600, same_site='lax', https_only=config.COOKIE_SECURE)
+app.mount('/static', StaticFiles(directory=os.path.join(os.path.dirname(__file__), 'static')), name='static')
+for r in (auth.router, common.router, student.router, teacher.router):
+    app.include_router(r)
+
+
+@app.exception_handler(LoginRequired)
+async def _login(request: Request, exc):
+    return RedirectResponse('/login?next=' + request.url.path, status_code=303)
+
+
+@app.exception_handler(PasswordChangeRequired)
+async def _pw(request: Request, exc):
+    return RedirectResponse('/account/password', status_code=303)
+
+
+@app.exception_handler(HTTPException)
+async def _http(request: Request, exc: HTTPException):
+    titles = {403: 'Not allowed', 404: 'Not found', 400: 'Something is wrong with the request', 429: 'Too many tries', 413: 'Too large'}
+    detail = exc.detail if isinstance(exc.detail, str) else ''
+    if exc.status_code == 404 and detail == 'Not Found':
+        detail = 'This page does not exist, or you do not have access to it.'
+    return render(request, 'error.html', status_code=exc.status_code, title=titles.get(exc.status_code, 'Error'), detail=detail)
+
+
+@app.get('/healthz', include_in_schema=False)
+def healthz():
+    return PlainTextResponse('ok')

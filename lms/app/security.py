@@ -1,0 +1,165 @@
+"""Passwords, sessions, CSRF, roles, login rate limits and the audit log."""
+import hmac
+import secrets
+import string
+from datetime import timedelta
+
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerificationError
+from fastapi import Depends, HTTPException, Request
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from . import config
+from .db import get_db
+from .models import AuditLog, LoginFailure, User, now
+
+_ph = PasswordHasher()
+# a fixed hash to verify against when the username does not exist, so timing does not reveal valid usernames
+_DUMMY_HASH = _ph.hash('not-a-real-password-' + secrets.token_hex(8))
+
+
+def hash_password(pw):
+    return _ph.hash(pw)
+
+
+def verify_password(pw, hashed):
+    try:
+        return _ph.verify(hashed or _DUMMY_HASH, pw)
+    except (VerificationError, InvalidHashError):
+        return False
+
+
+def random_password(n=14):
+    """Readable but strong: letters and digits without look-alikes, grouped for copying."""
+    alphabet = ''.join(c for c in string.ascii_letters + string.digits if c not in 'Il1O0o')
+    raw = ''.join(secrets.choice(alphabet) for _ in range(n))
+    return '-'.join(raw[i:i + 5] for i in range(0, n, 5))
+
+
+def password_problem(pw, user=None):
+    if len(pw) < 10:
+        return 'Use at least 10 characters.'
+    if len(pw) > 200:
+        return 'Use at most 200 characters.'
+    if pw.lower() in ('password123', '1234567890', 'qwertyuiop') or len(set(pw)) < 5:
+        return 'This password is too easy to guess.'
+    if user and pw.lower() in {(user.username or '').lower(), (user.student_id or '').lower(), (user.email or '').lower()}:
+        return 'Do not use your username, email or student ID as your password.'
+    return None
+
+
+# ---------------- sessions ----------------
+
+def login_session(request: Request, user: User):
+    request.session.clear()
+    request.session.update({'uid': user.id, 'sv': user.session_version, 'csrf': secrets.token_urlsafe(32)})
+
+
+def logout_session(request: Request):
+    request.session.clear()
+
+
+def csrf_token(request: Request):
+    tok = request.session.get('csrf')
+    if not tok:
+        tok = secrets.token_urlsafe(32)
+        request.session['csrf'] = tok
+    return tok
+
+
+def flash(request: Request, text, kind='ok'):
+    request.session.setdefault('flash', [])
+    request.session['flash'] = request.session['flash'] + [[kind, text]]
+
+
+def pop_flash(request: Request):
+    return request.session.pop('flash', [])
+
+
+async def csrf_protect(request: Request):
+    """Every state-changing request must carry the session's CSRF token in the form field `csrf`."""
+    if request.method in ('GET', 'HEAD', 'OPTIONS'):
+        return
+    form = await request.form()
+    sent = form.get('csrf') or request.headers.get('x-csrf-token') or ''
+    expected = request.session.get('csrf') or ''
+    if not expected or not isinstance(sent, str) or not hmac.compare_digest(sent, expected):
+        raise HTTPException(403, 'Your form expired or was not sent from this site. Go back, reload the page and try again.')
+
+
+class LoginRequired(Exception):
+    pass
+
+
+class PasswordChangeRequired(Exception):
+    pass
+
+
+def current_user(request: Request, db: Session = Depends(get_db)):
+    uid = request.session.get('uid')
+    if not uid:
+        return None
+    user = db.get(User, uid)
+    if not user or not user.active or user.session_version != request.session.get('sv'):
+        request.session.clear()
+        return None
+    return user
+
+
+def require_user(request: Request, user: User | None = Depends(current_user)):
+    if not user:
+        raise LoginRequired()
+    if user.must_change_password and request.url.path not in ('/account/password', '/logout'):
+        raise PasswordChangeRequired()
+    request.state.user = user
+    return user
+
+
+def require_student(user: User = Depends(require_user)):
+    if user.role != 'student':
+        raise HTTPException(403, 'This page is for students.')
+    return user
+
+
+def require_staff(user: User = Depends(require_user)):
+    if user.role not in ('admin', 'faculty'):
+        raise HTTPException(403, 'This page is for teachers.')
+    return user
+
+
+def require_admin(user: User = Depends(require_user)):
+    if user.role != 'admin':
+        raise HTTPException(403, 'This page is for the course admin.')
+    return user
+
+
+# ---------------- login rate limit ----------------
+
+def client_ip(request: Request):
+    return (request.client.host if request.client else '') or '?'
+
+
+def login_blocked(db: Session, username: str, ip: str):
+    since = now() - timedelta(minutes=config.LOGIN_WINDOW_MIN)
+    by_user = db.scalar(select(func.count()).select_from(LoginFailure).where(LoginFailure.username == username.lower(), LoginFailure.at > since))
+    by_ip = db.scalar(select(func.count()).select_from(LoginFailure).where(LoginFailure.ip == ip, LoginFailure.at > since))
+    return by_user >= config.LOGIN_MAX_PER_USER or by_ip >= config.LOGIN_MAX_PER_IP
+
+
+def record_login_failure(db: Session, username: str, ip: str):
+    db.add(LoginFailure(username=username.lower()[:200], ip=ip[:64]))
+    # keep the table small
+    db.query(LoginFailure).filter(LoginFailure.at < now() - timedelta(days=1)).delete()
+    db.commit()
+
+
+def clear_login_failures(db: Session, username: str):
+    db.query(LoginFailure).filter(LoginFailure.username == username.lower()).delete()
+
+
+# ---------------- audit ----------------
+
+def audit(db: Session, request: Request | None, actor: User | None, action: str, target: str = None, **detail):
+    db.add(AuditLog(actor_id=actor.id if actor else None, action=action, target=target,
+                    detail=detail or None, ip=client_ip(request) if request else 'cli'))

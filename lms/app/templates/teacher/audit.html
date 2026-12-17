@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% set title = 'Audit log' %}
+{% block content %}
+<h1>Audit log</h1>
+<p class="muted">The last 300 sensitive actions: unlocks, reseals, grade changes, password resets, account changes and submissions. Logins are not listed.</p>
+<table><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Details</th></tr>
+{% for r in rows %}<tr><td class="small">{{ r.at|dt }}</td><td>{{ r.actor.username if r.actor else 'system' }}</td><td>{{ r.action }}</td><td>{{ r.target or '' }}</td><td class="small">{{ r.detail|tojson if r.detail else '' }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

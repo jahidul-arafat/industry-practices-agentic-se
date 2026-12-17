@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% set title = 'Submission' %}
+{% block content %}
+<h1>{{ s.task.title }}</h1>
+<p class="muted"><a href="/teacher/student/{{ s.user.id }}">{{ s.user.full_name }} ({{ s.user.student_id or s.user.username }})</a> · submitted {{ s.submitted_at|dt }}{% if s.is_late %} · <span class="badge late">late</span>{% endif %} · <a href="/teacher/task/{{ s.task.id }}">all submissions</a></p>
+<h2>Answer</h2>
+<div class="card prewrap">{{ s.text or 'No text.' }}</div>
+{% if s.files %}<h2>Files</h2><ul>{% for f in s.files %}<li><a href="/file/{{ f.id }}">{{ f.original_name }}</a> <span class="muted">({{ f.size|size }}, sha256 {{ f.sha256[:12] }}…)</span></li>{% endfor %}</ul>{% endif %}
+<h2>Grade and feedback</h2>
+<form method="post" action="/teacher/submission/{{ s.id }}/grade"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Grade (out of {{ s.task.max_points|num }}{% if s.is_late and s.task.late_policy == 'penalty' %}; the {{ s.task.late_penalty }}% late penalty is applied automatically{% endif %})</label>
+<input type="number" name="grade" step="0.25" min="0" max="{{ s.task.max_points }}" value="{{ s.grade if s.grade is not none else '' }}">
+<label for="f_feedback">Feedback</label><textarea id="f_feedback" name="feedback">{{ s.feedback or '' }}</textarea>
+<p class="muted small">Leave the grade empty to send feedback only; the student can then resubmit. Once graded, the submission is closed.</p>
+<p><button class="btn">Save</button></p></form>
+{% if s.grade is not none %}<p>Grade after any penalty: <b>{{ effective_grade(s)|num }}</b></p>{% endif %}
+{% endblock %}

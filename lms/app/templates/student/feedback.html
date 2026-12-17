@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% set title = 'Feedback' %}
+{% block content %}
+<h1>Feedback</h1>
+<h2>Notes from your teachers</h2>
+{% for f in items %}<div class="card"><div class="prewrap">{{ f.text }}</div><div class="muted small">{{ f.author.full_name if f.author else 'Teacher' }} · {{ f.created_at|dt }}{% if f.week %} · week {{ f.week }}{% endif %}{% if not f.read_at %} · <b>new</b>{% endif %}</div></div>
+{% else %}<p class="muted">No notes yet.</p>{% endfor %}
+<h2>Home tasks</h2>
+{% for s in subs %}<div class="card"><b><a href="/student/task/{{ s.task_id }}">{{ s.task.title }}</a></b>{% if s.grade is not none %} · {{ effective_grade(s)|num }} / {{ s.task.max_points|num }}{% endif %}{% if s.feedback %}<div class="prewrap">{{ s.feedback }}</div>{% endif %}</div>
+{% else %}<p class="muted">No graded tasks yet.</p>{% endfor %}
+<h2>Quizzes</h2>
+{% for a in atts %}<div class="card"><b><a href="/student/attempt/{{ a.id }}">{{ a.quiz.title }}, attempt {{ a.number }}</a></b><div class="prewrap">{{ a.feedback }}</div></div>
+{% else %}<p class="muted">No quiz feedback yet.</p>{% endfor %}
+{% endblock %}

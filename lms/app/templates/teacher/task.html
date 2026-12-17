@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% set title = t.title %}
+{% block content %}
+<h1>{{ t.title }}</h1>
+<p class="muted">{% if t.week %}Week {{ t.week }} · {% endif %}for {% if t.target == 'all' %}everyone{% elif t.target == 'team' %}team {{ t.target_team }}{% else %}{{ t.target_user.full_name if t.target_user else '?' }}{% endif %}
+· due {{ t.due_at|dt or 'none' }} · late: {{ {'allow': 'accepted, marked late', 'penalty': 'accepted, ' ~ t.late_penalty ~ '% off', 'block': 'not accepted'}[t.late_policy] }} · out of {{ t.max_points|num }}</p>
+<div class="card prewrap">{{ t.description or 'No instructions.' }}</div>
+<p class="row"><a class="btn secondary small" href="/teacher/task/{{ t.id }}/submissions.zip">Download all submissions (ZIP with CSV)</a></p>
+<h2>Students</h2>
+<table><tr><th>Student</th><th>Submitted</th><th>Files</th><th>Grade</th><th></th></tr>
+{% for s in studs %}{% set sub = subs.get(s.id) %}<tr><td>{{ s.student_id or s.username }} · {{ s.full_name }}</td>
+<td>{% if sub %}{{ sub.submitted_at|dt }}{% if sub.is_late %} <span class="badge late">late</span>{% endif %}{% else %}<span class="muted">not yet</span>{% endif %}</td>
+<td>{{ sub.files|length if sub else '' }}</td><td>{% if sub and sub.grade is not none %}{{ effective_grade(sub)|num }} / {{ t.max_points|num }}{% endif %}</td>
+<td>{% if sub %}<a href="/teacher/submission/{{ sub.id }}">{{ 'View' if sub.graded_at else 'Grade' }}</a>{% endif %}</td></tr>{% endfor %}
+{% for uid, sub in subs.items() if uid not in studs|map(attribute='id')|list %}<tr><td>{{ sub.user.full_name }} <span class="muted">(no longer assigned)</span></td><td>{{ sub.submitted_at|dt }}</td><td>{{ sub.files|length }}</td><td></td><td><a href="/teacher/submission/{{ sub.id }}">View</a></td></tr>{% endfor %}
+</table>
+<h2>Change the task</h2>
+<form method="post" action="/teacher/task/{{ t.id }}/edit"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="f_due_at">Due</label><input id="f_due_at" type="datetime-local" name="due_at" value="{{ t.due_at|local_input }}">
+<label class="plain"><input type="checkbox" name="active" value="1" {{ 'checked' if t.active }}> Active (students see it)</label>
+<p><button class="btn small">Save</button></p></form>
+{% endblock %}

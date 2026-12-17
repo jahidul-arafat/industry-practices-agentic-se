@@ -1,0 +1,624 @@
+"""Teacher portal (roles admin and faculty)."""
+import csv
+import io
+import re
+
+from fastapi import APIRouter, Depends, Form, HTTPException, Request, UploadFile, File
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from sqlalchemy import func, or_, select
+from sqlalchemy.orm import Session
+
+from .. import config, exports, logic, quizfmt
+from ..db import get_db
+from ..models import AuditLog, Attempt, AttemptGrant, Feedback, Quiz, Submission, Task, User, now
+from ..security import audit, csrf_protect, flash, hash_password, random_password, require_admin, require_staff
+from ..sync import sync as run_sync
+from ..web import parse_local, render
+
+router = APIRouter(prefix='/teacher', dependencies=[Depends(csrf_protect)])
+USERNAME = re.compile(r'[a-z0-9][a-z0-9._-]{2,59}')
+EMAIL = re.compile(r'[^@\s]+@[^@\s]+\.[^@\s]+')
+
+
+def back(url, request=None, msg=None, kind='ok'):
+    if request is not None and msg:
+        flash(request, msg, kind)
+    return RedirectResponse(url, status_code=303)
+
+
+def students(db, active_only=False):
+    q = select(User).where(User.role == 'student')
+    if active_only:
+        q = q.where(User.active.is_(True))
+    return list(db.scalars(q.order_by(User.student_id, User.username)))
+
+
+def find_student(db, ident):
+    ident = (ident or '').strip()
+    if not ident:
+        return None
+    return db.scalar(select(User).where(User.role == 'student', or_(func.lower(User.username) == ident.lower(), User.student_id == ident)))
+
+
+def attachment(data, filename, ctype):
+    return Response(data, media_type=ctype, headers={'Content-Disposition': f'attachment; filename="{filename}"'})
+
+
+# ---------------- dashboard ----------------
+
+@router.get('')
+def dashboard(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    studs = students(db, active_only=True)
+    prog = logic.progress(db, studs)
+    quizzes = list(db.scalars(select(Quiz).where(Quiz.present.is_(True)).order_by(Quiz.week, Quiz.kind, Quiz.set_no)))
+    weeks = sorted({q.week for q in quizzes} | {t.week for t in db.scalars(select(Task).where(Task.active.is_(True))) if t.week})
+    pending_attempts = db.scalar(select(func.count()).select_from(Attempt).where(Attempt.needs_grading.is_(True), Attempt.status == 'submitted'))
+    pending_subs = db.scalar(select(func.count()).select_from(Submission).where(Submission.graded_at.is_(None)))
+    graded = [q for q in quizzes if q.kind == 'graded']
+    stats = [(q, logic.quiz_state(q), logic.quiz_stats(db, q)) for q in graded]
+    return render(request, 'teacher/dashboard.html', user=user, students=studs, prog=prog, weeks=weeks, stats=stats,
+                  pending_attempts=pending_attempts, pending_subs=pending_subs, storage=logic.storage_used(db),
+                  n_students=len(studs), open_quizzes=[q for q in quizzes if logic.quiz_state(q) == 'open'])
+
+
+@router.get('/grading')
+def grading(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    atts = list(db.scalars(select(Attempt).where(Attempt.needs_grading.is_(True), Attempt.status == 'submitted').order_by(Attempt.submitted_at)))
+    subs = list(db.scalars(select(Submission).where(Submission.graded_at.is_(None)).order_by(Submission.submitted_at)))
+    return render(request, 'teacher/grading.html', user=user, atts=atts, subs=subs)
+
+
+# ---------------- students ----------------
+
+@router.get('/students')
+def students_page(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    return render(request, 'teacher/students.html', user=user, students=students(db))
+
+
+def check_new_user(db, username, email, student_id, full_name):
+    if not USERNAME.fullmatch(username):
+        return 'username: 3-60 characters, lower-case letters, digits, dot, dash or underscore'
+    if not full_name:
+        return 'name is missing'
+    if email and not EMAIL.fullmatch(email):
+        return 'email does not look right'
+    if db.scalar(select(User).where(func.lower(User.username) == username)):
+        return f'username {username} already exists'
+    if email and db.scalar(select(User).where(func.lower(User.email) == email.lower())):
+        return f'email {email} already exists'
+    if student_id and db.scalar(select(User).where(User.student_id == student_id)):
+        return f'student ID {student_id} already exists'
+    return None
+
+
+def create_student(db, request, actor, student_id, full_name, email, username, team):
+    pw = random_password()
+    u = User(username=username, email=email or None, full_name=full_name, student_id=student_id or None, team=team or None,
+             role='student', password_hash=hash_password(pw), must_change_password=True)
+    db.add(u)
+    db.flush()
+    audit(db, request, actor, 'student_create', f'user:{u.id}', username=username)
+    return u, pw
+
+
+@router.post('/students/add')
+def add_student(request: Request, student_id: str = Form(''), full_name: str = Form(''), email: str = Form(''), username: str = Form(''),
+                team: str = Form(''), user=Depends(require_staff), db: Session = Depends(get_db)):
+    student_id, full_name, email, username, team = (x.strip() for x in (student_id, full_name, email, username.lower(), team))
+    if not student_id:
+        return back('/teacher/students', request, 'Student ID is required.', 'error')
+    err = check_new_user(db, username, email, student_id, full_name)
+    if err:
+        return back('/teacher/students', request, f'Not added: {err}.', 'error')
+    u, pw = create_student(db, request, user, student_id, full_name, email, username, team)
+    db.commit()
+    return render(request, 'teacher/new_passwords.html', user=user, rows=[(u, pw)], title='Student added')
+
+
+@router.post('/students/import')
+async def import_students(request: Request, file: UploadFile = File(...), user=Depends(require_staff), db: Session = Depends(get_db)):
+    raw = (await file.read(2_000_000)).decode('utf-8-sig', errors='replace')
+    reader = csv.DictReader(io.StringIO(raw))
+    fields = {(f or '').strip().lower() for f in (reader.fieldnames or [])}
+    need = {'student_id', 'name', 'email', 'username'}
+    if not need <= fields:
+        return back('/teacher/students', request, 'The CSV needs the columns student_id, name, email, username (team is optional).', 'error')
+    created, problems = [], []
+    for i, row in enumerate(reader, start=2):
+        row = {(k or '').strip().lower(): (v or '').strip() for k, v in row.items()}
+        if not any(row.values()):
+            continue
+        sid, name, email, username, team = row.get('student_id', ''), row.get('name', ''), row.get('email', ''), row.get('username', '').lower(), row.get('team', '')
+        if not sid:
+            problems.append(f'line {i}: student_id is missing')
+            continue
+        err = check_new_user(db, username, email, sid, name)
+        if err:
+            problems.append(f'line {i}: {err}')
+            continue
+        created.append(create_student(db, request, user, sid, name, email, username, team))
+        db.flush()
+    audit(db, request, user, 'student_import', None, created=len(created), problems=len(problems))
+    db.commit()
+    return render(request, 'teacher/new_passwords.html', user=user, rows=created, problems=problems, title='Students imported')
+
+
+def get_student(db, sid):
+    s = db.get(User, sid)
+    if not s or s.role != 'student':
+        raise HTTPException(404)
+    return s
+
+
+@router.get('/student/{sid}')
+def student_page(sid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    s = get_student(db, sid)
+    atts = list(db.scalars(select(Attempt).where(Attempt.user_id == s.id).order_by(Attempt.started_at.desc())))
+    subs = list(db.scalars(select(Submission).where(Submission.user_id == s.id).order_by(Submission.submitted_at.desc())))
+    fb = list(db.scalars(select(Feedback).where(Feedback.student_id == s.id).order_by(Feedback.created_at.desc())))
+    tasks = logic.tasks_for(db, s)
+    return render(request, 'teacher/student.html', user=user, s=s, prog=logic.progress(db, [s])[s.id], atts=atts, subs=subs, fb=fb,
+                  tasks=tasks, submitted={x.task_id for x in subs}, effective_grade=logic.effective_grade)
+
+
+@router.post('/student/{sid}/edit')
+def edit_student(sid: int, request: Request, full_name: str = Form(''), email: str = Form(''), team: str = Form(''),
+                 user=Depends(require_staff), db: Session = Depends(get_db)):
+    s = get_student(db, sid)
+    email = email.strip()
+    if email and (not EMAIL.fullmatch(email) or db.scalar(select(User).where(func.lower(User.email) == email.lower(), User.id != s.id))):
+        return back(f'/teacher/student/{sid}', request, 'That email is not valid or is used by someone else.', 'error')
+    s.full_name = full_name.strip() or s.full_name
+    s.email = email or None
+    s.team = team.strip() or None
+    audit(db, request, user, 'student_edit', f'user:{s.id}', team=s.team)
+    db.commit()
+    return back(f'/teacher/student/{sid}', request, 'Saved.')
+
+
+@router.post('/student/{sid}/reset-password')
+def reset_student_password(sid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    s = get_student(db, sid)
+    return _reset(request, db, user, s)
+
+
+def _reset(request, db, actor, target):
+    pw = random_password()
+    target.password_hash = hash_password(pw)
+    target.must_change_password = True
+    target.session_version += 1
+    audit(db, request, actor, 'password_reset', f'user:{target.id}', username=target.username)
+    db.commit()
+    return render(request, 'teacher/new_passwords.html', user=actor, rows=[(target, pw)], title='Password reset')
+
+
+@router.post('/student/{sid}/active')
+def toggle_active(sid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    s = get_student(db, sid)
+    s.active = not s.active
+    s.session_version += 1
+    audit(db, request, user, 'student_activate' if s.active else 'student_deactivate', f'user:{s.id}')
+    db.commit()
+    return back(f'/teacher/student/{sid}', request, 'Account is now ' + ('active.' if s.active else 'deactivated: the student cannot log in.'))
+
+
+@router.post('/student/{sid}/feedback')
+def give_feedback(sid: int, request: Request, text: str = Form(''), week: str = Form(''), user=Depends(require_staff), db: Session = Depends(get_db)):
+    s = get_student(db, sid)
+    if not text.strip():
+        return back(f'/teacher/student/{sid}', request, 'Write some feedback first.', 'error')
+    w = int(week) if week.isdigit() and 1 <= int(week) <= 14 else None
+    db.add(Feedback(student_id=s.id, author_id=user.id, week=w, text=text.strip()[:10000]))
+    audit(db, request, user, 'feedback_give', f'user:{s.id}', week=w)
+    db.commit()
+    return back(f'/teacher/student/{sid}', request, 'Feedback sent to the student.')
+
+
+@router.get('/student/{sid}/record.{fmt}')
+def student_record(sid: int, fmt: str, user=Depends(require_staff), db: Session = Depends(get_db)):
+    s = get_student(db, sid)
+    name = exports.student_label(s)
+    if fmt == 'html':
+        return attachment(exports.record_html(db, s).encode('utf-8'), f'{name}.html', 'text/html; charset=utf-8')
+    if fmt == 'pdf':
+        return attachment(exports.record_pdf(db, s), f'{name}.pdf', 'application/pdf')
+    raise HTTPException(404)
+
+
+# ---------------- quizzes ----------------
+
+@router.get('/quizzes')
+def quizzes_page(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    quizzes = list(db.scalars(select(Quiz).order_by(Quiz.week, Quiz.kind, Quiz.set_no)))
+    counts = dict(db.execute(select(Attempt.quiz_id, func.count()).where(Attempt.status == 'submitted').group_by(Attempt.quiz_id)).all())
+    by_week = {}
+    for q in quizzes:
+        by_week.setdefault(q.week, []).append((q, logic.quiz_state(q), counts.get(q.id, 0)))
+    return render(request, 'teacher/quizzes.html', user=user, by_week=by_week)
+
+
+def get_quiz(db, qid):
+    q = db.get(Quiz, qid)
+    if not q:
+        raise HTTPException(404)
+    return q
+
+
+@router.get('/quiz/{qid}')
+def quiz_page(qid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    q = get_quiz(db, qid)
+    atts = list(db.scalars(select(Attempt).where(Attempt.quiz_id == q.id).order_by(Attempt.user_id, Attempt.number)))
+    grants = list(db.execute(select(AttemptGrant, User).join(User, User.id == AttemptGrant.user_id).where(AttemptGrant.quiz_id == q.id)).all())
+    return render(request, 'teacher/quiz.html', user=user, q=q, state=logic.quiz_state(q), stats=logic.quiz_stats(db, q), atts=atts,
+                  grants=grants, questions=q.content['questions'], qtype=quizfmt.qtype, points=quizfmt.points)
+
+
+@router.post('/quiz/{qid}/settings')
+def quiz_settings(qid: int, request: Request, max_attempts: int = Form(1), opens_at: str = Form(''), closes_at: str = Form(''),
+                  show_results: str = Form('immediate'), user=Depends(require_staff), db: Session = Depends(get_db)):
+    q = get_quiz(db, qid)
+    limit = 2 if q.kind == 'graded' else config.PRACTICE_ATTEMPTS
+    if not 1 <= max_attempts <= limit:
+        return back(f'/teacher/quiz/{qid}', request, f'Attempts must be 1 to {limit}.', 'error')
+    o, c = parse_local(opens_at), parse_local(closes_at)
+    if (opens_at.strip() and not o) or (closes_at.strip() and not c) or (o and c and c <= o):
+        return back(f'/teacher/quiz/{qid}', request, 'Check the dates: the quiz must close after it opens.', 'error')
+    before = dict(max_attempts=q.max_attempts, opens_at=str(q.opens_at), closes_at=str(q.closes_at), show_results=q.show_results)
+    q.max_attempts, q.opens_at, q.closes_at = max_attempts, o, c
+    q.show_results = show_results if show_results in ('immediate', 'after_release') and q.kind == 'graded' else 'immediate'
+    q.updated_at = now()
+    audit(db, request, user, 'quiz_settings', f'quiz:{q.key}', before=before,
+          after=dict(max_attempts=max_attempts, opens_at=str(o), closes_at=str(c), show_results=q.show_results))
+    db.commit()
+    return back(f'/teacher/quiz/{qid}', request, 'Settings saved.')
+
+
+@router.post('/quiz/{qid}/unlock')
+def quiz_unlock(qid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    q = get_quiz(db, qid)
+    q.locked = False
+    q.updated_at = now()
+    audit(db, request, user, 'quiz_unlock', f'quiz:{q.key}')
+    db.commit()
+    return back(request.headers.get('referer', '').endswith('/teacher/quizzes') and '/teacher/quizzes' or f'/teacher/quiz/{qid}',
+                request, f'{q.title}: unlocked.')
+
+
+@router.post('/quiz/{qid}/lock')
+def quiz_lock(qid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    q = get_quiz(db, qid)
+    q.locked = True
+    q.updated_at = now()
+    audit(db, request, user, 'quiz_lock', f'quiz:{q.key}')
+    db.commit()
+    return back(request.headers.get('referer', '').endswith('/teacher/quizzes') and '/teacher/quizzes' or f'/teacher/quiz/{qid}',
+                request, f'{q.title}: locked.')
+
+
+@router.post('/week/{week}/practice/{action}')
+def week_practice(week: int, action: str, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    if action not in ('unlock', 'lock'):
+        raise HTTPException(404)
+    qs = list(db.scalars(select(Quiz).where(Quiz.week == week, Quiz.kind == 'practice', Quiz.present.is_(True))))
+    for q in qs:
+        q.locked = action == 'lock'
+        audit(db, request, user, f'quiz_{action}', f'quiz:{q.key}')
+    db.commit()
+    return back('/teacher/quizzes', request, f'Week {week}: {len(qs)} practice set(s) {action}ed.')
+
+
+@router.post('/quiz/{qid}/reseal')
+def quiz_reseal(qid: int, request: Request, reason: str = Form(''), void_attempts: str = Form(''),
+                user=Depends(require_staff), db: Session = Depends(get_db)):
+    q = get_quiz(db, qid)
+    if len(reason.strip()) < 5:
+        return back(f'/teacher/quiz/{qid}', request, 'Give a reason for resealing (it is kept in the audit log).', 'error')
+    q.locked = True
+    q.results_released = False
+    voided = 0
+    if void_attempts:
+        for a in db.scalars(select(Attempt).where(Attempt.quiz_id == q.id, Attempt.status != 'voided')):
+            a.status = 'voided'
+            a.void_reason = f'Quiz resealed: {reason.strip()}'
+            voided += 1
+    q.updated_at = now()
+    audit(db, request, user, 'quiz_reseal', f'quiz:{q.key}', reason=reason.strip(), voided=voided)
+    db.commit()
+    return back(f'/teacher/quiz/{qid}', request, f'Quiz resealed (locked).' + (f' {voided} attempt(s) voided; students can attempt again when you unlock it.' if voided else ''))
+
+
+@router.post('/quiz/{qid}/release')
+def quiz_release(qid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    q = get_quiz(db, qid)
+    q.results_released = not q.results_released
+    audit(db, request, user, 'results_release' if q.results_released else 'results_hide', f'quiz:{q.key}')
+    db.commit()
+    return back(f'/teacher/quiz/{qid}', request, 'Results are now ' + ('visible to students.' if q.results_released else 'hidden from students.'))
+
+
+@router.post('/quiz/{qid}/grant')
+def quiz_grant(qid: int, request: Request, student: str = Form(''), extra: int = Form(1), user=Depends(require_staff), db: Session = Depends(get_db)):
+    q = get_quiz(db, qid)
+    s = find_student(db, student)
+    if not s:
+        return back(f'/teacher/quiz/{qid}', request, f'No student with username or ID "{student}".', 'error')
+    if not 0 <= extra <= 3:
+        return back(f'/teacher/quiz/{qid}', request, 'Extra attempts must be 0 to 3.', 'error')
+    g = db.scalar(select(AttemptGrant).where(AttemptGrant.quiz_id == q.id, AttemptGrant.user_id == s.id))
+    if extra == 0:
+        if g:
+            db.delete(g)
+    else:
+        if not g:
+            g = AttemptGrant(quiz_id=q.id, user_id=s.id)
+            db.add(g)
+        g.extra, g.granted_by, g.granted_at = extra, user.id, now()
+    audit(db, request, user, 'attempt_grant', f'quiz:{q.key}', student=s.username, extra=extra)
+    db.commit()
+    return back(f'/teacher/quiz/{qid}', request, f'{s.full_name} now has {q.max_attempts + extra} attempt(s) on this quiz.')
+
+
+@router.get('/quiz/{qid}/results.csv')
+def quiz_results_csv(qid: int, user=Depends(require_staff), db: Session = Depends(get_db)):
+    q = get_quiz(db, qid)
+    text, _ = exports.quiz_csv(db, q)
+    return attachment(text.encode('utf-8'), f'{exports.slug(q.key)}-results.csv', 'text/csv; charset=utf-8')
+
+
+@router.get('/quiz/{qid}/scripts.zip')
+def quiz_zip(qid: int, user=Depends(require_staff), db: Session = Depends(get_db)):
+    q = get_quiz(db, qid)
+    return attachment(exports.quiz_zip(db, q), f'{exports.slug(q.key)}-scripts.zip', 'application/zip')
+
+
+# ---------------- scripts and grading ----------------
+
+def get_attempt(db, aid):
+    a = db.get(Attempt, aid)
+    if not a:
+        raise HTTPException(404)
+    return a
+
+
+@router.get('/attempt/{aid}')
+def attempt_page(aid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    a = get_attempt(db, aid)
+    return render(request, 'teacher/attempt.html', user=user, a=a, items=exports.script_items(a))
+
+
+@router.post('/attempt/{aid}/grade')
+async def attempt_grade(aid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    a = get_attempt(db, aid)
+    if a.status != 'submitted':
+        return back(f'/teacher/attempt/{aid}', request, 'Only submitted attempts can be graded.', 'error')
+    form = await request.form()
+    changes = []
+    for ans in a.answers:
+        raw = (form.get(f'pts_{ans.id}') or '').strip()
+        fb = (form.get(f'fb_{ans.id}') or '').strip()[:5000] or None
+        if raw == '':
+            new = ans.manual_points  # left empty: unchanged
+        else:
+            try:
+                new = float(raw)
+            except ValueError:
+                return back(f'/teacher/attempt/{aid}', request, f'Marks for {ans.question_id} must be a number.', 'error')
+            if not 0 <= new <= ans.max_points:
+                return back(f'/teacher/attempt/{aid}', request, f'Marks for {ans.question_id} must be 0 to {ans.max_points:g}.', 'error')
+        if new is not None and ans.manual_points is None and ans.status != 'manual' and new == ans.auto_points:
+            new = None  # the automatic mark, unchanged
+        if form.get(f'auto_{ans.id}') and ans.status != 'manual':
+            new = None  # back to the automatic mark
+        if new != ans.manual_points:
+            changes.append({'q': ans.question_id, 'from': ans.points, 'to': new if new is not None else ans.auto_points})
+            ans.manual_points = new
+        ans.feedback = fb
+    a.feedback = (form.get('feedback') or '').strip()[:10000] or None
+    before = a.score
+    logic.recompute(a)
+    a.graded_by, a.graded_at = user.id, now()
+    audit(db, request, user, 'attempt_grade', f'attempt:{a.id}', student=a.user.username, quiz=a.quiz.key,
+          changes=changes, score_before=before, score_after=a.score)
+    db.commit()
+    return back(f'/teacher/attempt/{aid}', request, f'Saved. Score is now {a.score:g} / {a.max_score:g}.')
+
+
+@router.post('/attempt/{aid}/void')
+def attempt_void(aid: int, request: Request, reason: str = Form(''), user=Depends(require_staff), db: Session = Depends(get_db)):
+    a = get_attempt(db, aid)
+    if len(reason.strip()) < 5:
+        return back(f'/teacher/attempt/{aid}', request, 'Give a reason (it is kept in the audit log).', 'error')
+    a.status, a.void_reason = 'voided', reason.strip()
+    audit(db, request, user, 'attempt_void', f'attempt:{a.id}', student=a.user.username, quiz=a.quiz.key, reason=reason.strip())
+    db.commit()
+    return back(f'/teacher/attempt/{aid}', request, 'Attempt voided. It no longer counts, so the student may attempt again.')
+
+
+@router.get('/attempt/{aid}/script.{fmt}')
+def attempt_script(aid: int, fmt: str, user=Depends(require_staff), db: Session = Depends(get_db)):
+    a = get_attempt(db, aid)
+    name = f'{exports.student_label(a.user)}-{exports.slug(a.quiz.key)}-attempt{a.number}'
+    if fmt == 'html':
+        return attachment(exports.record_html(db, a.user, attempts=[a], submissions=[]).encode('utf-8'), f'{name}.html', 'text/html; charset=utf-8')
+    if fmt == 'pdf':
+        return attachment(exports.record_pdf(db, a.user, attempts=[a], submissions=[]), f'{name}.pdf', 'application/pdf')
+    raise HTTPException(404)
+
+
+# ---------------- tasks ----------------
+
+@router.get('/tasks')
+def tasks_page(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    tasks = list(db.scalars(select(Task).order_by(Task.active.desc(), Task.week, Task.due_at, Task.id)))
+    counts = dict(db.execute(select(Submission.task_id, func.count()).group_by(Submission.task_id)).all())
+    teams = sorted({s.team for s in students(db) if s.team})
+    return render(request, 'teacher/tasks.html', user=user, tasks=tasks, counts=counts, teams=teams,
+                  expected={t.id: len(logic.students_for_task(db, t)) for t in tasks})
+
+
+@router.post('/tasks')
+def create_task(request: Request, title: str = Form(''), description: str = Form(''), week: str = Form(''), target: str = Form('all'),
+                team: str = Form(''), student: str = Form(''), due_at: str = Form(''), late_policy: str = Form('allow'),
+                late_penalty: int = Form(0), max_points: float = Form(10), allow_files: str = Form(''),
+                user=Depends(require_staff), db: Session = Depends(get_db)):
+    if not title.strip():
+        return back('/teacher/tasks', request, 'A task needs a title.', 'error')
+    if target not in ('all', 'team', 'student') or late_policy not in ('allow', 'penalty', 'block'):
+        raise HTTPException(400)
+    t = Task(title=title.strip()[:300], description=description.strip()[:20000], target=target, late_policy=late_policy,
+             late_penalty=max(0, min(100, late_penalty)), max_points=max(0.0, max_points), allow_files=bool(allow_files), created_by=user.id)
+    t.week = int(week) if week.isdigit() and 1 <= int(week) <= 14 else None
+    t.due_at = parse_local(due_at)
+    if due_at.strip() and not t.due_at:
+        return back('/teacher/tasks', request, 'The due date is not valid.', 'error')
+    if target == 'team':
+        if not team.strip():
+            return back('/teacher/tasks', request, 'Choose the team.', 'error')
+        t.target_team = team.strip()
+    if target == 'student':
+        s = find_student(db, student)
+        if not s:
+            return back('/teacher/tasks', request, f'No student with username or ID "{student}".', 'error')
+        t.target_user_id = s.id
+    db.add(t)
+    db.flush()
+    audit(db, request, user, 'task_create', f'task:{t.id}', title=t.title, assigned_to=target)
+    db.commit()
+    return back(f'/teacher/task/{t.id}', request, 'Task assigned.')
+
+
+def get_task(db, tid):
+    t = db.get(Task, tid)
+    if not t:
+        raise HTTPException(404)
+    return t
+
+
+@router.get('/task/{tid}')
+def task_page(tid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    t = get_task(db, tid)
+    subs = {s.user_id: s for s in db.scalars(select(Submission).where(Submission.task_id == t.id))}
+    return render(request, 'teacher/task.html', user=user, t=t, subs=subs, studs=logic.students_for_task(db, t), effective_grade=logic.effective_grade)
+
+
+@router.post('/task/{tid}/edit')
+def edit_task(tid: int, request: Request, due_at: str = Form(''), active: str = Form(''), user=Depends(require_staff), db: Session = Depends(get_db)):
+    t = get_task(db, tid)
+    d = parse_local(due_at)
+    if due_at.strip() and not d:
+        return back(f'/teacher/task/{tid}', request, 'The due date is not valid.', 'error')
+    t.due_at, t.active = d, bool(active)
+    audit(db, request, user, 'task_edit', f'task:{t.id}', due_at=str(d), active=t.active)
+    db.commit()
+    return back(f'/teacher/task/{tid}', request, 'Task updated.')
+
+
+@router.get('/task/{tid}/submissions.zip')
+def task_zip(tid: int, user=Depends(require_staff), db: Session = Depends(get_db)):
+    t = get_task(db, tid)
+    return attachment(exports.task_zip(db, t), f'task-{t.id}-{exports.slug(t.title)}.zip', 'application/zip')
+
+
+@router.get('/submission/{sid}')
+def submission_page(sid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    s = db.get(Submission, sid)
+    if not s:
+        raise HTTPException(404)
+    return render(request, 'teacher/submission.html', user=user, s=s, effective_grade=logic.effective_grade)
+
+
+@router.post('/submission/{sid}/grade')
+def grade_submission(sid: int, request: Request, grade: str = Form(''), feedback: str = Form(''), user=Depends(require_staff), db: Session = Depends(get_db)):
+    s = db.get(Submission, sid)
+    if not s:
+        raise HTTPException(404)
+    g = None
+    if grade.strip():
+        try:
+            g = float(grade)
+        except ValueError:
+            g = -1
+        if not 0 <= g <= s.task.max_points:
+            return back(f'/teacher/submission/{sid}', request, f'Grade must be 0 to {s.task.max_points:g}.', 'error')
+    before = s.grade
+    s.grade, s.feedback = g, feedback.strip()[:10000] or None
+    s.graded_by, s.graded_at = (user.id, now()) if g is not None else (None, None)
+    audit(db, request, user, 'submission_grade', f'submission:{s.id}', student=s.user.username, task=s.task_id, before=before, after=g)
+    db.commit()
+    return back(f'/teacher/submission/{sid}', request, 'Saved.' if g is not None else 'Feedback saved; no grade yet, so the student can still resubmit.')
+
+
+# ---------------- grades, audit, staff ----------------
+
+@router.get('/grades.csv')
+def grades_csv(user=Depends(require_staff), db: Session = Depends(get_db)):
+    return attachment(exports.gradebook_csv(db).encode('utf-8'), 'gradebook.csv', 'text/csv; charset=utf-8')
+
+
+@router.get('/audit')
+def audit_page(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    rows = list(db.scalars(select(AuditLog).where(AuditLog.action != 'login').order_by(AuditLog.at.desc()).limit(300)))
+    return render(request, 'teacher/audit.html', user=user, rows=rows)
+
+
+@router.get('/staff')
+def staff_page(request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
+    staff = list(db.scalars(select(User).where(User.role != 'student').order_by(User.role, User.username)))
+    quizzes = list(db.scalars(select(Quiz).order_by(Quiz.key)))
+    return render(request, 'teacher/staff.html', user=user, staff=staff, quizzes=quizzes)
+
+
+@router.post('/staff/add')
+def add_staff(request: Request, full_name: str = Form(''), email: str = Form(''), username: str = Form(''), role: str = Form('faculty'),
+              user=Depends(require_admin), db: Session = Depends(get_db)):
+    username, email = username.strip().lower(), email.strip()
+    if role not in ('faculty', 'admin'):
+        raise HTTPException(400)
+    err = check_new_user(db, username, email, None, full_name.strip())
+    if err:
+        return back('/teacher/staff', request, f'Not added: {err}.', 'error')
+    pw = random_password()
+    u = User(username=username, email=email or None, full_name=full_name.strip(), role=role, password_hash=hash_password(pw))
+    db.add(u)
+    db.flush()
+    audit(db, request, user, 'staff_create', f'user:{u.id}', username=username, role=role)
+    db.commit()
+    return render(request, 'teacher/new_passwords.html', user=user, rows=[(u, pw)], title='Teacher added')
+
+
+@router.post('/staff/{uid}/reset-password')
+def reset_staff(uid: int, request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
+    u = db.get(User, uid)
+    if not u or u.role == 'student' or u.id == user.id:
+        raise HTTPException(404)
+    return _reset(request, db, user, u)
+
+
+@router.post('/staff/{uid}/active')
+def toggle_staff(uid: int, request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
+    u = db.get(User, uid)
+    if not u or u.role == 'student' or u.id == user.id:
+        raise HTTPException(404)
+    u.active = not u.active
+    u.session_version += 1
+    audit(db, request, user, 'staff_activate' if u.active else 'staff_deactivate', f'user:{u.id}')
+    db.commit()
+    return back('/teacher/staff', request, f'{u.full_name} is now ' + ('active.' if u.active else 'deactivated.'))
+
+
+@router.post('/sync')
+def sync_content(request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
+    lines = []
+    problems = run_sync(db, log=lines.append)
+    audit(db, request, user, 'content_sync', None, problems=problems, changes=len(lines))
+    db.commit()
+    flash(request, 'Content synced from the course files. ' + ('; '.join(lines) if lines else 'Nothing changed.'), 'error' if problems else 'ok')
+    return RedirectResponse('/teacher/staff', status_code=303)
+
+
+@router.get('/preview/{qid}', response_class=HTMLResponse)
+def preview(qid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    """See a quiz exactly as students will (nothing is recorded)."""
+    q = get_quiz(db, qid)
+    return render(request, 'student/quiz.html', user=user, quiz=q, state='open', attempt=None, preview=True,
+                  questions=quizfmt.public_quiz(q.content, 1), action='', attempts=[], used=0, allowed=0, visible=False)

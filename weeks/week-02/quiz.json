@@ -1,4 +1,6 @@
 {
+  "format": 2,
+  "kind": "graded",
   "week": 2,
   "title": "Week 2 quiz: Thinking before building",
   "time_limit_minutes": 20,
@@ -6,6 +8,7 @@
   "questions": [
     {
       "id": "q01",
+      "type": "single",
       "co": "CO2",
       "topic": "Stream A · problem before solution",
       "question": "A city officer tells your team: \"We need a mobile app for trade licence renewal.\" What should the team decide to do first?",
@@ -20,6 +23,7 @@
     },
     {
       "id": "q02",
+      "type": "single",
       "co": "CO2",
       "topic": "Stream A · 5 Whys with AI",
       "question": "The AI's 5 Whys chain ends with: \"Why? Because there is no online app.\" What should your team do?",
@@ -34,6 +38,7 @@
     },
     {
       "id": "q03",
+      "type": "single",
       "co": "CO2",
       "topic": "Stream A · facts and guesses",
       "question": "The case says only that \"nobody came\" for 45 days. The AI marked \"Staff ignore drainage complaints\" as F (fact). What is the right decision?",
@@ -48,6 +53,7 @@
     },
     {
       "id": "q04",
+      "type": "single",
       "co": "CO2",
       "topic": "Stream A · systems thinking",
       "question": "A new rule says every complaint must be closed within 7 days. Which unintended consequence should the team expect?",
@@ -62,6 +68,7 @@
     },
     {
       "id": "q05",
+      "type": "single",
       "co": "CO2",
       "topic": "Stream A · open questions",
       "question": "The AI drafted interview questions. Which one should the team keep as it is?",
@@ -76,6 +83,7 @@
     },
     {
       "id": "q06",
+      "type": "single",
       "co": "CO7",
       "topic": "Stream A · human interviews",
       "question": "An agent can write good interview questions in seconds. Why does a human team member still run the interview face to face?",
@@ -90,6 +98,7 @@
     },
     {
       "id": "q07",
+      "type": "single",
       "co": "CO7",
       "topic": "Stream A · interview ethics",
       "question": "At the end of an interview, an officer asks: \"So when will your new system be ready?\" What is the best answer?",
@@ -104,6 +113,7 @@
     },
     {
       "id": "q08",
+      "type": "single",
       "co": "CO5",
       "topic": "Stream B · which tool for which data",
       "question": "Your anonymised interview notes need to be grouped into themes. Which tool should do it?",
@@ -118,6 +128,7 @@
     },
     {
       "id": "q09",
+      "type": "single",
       "co": "CO5",
       "topic": "Stream B · judging agent themes",
       "question": "The cross-check reports: \"shop-payers (4 notes, 1 interview) WEAK\". All four notes come from the shop owner. What has the agent most likely done?",
@@ -132,6 +143,7 @@
     },
     {
       "id": "q10",
+      "type": "single",
       "co": "CO5",
       "topic": "Stream B · deciding after a failed challenge",
       "question": "You challenged the 3B model's themes. Its new answer has \"Invented note IDs in total: 3\" and uses none of the 20 notes. What should the team decide?",
@@ -146,6 +158,7 @@
     },
     {
       "id": "q11",
+      "type": "single",
       "co": "CO5",
       "topic": "Stream B · deterministic cross-check",
       "question": "The agent already proposed themes. Why does the team also run affinity.py --compare?",
@@ -160,6 +173,7 @@
     },
     {
       "id": "q12",
+      "type": "single",
       "co": "CO5",
       "topic": "Stream B · a better model is not enough",
       "question": "The 14B model's themes have no invented IDs and each uses 2+ interviews. But the team's strongest theme, manual-handoffs (5 notes, 3 interviews), is missing. What is the best decision?",
@@ -174,6 +188,7 @@
     },
     {
       "id": "q13",
+      "type": "single",
       "co": "CO4",
       "topic": "Stream B · judging a Mermaid draft",
       "question": "The agent drafted this map line: shop owner[Shop Owner] -->|many-visits|> accounts clerk[Accounts Clerk]. What is wrong?",
@@ -188,6 +203,7 @@
     },
     {
       "id": "q14",
+      "type": "single",
       "co": "CO5",
       "topic": "Stream B · approving agent commands",
       "question": "Copilot CLI wants to run gh issue create in your practice repo and offers three choices. What should you do?",
@@ -202,6 +218,7 @@
     },
     {
       "id": "q15",
+      "type": "single",
       "co": "CO5",
       "topic": "Stream B · what a cloud agent may see",
       "question": "Copilot CLI will create your GitHub issues. Which file may you give it?",

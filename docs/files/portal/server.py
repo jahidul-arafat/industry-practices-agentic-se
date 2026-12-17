@@ -49,6 +49,7 @@ REPO_URL = 'https://github.com/thinking-automata/industry-practices-agentic-se'
 PAGES_URL = 'https://thinking-automata.github.io/industry-practices-agentic-se'
 PAGES_BASE = '/industry-practices-agentic-se'
 DOCKER_IMAGE = 'jahidularafat/agentic-se-course'
+LMS_URL = 'https://agentic-se.62-171-148-12.sslip.io'
 DATA_EXT = ('.csv', '.tsv', '.json', '.txt', '.xlsx')
 SKIP_DATA = ('quiz.json', 'figure.json', 'package.json', 'extensions.json', 'devcontainer.json')
 SKIP_DIRS = {'.git', '.claude', 'node_modules', '__pycache__'}
@@ -127,7 +128,7 @@ def page(title, body):
     nav = (f'<a href="{url("home")}">Home</a><a href="{url("view", "docs/course-overview.md")}">Course</a>'
            f'<a href="{url("home")}#weeks">Weeks</a><a href="{url("home")}#quizzes">Quizzes</a>'
            f'<a href="{url("datasets")}">Datasets</a><a href="{url("interactive")}">Figures</a>'
-           f'<a href="{url("view", "docker/README.md")}">Course image</a><a href="{REPO_URL}">GitHub</a>')
+           f'<a href="{url("view", "docker/README.md")}">Course image</a><a href="{LMS_URL}">Login</a><a href="{REPO_URL}">GitHub</a>')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><link rel="icon" href="{url("assets", "mbstu-logo.png")}"><style>{CSS}</style></head><body>
 <div class="brandbar"><span class="mbstu"><img src="{url("assets", "mbstu-logo.png")}" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="{url("assets", "orangebd-logo.png")}" alt="Orangebd logo"></div>
@@ -171,7 +172,19 @@ def load_quiz(week):
     path = os.path.join(COURSE_DIR, 'weeks', week, 'quiz.json')
     if not os.path.exists(path):
         return None
-    return json.load(open(path, encoding='utf-8-sig'))
+    quiz = json.load(open(path, encoding='utf-8-sig'))
+    # format v2 (docs/quiz-format.md) has more question types; this page shows single choice and true/false,
+    # the other types run in the LMS
+    kept = []
+    for qq in quiz.get('questions', []):
+        t = qq.get('type', 'single')
+        if t == 'single':
+            kept.append(qq)
+        elif t == 'true_false':
+            kept.append(dict(qq, options=['True', 'False'], answer=0 if qq.get('answer') else 1))
+    quiz['skipped'] = len(quiz.get('questions', [])) - len(kept)
+    quiz['questions'] = kept
+    return quiz
 
 
 def public_quiz(quiz):
@@ -197,7 +210,7 @@ def datasets():
     for dirpath, dirs, files in os.walk(os.path.join(COURSE_DIR, 'weeks')):
         dirs[:] = [d for d in dirs if not d.startswith('.') and d not in SKIP_DIRS]
         for f in sorted(files):
-            if f.endswith(DATA_EXT) and f not in SKIP_DATA:
+            if f.endswith(DATA_EXT) and f not in SKIP_DATA and os.path.basename(dirpath) != 'practice':
                 full = os.path.join(dirpath, f)
                 out.append((os.path.relpath(full, COURSE_DIR), os.path.getsize(full)))
     return sorted(out)
@@ -254,6 +267,8 @@ def render_home():
         '<p>Built for graduates of 2028 and later. AI agents do most of the hands-on labour; students <b>brainstorm</b> with them, '
         '<b>understand</b> and <b>explain</b> what was produced, and <b>decide</b> what to keep. Every required tool is free.</p>'
         f'<p><a href="{url("interactive", "course-map.html")}"><img src="{url("figures", "course-map.svg")}" alt="Course map: click to open the interactive version"></a></p>'
+        f'<p class="note"><b>Student and teacher login:</b> graded quizzes, practice sets, home tasks and feedback are in the '
+        f'<a href="{LMS_URL}">course LMS</a>.</p>'
         '<div class="start">'
         f'<div class="card"><h3>Students</h3>Start with <a href="{url("view", "weeks/week-01/README.md")}">Week 1</a>. '
         f'Set up with the <a href="{url("view", "docker/README.md")}">course image</a> (no installs beyond Docker or Codespaces), '
@@ -270,6 +285,7 @@ def render_home():
         f'<li><a href="{url("interactive")}">All interactive figures</a></li>'
         f'<li><a href="{url("view", "docs/claude-code-free-models.md")}">Claude Code with free models (optional)</a></li>'
         f'<li><a href="{url("view", "docs/quiz-format.md")}">Quiz format (for instructors)</a></li>'
+        f'<li><a href="{LMS_URL}">Student and teacher login (LMS)</a></li>'
         f'<li><a href="{REPO_URL}">Source repository on GitHub</a></li>{instructor}</ul>')
     return page('Industry Practices in Agentic Software Engineering', body)
 
@@ -358,6 +374,8 @@ def render_quiz(week):
                              '<label>Student ID<br><input type="text" id="sid"></label></div>')
     hidden = '<input type="hidden" id="name" value=""><input type="hidden" id="sid" value="">' if static else ''
     js = QUIZ_JS.replace('__WEEK__', json.dumps(week)).replace('__STATIC__', json.dumps(quiz).replace('</', '<\\/') if static else 'null')
+    if quiz.get('skipped'):
+        mode_note += f'<p class="note">{quiz["skipped"]} question(s) of other types (matching, ordering, written answers…) run only in the <a href="{LMS_URL}">course LMS</a>.</p>'
     body = (f'<h1 id="title">Quiz</h1><p class="muted" id="meta"></p>{mode_note}{who}{hidden}'
             f'<p class="muted"><a href="{url("view", "weeks/" + week + "/README.md")}">← Back to the week</a></p>'
             '<div id="qs"></div><p><button class="btn" id="submit">Submit and see my score</button></p><div id="score" class="card"></div>'

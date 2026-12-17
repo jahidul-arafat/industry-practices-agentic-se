@@ -1,0 +1,122 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Course LMS: details and operations</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">lms/details.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/lms/details.md">source</a></p><h1 id="course-lms-details-and-operations">Course LMS: details and operations</h1>
+<p>The LMS is a small Python web app (FastAPI, server-rendered pages, no JavaScript) with a PostgreSQL 17 database.
+Quiz <strong>content</strong> lives in this repo; the <strong>database</strong> keeps people, lock state, attempts, grades, tasks, files and the audit log.</p>
+<h2 id="features">Features</h2>
+<p><strong>Student portal</strong></p>
+<ul>
+<li>Dashboard: what is open now, deadlines, and a week-by-week table for the whole semester (graded quiz, practice, home tasks, feedback).</li>
+<li>Graded quiz: opens only when a teacher unlocks it (and inside its window, if one is set). Starting an attempt uses it.</li>
+<li>Practice sets: up to 3 per week, 5 attempts each, score and explanations straight away.</li>
+<li>Home tasks: text plus up to 3 files (10 MB each; pdf, docx, pptx, xlsx, zip, png, jpg, txt, md, py, js, ts, java, ipynb). Resubmit until graded.</li>
+<li>Feedback and grades; change password.</li>
+</ul>
+<p><strong>Teacher portal</strong> (roles <code>faculty</code> and <code>admin</code>)</p>
+<ul>
+<li>Dashboard: class overview (students × weeks), quiz statistics, work waiting for grading, storage used, grade book CSV.</li>
+<li>Students: add one, import a CSV (<code>student_id,name,email,username[,team]</code>), edit, deactivate, reset any student's password.</li>
+<li>Quizzes: lock and unlock, open and close times, 1 or 2 attempts, an extra attempt for one student, results now or after release,
+  reseal (lock again, optionally void all attempts, with a reason), preview as a student, per-question statistics.</li>
+<li>Scripts: see any attempt with the key, mark written answers (and override any mark), feedback per answer and overall, void an attempt.</li>
+<li>Downloads: one attempt or one student's whole record as PDF or HTML; a quiz as CSV or ZIP (CSV + every script); a task as ZIP (CSV + every file).</li>
+<li>Home tasks: to everyone, a team or one student, with a due date and a late policy (accept, accept with a penalty, or refuse).</li>
+<li>Feedback notes to a student; audit log of sensitive actions.</li>
+<li>Admin only: add teachers, reset their passwords, sync quiz content.</li>
+</ul>
+<p><strong>Security:</strong> argon2 password hashes, random first passwords and a forced change at first login, signed httpOnly cookies
+(secure in production), CSRF tokens on every form, login rate limit (5 failures per username, 30 per address, per 15 minutes),
+strict security headers, and an audit log. Answer keys never reach a student's browser before they submit.</p>
+<h2 id="local-run-and-tests">Local run and tests</h2>
+<p>From the <code>lms/</code> folder, with Docker running:</p>
+<pre><code class="language-bash">docker compose up --build -d
+</code></pre>
+<pre><code class="language-bash">docker compose --profile test run --rm --build test
+</code></pre>
+<p>The first command serves http://localhost:8110 with its own database. The second runs the tests (auth, permissions,
+locks and attempt limits, reseal, reset, grading of every question type, uploads, CSV import, downloads) against a separate test database.
+To make a local account: <code>docker compose exec -T app python -m app.cli create-user --role admin --username me --name "Me"</code> (prints the username and a first password).</p>
+<h2 id="content-updates">Content updates</h2>
+<ol>
+<li>Write or change <code>weeks/week-NN/quiz.json</code> or <code>weeks/week-NN/practice/set-K.json</code> (<a href="/industry-practices-agentic-se/view/docs/quiz-format.html">format</a>); run <code>python3 tools/check_quiz.py</code>.</li>
+<li>Build and push a new image (the image carries the quiz files): see <a href="#release">Release</a>.</li>
+<li>On the server, set <code>LMS_VERSION</code> in <code>.env</code> and run <code>docker compose up -d</code>. The app syncs content when it starts.</li>
+</ol>
+<p>A sync never changes lock state, attempt limits or attempts. New quizzes arrive locked. Each attempt keeps a copy of the questions it was
+answered against, so editing a quiz later never changes old scores. An admin can also press <strong>Sync content now</strong> on the Admin page.</p>
+<p><strong>Answer keys are public.</strong> The repo and the course website are public, so anyone can read <code>quiz.json</code>, answers included.
+If a graded quiz must stay secret, keep its file out of the public repo and mount a private content folder on the server
+(<code>CONTENT_DIR</code>, see <code>app/config.py</code>).</p>
+<h2 id="release">Release</h2>
+<p>From the repo root on the Mac (builder <code>agentic-se</code>):</p>
+<pre><code class="language-bash">docker buildx build --builder agentic-se --platform linux/amd64,linux/arm64 -f lms/Dockerfile --target base -t jahidularafat/agentic-se-lms:1.0.0 -t jahidularafat/agentic-se-lms:latest --push .
+</code></pre>
+<h2 id="the-server">The server</h2>
+<p>OrangeAIServer (62.171.148.12), folder <code>/opt/agentic-se/</code> (root only):</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docker-compose.yml</code>, <code>.env</code></td>
+<td>from <a href="https://github.com/thinking-automata/industry-practices-agentic-se/tree/main/lms/deploy">deploy/</a>; <code>.env</code> holds the secrets (chmod 600)</td>
+</tr>
+<tr>
+<td><code>pgdata/</code>, <code>uploads/</code></td>
+<td>database files and submitted files</td>
+</tr>
+<tr>
+<td><code>backups/</code></td>
+<td>nightly <code>pg_dump</code> at 02:30, kept 7 days; <code>backup.log</code> records sizes and disk use</td>
+</tr>
+<tr>
+<td><code>initial-credentials.txt</code></td>
+<td>the first teacher passwords (chmod 600); delete it once both teachers have logged in</td>
+</tr>
+</tbody>
+</table>
+<p>The app listens on 127.0.0.1:8110; host nginx serves <code>agentic-se.62-171-148-12.sslip.io</code> with a Let's Encrypt certificate
+(site file in <a href="/industry-practices-agentic-se/files/lms/deploy/nginx-agentic-se.conf">deploy/</a>, TLS added by <code>certbot --nginx</code>). Memory limits: app 384 MB, database 256 MB.</p>
+<p>Useful commands (in <code>/opt/agentic-se</code>):</p>
+<pre><code class="language-bash">docker compose ps
+docker compose logs --tail 50 app
+docker compose exec -T app python -m app.cli reset-password --username NAME &gt;&gt; /root/new-password.txt
+</code></pre>
+<p>Restore a backup (stops the app first):</p>
+<pre><code class="language-bash">docker compose stop app &amp;&amp; docker compose exec -T db pg_restore -U lms -d lms --clean --if-exists &lt; backups/lms-YYYY-MM-DD_HHMM.dump &amp;&amp; docker compose start app
+</code></pre>
+<p><a href="/industry-practices-agentic-se/view/lms/README.html">← LMS</a> · <a href="/industry-practices-agentic-se/view/README.html">Course home</a></p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

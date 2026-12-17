@@ -1,0 +1,65 @@
+{% extends 'base.html' %}{% set title = q.title %}
+{% from '_macros.html' import badge %}
+{% block content %}
+<h1>{{ q.title }}</h1>
+<p class="muted">Week {{ q.week }} · {{ 'graded quiz' if q.kind == 'graded' else 'practice set ' ~ q.set_no }} · {{ questions|length }} questions · source <code>{{ q.source_path }}</code>{% if q.is_sample %} · <span class="sample">sample</span>{% endif %}{% if not q.present %} · <b>file removed from the repo</b>{% endif %}</p>
+<div class="row">{{ badge(state) }}
+{% if q.present %}<form class="inline" method="post" action="/teacher/quiz/{{ q.id }}/{{ 'unlock' if q.locked else 'lock' }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">{{ 'Unlock now' if q.locked else 'Lock now' }}</button></form>{% endif %}
+<a class="btn secondary small" href="/teacher/preview/{{ q.id }}">Preview as a student</a>
+<a class="btn secondary small" href="/teacher/quiz/{{ q.id }}/results.csv">Results (CSV)</a>
+<a class="btn secondary small" href="/teacher/quiz/{{ q.id }}/scripts.zip">All scripts (ZIP)</a></div>
+
+<div class="stats">
+<div class="stat"><b>{{ stats.students }}</b>students submitted</div>
+<div class="stat"><b>{{ stats.n }}</b>attempts submitted</div>
+<div class="stat"><b>{{ (stats.mean ~ '%') if stats.mean is not none else '–' }}</b>mean score</div>
+<div class="stat"><b>{{ (stats.median ~ '%') if stats.median is not none else '–' }}</b>median score</div>
+<div class="stat"><b>{{ stats.pending }}</b>scripts to mark</div>
+</div>
+
+<div class="grid">
+<div class="card"><h3>Settings</h3>
+<form method="post" action="/teacher/quiz/{{ q.id }}/settings"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="f_max_attempts">Attempts per student</label><select id="f_max_attempts" name="max_attempts">{% for n in ([1, 2] if q.kind == 'graded' else [1, 2, 3, 4, 5]) %}<option value="{{ n }}" {{ 'selected' if n == q.max_attempts }}>{{ n }}</option>{% endfor %}</select>
+<label for="f_opens_at">Opens (optional, Bangladesh time)</label><input id="f_opens_at" type="datetime-local" name="opens_at" value="{{ q.opens_at|local_input }}">
+<label for="f_closes_at">Closes (optional)</label><input id="f_closes_at" type="datetime-local" name="closes_at" value="{{ q.closes_at|local_input }}">
+{% if q.kind == 'graded' %}<label for="f_show_results">Students see score and explanations</label><select id="f_show_results" name="show_results">
+<option value="immediate" {{ 'selected' if q.show_results == 'immediate' }}>straight after they submit</option>
+<option value="after_release" {{ 'selected' if q.show_results == 'after_release' }}>only after I release results</option></select>{% endif %}
+<p class="muted small">The window applies only while the quiz is unlocked.</p>
+<p><button class="btn small">Save settings</button></p></form>
+{% if q.kind == 'graded' and q.show_results == 'after_release' %}
+<form method="post" action="/teacher/quiz/{{ q.id }}/release"><input type="hidden" name="csrf" value="{{ csrf }}">
+<p>Results are <b>{{ 'released' if q.results_released else 'not released' }}</b>. <button class="btn small secondary">{{ 'Hide results again' if q.results_released else 'Release results now' }}</button></p></form>{% endif %}
+</div>
+
+<div class="card"><h3>Extra attempt for one student</h3>
+<form method="post" action="/teacher/quiz/{{ q.id }}/grant"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="f_student">Username or student ID</label><input id="f_student" type="text" name="student" required>
+<label for="f_extra">Extra attempts (0 removes the grant)</label><input id="f_extra" type="number" name="extra" value="1" min="0" max="3">
+<p><button class="btn small">Grant</button></p></form>
+{% for g, u in grants %}<div class="small">{{ u.full_name }} ({{ u.student_id or u.username }}): +{{ g.extra }}</div>{% endfor %}
+</div>
+
+<div class="card"><h3>Reseal</h3>
+<p class="small">Locks the quiz again and hides released results. If you void the attempts, they stop counting and every student may attempt again after you unlock it (for example after a leak or a broken question).</p>
+<form method="post" action="/teacher/quiz/{{ q.id }}/reseal"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="f_reason">Reason (kept in the audit log)</label><input id="f_reason" type="text" name="reason" required minlength="5">
+<label class="plain"><input type="checkbox" name="void_attempts" value="1"> Also void all {{ atts|selectattr('status', 'ne', 'voided')|list|length }} attempts</label>
+<p><button class="btn small danger">Reseal</button></p></form>
+</div>
+</div>
+
+<h2>Attempts</h2>
+{% if atts %}<table><tr><th>Student</th><th>Attempt</th><th>Status</th><th>Score</th><th>Submitted</th><th></th></tr>
+{% for a in atts %}<tr><td><a href="/teacher/student/{{ a.user.id }}">{{ a.user.student_id or a.user.username }}</a> {{ a.user.full_name }}</td><td>{{ a.number }}</td>
+<td>{{ a.status }}{% if a.over_time %} <span class="badge late">over time</span>{% endif %}{% if a.needs_grading %} <span class="badge">to mark</span>{% endif %}</td>
+<td>{% if a.status == 'submitted' %}{{ a.score|num }} / {{ a.max_score|num }} ({{ a.percent }}%){% endif %}</td><td>{{ a.submitted_at|dt }}</td><td><a href="/teacher/attempt/{{ a.id }}">Script</a></td></tr>{% endfor %}
+</table>{% else %}<p class="muted">No attempts yet.</p>{% endif %}
+
+<h2>Questions and answer key</h2>
+<table><tr><th>#</th><th>Question</th><th>Type</th><th>Marks</th><th>Answer</th><th>Class score</th></tr>
+{% for x in questions %}<tr><td>{{ x.id }}</td><td>{{ x.question }}{% if x.figure %} <span class="muted">[figure]</span>{% endif %}</td><td>{{ qtype(x) }}</td><td>{{ points(x)|num }}</td>
+<td class="small">{{ answer_text(x) }}</td><td>{{ (stats.per_question[x.id] ~ '%') if x.id in stats.per_question else '–' }}</td></tr>{% endfor %}
+</table>
+{% endblock %}
