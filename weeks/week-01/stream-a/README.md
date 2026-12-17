@@ -3,8 +3,8 @@
 [← Week 1 overview](../README.md)
 
 **Led by:** Md. Shamim Hossain, CEO, Orangebd
-**Length:** 2 hours (one session, with a 10-minute break)
-**Format:** talk, stories and group work. No code and no tools.
+**Length:** 2 hours (one session, with a 5-minute break)
+**Format:** talk, stories and an AI-assisted group exercise. No coding and no tool training.
 
 ## Purpose of the session
 
@@ -27,7 +27,8 @@ These goals support course outcome **CO1** (explain how software is delivered in
 ## Before the session
 
 - Choose two or three short stories from Orangebd projects for the case slots below. Anonymise client names if needed.
-- Print or display the [group exercise](exercise.md) instructions. Each team needs one large sheet of paper and markers.
+- Show the [group exercise](exercise.md) instructions on the projector. Each group needs one laptop with an AI chat assistant (for example Copilot Chat at github.com/copilot). Ask students to bring laptops.
+- Ask a teaching assistant or mentor to type class answers into a shared document on the projector during Block 5.
 - Teams may not be formed yet (Stream B forms them). If so, use groups of 4 or 5 by seating.
 - Share the [discussion questions](discussion-questions.md) with students after class.
 
@@ -38,9 +39,9 @@ These goals support course outcome **CO1** (explain how software is delivered in
 | 0:00–0:10 | 1. Welcome and why this course exists | Talk |
 | 0:10–0:30 | 2. Client, product, team, delivery | Talk + case |
 | 0:30–0:50 | 3. From tender to release and support | Talk + case |
-| 0:50–1:00 | Break | — |
-| 1:00–1:30 | 4. Group exercise: who does what | [Exercise](exercise.md) |
-| 1:30–1:45 | 5. Why projects fail, and what ownership means | Talk + case + discussion |
+| 0:50–0:55 | Break | — |
+| 0:55–1:30 | 4. Group exercise: who does what (AI-assisted) | [Exercise](exercise.md): Ask → Inspect → Explain → Challenge and improve → Log |
+| 1:30–1:45 | 5. Why projects fail, and what ownership means | Talk + case + AI-assisted discussion |
 | 1:45–1:55 | 6. Your first 90 days | Talk + questions |
 | 1:55–2:00 | 7. Wrap-up and reflection task | Talk |
 
@@ -55,12 +56,14 @@ Key points:
 - How the course works: two streams every week. Stream A is how to **think**. Stream B is how to **build**.
 - There is no written exam. Students are assessed through four project gates and their own evidence.
 - AI tools are changing how software is built. The hard part is still understanding the problem, the people and the process. That is what this course trains.
+- How students learn in this course: **the AI does, you explain.** Every task follows five steps: Ask → Inspect → Explain → Challenge and improve → Log. Marks go to understanding and judgement, not typing. (Details: [learning method](../../../docs/agentic-toolchain.md).)
+- There are no paper or whiteboard exercises. Group work is done with an AI assistant, then discussed and critiqued.
 
 Ask the room: "Who has built software that someone else, outside the university, really used?" Usually very few hands go up. Use this to set the goal for the semester.
 
 ### Block 2. Client, product, team, delivery (20 min)
 
-Draw four boxes on the board: **Client**, **Product**, **Team**, **Delivery**. Explain each one and the arrows between them.
+Show the four boxes on the slide: **Client**, **Product**, **Team**, **Delivery**. Explain each one and how they depend on each other.
 
 - **Client.** The person or organisation that pays, and who decides if the work is accepted. The client is often not the user.
   In government projects, the client is a ministry or department, and the users are citizens and officers.
@@ -76,7 +79,7 @@ Key message: **a project can fail in any of the four boxes**, even if the code i
 
 ### Block 3. From tender to release and support (20 min)
 
-Walk through the life of a typical project. Draw it as a line of stages on the board.
+Walk through the life of a typical project, stage by stage (see the slide).
 
 | Stage | What happens | Who is involved |
 |---|---|---|
@@ -98,16 +101,19 @@ Key points:
 
 **[Orangebd case: one project's journey from tender to go-live. What took longer than expected, and why?]**
 
-### Break (10 min)
+### Break (5 min)
 
-### Block 4. Group exercise: who does what (30 min)
+### Block 4. Group exercise: who does what (35 min)
 
-Run the [group exercise](exercise.md). Groups map who does what when a citizen-service project is delivered.
-The exercise page has the full timings, instructions and a debrief guide.
+Run the [group exercise](exercise.md). Groups ask an AI chat assistant to map who does what when a citizen-service project is delivered.
+Then they inspect the map, explain it to each other, challenge its mistakes and log what they did.
+The exercise page has the full timings, the starting prompt and a debrief guide.
+Your role is to ask "How do you know?" and "What did the AI get wrong?", not to teach the tool.
 
 ### Block 5. Why projects fail, and what ownership means (15 min)
 
-**Why projects fail.** Ask the room first: "Why do software projects fail?" Write answers on the board. Then group them:
+**Why projects fail.** Ask the room first: "Why do software projects fail?" The teaching assistant types the answers into the shared document on the projector.
+Then ask an AI chat assistant, live, to group the answers into themes. Ask the class: "Is this grouping right? What did it miss or merge wrongly?" Compare with this grouping:
 
 | Reason | Example |
 |---|---|
@@ -161,7 +167,7 @@ Link back to the course: every one of these will be practised and assessed this 
 
 ## Notes for the Stream A lead
 
-- Keep the language simple. Many students are second-language English speakers. Write key words on the board.
+- Keep the language simple. Many students are second-language English speakers. Put key words on the slides or in the shared document.
 - Stories work better than slides. One real story is worth ten bullet points.
 - Invite questions in Bangla if that helps students speak up, then repeat the point in English.
 - Participation marks (5% of the course) include Stream A discussion. A mentor or TA can note who contributes.
@@ -170,5 +176,5 @@ Link back to the course: every one of these will be practised and assessed this 
 
 - [Discussion questions](discussion-questions.md)
 - [Group exercise: who does what](exercise.md)
-- [Week 1 slides](../slides/week-01-slides.pdf) (frames 2 to 8 cover Stream A)
+- [Week 1 slides](../slides/week-01-slides.pdf) (frame 2 shows the learning method; frames 3 to 9 cover Stream A)
 - [Weekly reflection template](../../../templates/weekly-reflection.md)

@@ -45,7 +45,7 @@ check() {
   local bin="${cmd%% *}"
   if ! command -v "$bin" > /dev/null 2>&1; then
     if [ "$required" = yes ]; then
-      line FAIL "$name" "missing" "need $min or newer. $hint"
+      line FAIL "$name" "missing" "not installed. $hint"
       FAILS=$((FAILS + 1))
     else
       line WARN "$name" "missing" "optional now. $hint"
@@ -54,13 +54,19 @@ check() {
     return
   fi
   local out ver
-  out="$($cmd 2>&1 | head -n 1)"
+  # Read all output: some tools print a warning line before the version.
+  out="$($cmd 2>&1)"
   ver="$(first_version "$out")"
+  out="${out%%$'\n'*}"
   if [ -z "$ver" ]; then
     line WARN "$name" "unknown" "could not read version from: $out"
     WARNS=$((WARNS + 1))
   elif version_ge "$ver" "$min"; then
-    line PASS "$name" "$ver" "minimum $min"
+    if [ "$min" = "0.0.1" ]; then
+      line PASS "$name" "$ver" "installed"
+    else
+      line PASS "$name" "$ver" "minimum $min"
+    fi
   elif [ "$required" = yes ]; then
     line FAIL "$name" "$ver" "too old, need $min or newer. $hint"
     FAILS=$((FAILS + 1))
@@ -92,6 +98,47 @@ check "code"    "code --version"    "1.80"  no  "Install VS Code and add the 'co
 check "gh"      "gh --version"      "2.0"   no  "GitHub CLI is needed from Week 2."
 echo
 
+echo "AI agents: Track 1 (GitHub Copilot)"
+check "copilot" "copilot --version" "0.0.1" yes "Install GitHub Copilot CLI (setup guide, Track 1)."
+echo
+
+echo "AI agents: Track 2 (local model)"
+check "ollama"  "ollama --version"  "0.0.1"   yes "Install Ollama (setup guide, Track 2)."
+check "aider"   "aider --version"   "0.0.1"   yes "Install Aider (setup guide, Track 2)."
+
+# Is the Ollama server running, and is a qwen2.5-coder model pulled?
+OLLAMA_URL="${OLLAMA_API_BASE:-http://127.0.0.1:11434}"
+if command -v ollama > /dev/null 2>&1; then
+  models=""
+  if command -v curl > /dev/null 2>&1 \
+     && models="$(curl -s -m 5 "$OLLAMA_URL/api/tags" 2>/dev/null)" && [ -n "$models" ]; then
+    line PASS "ollama server" "running" "$OLLAMA_URL"
+  elif models="$(ollama list 2>/dev/null)"; then
+    line PASS "ollama server" "running" "ollama list works"
+  else
+    models=""
+    line FAIL "ollama server" "not running" "start it: OLLAMA_CONTEXT_LENGTH=8192 ollama serve"
+    FAILS=$((FAILS + 1))
+  fi
+  if [ -n "$models" ]; then
+    coder="$(printf '%s\n' "$models" | tr ',' '\n' | sed -n 's/.*\(qwen2\.5-coder:[0-9a-z.]*\).*/\1/p' | head -n 1)"
+    if [ -n "$coder" ]; then
+      line PASS "coding model" "$coder" "pulled"
+    else
+      line FAIL "coding model" "missing" "run: ollama pull qwen2.5-coder:3b (8 GB RAM) or :7b (16 GB)"
+      FAILS=$((FAILS + 1))
+    fi
+  fi
+else
+  line FAIL "ollama server" "-" "install Ollama first"
+  FAILS=$((FAILS + 1))
+fi
+echo
+
+echo "AI agents: optional"
+check "claude"  "claude --version"  "1.0"   no  "Claude Code is optional (Track 4)."
+echo
+
 echo "Git settings"
 if command -v git > /dev/null 2>&1; then
   for key in user.name user.email; do
@@ -117,7 +164,7 @@ fi
 echo
 
 if [ "$FAILS" -eq 0 ]; then
-  echo "RESULT: PASS ($WARNS warning(s)). Your computer is ready for Week 1."
+  echo "RESULT: PASS ($WARNS warning(s)). Your computer and both agent tracks are ready."
   exit 0
 else
   echo "RESULT: FAIL ($FAILS failed, $WARNS warning(s)). Fix the FAIL lines, then run this again."

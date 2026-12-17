@@ -3,6 +3,7 @@
 [← Stream A session plan](README.md)
 
 Use these in class, in your team, or to prepare your reflection.
+You may ask an AI assistant for ideas first. Then challenge its answer and give your own view with an example.
 There are no single right answers. Good answers use a concrete example.
 
 ## Client, product, team, delivery
@@ -34,3 +35,9 @@ There are no single right answers. Good answers use a concrete example.
 13. Which of the qualities employers value (reliability, clear writing, asking for help, learning fast, respect) is your strongest? Which is your weakest?
 14. When is the right time to ask a senior colleague for help? How long should you try alone first?
 15. What one habit could you start this semester that would help you in your first job?
+
+## Working with AI: the AI does, you explain
+
+16. In the group exercise, what did the AI get wrong? How did your group notice?
+17. The AI produced a full map in seconds. What was left for your group to do, and why does that part matter more?
+18. When would you trust an AI's answer about a client's process? What evidence would you want first?

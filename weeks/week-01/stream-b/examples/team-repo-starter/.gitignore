@@ -18,6 +18,9 @@ venv/
 node_modules/
 npm-debug.log*
 
+# AI agent working files (Aider)
+.aider*
+
 # Secrets: never commit these
 .env
 .env.*

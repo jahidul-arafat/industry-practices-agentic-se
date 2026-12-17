@@ -15,6 +15,8 @@ By the end you will have:
 | VS Code | recent | Editor |
 | Python | 3.10 | Small examples; later, the product |
 | Node.js (with npm) | 20 (LTS) | Small examples; later, the product |
+| GitHub Copilot (VS Code agent mode + Copilot CLI) | - | Track 1: the main AI agent (free) |
+| Ollama + `qwen2.5-coder` + Aider | - | Track 2: the local, offline AI agent (free) |
 
 The commands were checked against the official pages linked in each step (December 2026).
 If a page shows a newer command, follow the page.
@@ -245,7 +247,174 @@ Official pages: [Install Git Credential Manager](https://github.com/git-ecosyste
 Official pages: [Generating a new SSH key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent) and [Testing your SSH connection](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/testing-your-ssh-connection).
 GitHub's page may show a different key type in future. Follow the page.
 
-## Step 7. Run the setup check
+## Step 7. Track 1: GitHub Copilot (cloud agent)
+
+GitHub Copilot is the main AI agent in this course. It works in VS Code (agent mode) and in the terminal (Copilot CLI).
+It is free. Copilot Free needs no credit card. Verified students get **Copilot Student** free through GitHub Education.
+
+### 7.1 Turn on Copilot for your GitHub account
+
+1. If your GitHub Education application from Step 1 is approved, activate Copilot Student:
+   - Go to <https://github.com/settings/education/benefits>.
+   - Under **Free GitHub developer resources for students and teachers**, click **Learn more**.
+   - Follow the prompts to activate Copilot Student.
+2. If you are not approved yet, use **Copilot Free** for now. You get it when you first sign in from VS Code (next step).
+   Copilot Free has monthly limits (for example 2,000 code completions a month). Switch to Copilot Student when you are approved.
+3. Never pay for Copilot in this course. If GitHub shows a checkout page, stop and tell your mentor.
+
+Official pages: [Copilot for students](https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students) and [Copilot plans](https://docs.github.com/en/copilot/about-github-copilot/plans-for-github-copilot).
+
+### 7.2 Copilot in VS Code (agent mode)
+
+1. Open VS Code. Click **Sign In** in the title bar, or the **Accounts** icon at the bottom left, and choose **Sign in to use GitHub Copilot**.
+2. Sign in with your GitHub account in the browser. Without Copilot Student, this signs you up for Copilot Free.
+3. Open the Chat view (the chat icon near the top of the window).
+4. In the box at the bottom of the chat, open the mode list and choose **Agent**.
+5. Test it. Open any folder and type: `Explain what is in this folder.`
+
+**Expected result.** Copilot answers in the chat. In agent mode it may ask permission before it runs a command or edits a file.
+Approve commands one at a time. Never turn on auto-approve in this course.
+
+Official page: [Set up GitHub Copilot in VS Code](https://code.visualstudio.com/docs/copilot/setup).
+The VS Code screens change often. If a button has moved, follow the official page.
+
+### 7.3 Copilot CLI (agent in the terminal)
+
+```bash
+curl -fsSL https://gh.io/copilot-install | bash
+```
+
+Copilot CLI needs the OpenSSL 3 libraries. Ubuntu 22.04 and newer, Debian 12 and current Fedora have them.
+If `copilot` is not found afterwards, open a new terminal.
+
+Start it and sign in:
+
+```bash
+copilot
+```
+
+The first time, it asks if you trust the current folder. Then type `/login` and follow the steps in the browser.
+Type `/exit` (or press `Ctrl+C` twice) to leave. Check the installed version with:
+
+```bash
+copilot --version
+```
+
+Official page: [Install GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli).
+
+## Step 8. Track 2: a local model with Ollama and Aider (offline agent)
+
+Track 2 runs a small coding model on your own laptop. It has no limits, works offline, and your data never leaves the laptop.
+Use it for anything sensitive, such as interview notes. It is weaker than Copilot. Comparing the two is part of the course.
+
+**Which model?** Check your laptop's memory (RAM) first.
+
+| Laptop memory | Model | Download size |
+|---|---|---|
+| 8 GB | `qwen2.5-coder:3b` | 1.9 GB |
+| 16 GB or more | `qwen2.5-coder:7b` | 4.7 GB |
+| Very old or slow laptop | `qwen2.5-coder:1.5b` | 1.0 GB |
+
+A graphics card (GPU) is not needed. Without one, Ollama uses the processor. It is slower but works.
+Download the model at home or on a fast network, not in the lab.
+
+### 8.1 Install Ollama
+
+```bash
+curl -fsSL https://ollama.com/install.sh | sh
+```
+
+The script installs Ollama and starts it as a background service (`ollama.service`).
+Read a script before you run it with your password. This is good practice for any script from the internet.
+
+Check:
+
+```bash
+ollama --version
+```
+
+Official page: [Download Ollama](https://ollama.com/download).
+
+### 8.2 Download the coding model
+
+Use the model from the table above:
+
+```bash
+ollama pull qwen2.5-coder:3b
+ollama list
+```
+
+`ollama list` should show `qwen2.5-coder:3b` (or the size you chose). Test it:
+
+```bash
+ollama run qwen2.5-coder:3b "Write a Python function that adds two numbers."
+```
+
+Official page: [qwen2.5-coder models](https://ollama.com/library/qwen2.5-coder).
+
+### 8.3 Give the model a larger context window
+
+Ollama's default context is 4,096 tokens. It silently drops anything longer, which breaks agent work.
+Set it to 8,192:
+
+Add the setting to the Ollama service:
+
+```bash
+sudo systemctl edit ollama.service
+```
+
+In the editor, add these two lines, then save and close:
+
+```text
+[Service]
+Environment="OLLAMA_CONTEXT_LENGTH=8192"
+```
+
+Restart the service:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl restart ollama
+```
+
+Official page: [Ollama FAQ: context length and environment variables](https://docs.ollama.com/faq.md).
+
+### 8.4 Install Aider (the local agent)
+
+Aider is a terminal agent. It reads your repository, asks the local model for changes, and edits files.
+
+```bash
+curl -LsSf https://aider.chat/install.sh | sh
+```
+
+Close and reopen the terminal. Check:
+
+```bash
+aider --version
+```
+
+Tell Aider where Ollama is. Do this once:
+
+```bash
+echo 'export OLLAMA_API_BASE=http://127.0.0.1:11434' >> ~/.bashrc
+source ~/.bashrc
+```
+
+Official pages: [Install Aider](https://aider.chat/docs/install.html) and [Aider with Ollama](https://aider.chat/docs/llms/ollama.html).
+
+### 8.5 First run
+
+Aider works inside a Git repository. Try it in your team repository after Experiment 3, on a branch:
+
+```bash
+aider --model ollama_chat/qwen2.5-coder:3b --no-auto-commits
+```
+
+- `ollama_chat/` is the prefix Aider recommends for Ollama models.
+- `--no-auto-commits` stops Aider from committing for you. You read the change with `git diff` and commit it yourself.
+- Type your request, for example `Explain what hello/hello.py does.` Type `/exit` to leave.
+
+## Step 9. Run the setup check
 
 From the course repository folder:
 
@@ -277,5 +446,64 @@ bash weeks/week-01/stream-b/scripts/check-setup.sh | tee my-setup-check.txt
 | `sign_and_send_pubkey: signing failed: agent refused operation` | Run `ssh-add ~/.ssh/id_ecdsa` again. If it still fails, see the "Agent admitted failure to sign" section on GitHub's SSH troubleshooting pages. |
 | `remote: Support for password authentication was removed` | GitHub does not accept your account password in Git. Use Option A or Option B. |
 | Git Credential Manager says no credential store is set | Run the `credential.credentialStore` command in Option A step 3. |
+| `copilot` says you have no Copilot access | Sign in to VS Code with GitHub first (Track 1, step 2) to start Copilot Free. Or finish Copilot Student activation. |
+| Copilot says you reached your monthly limit | Use Track 2 (local model) until the next month, or until Copilot Student is approved. |
+| `ollama pull` is very slow or stops | Run it again: it continues where it stopped. Use a faster network at home. |
+| `ollama run` is very slow | Use a smaller model (`qwen2.5-coder:1.5b`). Close the browser and other large programs. |
+| The setup check says `ollama server not running` | Open the Ollama app, or run `sudo systemctl start ollama`. Then run the check again. |
+| Aider says it cannot connect to the model | Check `OLLAMA_API_BASE` is set (open a new terminal), and that `ollama list` works. |
+| Aider gives strange or cut-off answers | The context window is too small. Repeat Track 2 step 3 and restart Ollama. |
 
 Still stuck? Post the exact error message and the output of the setup check in your team channel, and tell your mentor.
+
+---
+
+## Appendix: Track 4 (optional): Claude Code with free models
+
+> **Optional and unsupported.** Do this only after Tracks 1 and 2 work. No lab depends on it.
+> Anthropic says Claude Code does not support routing to non-Claude models through a gateway.
+> OpenRouter says Claude Code may not work correctly with other providers.
+> Use Track 4 to explore and compare agents, not for team work you depend on.
+
+Claude Code normally needs a paid Claude plan. It can instead use a provider that offers an Anthropic-compatible endpoint.
+Two free routes exist.
+
+**Install Claude Code** (official installer):
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+Check with `claude --version`. Official page: [Claude Code setup](https://code.claude.com/docs/en/setup).
+
+**Route A: Ollama on your laptop (unlimited, but heavy).**
+
+```bash
+ollama launch claude
+```
+
+Claude Code needs a context window of 64k tokens or more. That is too heavy for most 8 GB laptops, and slow on 16 GB.
+Official page: [Ollama: Claude Code](https://docs.ollama.com/integrations/claude-code).
+
+**Route B: OpenRouter free models (50 requests a day).**
+
+1. Create a free account at <https://openrouter.ai> and create an API key. Do not buy credits for this course.
+2. Choose a free model. Free model ids end in `:free`.
+3. Put the settings in your **personal** Claude settings file, `~/.claude/settings.json`, never in a project file:
+
+   ```json
+   {
+     "env": {
+       "ANTHROPIC_BASE_URL": "https://openrouter.ai/api",
+       "ANTHROPIC_AUTH_TOKEN": "<your OpenRouter key>",
+       "ANTHROPIC_API_KEY": "",
+       "ANTHROPIC_MODEL": "<free model id ending in :free>"
+     }
+   }
+   ```
+
+4. Start `claude` and type `/status` to check the settings.
+
+One agent task uses several requests, so 50 a day runs out fast.
+Never commit this file, and never paste the key into a chat or a document.
+Official pages: [OpenRouter: Claude Code](https://openrouter.ai/docs/guides/claude-code), [OpenRouter limits](https://openrouter.ai/docs/api-reference/limits), [Claude Code LLM gateway](https://code.claude.com/docs/en/llm-gateway).

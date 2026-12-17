@@ -6,7 +6,9 @@
 **Where:** everything goes into your team repository on GitHub, through pull requests.
 **Feeds:** [Gate 1: Problem and as-is (Week 5, 15%)](../week-05/), plus the AI usage log (5%) and participation (5%).
 
-There are three team tasks and two individual tasks.
+There are four team tasks and three individual tasks.
+Use the AI agents for the work, and follow the five steps: **Ask → Inspect → Explain → Challenge and improve → Log**.
+You are marked on what you understand and can explain, not on how much you typed.
 
 ---
 
@@ -15,9 +17,10 @@ There are three team tasks and two individual tasks.
 ### T1. Team charter, merged by pull request
 
 1. Fill in `CHARTER.md` in your team repository. It came from the [starter files](stream-b/examples/team-repo-starter/). The original template is [templates/team-charter.md](../../templates/team-charter.md).
-2. Agree every section as a team: goal, roles, working agreements, how you decide, how you handle disagreement and non-contribution.
-3. One member opens a pull request. **Every** member reviews it and approves.
-4. Each member then signs the charter in their own small commit (name and date under **Signatures**), through a second pull request or directly on that branch before merging.
+2. Ask an agent (Copilot, or the local model) to draft each section from your team's discussion notes. Then inspect the draft together. Every agreement must be one the team really accepts. Change anything that is generic or wrong.
+3. Agree every section as a team: goal, roles, working agreements, how you decide, how you handle disagreement and non-contribution. Add one working agreement about AI agents (for example: "we read every diff before we merge").
+4. One member opens a pull request. **Every** member reviews it and approves.
+5. Each member then signs the charter in their own small commit (name and date under **Signatures**), through a second pull request or directly on that branch before merging.
 
 **Done when:** `CHARTER.md` on `main` is complete, has every member's signature, and came in through a reviewed pull request.
 
@@ -38,6 +41,7 @@ Create `docs/problem-ranking.md` with this structure:
 **How we decided:** (one or two sentences: discussion, vote, ...)
 ```
 
+You may ask an agent to summarise each problem or list its risks. Then challenge it: is the summary faithful to the pack? The ranking and the reasons must be the team's own.
 Good reasons mention the users, the size of the pain, and what your team can learn. "It looks easy" is not a good reason.
 The SME assigns problems before Week 2. You may not get your first choice.
 
@@ -47,7 +51,7 @@ The SME assigns problems before Week 2. You may not get your first choice.
 
 Each member:
 
-1. runs the setup check ([Experiment 1](stream-b/experiments.md#experiment-1-configure-git-and-check-your-setup-individual-10-min)) and saves the output, for example:
+1. runs the setup check ([Experiment 1](stream-b/experiments.md#experiment-1-check-your-setup-and-let-the-agent-explain-it-individual-10-min)) and saves the output, for example:
 
    ```bash
    bash weeks/week-01/stream-b/scripts/check-setup.sh > my-setup-check.txt
@@ -62,12 +66,31 @@ Each member:
 2. copies the file into the team repository as `docs/setup-checks/<your-github-username>.txt`;
 3. commits it on a branch and opens a pull request. A teammate reviews and merges it.
 
-The file must end with `RESULT: PASS`.
+The file must end with `RESULT: PASS`. That means Git, Python, Node.js, **Track 1** (Copilot CLI) and **Track 2** (Ollama running, a `qwen2.5-coder` model, Aider) all work.
 If you cannot get a `PASS`, commit what you have, and write in the pull request what fails and what you have tried. Your mentor will help.
 
 The output shows the name and email in your Git settings. If you do not want your email in the team repository, use your GitHub `noreply` email in Git (see the setup guide).
 
 **Done when:** one file per member in `docs/setup-checks/`, each added through a pull request by that member.
+
+### T4. Agent setup proof and lab evidence (both tracks)
+
+The setup check proves the tools are installed. This task proves they **work** for you.
+In the same setup-check pull request, each member adds two short lines to the end of their `docs/setup-checks/<username>.txt`:
+
+```text
+Track 1: <one-line summary of what Copilot did for you in Experiment 1, 3 or 4>
+Track 2: <one-line summary of what Aider + qwen2.5-coder did for you in Experiment 5 or 6>
+```
+
+As a team, also make sure these are on `main`, each merged by a reviewed pull request:
+
+- `hello/` with the hello checks and their tests (Experiment 4);
+- the fixed `fees/fee.py` (Experiment 5);
+- `docs/agent-comparison.md` (Experiment 6);
+- `docs/week-01-who-does-what.md` from the Stream A exercise.
+
+**Done when:** every member's two lines are in, and all four items are merged.
 
 ---
 
@@ -84,12 +107,31 @@ For this week:
 - In question 2, you may link to your charter or setup-check pull request.
 - In question 5, write one question you would ask a working software engineer.
 
-Write in your own words. If you use an AI tool to help with English, log it (task I2) and make sure the ideas are yours.
+Write in your own words. If you use an AI tool to help with English, log it (task I3) and make sure the ideas are yours.
 
-### I2. AI usage log
+### I2. Explain-back note on one agent change
 
-If you used any AI tool this week for course work (for example to fix an install error, or to check your English), add a row to `AI_USAGE_LOG.md`.
-Follow the [AI tools policy](../../policies/ai-tools-policy.md). If you did not use one, there is nothing to add.
+Choose **one** change an agent made this week that you accepted (from Experiments 3 to 7).
+Write `docs/explain-back/<your-github-username>-week-01.md`, about 150 words, **without** AI help:
+
+```markdown
+# Explain-back: <short title>
+
+**Pull request:** <link>
+**Agent and model:** <for example Copilot agent mode, or Aider + qwen2.5-coder:3b>
+**What I asked:** <your prompt, short>
+**What the agent changed:** <in your own words, file by file>
+**Why it works:** <the reasoning, in your own words>
+**What I checked:** <tests run, diff read, anything you compared>
+**One weakness I found and what we did about it:**
+```
+
+Your mentor may ask you to explain it out loud. If you cannot, the change does not count.
+
+### I3. AI usage log
+
+Every agent session you used for course work this week needs a row in `AI_USAGE_LOG.md`. This includes the experiments, the charter draft and the Stream A exercise.
+Follow the [AI tools policy](../../policies/ai-tools-policy.md) and the [learning method](../../docs/agentic-toolchain.md).
 
 ---
 
@@ -100,13 +142,16 @@ Week 1 homework is not marked on its own. It is checked by your mentor and count
 | What | Counts toward |
 |---|---|
 | Charter, ranking and pull request history | Gate 1 (process evidence) and the individual Git record (Week 13) |
-| Setup checks | Readiness for Stream B labs; missing checks are followed up by your mentor |
+| Setup checks and agent proof | Readiness for Stream B labs; missing checks are followed up by your mentor |
+| Explain-back note | Individual mark (viva and Git record, Week 13) |
 | Reflection | Participation (5%) |
 | AI usage log | AI usage log (5%) |
+| Hello checks, fee fix, comparison | Gate 1 (process evidence) |
 
 Your mentor will check that:
 
-- every member has at least two commits of their own (setup check and reflection), made through pull requests;
+- every member has at least three commits of their own (setup check, explain-back note and reflection), made through pull requests;
+- every agent change was made on a branch and reviewed by a person;
 - every pull request has a review from a teammate;
 - no file contains passwords, tokens or real personal data.
 
@@ -114,6 +159,8 @@ Your mentor will check that:
 
 - [ ] T1. `CHARTER.md` complete, reviewed, signed by everyone
 - [ ] T2. `docs/problem-ranking.md` merged
-- [ ] T3. `docs/setup-checks/<username>.txt` for every member
+- [ ] T3. `docs/setup-checks/<username>.txt` for every member, ending in `RESULT: PASS`
+- [ ] T4. Track 1 and Track 2 lines in each setup-check file; `hello/`, fixed `fees/`, `docs/agent-comparison.md` and `docs/week-01-who-does-what.md` merged
 - [ ] I1. `reflections/<username>/week-01.md` for every member
-- [ ] I2. `AI_USAGE_LOG.md` updated (if you used AI)
+- [ ] I2. `docs/explain-back/<username>-week-01.md` for every member
+- [ ] I3. `AI_USAGE_LOG.md` has a row for every agent session

@@ -4,7 +4,8 @@
   "private": true,
   "description": "Team project for Industry Practices in Agentic Software Engineering",
   "scripts": {
-    "hello": "node hello/hello.js"
+    "hello": "node hello/hello.js",
+    "test": "node --test hello/hello.test.js"
   },
   "engines": {
     "node": ">=20"

@@ -35,7 +35,7 @@ function Test-Tool([string]$Name, [string]$Exe, [string]$VersionArg, [string]$Mi
     $cmd = Get-Command $Exe -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $cmd) {
         if ($Required) {
-            Write-Row 'FAIL' $Name 'missing' "need $Min or newer. $Hint"
+            Write-Row 'FAIL' $Name 'missing' "not installed. $Hint"
             $script:Fails++
         } else {
             Write-Row 'WARN' $Name 'missing' "optional now. $Hint"
@@ -49,13 +49,16 @@ function Test-Tool([string]$Name, [string]$Exe, [string]$VersionArg, [string]$Mi
         $script:Fails++
         return
     }
-    $out = (& $Exe $VersionArg 2>&1 | Select-Object -First 1) -as [string]
-    $ver = Get-FirstVersion $out
+    # Read all output: some tools print a warning line before the version.
+    $all = @(& $Exe $VersionArg 2>&1 | ForEach-Object { "$_" })
+    $out = if ($all.Count -gt 0) { $all[0] } else { '' }
+    $ver = Get-FirstVersion ($all -join "`n")
     if (-not $ver) {
         Write-Row 'WARN' $Name 'unknown' "could not read version from: $out"
         $script:Warns++
     } elseif (Test-VersionAtLeast $ver $Min) {
-        Write-Row 'PASS' $Name $ver "minimum $Min"
+        if ($Min -eq '0.0.1') { $note = 'installed' } else { $note = "minimum $Min" }
+        Write-Row 'PASS' $Name $ver $note
     } elseif ($Required) {
         Write-Row 'FAIL' $Name $ver "too old, need $Min or newer. $Hint"
         $script:Fails++
@@ -84,6 +87,46 @@ Test-Tool 'node'   'node'   '--version' '20.0' $true  'Install the Node.js LTS r
 Test-Tool 'npm'    'npm'    '--version' '9.0'  $true  'npm comes with Node.js.'
 Test-Tool 'code'   'code'   '--version' '1.80' $false 'Install VS Code; reopen the terminal.'
 Test-Tool 'gh'     'gh'     '--version' '2.0'  $false 'GitHub CLI is needed from Week 2.'
+Write-Output ''
+
+Write-Output 'AI agents: Track 1 (GitHub Copilot)'
+Test-Tool 'copilot' 'copilot' '--version' '0.0.1' $true 'Install GitHub Copilot CLI (setup guide, Track 1).'
+Write-Output ''
+
+Write-Output 'AI agents: Track 2 (local model)'
+Test-Tool 'ollama' 'ollama' '--version' '0.0.1' $true 'Install Ollama (setup guide, Track 2).'
+Test-Tool 'aider'  'aider'  '--version' '0.0.1' $true 'Install Aider (setup guide, Track 2).'
+
+# Is the Ollama server running, and is a qwen2.5-coder model pulled?
+$ollamaUrl = if ($env:OLLAMA_API_BASE) { $env:OLLAMA_API_BASE.TrimEnd('/') } else { 'http://127.0.0.1:11434' }
+if (Get-Command 'ollama' -ErrorAction SilentlyContinue) {
+    $tags = $null
+    try {
+        $tags = Invoke-RestMethod -Uri "$ollamaUrl/api/tags" -TimeoutSec 5 -ErrorAction Stop
+    } catch {
+        $tags = $null
+    }
+    if ($null -ne $tags) {
+        Write-Row 'PASS' 'ollama server' 'running' $ollamaUrl
+        $coder = @($tags.models | Where-Object { $_.name -like 'qwen2.5-coder:*' } | Select-Object -First 1)
+        if ($coder.Count -gt 0 -and $coder[0]) {
+            Write-Row 'PASS' 'coding model' $coder[0].name 'pulled'
+        } else {
+            Write-Row 'FAIL' 'coding model' 'missing' 'run: ollama pull qwen2.5-coder:3b (8 GB RAM) or :7b (16 GB)'
+            $script:Fails++
+        }
+    } else {
+        Write-Row 'FAIL' 'ollama server' 'not running' 'start the Ollama app, or run: ollama serve'
+        $script:Fails++
+    }
+} else {
+    Write-Row 'FAIL' 'ollama server' '-' 'install Ollama first'
+    $script:Fails++
+}
+Write-Output ''
+
+Write-Output 'AI agents: optional'
+Test-Tool 'claude' 'claude' '--version' '1.0' $false 'Claude Code is optional (Track 4).'
 Write-Output ''
 
 Write-Output 'Git settings'
@@ -120,7 +163,7 @@ if (Get-Command 'git' -ErrorAction SilentlyContinue) {
 Write-Output ''
 
 if ($script:Fails -eq 0) {
-    Write-Output "RESULT: PASS ($($script:Warns) warning(s)). Your computer is ready for Week 1."
+    Write-Output "RESULT: PASS ($($script:Warns) warning(s)). Your computer and both agent tracks are ready."
     exit 0
 } else {
     Write-Output "RESULT: FAIL ($($script:Fails) failed, $($script:Warns) warning(s)). Fix the FAIL lines, then run this again."

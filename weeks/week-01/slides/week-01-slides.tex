@@ -10,7 +10,7 @@
 \definecolor{orangebd}{HTML}{E8710A}
 \setbeamercolor{progress bar}{fg=orangebd}
 \setbeamercolor{alerted text}{fg=orangebd}
-\setbeamertemplate{frame footer}{Week 1 \textperiodcentered{} How industry really works}
+\setbeamertemplate{frame footer}{Week 1 \textperiodcentered{} How industry really works \textperiodcentered{} the AI does, you explain}
 
 \newcommand{\case}[1]{\begin{alertblock}{Orangebd case}#1\end{alertblock}}
 
@@ -45,6 +45,25 @@
       \end{itemize}
     \end{column}
   \end{columns}
+\end{frame}
+
+\begin{frame}{How you learn: the AI does, you explain}
+  \centering
+  \textbf{Ask} \(\rightarrow\) \textbf{Inspect} \(\rightarrow\) \textbf{Explain} \(\rightarrow\) \textbf{Challenge and improve} \(\rightarrow\) \textbf{Log}
+  \par\medskip
+  \small
+  \begin{tabularx}{\textwidth}{@{}lX@{}}
+    \toprule
+    Ask & Give the AI a clear goal, context and limits \\
+    Inspect & Read everything it produced: every idea, diff and test \\
+    Explain & Each member explains one part in their own words \\
+    Challenge and improve & Find a weakness and get it fixed \\
+    Log & Add a row to the AI usage log \\
+    \bottomrule
+  \end{tabularx}
+  \par\medskip
+  \normalsize
+  No paper, no whiteboard. Marks go to \alert{understanding}, not typing.
 \end{frame}
 
 \section{Stream A: How industry really works}
@@ -94,16 +113,17 @@
   \case{A project where the client and the users wanted different things.}
 \end{frame}
 
-\begin{frame}{Group exercise: who does what? (30 min)}
+\begin{frame}{Group exercise: who does what? (35 min, with an AI assistant)}
   \textbf{Scenario:} trade licence renewal goes online in six months.
   \begin{enumerate}
-    \item List every role: client side, users, company side, others (5 min)
-    \item Mark R (responsible) or C (consulted) for each stage (10 min)
-    \item Find the risks: who could stop the project? (5 min)
-    \item Two or three groups share (10 min)
+    \item \textbf{Ask:} the AI maps roles \(\times\) stages (R / C) and risks (5 min)
+    \item \textbf{Inspect:} missing roles? wrong marks? vague risks? (8 min)
+    \item \textbf{Explain:} each member explains one part (7 min)
+    \item \textbf{Challenge:} get two mistakes fixed; answer the risk questions yourselves (7 min)
+    \item \textbf{Log and share:} usage log row; two groups present (8 min)
   \end{enumerate}
-  \medskip
-  Do not forget clerks, inspectors, the bank, trainers and the help desk.
+  \par\medskip
+  Present what the AI got \alert{wrong}, and how you found it.
 \end{frame}
 
 \begin{frame}{Why projects fail}
@@ -155,7 +175,7 @@
   asking for help at the right time, learning fast, respect.
 \end{frame}
 
-\section{Stream B: Team formation and tool setup}
+\section{Stream B: Team formation, tools and first agents}
 
 \begin{frame}{Teams and starting roles}
   Teams of 4--5. Mixed skills. Roles rotate after each gate.
@@ -194,8 +214,26 @@
   Rank your \alert{top three} with reasons. Do not design a solution yet.
 \end{frame}
 
+\begin{frame}{The free agent toolchain}
+  \small
+  \begin{tabularx}{\textwidth}{@{}lXl@{}}
+    \toprule
+    \textbf{Track} & \textbf{Tools} & \textbf{Cost} \\
+    \midrule
+    1. Cloud agent (main) & GitHub Copilot: VS Code agent mode + Copilot CLI & Free / Student \\
+    2. Local agent & Ollama + \texttt{qwen2.5-coder} (3b for 8 GB, 7b for 16 GB) + Aider & Free \\
+    3. Optional extras & Google Antigravity, OpenAI Codex CLI & Free plans \\
+    4. Optional, unsupported & Claude Code with free OpenRouter or Ollama models & Free, limited \\
+    \bottomrule
+  \end{tabularx}
+  \par\medskip
+  \normalsize
+  Everyone sets up \alert{Tracks 1 and 2}. Sensitive data goes \alert{only} to the local model.\\
+  Start Ollama with a larger context: \texttt{OLLAMA\_CONTEXT\_LENGTH=8192 ollama serve}
+\end{frame}
+
 \begin{frame}[fragile]{Tool setup and the setup check}
-  Git 2.28+ \textperiodcentered{} VS Code \textperiodcentered{} Python 3.10+ \textperiodcentered{} Node.js 20+ \textperiodcentered{} GitHub account
+  Git \textperiodcentered{} VS Code \textperiodcentered{} Python 3.10+ \textperiodcentered{} Node.js 20+ \textperiodcentered{} Copilot CLI \textperiodcentered{} Ollama + model \textperiodcentered{} Aider
   \medskip
 
   \textbf{macOS / Linux}
@@ -210,19 +248,18 @@ powershell -ExecutionPolicy Bypass -File
   The last line must say \alert{RESULT: PASS}.
 \end{frame}
 
-\begin{frame}[fragile]{The pull request workflow}
+\begin{frame}[fragile]{Working with an agent, safely}
 \begin{verbatim}
-git switch main && git pull
-git switch -c add-<username>
-# edit, then:
-git add README.md
-git commit -m "Add <name> to team table"
-git push -u origin add-<username>
+git switch -c fix-fee-bug
+aider --model ollama_chat/qwen2.5-coder:3b --no-auto-commits
+git diff          # read every line the agent changed
 \end{verbatim}
-  Then on GitHub: open a pull request \(\rightarrow\) teammate reviews \(\rightarrow\) merge.
-  \medskip
-
-  Nobody pushes straight to \texttt{main}.
+  \begin{itemize}
+    \item Agents work on a \alert{branch}, never on \texttt{main}
+    \item Read every diff. If you cannot explain it, do not keep it
+    \item Approve commands one at a time. No auto-approve
+    \item Pull request \(\rightarrow\) a teammate reviews \(\rightarrow\) merge \(\rightarrow\) log it
+  \end{itemize}
 \end{frame}
 
 \begin{frame}{Homework (due before Week 2)}
@@ -230,12 +267,13 @@ git push -u origin add-<username>
   \begin{itemize}
     \item Team charter, reviewed and signed by everyone
     \item Problem ranking (top three, with reasons)
-    \item Every member's setup-check output
+    \item Setup checks with Track 1 and Track 2 proof
+    \item Lab evidence: hello checks, fee fix, agent comparison
   \end{itemize}
   \textbf{Individual}
   \begin{itemize}
-    \item Weekly reflection (about 200 words)
-    \item AI usage log entry, if you used AI
+    \item Explain-back note on one agent change (no AI help)
+    \item Weekly reflection; AI usage log row for every agent session
   \end{itemize}
   All through pull requests. Feeds \alert{Gate 1} (Week 5).
 \end{frame}

@@ -2,10 +2,20 @@
 
 [← Stream A session plan](README.md)
 
-**Time:** 30 minutes (Block 4 of the session)
+**Time:** 35 minutes (Block 4 of the session)
 **Groups:** 4 or 5 students
-**Materials:** one large sheet of paper (or a whiteboard area) and markers per group
-**No laptops needed.**
+**Tools:** one laptop per group with an AI chat assistant, plus the projector for sharing
+**No paper, no whiteboard.** The AI produces the map. Your group's job is to check it, explain it and improve it.
+
+## Which AI assistant to use
+
+Any one of these works. All are free.
+
+- **GitHub Copilot Chat** in VS Code, or at <https://github.com/copilot> in the browser (sign in with your GitHub account).
+- **The local model** (`qwen2.5-coder` with Ollama), if someone in the group has already set up Track 2.
+- Another free AI chat assistant, if the first two are not ready yet.
+
+Do not paste any real personal data. The scenario below is invented.
 
 ## The scenario
 
@@ -14,53 +24,75 @@ A software company has won the contract. The system must go live in six months.
 
 Today, a shop owner fills in a paper form, a clerk checks it, an inspector visits the shop, an officer approves it, and the shop owner pays at a bank.
 
-Your group must map **who does what** to deliver this project, from the contract to the first month after go-live.
+Your group must produce a map of **who does what** to deliver this project, from the contract to the first month after go-live.
 
-## Instructions
+## The five steps
 
-### Step 1. List the people (5 minutes)
+Every exercise in this course follows the same five steps: **Ask → Inspect → Explain → Challenge and improve → Log.**
 
-Write down every person or group involved. Think about both sides:
+### Step 1. Ask (5 minutes)
 
-- the **client side** (the city corporation and its staff);
-- the **users** (citizens and officers);
-- the **company side** (the software company's team);
-- **others** (for example the bank, or the IT department that runs the servers).
+One person types. Everyone agrees the prompt first. Start from this prompt and improve it:
 
-Aim for at least 10 roles. Write each one on the left side of your sheet.
+```text
+A city corporation in Bangladesh is moving trade licence renewal online.
+A software company has six months to deliver it.
+List every role involved, on the client side, the company side, the users, and others.
+Then make a table: roles as rows, and these stages as columns:
+Contract, Requirements, Design, Build and test, Acceptance, Go-live and training, First month of support.
+In each cell write R (responsible), C (consulted) or leave it empty.
+Finally, list the three biggest risks to the project, with one reason each.
+```
 
-### Step 2. Map the stages (10 minutes)
+Save the prompt. You will put it in the AI usage log.
 
-Across the top of the sheet, write these stages:
+### Step 2. Inspect (8 minutes)
 
-1. Contract
-2. Requirements
-3. Design
-4. Build and test
-5. Acceptance
-6. Go-live and training
-7. First month of support
+Read the whole answer together. Do not accept it yet. Check:
 
-For each role, mark the stages where they are involved.
-Use **R** for "responsible for doing the work" and **C** for "consulted" (asked for input).
-Keep it rough. Speed matters more than neatness.
+- **Missing roles.** Are front-desk clerks, field inspectors, the bank, trainers, the help desk and the client's IT team there?
+- **Users vs client.** Are citizens and front-line officers separate from the officer who signs the contract?
+- **Wrong marks.** Is any R or C clearly wrong? For example, developers "responsible" for user acceptance.
+- **Vague risks.** "Technical issues" is vague. "The inspector may resist because the system tracks visits" is specific.
+- **Local fit.** Does it fit a Bangladeshi city corporation, or is it a generic Western answer?
 
-### Step 3. Find the risks (5 minutes)
+Mark every problem you find. Each member must find at least one.
 
-As a group, answer:
+### Step 3. Explain (7 minutes)
 
-1. Which **one** role, if they are unavailable or unhappy, could stop the whole project?
+Each member takes **one** part of the map and explains it to the group in their own words:
+
+- what that role does in the project;
+- why it is marked R or C at each stage;
+- what would go wrong if that role were missing.
+
+If nobody can explain a part, it is a sign the part is weak or wrong.
+
+### Step 4. Challenge and improve (7 minutes)
+
+Pick the two most important problems from Step 2. Ask the AI to fix them. For example:
+
+```text
+You missed the field inspector and the bank. Add them.
+Also, risk 2 is too vague. Rewrite it for the inspector role, with a concrete reason.
+```
+
+Read the new answer. Did it really improve? Did it break anything else?
+Then answer these three questions **yourselves**, without the AI:
+
+1. Which **one** role, if unavailable or unhappy, could stop the whole project?
 2. Where is the **biggest handover** between two people, where information could be lost?
-3. Which stage do you think the team will **underestimate**? Why?
+3. Which stage will the company most likely **underestimate**? Why?
 
-Write your three answers at the bottom of the sheet.
+### Step 5. Log and share (8 minutes)
 
-### Step 4. Share (10 minutes)
-
-Two or three groups present in **two minutes** each:
-
-- the most surprising role on your list;
-- your answer to risk question 1.
+1. Save the final map and your three answers as one document (for example a shared Google Doc or a Markdown file).
+   Once your team repository exists (Stream B, this week), add it as `docs/week-01-who-does-what.md`.
+2. Add one row to the AI usage log: tool, prompt, what you accepted, what you changed, how you checked it.
+   Until the repository exists, keep the row in the same document.
+3. Two or three groups show their map on the projector and present in **two minutes**:
+   - one thing the AI got **wrong** and how you found it;
+   - your answer to question 1.
 
 Other groups add one role or risk that the presenting group missed.
 
@@ -68,19 +100,21 @@ Other groups add one role or risk that the presenting group missed.
 
 Points to draw out:
 
-- Students usually list developers first and forget **inspectors, front-desk clerks, the bank, trainers, help-desk staff, and the client's own IT team**. These people decide whether the system is used.
+- What did the AI get wrong, and who noticed? Praise the groups that found mistakes, not the groups with the longest tables.
+- AI assistants usually list developers and managers well, but forget **inspectors, front-desk clerks, the bank, trainers, help-desk staff, and the client's own IT team**. These people decide whether the system is used.
 - The **client is not the user**. The officer who signs the contract may never use the system. The clerk who uses it every day was perhaps never asked.
 - Big **handovers** (business analyst to developer, company to client IT, old paper process to new system) are where projects fail.
-- The stages that are usually underestimated are **requirements**, **acceptance**, and **go-live and training**. Nobody forgets "build".
+- The stages usually underestimated are **requirements**, **acceptance**, and **go-live and training**.
+- The lesson of the method: the AI produced a map in seconds. The value came from the group checking it, explaining it and fixing it. That is the job of an engineer in the age of AI.
 - Connect to the next weeks: Week 2 (thinking before building), Week 3 (understanding users), and Week 4 (as-is process).
 
 **[Orangebd case: in a real citizen-service project, which role did the team forget to involve at first, and what happened?]**
 
-## What a good sheet shows
+## What a good result shows
 
 - At least 10 roles, from both the client side and the company side.
 - Citizens and front-line officers as separate roles.
 - Support and training after go-live, not only building.
-- Three clear, specific risks: "the inspector may resist because the system tracks their visits" is better than "people may not like it".
-
-Groups keep their sheet. Photograph it and add it to your team repository under `docs/week-01-who-does-what.jpg` when the repository exists.
+- At least two mistakes found in the AI's first answer, and fixed.
+- Three clear, specific risk answers written by the group.
+- One AI usage log row with the prompt.
