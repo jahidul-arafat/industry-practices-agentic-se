@@ -2,7 +2,8 @@
 attempts, grades, tasks, submissions, feedback and the audit log."""
 from datetime import datetime, timezone
 
-from sqlalchemy import (JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, Index, BigInteger)
+from sqlalchemy import (JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, Index, BigInteger, or_)
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -18,11 +19,15 @@ ROLES = ('admin', 'faculty', 'student')
 class User(Base):
     __tablename__ = 'users'
     id: Mapped[int] = mapped_column(primary_key=True)
-    username: Mapped[str] = mapped_column(String(60), unique=True)
+    username: Mapped[str] = mapped_column(String(200), unique=True)
     email: Mapped[str | None] = mapped_column(String(200), unique=True)
     full_name: Mapped[str] = mapped_column(String(200))
     student_id: Mapped[str | None] = mapped_column(String(40), unique=True)
-    role: Mapped[str] = mapped_column(String(10), default='student')
+    role: Mapped[str] = mapped_column(String(10), default='student')      # primary role (shown first)
+    roles: Mapped[list[str]] = mapped_column(ARRAY(String(10)), default=lambda: ['student'])   # every role the user holds
+    is_preview: Mapped[bool] = mapped_column(Boolean, default=False)   # staff member's own student record: left out of all class statistics
+    email_verified: Mapped[bool] = mapped_column(Boolean, default=False)
+    approval: Mapped[str] = mapped_column(String(10), default='approved')   # approved | pending (self sign-up waiting for a teacher)
     team: Mapped[str | None] = mapped_column(String(60))
     password_hash: Mapped[str] = mapped_column(String(200))
     must_change_password: Mapped[bool] = mapped_column(Boolean, default=True)
@@ -31,9 +36,29 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+    def has(self, role):
+        return role in (self.roles or [self.role])
+
     @property
     def is_staff(self):
-        return self.role in ('admin', 'faculty')
+        return self.has('admin') or self.has('faculty')
+
+    @property
+    def is_student(self):
+        return self.has('student')
+
+    @classmethod
+    def with_role(cls, role):
+        return cls.roles.any(role)
+
+    @classmethod
+    def staff_expr(cls):
+        return or_(cls.roles.any('admin'), cls.roles.any('faculty'))
+
+    @classmethod
+    def class_member(cls):
+        """Students who count in class statistics, grade books and digests (not staff preview records)."""
+        return cls.roles.any('student') & cls.is_preview.is_(False)
 
 
 class Quiz(Base):
@@ -56,6 +81,8 @@ class Quiz(Base):
     max_attempts: Mapped[int] = mapped_column(Integer, default=1)
     show_results: Mapped[str] = mapped_column(String(15), default='immediate')   # immediate | after_release
     results_released: Mapped[bool] = mapped_column(Boolean, default=False)
+    ai_enabled: Mapped[bool] = mapped_column(Boolean, default=False)       # AI assessment of written answers
+    ai_mode: Mapped[str] = mapped_column(String(6), default='draft')
     synced_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
@@ -116,6 +143,10 @@ class Answer(Base):
     manual_points: Mapped[float | None] = mapped_column(Float)    # teacher's mark; overrides auto_points when set
     max_points: Mapped[float] = mapped_column(Float, default=1)
     feedback: Mapped[str | None] = mapped_column(Text)
+    ai_points: Mapped[float | None] = mapped_column(Float)
+    ai_feedback: Mapped[str | None] = mapped_column(Text)
+    ai_model: Mapped[str | None] = mapped_column(String(120))
+    ai_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     attempt: Mapped[Attempt] = relationship(back_populates='answers')
 
     @property
@@ -126,6 +157,10 @@ class Answer(Base):
 class Task(Base):
     __tablename__ = 'tasks'
     id: Mapped[int] = mapped_column(primary_key=True)
+    category: Mapped[str] = mapped_column(String(30), default='other')     # a key of the course weighting
+    rubric: Mapped[str | None] = mapped_column(Text)
+    ai_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    ai_mode: Mapped[str] = mapped_column(String(6), default='draft')       # draft (teacher confirms) | final
     title: Mapped[str] = mapped_column(String(300))
     description: Mapped[str] = mapped_column(Text, default='')
     week: Mapped[int | None] = mapped_column(Integer)
@@ -156,6 +191,12 @@ class Submission(Base):
     feedback: Mapped[str | None] = mapped_column(Text)
     graded_by: Mapped[int | None] = mapped_column(ForeignKey('users.id'))
     graded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    ai_score: Mapped[float | None] = mapped_column(Float)
+    ai_feedback: Mapped[str | None] = mapped_column(Text)
+    ai_model: Mapped[str | None] = mapped_column(String(120))
+    ai_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    embedding: Mapped[list | None] = mapped_column(JSON)                   # for the similarity check
+    embedding_model: Mapped[str | None] = mapped_column(String(120))
     task: Mapped[Task] = relationship()
     user: Mapped[User] = relationship(foreign_keys=[user_id])
     files: Mapped[list['SubmissionFile']] = relationship(back_populates='submission', cascade='all, delete-orphan', order_by='SubmissionFile.id')
@@ -204,3 +245,56 @@ class LoginFailure(Base):
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
     username: Mapped[str] = mapped_column(String(200), index=True)
     ip: Mapped[str] = mapped_column(String(64), index=True)
+
+
+class EmailToken(Base):
+    """One-time links for email verification and password reset (only a hash of the token is stored)."""
+    __tablename__ = 'email_tokens'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), index=True)
+    purpose: Mapped[str] = mapped_column(String(10))          # verify | reset
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    payload: Mapped[dict | None] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    user: Mapped[User] = relationship()
+
+
+class Setting(Base):
+    __tablename__ = 'settings'
+    key: Mapped[str] = mapped_column(String(60), primary_key=True)
+    value: Mapped[object] = mapped_column(JSON)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_by: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+
+
+class Announcement(Base):
+    __tablename__ = 'announcements'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(200))
+    body: Mapped[str] = mapped_column(Text)
+    target: Mapped[str] = mapped_column(String(10), default='all')        # all | team
+    target_team: Mapped[str | None] = mapped_column(String(60))
+    send_email: Mapped[bool] = mapped_column(Boolean, default=False)
+    emailed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_by: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+    author: Mapped[User | None] = relationship()
+
+
+class AIJob(Base):
+    """Every AI request: what was asked, which model answered, and the result. Advisory unless a teacher says otherwise."""
+    __tablename__ = 'ai_jobs'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(30))       # assess_answer, assess_submission, explain, draft_feedback, questions, digest, at_risk, similarity
+    target: Mapped[str | None] = mapped_column(String(60))
+    status: Mapped[str] = mapped_column(String(10), default='queued')   # queued | running | done | failed
+    requested_by: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    model: Mapped[str | None] = mapped_column(String(120))
+    params: Mapped[dict | None] = mapped_column(JSON)
+    result: Mapped[dict | None] = mapped_column(JSON)
+    error: Mapped[str | None] = mapped_column(Text)

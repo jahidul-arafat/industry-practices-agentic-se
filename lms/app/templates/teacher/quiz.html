@@ -41,6 +41,14 @@
 {% for g, u in grants %}<div class="small">{{ u.full_name }} ({{ u.student_id or u.username }}): +{{ g.extra }}</div>{% endfor %}
 </div>
 
+{% if has_open %}<div class="card"><h3>AI assessment</h3>
+<p class="small">For written answers. Each teacher request sends one answer and its rubric to the local model; the result is stored with the model's name and kept in the audit log.</p>
+<form method="post" action="/teacher/quiz/{{ q.id }}/ai"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label class="plain"><input type="checkbox" name="enabled" value="1" {{ 'checked' if q.ai_enabled }}> Allow "AI Assessment"</label><br>
+<label class="plain"><input type="radio" name="mode" value="draft" {{ 'checked' if q.ai_mode != 'final' }}> AI score is a draft; a teacher confirms it</label><br>
+<label class="plain"><input type="radio" name="mode" value="final" {{ 'checked' if q.ai_mode == 'final' }}> AI score is final (a teacher can still change it)</label>
+{% if not ai_ok %}<p class="muted small">The local AI is not configured on this server yet.</p>{% endif %}
+<p><button class="btn small">Save</button></p></form></div>{% endif %}
 <div class="card"><h3>Reseal</h3>
 <p class="small">Locks the quiz again and hides released results. If you void the attempts, they stop counting and every student may attempt again after you unlock it (for example after a leak or a broken question).</p>
 <form method="post" action="/teacher/quiz/{{ q.id }}/reseal"><input type="hidden" name="csrf" value="{{ csrf }}">

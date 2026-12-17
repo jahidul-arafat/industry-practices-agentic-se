@@ -1,0 +1,6 @@
+{{ title }}
+
+{{ body }}
+
+Posted by {{ author }} on {{ when }}.
+Course portal: {{ site_url }}/student

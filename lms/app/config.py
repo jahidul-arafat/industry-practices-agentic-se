@@ -28,3 +28,34 @@ LOGIN_MAX_PER_USER = 5      # failed logins per username per window
 LOGIN_MAX_PER_IP = 30       # failed logins per address per window
 LOGIN_WINDOW_MIN = 15
 SUBMIT_GRACE_MIN = 5        # minutes after a quiz closes (or its time runs out) that a started attempt may still be submitted
+
+# ---- queue, email, AI (all optional: the app works without them) ----
+REDIS_URL = os.environ.get('REDIS_URL', '')
+JOBS_INLINE = _bool('JOBS_INLINE', False)          # tests: run jobs in-process instead of on the worker
+SMTP_HOST = os.environ.get('SMTP_HOST', 'smtp.gmail.com')
+SMTP_PORT = int(os.environ.get('SMTP_PORT', '587'))
+SMTP_USER = os.environ.get('SMTP_USER', '')
+SMTP_PASSWORD = os.environ.get('SMTP_PASSWORD', '')
+SMTP_STARTTLS = _bool('SMTP_STARTTLS', True)
+SMTP_AUTH = _bool('SMTP_AUTH', True)
+MAIL_FROM_NAME = os.environ.get('MAIL_FROM_NAME', 'Agentic SE course (MBSTU · Orangebd)')
+MAIL_BACKEND = os.environ.get('MAIL_BACKEND', 'smtp')          # smtp | memory (tests)
+MAIL_ALLOWLIST = [a.strip().lower() for a in os.environ.get('MAIL_ALLOWLIST', '').split(',') if a.strip()]  # if set, only these get mail
+EMAIL_DOMAINS = ('gmail.com', 'orangebd.com', 'mbstu.ac.bd')   # mbstu.ac.bd includes its subdomains
+VERIFY_HOURS = 24
+RESET_MINUTES = 60
+MAIL_PER_HOUR = 3                                              # verification / reset emails per address per hour
+LLM_URL = os.environ.get('LLM_URL', '')                        # llama.cpp server (OpenAI-compatible), e.g. http://llm:8080
+LLM_MODEL = os.environ.get('LLM_MODEL', 'qwen2.5-1.5b-instruct')
+EMBED_URL = os.environ.get('EMBED_URL', '')                    # llama.cpp server started with --embedding
+EMBED_MODEL = os.environ.get('EMBED_MODEL', 'nomic-embed-text-v1.5')
+AI_TIMEOUT = int(os.environ.get('AI_TIMEOUT', '240'))
+SIMILARITY_FLAG = float(os.environ.get('SIMILARITY_FLAG', '0.92'))
+
+
+def email_configured():
+    return MAIL_BACKEND == 'memory' or bool(SMTP_USER and SMTP_PASSWORD)
+
+
+def ai_configured():
+    return bool(LLM_URL)

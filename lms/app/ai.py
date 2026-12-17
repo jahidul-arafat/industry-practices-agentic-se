@@ -1,0 +1,128 @@
+"""Local language model (llama.cpp server in the LMS's own container; never the production Ollama).
+
+Everything here is advisory: a teacher sees every AI score and can change it. Prompts ask for JSON
+so answers can be checked; anything malformed is reported, not guessed.
+"""
+import json
+import math
+import re
+import urllib.error
+import urllib.request
+
+from . import config
+
+
+class AIUnavailable(Exception):
+    pass
+
+
+def _post(url, payload, timeout):
+    req = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={'Content-Type': 'application/json'})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read().decode())
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as e:
+        raise AIUnavailable(f'the local model did not answer ({e})') from e
+
+
+def chat(system, user, max_tokens=400, json_mode=False, temperature=0.2):
+    """Returns (text, model). Raises AIUnavailable."""
+    if not config.LLM_URL:
+        raise AIUnavailable('the local model is not configured on this server')
+    payload = {'model': config.LLM_MODEL, 'temperature': temperature, 'max_tokens': max_tokens,
+               'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}]}
+    if json_mode:
+        payload['response_format'] = {'type': 'json_object'}
+    out = _post(config.LLM_URL.rstrip('/') + '/v1/chat/completions', payload, config.AI_TIMEOUT)
+    try:
+        text = out['choices'][0]['message']['content'].strip()
+    except (KeyError, IndexError, TypeError) as e:
+        raise AIUnavailable('the local model sent an unexpected reply') from e
+    return text, f'{out.get("model") or config.LLM_MODEL} (llama.cpp)'
+
+
+def embed(texts):
+    """List of vectors for a list of texts. Raises AIUnavailable."""
+    if not config.EMBED_URL:
+        raise AIUnavailable('the embedding model is not configured on this server')
+    out = _post(config.EMBED_URL.rstrip('/') + '/v1/embeddings', {'model': config.EMBED_MODEL, 'input': texts}, config.AI_TIMEOUT)
+    try:
+        return [d['embedding'] for d in sorted(out['data'], key=lambda d: d['index'])], config.EMBED_MODEL
+    except (KeyError, TypeError) as e:
+        raise AIUnavailable('the embedding model sent an unexpected reply') from e
+
+
+def cosine(a, b):
+    num = sum(x * y for x, y in zip(a, b))
+    den = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b))
+    return num / den if den else 0.0
+
+
+def parse_json(text):
+    m = re.search(r'\{.*\}', text, re.S)
+    if not m:
+        raise ValueError('no JSON object in the reply')
+    return json.loads(m.group(0))
+
+
+SYSTEM_ASSESS = ('You are a careful, fair teaching assistant for a university software engineering course. '
+                 'You mark one student answer against a rubric. Go through the rubric one point at a time: for each point, '
+                 'decide if the answer meets it (meaning matters, not exact words; do not reward length). '
+                 'Reply with JSON only: {"checks": [{"point": "<rubric point>", "met": true|false}], '
+                 '"score": <number>, "feedback": "<2-4 plain sentences to the student>"}.')
+
+
+def assess(question, rubric, sample, answer, max_points):
+    """Rubric-based marking. Returns dict(score, feedback, model, checks)."""
+    prompt = (f'Question or task:\n{question.strip()[:3000]}\n\nRubric (maximum {max_points:g} points):\n{(rubric or "Judge correctness, clarity and reasoning.").strip()[:2000]}\n\n'
+              + (f'Example of a full-mark answer:\n{sample.strip()[:1500]}\n\n' if sample else '')
+              + f'Student answer:\n"""\n{(answer or "").strip()[:6000]}\n"""\n\n'
+              f'Check each rubric point, then give the score from 0 to {max_points:g} (steps of 0.5) as the points met, '
+              'and short feedback that names what is good and what is missing.')
+    text, model = chat(SYSTEM_ASSESS, prompt, max_tokens=450, json_mode=True, temperature=0.1)
+    data = parse_json(text)
+    score = float(data.get('score'))
+    if math.isnan(score):
+        raise ValueError('score is not a number')
+    score = max(0.0, min(float(max_points), round(score * 2) / 2))
+    checks = [c for c in (data.get('checks') or []) if isinstance(c, dict)][:10]
+    return {'score': score, 'feedback': str(data.get('feedback', '')).strip()[:2000], 'model': model,
+            'checks': [{'point': str(c.get('point', ''))[:200], 'met': bool(c.get('met'))} for c in checks]}
+
+
+def explain_mistake(question, student_answer, right_answer, explanation):
+    system = ('You help a university student understand a mistake in a practice quiz. Talk to the student as "you". Be kind and brief (3-5 sentences). '
+              'Say why their answer is not right, why the correct one is, and one tip to remember. Plain English.')
+    prompt = (f'Question: {question}\nStudent answered: {student_answer}\nCorrect answer: {right_answer}\n'
+              f'Teacher explanation: {explanation or "(none)"}')
+    return chat(system, prompt, max_tokens=300, temperature=0.3)
+
+
+def draft_feedback(task, answer, grade=None, max_points=None):
+    system = ('You draft feedback a teacher will edit before sending. Address the student directly, 3-5 sentences: '
+              'one strength, the most important improvement, and one concrete next step. Plain English, no grades.')
+    prompt = f'Task:\n{task[:3000]}\n\nStudent work:\n"""\n{(answer or "")[:6000]}\n"""' + (
+        f'\n\nThe teacher\'s mark: {grade:g} / {max_points:g}' if grade is not None else '')
+    return chat(system, prompt, max_tokens=300, temperature=0.4)
+
+
+SYSTEM_QUESTIONS = (
+    'You write practice quiz questions for a university course in JSON. Use only facts from the material given. '
+    'Reply with JSON only: {"questions": [ ... ]}. Each question has "id" (p01, p02, ...), "type", "question", "explanation" '
+    'and the fields of its type: single: "options" (4 texts), "answer" (index 0-3); multiple: "options", "answer" (list of indexes); '
+    'true_false: "answer" (true/false); short_answer: "accepted" (list of texts); '
+    'fill_blank: question text with ___ per blank, "blanks" (list of lists of accepted texts); '
+    'ordering: "items" (3-5 texts in the correct order); matching: "pairs" (list of [left, right]). '
+    'For "answer", count options from 0: the first option is 0. Do not put letters like "A)" in options. '
+    'Plain English, sentences under 30 words, believable wrong options, no "all of the above".')
+
+
+def question_drafts(material, week, n, types):
+    prompt = (f'Week {week} course material:\n"""\n{material[:7000]}\n"""\n\nWrite {n} practice questions. '
+              f'Use these types, mixed: {", ".join(types)}.')
+    text, model = chat(SYSTEM_QUESTIONS, prompt, max_tokens=1800, json_mode=True, temperature=0.5)
+    return parse_json(text), model
+
+
+def summarise(system, facts, max_tokens=350):
+    return chat(system, facts, max_tokens=max_tokens, temperature=0.3)

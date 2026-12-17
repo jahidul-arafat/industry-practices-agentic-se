@@ -252,7 +252,7 @@ def test_admin_adds_faculty_and_syncs(content, login):
     make_user(content, 'boss', role='admin')
     a = login('boss')
     a.get('/teacher/staff')
-    r = a.post('/teacher/staff/add', {'full_name': 'New Teacher', 'email': 'nt@example.edu', 'username': 'newt', 'role': 'faculty'})
+    r = a.post('/teacher/staff/add', {'full_name': 'New Teacher', 'email': 'nt@orangebd.com', 'role': 'faculty'})
     assert r.status_code == 200 and 'shown only once' in r.text
     a.get('/teacher/staff')
     assert a.post('/teacher/sync').status_code == 303
@@ -262,7 +262,7 @@ def test_html_escaping(content, login):
     make_user(content, 'teach', role='faculty')
     t = login('teach')
     t.get('/teacher/students')
-    t.post('/teacher/students/add', {'student_id': '99', 'full_name': '<script>alert(1)</script>', 'username': 'xss'})
+    t.post('/teacher/students/add', {'student_id': '99', 'full_name': '<script>alert(1)</script>', 'email': 'xss@gmail.com'})
     page = t.get('/teacher/students').text
     assert '<script>alert(1)</script>' not in page and '&lt;script&gt;' in page
 

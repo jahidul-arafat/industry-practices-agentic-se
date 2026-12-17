@@ -19,8 +19,15 @@
 <label for="f_late_policy">Late work</label><select id="f_late_policy" name="late_policy"><option value="allow">Accept, mark as late</option><option value="penalty">Accept with a penalty</option><option value="block">Do not accept</option></select>
 <label for="f_late_penalty">Penalty % (if penalty)</label><input id="f_late_penalty" type="number" name="late_penalty" value="10" min="0" max="100">
 <label for="f_max_points">Out of (marks)</label><input id="f_max_points" type="number" name="max_points" value="10" min="0" step="0.5">
-<label class="plain"><input type="checkbox" name="allow_files" value="1" checked> Students may attach files (up to {{ max_files }}, {{ max_mb }} MB each)</label></div>
+<label class="plain"><input type="checkbox" name="allow_files" value="1" checked> Students may attach files (up to {{ max_files }}, {{ max_mb }} MB each)</label>
+<label for="f_category">Counts towards (course weighting)</label><select id="f_category" name="category">{% for k, label in categories %}<option value="{{ k }}" {{ 'selected' if k == 'other' }}>{{ label }}</option>{% endfor %}</select></div>
 </div>
 <label for="f_description">Instructions</label><textarea id="f_description" name="description"></textarea>
+<label for="f_rubric">Rubric (for teachers and the AI assessment; students do not see it)</label><textarea id="f_rubric" name="rubric"></textarea>
+<fieldset><legend>AI assessment (local model)</legend>
+<label class="plain"><input type="checkbox" name="ai_enabled" value="1"> Allow "AI assessment" on this task's submissions</label><br>
+<label class="plain"><input type="radio" name="ai_mode" value="draft" checked> AI score is a draft; a teacher confirms it (recommended)</label><br>
+<label class="plain"><input type="radio" name="ai_mode" value="final"> AI score is final (a teacher can still change it)</label>
+{% if not ai_ok %}<p class="muted small">The local AI is not configured on this server yet.</p>{% endif %}</fieldset>
 <p><button class="btn">Assign task</button></p></form>
 {% endblock %}

@@ -147,15 +147,15 @@ def test_csv_import(db, login):
     te = login('teach')
     te.get('/teacher/students')
     data = ('student_id,name,email,username,team\n'
-            'CE21001,Rahim Uddin,rahim@example.edu,rahim,red\n'
-            'CE21002,Karima Akter,karima@example.edu,karima,blue\n'
-            'S-EXISTS,Dup Id,dup@example.edu,dupid,\n'
-            'CE21004,Bad User,bad@example.edu,Bad User!,\n'
-            ',No Id,noid@example.edu,noid,\n')
+            'CE21001,Rahim Uddin,rahim@gmail.com,,red\n'
+            'CE21002,Karima Akter,karima@student.mbstu.ac.bd,karima@student.mbstu.ac.bd,blue\n'
+            'S-EXISTS,Dup Id,dup@gmail.com,,\n'
+            'CE21004,Bad User,bad@yahoo.com,,\n'
+            ',No Id,noid@gmail.com,,\n')
     r = te.post('/teacher/students/import', files={'file': ('class.csv', data.encode(), 'text/csv')})
     assert r.status_code == 200
     assert r.text.count('class="pw"') == 2 and 'line 4' in r.text and 'line 5' in r.text and 'line 6' in r.text
-    rahim = db.query(User).filter_by(username='rahim').one()
+    rahim = db.query(User).filter_by(username='rahim@gmail.com').one()
     assert rahim.team == 'red' and rahim.must_change_password and rahim.student_id == 'CE21001'
     bad = te.post('/teacher/students/import', files={'file': ('x.csv', b'id,name\n1,x\n', 'text/csv')})
     assert bad.status_code == 303

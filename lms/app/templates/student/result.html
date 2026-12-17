@@ -10,9 +10,10 @@
   {% if attempt.needs_grading %}<div>Your written answers are not marked yet, so this score may go up.</div>
   {% elif quiz.content.pass_mark %}<div>{{ 'Passed' if attempt.percent >= quiz.content.pass_mark else 'Not passed yet' }} (pass mark {{ quiz.content.pass_mark }}%)</div>{% endif %}
   {% if attempt.feedback %}<div class="expl"><b>Teacher feedback:</b> {{ attempt.feedback }}</div>{% endif %}</div>
-  {% for ans in attempt.answers %}{% if ans.question_id in qs %}{{ answer_view(quiz, attempt, qs[ans.question_id], ans, loop.index) }}{% endif %}{% endfor %}
+  {% for ans in attempt.answers %}{% if ans.question_id in qs %}{{ answer_view(quiz, attempt, qs[ans.question_id], ans, loop.index, explain=explains.get(ans.question_id), can_explain=(quiz.kind == 'practice' and ai_ok), csrf=csrf) }}{% endif %}{% endfor %}
 {% else %}
   <p class="note">Your answers were saved. Your teacher releases the results and explanations later.</p>
 {% endif %}
 <p>{% if quiz.kind == 'practice' %}<a class="btn secondary" href="/student/quiz/{{ quiz.id }}">Practise again</a> {% endif %}<a href="/student/week/{{ quiz.week }}">← Back to week {{ quiz.week }}</a></p>
+<script src="/static/app.js"></script>
 {% endblock %}

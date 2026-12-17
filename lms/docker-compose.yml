@@ -1,7 +1,23 @@
-# Local run and tests on a laptop (http://localhost:8110). Run from the lms/ folder:
-#   docker compose up --build            the app with a fresh local database
-#   docker compose run --rm test         the automated tests (uses its own database)
+# Local run and tests on a laptop. Run from the lms/ folder:
+#   docker compose up --build -d                    app + database + Redis + worker + mail catcher (http://localhost:8110, mail: http://localhost:8025)
+#   docker compose --profile ai up -d               adds the local AI models (needs the GGUF files in ~/agentic-se-models, see details.md)
+#   docker compose --profile test run --rm test     the automated tests (their own database; AI and email are faked)
 name: agentic-se-lms-local
+x-app-env: &appenv
+  DATABASE_URL: postgresql+psycopg://lms:local-only-password@db:5432/lms
+  SECRET_KEY: local-development-secret-key-not-for-production-0123456789
+  COOKIE_SECURE: "0"
+  SITE_URL: http://localhost:8110
+  REDIS_URL: redis://redis:6379/0
+  # local mail catcher instead of Gmail: every email shows up at http://localhost:8025, nothing leaves the laptop
+  SMTP_HOST: mailpit
+  SMTP_PORT: "1025"
+  SMTP_STARTTLS: "0"
+  SMTP_AUTH: "0"
+  SMTP_USER: jahidapon@gmail.com
+  SMTP_PASSWORD: not-a-real-password-mailpit-accepts-anything
+  LLM_URL: http://llm:8080
+  EMBED_URL: http://embed:8080
 services:
   db:
     image: postgres:17-alpine
@@ -11,17 +27,43 @@ services:
       POSTGRES_DB: lms
     volumes: [dbdata:/var/lib/postgresql/data]
     healthcheck: {test: ["CMD-SHELL", "pg_isready -U lms -d lms"], interval: 3s, timeout: 3s, retries: 20}
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "48mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
+    mem_limit: 64m
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:8025:8025"]
   app:
     build: {context: .., dockerfile: lms/Dockerfile, target: base}
     image: agentic-se-lms:local
-    depends_on: {db: {condition: service_healthy}}
+    depends_on: {db: {condition: service_healthy}, redis: {condition: service_started}}
     environment:
-      DATABASE_URL: postgresql+psycopg://lms:local-only-password@db:5432/lms
-      SECRET_KEY: local-development-secret-key-not-for-production-0123456789
-      COOKIE_SECURE: "0"
+      <<: *appenv
+      # graded quizzes: made-up test ones by default; ASSESSMENTS_DIR=~/agentic-se-assessments for the real (private) ones
     ports: ["127.0.0.1:8110:8000"]
-    # graded quizzes: made-up test ones by default; ASSESSMENTS_DIR=~/agentic-se-assessments for the real (private) ones
     volumes: [uploads:/data/uploads, "${ASSESSMENTS_DIR:-./tests/fixtures/assessments}:/assessments:ro"]
+  worker:
+    image: agentic-se-lms:local
+    command: ["worker"]
+    healthcheck: {test: ["CMD", "python", "-c", "import os, redis; redis.Redis.from_url(os.environ['REDIS_URL']).ping()"], interval: 30s, timeout: 5s, retries: 3}
+    depends_on: {db: {condition: service_healthy}, redis: {condition: service_started}, app: {condition: service_started}}
+    environment: *appenv
+    volumes: [uploads:/data/uploads, "${ASSESSMENTS_DIR:-./tests/fixtures/assessments}:/assessments:ro"]
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    profiles: [ai]
+    command: ["-m", "/models/qwen2.5-1.5b-instruct-q4_k_m.gguf", "--alias", "qwen2.5-1.5b-instruct", "--host", "0.0.0.0", "--port", "8080",
+              "-c", "4096", "-t", "3", "--parallel", "1", "--sleep-idle-seconds", "300"]
+    volumes: ["${MODELS_DIR:-~/agentic-se-models}:/models:ro"]
+    mem_limit: 2g
+  embed:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    profiles: [ai]
+    command: ["-m", "/models/nomic-embed-text-v1.5.Q4_K_M.gguf", "--alias", "nomic-embed-text-v1.5", "--embedding", "--pooling", "mean",
+              "--host", "0.0.0.0", "--port", "8080", "-c", "2048", "-b", "2048", "-ub", "2048", "-t", "2", "--sleep-idle-seconds", "300"]
+    volumes: ["${MODELS_DIR:-~/agentic-se-models}:/models:ro"]
+    mem_limit: 512m
   test:
     build: {context: .., dockerfile: lms/Dockerfile, target: test}
     image: agentic-se-lms:test
@@ -33,4 +75,7 @@ services:
       SECRET_KEY: test-secret-key-test-secret-key-test-secret-key-0123
       COOKIE_SECURE: "0"
       UPLOAD_DIR: /tmp/uploads
+      JOBS_INLINE: "1"
+      MAIL_BACKEND: memory
+      SITE_URL: http://testserver
 volumes: {dbdata: {}, uploads: {}}

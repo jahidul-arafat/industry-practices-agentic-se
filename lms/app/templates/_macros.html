@@ -34,7 +34,7 @@
 {% endmacro %}
 
 {# a submitted answer with marks; q is the full question (with key), ans the Answer row #}
-{% macro answer_view(quiz, attempt, q, ans, n, show_key=True) %}
+{% macro answer_view(quiz, attempt, q, ans, n, show_key=True, explain=None, can_explain=False, csrf='') %}
 <div class="q">
   <h3>{{ n }}. {{ q.question }}</h3>
   <div class="meta">{{ type_labels[q.type or 'single'] }}{% if q.topic %} · {{ q.topic }}{% endif %}</div>
@@ -46,6 +46,11 @@
     <div class="small"><b>Marks:</b> {% if ans.status == 'manual' and ans.manual_points is none %}waiting for your teacher{% else %}{{ ans.points|num }} / {{ ans.max_points|num }}{% endif %}</div>
     {% if q.explanation %}<div class="expl">{{ q.explanation }}</div>{% endif %}
     {% if ans.feedback %}<div class="expl"><b>Teacher:</b> {{ ans.feedback }}</div>{% endif %}
+    {% if explain and explain.status == 'done' %}<div class="ai"><b>Why?</b> {{ explain.result.text }}<div class="muted small">AI explanation ({{ explain.model }}): it can be wrong; the teacher's explanation above is the reference.</div></div>
+    {% elif explain and explain.status in ('queued', 'running') %}<p class="small" data-ai-pending>The AI is writing an explanation…</p>
+    {% elif explain and explain.status == 'failed' %}<p class="small error">{{ explain.error }}</p>{% endif %}
+    {% if can_explain and ans.status in ('wrong', 'partial') and not (explain and explain.status in ('done', 'queued', 'running')) %}
+    <form method="post" action="/student/attempt/{{ attempt.id }}/explain/{{ q.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Explain my mistake (AI)</button></form>{% endif %}
   {% endif %}
 </div>
 {% endmacro %}

@@ -56,8 +56,9 @@ def db():
     s.close()
 
 
-def make_user(db, username, role='student', team=None, must_change=False, student_id=None):
+def make_user(db, username, role='student', team=None, must_change=False, student_id=None, roles=None, preview=False):
     u = User(username=username, email=f'{username}@example.edu', full_name=username.title(), role=role, team=team,
+             roles=roles or [role], is_preview=preview,
              student_id=student_id or (f'ST{abs(hash(username)) % 10 ** 6:06d}' if role == 'student' else None),
              password_hash=hash_password(PASSWORD), must_change_password=must_change)
     db.add(u)

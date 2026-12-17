@@ -35,7 +35,7 @@ def dashboard(request: Request, user=Depends(require_student), db: Session = Dep
     closing = [q for q in open_quizzes if q.closes_at]
     feedback = list(db.scalars(select(Feedback).where(Feedback.student_id == user.id).order_by(Feedback.created_at.desc()).limit(5)))
     graded_subs = [s for s in subs.values() if s.graded_at]
-    return render(request, 'student/dashboard.html', user=user, prog=prog, weeks=weeks_with_content, open_quizzes=open_quizzes,
+    return render(request, 'student/dashboard.html', user=user, prog=prog, announcements=announcements_for(db, user), weeks=weeks_with_content, open_quizzes=open_quizzes,
                   upcoming=upcoming, closing=closing, feedback=feedback, unread=sum(1 for f in feedback if not f.read_at),
                   graded_subs=sorted(graded_subs, key=lambda s: s.graded_at, reverse=True)[:5], effective_grade=logic.effective_grade)
 
@@ -108,7 +108,15 @@ def attempt_page(attempt_id: int, request: Request, user=Depends(require_student
                       attempts=[], used=0, allowed=0, visible=False)
     visible = logic.results_visible(quiz) and a.status == 'submitted'
     qs = {q['id']: q for q in a.snapshot['questions']}
-    return render(request, 'student/result.html', user=user, quiz=quiz, attempt=a, visible=visible, qs=qs,
+    explains = {}
+    if a.quiz.kind == 'practice':
+        from .. import tasks as _t
+        for x in a.answers:
+            j = _t.latest_job(db, 'explain', f'attempt:{a.id}:{x.question_id}')
+            if j:
+                explains[x.question_id] = j
+    from .. import config as _c
+    return render(request, 'student/result.html', user=user, quiz=quiz, attempt=a, visible=visible, qs=qs, explains=explains, ai_ok=_c.ai_configured(),
                   public={q['id']: quizfmt.public_question(q, a.seed) for q in a.snapshot['questions']})
 
 
@@ -207,3 +215,64 @@ def feedback_page(request: Request, user=Depends(require_student), db: Session =
             f.read_at = now()
     db.commit()
     return page
+
+
+# ---------------- 1.2: announcements, progress figures, explain my mistake ----------------
+
+import json as _json  # noqa: E402
+import statistics as _st  # noqa: E402
+
+from .. import grades, jobs, tasks as ai_tasks  # noqa: E402
+from ..models import Announcement, User  # noqa: E402
+
+
+def announcements_for(db, user, limit=5):
+    q = select(Announcement).where(Announcement.active.is_(True)).order_by(Announcement.created_at.desc()).limit(limit * 3)
+    return [a for a in db.scalars(q) if a.target == 'all' or (a.target == 'team' and a.target_team and a.target_team == user.team)][:limit]
+
+
+def class_medians(db):
+    cached = jobs.cache_get('analysis:medians')
+    if cached:
+        return {int(k): v for k, v in _json.loads(cached).items()}
+    studs = list(db.scalars(select(User).where(User.class_member(), User.active.is_(True))))
+    prog = logic.progress(db, studs)
+    med = {}
+    for w in range(1, 15):
+        vals = [p[w]['graded'] for p in prog.values() if p[w]['graded'] is not None]
+        pvals = [p[w]['practice_best'] for p in prog.values() if p[w]['practice_best'] is not None]
+        med[w] = {'graded': _st.median(vals) if vals else None, 'practice': _st.median(pvals) if pvals else None}
+    jobs.cache_set('analysis:medians', _json.dumps(med), 120)
+    return med
+
+
+@router.get('/progress')
+def progress_page(request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
+    prog = logic.progress(db, [user], for_student=True)[user.id]
+    med = class_medians(db)
+    weeks = [w for w in range(1, 15) if prog[w]['graded'] is not None or prog[w]['practice_n'] or prog[w]['tasks'] or med[w]['graded'] is not None]
+    lab = [f'W{w}' for w in weeks]
+    quiz_chart = {'max': 100, 'labels': lab, 'series': [{'name': 'My graded quiz %', 'values': [prog[w]['graded'] or 0 for w in weeks]},
+                                            {'name': 'Class median %', 'values': [med[w]['graded'] or 0 for w in weeks]}]}
+    practice_chart = {'max': 100, 'labels': lab, 'series': [{'name': 'My best practice %', 'values': [prog[w]['practice_best'] or 0 for w in weeks]},
+                                                {'name': 'Class median %', 'values': [med[w]['practice'] or 0 for w in weeks]}]}
+    task_chart = {'labels': lab, 'series': [{'name': 'Tasks submitted', 'values': [prog[w]['submitted'] for w in weeks]},
+                                            {'name': 'Tasks assigned', 'values': [prog[w]['tasks'] for w in weeks]}]}
+    weights, res = grades.compute(db, [user], for_student=True)
+    return render(request, 'student/progress.html', user=user, quiz_chart=quiz_chart, practice_chart=practice_chart, task_chart=task_chart,
+                  weights=weights, mine=res[user.id], hidden_any=any(prog[w].get('graded_hidden') for w in weeks))
+
+
+@router.post('/attempt/{attempt_id}/explain/{qid}')
+def explain(attempt_id: int, qid: str, request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
+    a = own_attempt(db, attempt_id, user)
+    if a.quiz.kind != 'practice' or a.status != 'submitted' or not config.ai_configured():
+        raise HTTPException(400, 'Explanations are available for practice attempts only.')
+    ans = next((x for x in a.answers if x.question_id == qid), None)
+    if not ans or ans.status not in ('wrong', 'partial'):
+        raise HTTPException(404)
+    target = f'attempt:{a.id}:{qid}'
+    recent = ai_tasks.latest_job(db, 'explain', target)
+    if not recent or recent.status == 'failed':
+        ai_tasks.start_ai(db, 'explain', target, user, attempt_id=a.id, question_id=qid)
+    return RedirectResponse(f'/student/attempt/{a.id}#q_{qid}', status_code=303)

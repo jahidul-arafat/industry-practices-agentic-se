@@ -1,0 +1,7 @@
+{% extends 'email/_layout.html' %}
+{% block heading %}{{ title }}{% endblock %}
+{% block body %}
+<p style="white-space:pre-wrap;">{{ body }}</p>
+<p style="color:#5C636B;font-size:13px;">Posted by {{ author }} on {{ when }}.</p>
+{% with link=site_url ~ '/student', label='Open the course portal' %}{% include 'email/_button.html' %}{% endwith %}
+{% endblock %}

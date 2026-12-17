@@ -1,0 +1,20 @@
+Daily course digest · {{ day }} (week {{ week or '-' }})
+
+{% if summary %}Summary ({{ summary_source }}):
+{{ summary }}
+
+{% endif %}{% for label, value in headline %}{{ label }}: {{ value }}
+{% endfor %}
+Waiting for grading:
+{% for p in pending %}- {{ p.what }} · {{ p.who }} · {{ p.when }}
+{% else %}- nothing
+{% endfor %}
+Students who may need help:
+{% for r in at_risk %}- {{ r.name }}: {{ r.reasons|join('; ') }}
+{% else %}- no one is flagged
+{% endfor %}
+Graded quizzes:
+{% for q in quizzes %}- {{ q.title }} · {{ q.state }} · {{ q.n }} submitted · median {{ q.median }}
+{% else %}- none yet
+{% endfor %}
+Teacher dashboard: {{ site_url }}/teacher

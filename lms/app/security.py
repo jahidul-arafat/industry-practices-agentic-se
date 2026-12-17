@@ -117,19 +117,19 @@ def require_user(request: Request, user: User | None = Depends(current_user)):
 
 
 def require_student(user: User = Depends(require_user)):
-    if user.role != 'student':
+    if not user.is_student:
         raise HTTPException(403, 'This page is for students.')
     return user
 
 
 def require_staff(user: User = Depends(require_user)):
-    if user.role not in ('admin', 'faculty'):
+    if not user.is_staff:
         raise HTTPException(403, 'This page is for teachers.')
     return user
 
 
 def require_admin(user: User = Depends(require_user)):
-    if user.role != 'admin':
+    if not user.has('admin'):
         raise HTTPException(403, 'This page is for the course admin.')
     return user
 
@@ -163,3 +163,47 @@ def clear_login_failures(db: Session, username: str):
 def audit(db: Session, request: Request | None, actor: User | None, action: str, target: str = None, **detail):
     db.add(AuditLog(actor_id=actor.id if actor else None, action=action, target=target,
                     detail=detail or None, ip=client_ip(request) if request else 'cli'))
+
+
+# ---------------- email addresses and one-time links ----------------
+
+def email_allowed(email):
+    """Usernames are email addresses at gmail.com, orangebd.com or mbstu.ac.bd (and its subdomains)."""
+    import re as _re
+    from . import config as _c
+    email = (email or '').strip().lower()
+    m = _re.fullmatch(r'[a-z0-9._%+-]+@([a-z0-9-]+(?:\.[a-z0-9-]+)+)', email)
+    if not m:
+        return False
+    dom = m.group(1)
+    return dom in ('gmail.com', 'orangebd.com') or dom == 'mbstu.ac.bd' or dom.endswith('.mbstu.ac.bd')
+
+
+def new_token(db: Session, user: User, purpose, minutes, payload=None):
+    import hashlib
+    from datetime import timedelta as _td
+    from .models import EmailToken
+    raw = secrets.token_urlsafe(32)
+    db.add(EmailToken(user_id=user.id, purpose=purpose, token_hash=hashlib.sha256(raw.encode()).hexdigest(),
+                      payload=payload, expires_at=now() + _td(minutes=minutes)))
+    return raw
+
+
+def use_token(db: Session, raw, purpose, consume=True):
+    import hashlib
+    from .models import EmailToken
+    if not raw or len(raw) > 100:
+        return None
+    tok = db.scalar(select(EmailToken).where(EmailToken.token_hash == hashlib.sha256(raw.encode()).hexdigest(), EmailToken.purpose == purpose))
+    if not tok or tok.used_at or tok.expires_at < now():
+        return None
+    if consume:
+        tok.used_at = now()
+    return tok
+
+
+def mail_rate_ok(db: Session, user: User, per_hour):
+    from datetime import timedelta as _td
+    from .models import EmailToken
+    n = db.scalar(select(func.count()).select_from(EmailToken).where(EmailToken.user_id == user.id, EmailToken.created_at > now() - _td(hours=1)))
+    return n < per_hour

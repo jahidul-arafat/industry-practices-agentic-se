@@ -1,9 +1,10 @@
 {% extends 'base.html' %}{% set title = 'Admin' %}
 {% block content %}
 <h1>Admin</h1>
+<p><a class="btn secondary small" href="/teacher/settings">Semester, daily digest and email settings</a></p>
 <h2>Teachers</h2>
 <table><tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th></th></tr>
-{% for u in staff %}<tr><td>{{ u.full_name }}</td><td>{{ u.username }}</td><td>{{ u.email or '' }}</td><td>{{ u.role }}</td><td>{{ 'active' if u.active else 'deactivated' }}{% if u.must_change_password %} · first login pending{% endif %}</td><td>{{ u.last_login_at|dt }}</td>
+{% for u in staff %}<tr><td>{{ u.full_name }}</td><td>{{ u.username }}</td><td>{{ u.email or '' }}</td><td>{{ u.roles|join(', ') }}</td><td>{{ 'active' if u.active else 'deactivated' }}{% if u.must_change_password %} · first login pending{% endif %}</td><td>{{ u.last_login_at|dt }}</td>
 <td>{% if u.id != user.id %}<form class="inline" method="post" action="/teacher/staff/{{ u.id }}/reset-password"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Reset password</button></form>
 <form class="inline" method="post" action="/teacher/staff/{{ u.id }}/active"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small {{ 'danger' if u.active else 'secondary' }}">{{ 'Deactivate' if u.active else 'Activate' }}</button></form>{% endif %}</td></tr>{% endfor %}
 </table>
@@ -12,7 +13,7 @@
 <form method="post" action="/teacher/staff/add"><input type="hidden" name="csrf" value="{{ csrf }}">
 <label for="f_full_name">Full name</label><input id="f_full_name" type="text" name="full_name" required>
 <label for="f_email">Email</label><input id="f_email" type="email" name="email" required>
-<label for="f_username">Username</label><input id="f_username" type="text" name="username" required>
+<p class="muted small">The username is the email (gmail.com, orangebd.com or mbstu.ac.bd).</p>
 <label for="f_role">Role</label><select id="f_role" name="role"><option value="faculty">faculty</option><option value="admin">admin</option></select>
 <p><button class="btn small">Add</button></p></form></div>
 <div class="card"><h3>Course content</h3>

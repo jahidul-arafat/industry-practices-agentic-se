@@ -1,0 +1,62 @@
+"""Email in the course's academic style: HTML with both logos (inline images) plus a plain-text version.
+Sent through Gmail SMTP with an App Password from the server's .env. Nothing is sent when it is not configured."""
+import logging
+import os
+import smtplib
+from email.headerregistry import Address
+from email.message import EmailMessage
+from email.utils import make_msgid
+
+from . import config
+from .web import templates
+
+log = logging.getLogger('lms.mail')
+OUTBOX = []          # MAIL_BACKEND=memory (tests): sent messages land here
+STATIC = os.path.join(os.path.dirname(__file__), 'static')
+
+
+class EmailNotConfigured(Exception):
+    pass
+
+
+def allowed(to):
+    return not config.MAIL_ALLOWLIST or to.lower() in config.MAIL_ALLOWLIST
+
+
+def build(to, subject, template, **ctx):
+    ctx.setdefault('site_url', config.SITE_URL)
+    html_tpl = templates.get_template(f'email/{template}.html')
+    text_tpl = templates.get_template(f'email/{template}.txt')
+    cid_mbstu, cid_obd = make_msgid(domain='agentic-se')[1:-1], make_msgid(domain='agentic-se')[1:-1]
+    msg = EmailMessage()
+    msg['Subject'] = subject
+    msg['From'] = Address(config.MAIL_FROM_NAME, addr_spec=config.SMTP_USER or 'noreply@agentic-se.local')
+    msg['To'] = to
+    msg.set_content(text_tpl.render(**ctx))
+    msg.add_alternative(html_tpl.render(cid_mbstu=cid_mbstu, cid_obd=cid_obd, subject=subject, **ctx), subtype='html')
+    html_part = msg.get_payload()[1]
+    for cid, name in ((cid_mbstu, 'mbstu-logo.png'), (cid_obd, 'orangebd-logo.png')):
+        with open(os.path.join(STATIC, name), 'rb') as fh:
+            html_part.add_related(fh.read(), 'image', 'png', cid=f'<{cid}>', filename=name)
+    return msg
+
+
+def send(to, subject, template, **ctx):
+    """Send now (called from the worker). Returns 'sent', 'skipped' or raises."""
+    if not config.email_configured():
+        raise EmailNotConfigured()
+    if not allowed(to):
+        log.warning('mail to %s skipped: not in MAIL_ALLOWLIST', to)
+        return 'skipped'
+    msg = build(to, subject, template, **ctx)
+    if config.MAIL_BACKEND == 'memory':
+        OUTBOX.append(msg)
+        return 'sent'
+    with smtplib.SMTP(config.SMTP_HOST, config.SMTP_PORT, timeout=30) as s:
+        if config.SMTP_STARTTLS:
+            s.starttls()
+        if config.SMTP_AUTH:
+            s.login(config.SMTP_USER, config.SMTP_PASSWORD)
+        s.send_message(msg)
+    log.info('mail "%s" sent to %s', subject, to)
+    return 'sent'

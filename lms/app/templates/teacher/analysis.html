@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% set title = 'Analysis' %}
+{% block content %}
+<h1>Class analysis</h1>
+<p class="muted">{{ data.n }} active students (staff preview records left out). Hover a bar or point for its value; click a legend entry to hide a series.</p>
+<h2>Weekly trends</h2>
+<div class="chart" data-chart="line" data-title="Weekly trends"><script type="application/json">{{ data.trend|tojson }}</script></div>
+<h2>Overall grade to date</h2>
+<div class="chart" data-chart="bar" data-title="Distribution of overall grades"><script type="application/json">{{ data.overall|tojson }}</script></div>
+{% for q in data.quizzes %}
+<h2>{{ q.title }}</h2>
+<p class="muted">{{ q.n }} attempts · median {{ (q.median ~ '%') if q.median is not none else '–' }} · <a href="/teacher/quiz/{{ q.id }}">quiz page</a></p>
+<div class="chart" data-chart="bar" data-title="Score distribution"><script type="application/json">{{ q.hist|tojson }}</script></div>
+<div class="chart" data-chart="bar" data-title="Per-question difficulty (lower = harder)"><script type="application/json">{{ q.difficulty|tojson }}</script></div>
+{% else %}<p class="muted">No graded quizzes yet.</p>{% endfor %}
+<h2 id="at-risk">Students who may need help</h2>
+<p class="muted small">Rules: {{ rules|join('; ') }}. These are prompts for a conversation, not judgements.</p>
+{% if risk %}<table><tr><th>Student</th><th>Why</th><th>AI explanation (advisory)</th></tr>
+{% for r in risk %}{% set j = explains[r.user.id] %}<tr><td><a href="/teacher/student/{{ r.user.id }}">{{ r.name }}</a></td><td>{{ r.reasons|join('; ') }}</td>
+<td>{% if j and j.status == 'done' %}<div class="ai">{{ j.result.text }}<div class="muted small">{{ j.model }} · {{ j.finished_at|dt }}</div></div>{% elif j and j.status in ('queued', 'running') %}<span data-ai-pending>Working…</span>{% elif j and j.status == 'failed' %}<span class="error small">{{ j.error }}</span>{% endif %}
+{% if ai_ok %}<form method="post" action="/teacher/at-risk/{{ r.user.id }}/explain"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">AI explain</button></form>{% endif %}</td></tr>{% endfor %}
+</table>{% else %}<p class="muted">No one is flagged.</p>{% endif %}
+<script src="/static/charts.js"></script><script src="/static/app.js"></script>
+{% endblock %}

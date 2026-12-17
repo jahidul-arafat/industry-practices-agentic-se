@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% set title = 'Announcements' %}
+{% block content %}
+<h1>Announcements</h1>
+<form method="post" action="/teacher/announcements" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="at">Title</label><input type="text" id="at" name="title" maxlength="200" required>
+<label for="ab">Message</label><textarea id="ab" name="body" required></textarea>
+<label for="ag">Who sees it</label><select id="ag" name="target"><option value="all">Everyone</option><option value="team">One team</option></select>
+<label for="atm">Team (if one team)</label><input type="text" id="atm" name="team" list="teams"><datalist id="teams">{% for t in teams %}<option value="{{ t }}">{% endfor %}</datalist>
+<label class="plain"><input type="checkbox" name="send_email" value="1" {{ '' if email_ok else 'disabled' }}> Also email it to the students{% if not email_ok %} (email not configured){% endif %}</label>
+<p><button class="btn">Post announcement</button></p></form>
+{% for a in items %}<div class="announce"><h3>{{ a.title }}{% if not a.active %} <span class="badge">hidden</span>{% endif %}</h3><div class="prewrap">{{ a.body }}</div>
+<div class="muted small">{{ a.author.full_name if a.author else '' }} · {{ a.created_at|dt }} · {{ 'everyone' if a.target == 'all' else 'team ' ~ a.target_team }}{% if a.send_email %} · email {{ 'sent ' ~ (a.emailed_at|dt) if a.emailed_at else 'queued' }}{% endif %}
+<form class="inline" method="post" action="/teacher/announcements/{{ a.id }}/toggle"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkbtn">{{ 'Hide' if a.active else 'Show again' }}</button></form></div></div>
+{% else %}<p class="muted">No announcements yet.</p>{% endfor %}
+{% endblock %}

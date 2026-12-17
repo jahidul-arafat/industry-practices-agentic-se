@@ -8,10 +8,10 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from .. import config, exports, logic, quizfmt
+from .. import config, exports, logic, quizfmt, settings, tasks as ai_tasks
 from ..db import get_db
 from ..models import AuditLog, Attempt, AttemptGrant, Feedback, Quiz, Submission, Task, User, now
-from ..security import audit, csrf_protect, flash, hash_password, random_password, require_admin, require_staff
+from ..security import audit, csrf_protect, email_allowed, flash, hash_password, random_password, require_admin, require_staff
 from ..sync import sync as run_sync
 from ..web import parse_local, render
 
@@ -26,8 +26,9 @@ def back(url, request=None, msg=None, kind='ok'):
     return RedirectResponse(url, status_code=303)
 
 
-def students(db, active_only=False):
-    q = select(User).where(User.role == 'student')
+def students(db, active_only=False, class_only=False):
+    """class_only: leave out staff preview records (for statistics, grade books, digests)."""
+    q = select(User).where(User.class_member() if class_only else User.with_role('student'))
     if active_only:
         q = q.where(User.active.is_(True))
     return list(db.scalars(q.order_by(User.student_id, User.username)))
@@ -37,7 +38,7 @@ def find_student(db, ident):
     ident = (ident or '').strip()
     if not ident:
         return None
-    return db.scalar(select(User).where(User.role == 'student', or_(func.lower(User.username) == ident.lower(), User.student_id == ident)))
+    return db.scalar(select(User).where(User.with_role('student'), or_(func.lower(User.username) == ident.lower(), User.student_id == ident)))
 
 
 def attachment(data, filename, ctype):
@@ -48,12 +49,14 @@ def attachment(data, filename, ctype):
 
 @router.get('')
 def dashboard(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
-    studs = students(db, active_only=True)
+    studs = students(db, active_only=True, class_only=True)
     prog = logic.progress(db, studs)
     quizzes = list(db.scalars(select(Quiz).where(Quiz.present.is_(True)).order_by(Quiz.week, Quiz.kind, Quiz.set_no)))
     weeks = sorted({q.week for q in quizzes} | {t.week for t in db.scalars(select(Task).where(Task.active.is_(True))) if t.week})
-    pending_attempts = db.scalar(select(func.count()).select_from(Attempt).where(Attempt.needs_grading.is_(True), Attempt.status == 'submitted'))
-    pending_subs = db.scalar(select(func.count()).select_from(Submission).where(Submission.graded_at.is_(None)))
+    pending_attempts = db.scalar(select(func.count()).select_from(Attempt).join(User, User.id == Attempt.user_id)
+                                 .where(Attempt.needs_grading.is_(True), Attempt.status == 'submitted', User.is_preview.is_(False)))
+    pending_subs = db.scalar(select(func.count()).select_from(Submission).join(User, User.id == Submission.user_id)
+                             .where(Submission.graded_at.is_(None), User.is_preview.is_(False)))
     graded = [q for q in quizzes if q.kind == 'graded']
     stats = [(q, logic.quiz_state(q), logic.quiz_stats(db, q)) for q in graded]
     return render(request, 'teacher/dashboard.html', user=user, students=studs, prog=prog, weeks=weeks, stats=stats,
@@ -72,12 +75,13 @@ def grading(request: Request, user=Depends(require_staff), db: Session = Depends
 
 @router.get('/students')
 def students_page(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
-    return render(request, 'teacher/students.html', user=user, students=students(db))
+    pending = list(db.scalars(select(User).where(User.approval == 'pending').order_by(User.created_at)))
+    return render(request, 'teacher/students.html', user=user, students=[s for s in students(db) if s.approval != 'pending'], pending=pending)
 
 
 def check_new_user(db, username, email, student_id, full_name):
-    if not USERNAME.fullmatch(username):
-        return 'username: 3-60 characters, lower-case letters, digits, dot, dash or underscore'
+    if not email_allowed(username):
+        return 'the username must be the person\'s gmail.com, orangebd.com or mbstu.ac.bd email address'
     if not full_name:
         return 'name is missing'
     if email and not EMAIL.fullmatch(email):
@@ -94,7 +98,7 @@ def check_new_user(db, username, email, student_id, full_name):
 def create_student(db, request, actor, student_id, full_name, email, username, team):
     pw = random_password()
     u = User(username=username, email=email or None, full_name=full_name, student_id=student_id or None, team=team or None,
-             role='student', password_hash=hash_password(pw), must_change_password=True)
+             role='student', roles=['student'], password_hash=hash_password(pw), must_change_password=True)
     db.add(u)
     db.flush()
     audit(db, request, actor, 'student_create', f'user:{u.id}', username=username)
@@ -105,6 +109,8 @@ def create_student(db, request, actor, student_id, full_name, email, username, t
 def add_student(request: Request, student_id: str = Form(''), full_name: str = Form(''), email: str = Form(''), username: str = Form(''),
                 team: str = Form(''), user=Depends(require_staff), db: Session = Depends(get_db)):
     student_id, full_name, email, username, team = (x.strip() for x in (student_id, full_name, email, username.lower(), team))
+    username = username or email.lower()
+    email = email or username
     if not student_id:
         return back('/teacher/students', request, 'Student ID is required.', 'error')
     err = check_new_user(db, username, email, student_id, full_name)
@@ -120,15 +126,17 @@ async def import_students(request: Request, file: UploadFile = File(...), user=D
     raw = (await file.read(2_000_000)).decode('utf-8-sig', errors='replace')
     reader = csv.DictReader(io.StringIO(raw))
     fields = {(f or '').strip().lower() for f in (reader.fieldnames or [])}
-    need = {'student_id', 'name', 'email', 'username'}
+    need = {'student_id', 'name', 'email'}
     if not need <= fields:
-        return back('/teacher/students', request, 'The CSV needs the columns student_id, name, email, username (team is optional).', 'error')
+        return back('/teacher/students', request, 'The CSV needs the columns student_id, name, email (username and team are optional; the username is the email).', 'error')
     created, problems = [], []
     for i, row in enumerate(reader, start=2):
         row = {(k or '').strip().lower(): (v or '').strip() for k, v in row.items()}
         if not any(row.values()):
             continue
         sid, name, email, username, team = row.get('student_id', ''), row.get('name', ''), row.get('email', ''), row.get('username', '').lower(), row.get('team', '')
+        username = username or email.lower()
+        email = email or username
         if not sid:
             problems.append(f'line {i}: student_id is missing')
             continue
@@ -145,7 +153,7 @@ async def import_students(request: Request, file: UploadFile = File(...), user=D
 
 def get_student(db, sid):
     s = db.get(User, sid)
-    if not s or s.role != 'student':
+    if not s or not s.is_student:
         raise HTTPException(404)
     return s
 
@@ -250,7 +258,8 @@ def quiz_page(qid: int, request: Request, user=Depends(require_staff), db: Sessi
     atts = list(db.scalars(select(Attempt).where(Attempt.quiz_id == q.id).order_by(Attempt.user_id, Attempt.number)))
     grants = list(db.execute(select(AttemptGrant, User).join(User, User.id == AttemptGrant.user_id).where(AttemptGrant.quiz_id == q.id)).all())
     return render(request, 'teacher/quiz.html', user=user, q=q, state=logic.quiz_state(q), stats=logic.quiz_stats(db, q), atts=atts,
-                  grants=grants, questions=q.content['questions'], qtype=quizfmt.qtype, points=quizfmt.points)
+                  grants=grants, questions=q.content['questions'], qtype=quizfmt.qtype, points=quizfmt.points, ai_ok=config.ai_configured(),
+                  has_open=any(quizfmt.qtype(x) == 'open' for x in q.content['questions']))
 
 
 @router.post('/quiz/{qid}/settings')
@@ -383,7 +392,8 @@ def get_attempt(db, aid):
 @router.get('/attempt/{aid}')
 def attempt_page(aid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
     a = get_attempt(db, aid)
-    return render(request, 'teacher/attempt.html', user=user, a=a, items=exports.script_items(a))
+    return render(request, 'teacher/attempt.html', user=user, a=a, items=exports.script_items(a), ai_ok=config.ai_configured(),
+                  ai_jobs={x.id: ai_tasks.latest_job(db, 'assess_answer', f'answer:{x.id}') for x in a.answers})
 
 
 @router.post('/attempt/{aid}/grade')
@@ -452,7 +462,7 @@ def tasks_page(request: Request, user=Depends(require_staff), db: Session = Depe
     tasks = list(db.scalars(select(Task).order_by(Task.active.desc(), Task.week, Task.due_at, Task.id)))
     counts = dict(db.execute(select(Submission.task_id, func.count()).group_by(Submission.task_id)).all())
     teams = sorted({s.team for s in students(db) if s.team})
-    return render(request, 'teacher/tasks.html', user=user, tasks=tasks, counts=counts, teams=teams,
+    return render(request, 'teacher/tasks.html', user=user, tasks=tasks, counts=counts, teams=teams, categories=settings.categories(db), ai_ok=config.ai_configured(),
                   expected={t.id: len(logic.students_for_task(db, t)) for t in tasks})
 
 
@@ -460,13 +470,16 @@ def tasks_page(request: Request, user=Depends(require_staff), db: Session = Depe
 def create_task(request: Request, title: str = Form(''), description: str = Form(''), week: str = Form(''), target: str = Form('all'),
                 team: str = Form(''), student: str = Form(''), due_at: str = Form(''), late_policy: str = Form('allow'),
                 late_penalty: int = Form(0), max_points: float = Form(10), allow_files: str = Form(''),
+                category: str = Form('other'), rubric: str = Form(''), ai_enabled: str = Form(''), ai_mode: str = Form('draft'),
                 user=Depends(require_staff), db: Session = Depends(get_db)):
     if not title.strip():
         return back('/teacher/tasks', request, 'A task needs a title.', 'error')
     if target not in ('all', 'team', 'student') or late_policy not in ('allow', 'penalty', 'block'):
         raise HTTPException(400)
     t = Task(title=title.strip()[:300], description=description.strip()[:20000], target=target, late_policy=late_policy,
-             late_penalty=max(0, min(100, late_penalty)), max_points=max(0.0, max_points), allow_files=bool(allow_files), created_by=user.id)
+             late_penalty=max(0, min(100, late_penalty)), max_points=max(0.0, max_points), allow_files=bool(allow_files), created_by=user.id,
+             category=category if category in dict(settings.categories(db)) else 'other', rubric=rubric.strip()[:5000] or None,
+             ai_enabled=bool(ai_enabled), ai_mode='final' if ai_mode == 'final' else 'draft')
     t.week = int(week) if week.isdigit() and 1 <= int(week) <= 14 else None
     t.due_at = parse_local(due_at)
     if due_at.strip() and not t.due_at:
@@ -498,7 +511,9 @@ def get_task(db, tid):
 def task_page(tid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
     t = get_task(db, tid)
     subs = {s.user_id: s for s in db.scalars(select(Submission).where(Submission.task_id == t.id))}
-    return render(request, 'teacher/task.html', user=user, t=t, subs=subs, studs=logic.students_for_task(db, t), effective_grade=logic.effective_grade)
+    return render(request, 'teacher/task.html', user=user, t=t, subs=subs, studs=logic.students_for_task(db, t, include_preview=True),
+                  effective_grade=logic.effective_grade, sim=ai_tasks.latest_job(db, 'similarity', f'task:{t.id}'), ai_ok=config.ai_configured(),
+                  categories=dict(settings.categories(db)))
 
 
 @router.post('/task/{tid}/edit')
@@ -524,7 +539,8 @@ def submission_page(sid: int, request: Request, user=Depends(require_staff), db:
     s = db.get(Submission, sid)
     if not s:
         raise HTTPException(404)
-    return render(request, 'teacher/submission.html', user=user, s=s, effective_grade=logic.effective_grade)
+    return render(request, 'teacher/submission.html', user=user, s=s, effective_grade=logic.effective_grade, ai_ok=config.ai_configured(),
+                  ai_job=ai_tasks.latest_job(db, 'assess_submission', f'submission:{s.id}'), fb_job=ai_tasks.latest_job(db, 'draft_feedback', f'submission:{s.id}'))
 
 
 @router.post('/submission/{sid}/grade')
@@ -563,7 +579,7 @@ def audit_page(request: Request, user=Depends(require_staff), db: Session = Depe
 
 @router.get('/staff')
 def staff_page(request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
-    staff = list(db.scalars(select(User).where(User.role != 'student').order_by(User.role, User.username)))
+    staff = list(db.scalars(select(User).where(User.staff_expr()).order_by(User.role, User.username)))
     quizzes = list(db.scalars(select(Quiz).order_by(Quiz.key)))
     return render(request, 'teacher/staff.html', user=user, staff=staff, quizzes=quizzes)
 
@@ -572,13 +588,14 @@ def staff_page(request: Request, user=Depends(require_admin), db: Session = Depe
 def add_staff(request: Request, full_name: str = Form(''), email: str = Form(''), username: str = Form(''), role: str = Form('faculty'),
               user=Depends(require_admin), db: Session = Depends(get_db)):
     username, email = username.strip().lower(), email.strip()
+    username = username or email.lower()
     if role not in ('faculty', 'admin'):
         raise HTTPException(400)
     err = check_new_user(db, username, email, None, full_name.strip())
     if err:
         return back('/teacher/staff', request, f'Not added: {err}.', 'error')
     pw = random_password()
-    u = User(username=username, email=email or None, full_name=full_name.strip(), role=role, password_hash=hash_password(pw))
+    u = User(username=username, email=email or None, full_name=full_name.strip(), role=role, roles=[role], password_hash=hash_password(pw))
     db.add(u)
     db.flush()
     audit(db, request, user, 'staff_create', f'user:{u.id}', username=username, role=role)
@@ -589,7 +606,7 @@ def add_staff(request: Request, full_name: str = Form(''), email: str = Form('')
 @router.post('/staff/{uid}/reset-password')
 def reset_staff(uid: int, request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
     u = db.get(User, uid)
-    if not u or u.role == 'student' or u.id == user.id:
+    if not u or not u.is_staff or u.id == user.id:
         raise HTTPException(404)
     return _reset(request, db, user, u)
 
@@ -597,7 +614,7 @@ def reset_staff(uid: int, request: Request, user=Depends(require_admin), db: Ses
 @router.post('/staff/{uid}/active')
 def toggle_staff(uid: int, request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
     u = db.get(User, uid)
-    if not u or u.role == 'student' or u.id == user.id:
+    if not u or not u.is_staff or u.id == user.id:
         raise HTTPException(404)
     u.active = not u.active
     u.session_version += 1

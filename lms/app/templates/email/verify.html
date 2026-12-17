@@ -1,0 +1,9 @@
+{% extends 'email/_layout.html' %}
+{% block heading %}Confirm your email{% endblock %}
+{% block body %}
+<p>Hello {{ name }},</p>
+<p>You (or someone using your address) signed up for the course portal of <i>Industry Practices in Agentic Software Engineering</i>. Please confirm that this is your email.</p>
+{% with link=link, label='Confirm my email' %}{% include 'email/_button.html' %}{% endwith %}
+<p>The link works for {{ hours }} hours and only once.{% if pending %} After you confirm, a teacher approves your account; you will be able to log in then.{% endif %}</p>
+<p style="color:#5C636B;">If you did not sign up, ignore this email: nothing happens.</p>
+{% endblock %}

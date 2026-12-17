@@ -1,0 +1,267 @@
+"""Jobs the worker runs (one at a time): email, announcements, the daily digest and every AI request.
+Each job opens its own database session and records what it did."""
+import logging
+import os
+from datetime import timedelta
+
+from sqlalchemy import select
+
+from . import ai, config, digest, logic, mailer, quizfmt, settings
+from .db import SessionLocal
+from .models import AIJob, Announcement, Answer, Attempt, Submission, User, now
+from .security import audit
+from .web import TZ, fmt_dt
+
+log = logging.getLogger('lms.tasks')
+TEXT_EXT = ('txt', 'md', 'py', 'js', 'ts', 'java')
+
+
+# ---------------- email ----------------
+
+def send_email(to, subject, template, ctx):
+    return mailer.send(to, subject, template, **ctx)
+
+
+def announce(announcement_id):
+    db = SessionLocal()
+    try:
+        a = db.get(Announcement, announcement_id)
+        if not a or a.emailed_at or not config.email_configured():
+            return 0
+        q = select(User).where(User.with_role('student'), User.active.is_(True), User.email.is_not(None))
+        if a.target == 'team':
+            q = q.where(User.team == a.target_team)
+        n = 0
+        for u in db.scalars(q):
+            try:
+                if mailer.send(u.email, f'Course announcement: {a.title}', 'announcement', title=a.title, body=a.body,
+                               author=a.author.full_name if a.author else 'Your teacher', when=fmt_dt(a.created_at)) == 'sent':
+                    n += 1
+            except Exception:
+                log.exception('announcement mail to %s failed', u.email)
+        a.emailed_at = now()
+        db.commit()
+        return n
+    finally:
+        db.close()
+
+
+def send_digest(force=False, to=None):
+    """Build and send the daily digest. to: send only to this address (the admin's test); otherwise the configured recipients."""
+    db = SessionLocal()
+    try:
+        if not force and not digest.due(db):
+            return 'not due'
+        cfg = settings.get(db, 'digest')
+        data = digest.build(db)
+        recipients = [to] if to else cfg.get('recipients', [])
+        sent = 0
+        for r in recipients:
+            u = db.scalar(select(User).where(User.email == r))
+            if mailer.send(r, f'Agentic SE daily digest · {data["day"]}', 'digest', name=(u.full_name.split()[-1] if u else 'colleague'), **data) == 'sent':
+                sent += 1
+        if not to:
+            cfg['last_sent'] = now().astimezone(TZ).date().isoformat()
+            settings.put(db, 'digest', cfg)
+        audit(db, None, None, 'digest_sent', None, recipients=recipients, test=bool(to))
+        db.commit()
+        return f'sent to {sent}'
+    finally:
+        db.close()
+
+
+# ---------------- AI ----------------
+
+def _job(db, job_id):
+    job = db.get(AIJob, job_id)
+    job.status = 'running'
+    db.commit()
+    return job
+
+
+def _finish(db, job, result=None, error=None, model=None):
+    job.status = 'failed' if error else 'done'
+    job.result, job.error, job.model, job.finished_at = result, error, model, now()
+    db.commit()
+
+
+def run_ai(job_id):
+    """Dispatch one AI job by its kind. Errors are stored on the job, never raised to the page."""
+    db = SessionLocal()
+    try:
+        job = _job(db, job_id)
+        try:
+            result, model = KINDS[job.kind](db, job)
+            _finish(db, job, result=result, model=model)
+        except (ai.AIUnavailable, ValueError, KeyError, TypeError) as e:
+            db.rollback()
+            job = db.get(AIJob, job_id)
+            _finish(db, job, error=str(e)[:500])
+        return job.status
+    finally:
+        db.close()
+
+
+def _actor(db, job):
+    return db.get(User, job.requested_by) if job.requested_by else None
+
+
+def _assess_answer(db, job):
+    ans = db.get(Answer, job.params['answer_id'])
+    att = ans.attempt
+    q = next(x for x in att.snapshot['questions'] if x['id'] == ans.question_id)
+    res = ai.assess(q['question'], q.get('rubric'), q.get('sample_answer'), str(ans.response or ''), ans.max_points)
+    ans.ai_points, ans.ai_feedback, ans.ai_model, ans.ai_at = res['score'], res['feedback'], res['model'], now()
+    final = att.quiz.ai_mode == 'final'
+    if final:
+        ans.manual_points = res['score']
+        ans.feedback = ans.feedback or res['feedback']
+        logic.recompute(att)
+    audit(db, None, _actor(db, job), 'ai_assess_answer', f'answer:{ans.id}', quiz=att.quiz.key, student=att.user.username,
+          score=res['score'], model=res['model'], mode='final' if final else 'draft')
+    return res, res['model']
+
+
+def submission_text(sub, limit=8000):
+    parts = [sub.text or '']
+    for f in sub.files:
+        ext = f.original_name.rsplit('.', 1)[-1].lower()
+        if ext in TEXT_EXT:
+            try:
+                with open(logic.file_path(f), encoding='utf-8', errors='replace') as fh:
+                    parts.append(f'--- file {f.original_name} ---\n' + fh.read(limit))
+            except OSError:
+                pass
+        else:
+            parts.append(f'--- file {f.original_name} (not read by the AI) ---')
+    return '\n'.join(parts)[:limit]
+
+
+def _assess_submission(db, job):
+    sub = db.get(Submission, job.params['submission_id'])
+    t = sub.task
+    res = ai.assess(f'{t.title}\n{t.description}', t.rubric, None, submission_text(sub), t.max_points)
+    sub.ai_score, sub.ai_feedback, sub.ai_model, sub.ai_at = res['score'], res['feedback'], res['model'], now()
+    final = t.ai_mode == 'final'
+    if final:
+        sub.grade = res['score']
+        sub.feedback = sub.feedback or res['feedback']
+        sub.graded_at, sub.graded_by = now(), None
+    audit(db, None, _actor(db, job), 'ai_assess_submission', f'submission:{sub.id}', task=t.id, student=sub.user.username,
+          score=res['score'], model=res['model'], mode='final' if final else 'draft')
+    return res, res['model']
+
+
+def _draft_feedback(db, job):
+    sub = db.get(Submission, job.params['submission_id'])
+    text, model = ai.draft_feedback(f'{sub.task.title}\n{sub.task.description}', submission_text(sub), sub.grade, sub.task.max_points)
+    return {'feedback': text}, model
+
+
+def _explain(db, job):
+    att = db.get(Attempt, job.params['attempt_id'])
+    q = next(x for x in att.snapshot['questions'] if x['id'] == job.params['question_id'])
+    ans = next(a for a in att.answers if a.question_id == q['id'])
+    text, model = ai.explain_mistake(q['question'], quizfmt.response_text(q, ans.response), quizfmt.answer_text(q), q.get('explanation'))
+    return {'text': text, 'question_id': q['id']}, model
+
+
+def _questions(db, job):
+    p = job.params
+    data, model = ai.question_drafts(p['material'], p['week'], p['n'], p['types'])
+    qs = data.get('questions') if isinstance(data, dict) else None
+    if not isinstance(qs, list):
+        raise ValueError('the model did not return a list of questions')
+    checked = []
+    for i, q in enumerate(qs[:20], 1):
+        if isinstance(q, dict):
+            q['id'] = f'p{i:02d}'
+            errors, _ = quizfmt.validate_question(q)
+            checked.append({'question': q, 'errors': errors})
+    draft = {'format': 2, 'kind': 'practice', 'week': p['week'], 'set': 2, 'title': f'Week {p["week"]} practice set (AI draft, review before use)',
+             'questions': [c['question'] for c in checked if not c['errors']]}
+    return {'checked': checked, 'draft': draft}, model
+
+
+def _similarity(db, job):
+    subs = [s for s in db.scalars(select(Submission).where(Submission.task_id == job.params['task_id']))
+            if not s.user.is_preview]
+    need = [s for s in subs if not s.embedding or s.embedding_model != config.EMBED_MODEL]
+    model = config.EMBED_MODEL
+    for s in need:
+        text = submission_text(s, 6000).strip()
+        if not text:
+            continue
+        vec, model = ai.embed(['clustering: ' + text])  # nomic-embed task prefix
+        s.embedding, s.embedding_model = vec[0], model
+    db.flush()
+    pairs = []
+    have = [s for s in subs if s.embedding]
+    for i in range(len(have)):
+        for j in range(i + 1, len(have)):
+            sim = ai.cosine(have[i].embedding, have[j].embedding)
+            if sim >= config.SIMILARITY_FLAG - 0.1:
+                pairs.append({'a': have[i].user.full_name, 'b': have[j].user.full_name, 'a_id': have[i].id, 'b_id': have[j].id,
+                              'similarity': round(sim, 3), 'flag': sim >= config.SIMILARITY_FLAG})
+    pairs.sort(key=lambda p: -p['similarity'])
+    return {'pairs': pairs[:50], 'checked': len(have), 'threshold': config.SIMILARITY_FLAG}, model
+
+
+def _at_risk_explain(db, job):
+    s = db.get(User, job.params['user_id'])
+    risk = next((r for r in logic.at_risk(db, [s]) if r['user'].id == s.id), None)
+    prog = logic.progress(db, [s])[s.id]
+    weeks = '; '.join(f'W{w}: quiz {c["graded"] if c["graded"] is not None else "-"}%, practice {c["practice_n"]}, tasks {c["submitted"]}/{c["tasks"]}'
+                      for w, c in prog.items() if c['tasks'] or c['graded'] is not None or c['practice_n'])
+    facts = f'Student: {s.full_name}\nFlags: {", ".join(risk["reasons"]) if risk else "none"}\nWeeks: {weeks or "no activity"}\n' \
+            f'Last login: {fmt_dt(s.last_login_at) or "never"}'
+    text, model = ai.summarise('You help a teacher understand why a student may be struggling. In 3-4 sentences, using only the facts, '
+                               'explain the pattern and suggest one supportive action. Do not diagnose or speculate about personal life.', facts)
+    return {'text': text}, model
+
+
+def _digest_summary(db, job):
+    data = digest.build(db, use_ai=True)
+    return {'summary': data['summary'], 'source': data['summary_source']}, None
+
+
+KINDS = {'assess_answer': _assess_answer, 'assess_submission': _assess_submission, 'draft_feedback': _draft_feedback,
+         'explain': _explain, 'questions': _questions, 'similarity': _similarity, 'at_risk': _at_risk_explain,
+         'digest': _digest_summary}
+
+
+def start_ai(db, kind, target, user, **params):
+    """Create the job row and queue it. Returns the job."""
+    job = AIJob(kind=kind, target=target, requested_by=user.id if user else None, params=params)
+    db.add(job)
+    db.commit()
+    from .jobs import enqueue
+    enqueue('app.tasks.run_ai', job.id)
+    db.refresh(job)
+    return job
+
+
+def latest_job(db, kind, target):
+    return db.scalar(select(AIJob).where(AIJob.kind == kind, AIJob.target == target).order_by(AIJob.id.desc()).limit(1))
+
+
+def clean_old_jobs():
+    db = SessionLocal()
+    try:
+        db.query(AIJob).filter(AIJob.created_at < now() - timedelta(days=120)).delete()
+        db.commit()
+    finally:
+        db.close()
+
+
+def week_material(week):
+    """Text of a week's public pages, for AI question drafts."""
+    base = os.path.join(config.CONTENT_DIR, 'weeks', f'week-{week:02d}')
+    out = []
+    for name in ('README.md', 'details.md', 'homework.md', 'stream-a/README.md', 'stream-a/exercise.md', 'stream-b/README.md', 'stream-b/experiments.md'):
+        try:
+            with open(os.path.join(base, name), encoding='utf-8') as fh:
+                out.append(fh.read())
+        except OSError:
+            pass
+    return '\n\n'.join(out)

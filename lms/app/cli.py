@@ -23,7 +23,9 @@ def main(argv=None):
     sub = p.add_subparsers(dest='cmd', required=True)
     sub.add_parser('sync')
     c = sub.add_parser('create-user')
-    c.add_argument('--role', choices=('admin', 'faculty', 'student'), required=True)
+    c.add_argument('--role', choices=('admin', 'faculty', 'student'), required=True, help='primary role')
+    c.add_argument('--roles', default='', help='every role, comma separated, e.g. admin,faculty,student')
+    c.add_argument('--preview', action='store_true', help='mark the student record as staff preview (left out of statistics)')
     c.add_argument('--username', required=True)
     c.add_argument('--email', default=None)
     c.add_argument('--name', required=True)
@@ -46,10 +48,12 @@ def main(argv=None):
                 return 1
             pw = random_password(16)
             u = User(username=args.username.lower(), email=args.email, full_name=args.name, role=args.role, student_id=args.student_id,
+                     roles=sorted({args.role} | {r.strip() for r in args.roles.split(',') if r.strip() in ('admin', 'faculty', 'student')}),
+                     is_preview=args.preview,
                      password_hash=hash_password(pw), must_change_password=True)
             db.add(u)
             db.flush()
-            audit(db, None, None, 'user_create_cli', f'user:{u.id}', username=u.username, role=u.role)
+            audit(db, None, None, 'user_create_cli', f'user:{u.id}', username=u.username, roles=u.roles, preview=u.is_preview)
             db.commit()
             print(f'{u.username}\t{pw}')
             return 0
@@ -66,8 +70,8 @@ def main(argv=None):
             print(f'{u.username}\t{pw}')
             return 0
         if args.cmd == 'list-staff':
-            for u in db.scalars(select(User).where(User.role != 'student').order_by(User.username)):
-                print(f'{u.username}\t{u.role}\t{u.email or ""}\t{"active" if u.active else "inactive"}')
+            for u in db.scalars(select(User).where(User.staff_expr()).order_by(User.username)):
+                print(f'{u.username}\t{",".join(u.roles)}\t{u.email or ""}\t{"active" if u.active else "inactive"}')
             return 0
     finally:
         db.close()

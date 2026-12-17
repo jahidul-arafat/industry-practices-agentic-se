@@ -26,6 +26,24 @@ The **database** keeps people, lock state, attempts, grades, tasks, files and th
 - Feedback notes to a student; audit log of sensitive actions.
 - Admin only: add teachers, reset their passwords, sync quiz content.
 
+**Added in 1.2**
+
+- Sign-up with a gmail.com, orangebd.com or mbstu.ac.bd email (the email is the username), email verification (24 h, one use, 3 emails an hour),
+  "Forgot password" by email (60 min). A sign-up whose email matches a roster record links to it; others wait for a teacher's approval.
+- One person can hold several roles (admin, faculty, student) and switches portal in the header. A staff member's student record is a
+  *staff preview*: it works like a student but is left out of every statistic, export, grade book, at-risk list and digest.
+- Course weighting (edit on *Weighting*, must total 100%, audited); every task counts towards a category; overall grade to date and final;
+  grade spreadsheet (.xlsx); marks without a portal submission (participation, viva, Demo Day).
+- Announcements to everyone or a team, shown on the student dashboard, optionally emailed.
+- Daily digest by email during the semester (admin sets dates, time and recipients; default 08:00, Shamim): activity, grading queue,
+  students who may need help, quiz statistics and an AI summary.
+- Interactive figures (self-hosted `static/charts.js`): students see their weeks against the class median; teachers see trends,
+  distributions, per-question difficulty and the at-risk list.
+- Local AI (advisory; the teacher stays in control): *AI Assessment* of written answers and submissions against the rubric (per quiz or
+  task: "draft, teacher confirms" by default, or "final"), *Explain my mistake* after a practice attempt, AI feedback drafts, practice-question
+  drafts for review, a submission similarity check (embeddings), an AI summary in the digest and an at-risk explanation. Every AI result
+  stores the model name and every AI score is overridable and audited.
+
 **Security:** argon2 password hashes, random first passwords and a forced change at first login, signed httpOnly cookies
 (secure in production), CSRF tokens on every form, login rate limit (5 failures per username, 30 per address, per 15 minutes),
 strict security headers, and an audit log. Answer keys never reach a student's browser before they submit.
@@ -42,10 +60,28 @@ docker compose up --build -d
 docker compose --profile test run --rm --build test
 ```
 
-The first command serves http://localhost:8110 with its own database and the made-up graded quizzes in `tests/fixtures/assessments`
-(set `ASSESSMENTS_DIR` to your clone of the private repo to see the real ones). The second runs the tests (auth, permissions,
+The first command serves http://localhost:8110 with its own database, Redis, the worker, a mail catcher (every email shows at
+http://localhost:8025; nothing leaves the laptop) and the made-up graded quizzes in `tests/fixtures/assessments`
+(set `ASSESSMENTS_DIR` to your clone of the private repo to see the real ones). For the AI features, put the two model files in
+`~/agentic-se-models` (same files as on the server: `qwen2.5-1.5b-instruct-q4_k_m.gguf` from Qwen/Qwen2.5-1.5B-Instruct-GGUF and
+`nomic-embed-text-v1.5.Q4_K_M.gguf` from nomic-ai/nomic-embed-text-v1.5-GGUF on Hugging Face) and run `docker compose --profile ai up -d`.
+The tests fake the model and the mail server. The second runs the tests (auth, permissions,
 locks and attempt limits, reseal, reset, grading of every question type, uploads, CSV import, downloads) against a separate test database.
 To make a local account: `docker compose exec -T app python -m app.cli create-user --role admin --username me --name "Me"` (prints the username and a first password).
+
+## Email (Gmail App Password)
+
+Email goes out through Gmail SMTP as `jahidapon@gmail.com`. It needs a Gmail **App Password** (Google Account → Security → 2-Step Verification →
+App passwords). Only the account owner creates it and types it in. On a Mac with the server's SSH login, run this one command; it asks for
+the password without showing it, writes it into `/opt/agentic-se/.env` (mode 600) and restarts only the app and its worker:
+
+```bash
+ssh -t root@62.171.148.12 'read -rsp "Gmail App Password for jahidapon@gmail.com: " P; echo; P=$(printf %s "$P" | tr -d " "); sed -i "/^SMTP_USER=/d;/^SMTP_PASSWORD=/d" /opt/agentic-se/.env; printf "SMTP_USER=jahidapon@gmail.com\nSMTP_PASSWORD=%s\n" "$P" >> /opt/agentic-se/.env; chmod 600 /opt/agentic-se/.env; unset P; cd /opt/agentic-se && docker compose up -d app worker'
+```
+
+Then, on the Admin settings page, press **Send a test email to me**. Until the password is set, sign-up, email reset, announcement emails and
+the digest show "email not configured" and the rest of the portal works as before. `MAIL_ALLOWLIST` in `.env` limits email to the listed
+addresses while testing. The digest goes out only between the semester dates set on the Admin settings page.
 
 ## Content updates
 
@@ -77,6 +113,11 @@ OrangeAIServer (62.171.148.12), folder `/opt/agentic-se/` (root only):
 | `assessments/` | the private graded quizzes (mode 700, owned by the app user), filled by `tools/sync_assessments.sh` |
 | `backups/` | nightly `pg_dump` at 02:30, kept 7 days; `backup.log` records sizes and disk use |
 | `initial-credentials.txt` | the first teacher passwords (chmod 600); delete it once both teachers have logged in |
+
+Containers (all with memory caps): `app` (384 MB), `worker` (256 MB; runs jobs one at a time and the digest schedule), `db` (256 MB),
+`redis` (64 MB; queue and cache), `llm` (2 GB; llama.cpp with Qwen2.5-1.5B-Instruct Q4_K_M, 3 CPUs) and `embed` (512 MB; nomic-embed-text-v1.5).
+Both model servers use the `llama.cpp:server` image already on the server and unload their model after 5 idle minutes
+(`--sleep-idle-seconds 300`). Model files live in `/opt/agentic-se/models`. The production Ollama on the host is not used.
 
 The app listens on 127.0.0.1:8110; host nginx serves `agentic-se.62-171-148-12.sslip.io` with a Let's Encrypt certificate
 (site file in [deploy/](deploy/nginx-agentic-se.conf), TLS added by `certbot --nginx`). Memory limits: app 384 MB, database 256 MB.

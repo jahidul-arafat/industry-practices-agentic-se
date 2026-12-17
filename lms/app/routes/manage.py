@@ -1,0 +1,419 @@
+"""Teacher and admin features added in 1.2: course weighting, grade spreadsheet, announcements, sign-up approvals,
+analysis figures, AI assistance (always advisory unless a teacher chooses "final") and admin settings."""
+import json
+import re
+import statistics
+
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi.responses import RedirectResponse, Response
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from .. import config, digest, grades, jobs, logic, quizfmt, settings, tasks
+from ..db import get_db
+from ..models import AIJob, Announcement, Answer, Attempt, Quiz, Submission, Task, User, now
+from ..security import audit, csrf_protect, flash, require_admin, require_staff
+from ..web import render
+
+router = APIRouter(prefix='/teacher', dependencies=[Depends(csrf_protect)])
+
+
+def back(url, request, msg=None, kind='ok'):
+    if msg:
+        flash(request, msg, kind)
+    return RedirectResponse(url, status_code=303)
+
+
+# ---------------- course weighting ----------------
+
+@router.get('/weights')
+def weights_page(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    w = settings.get(db, 'weights')
+    return render(request, 'teacher/weights.html', user=user, weights=w, total=sum(x['weight'] for x in w))
+
+
+@router.post('/weights')
+async def weights_save(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    form = await request.form()
+    rows, seen = [], set()
+    for i in range(30):
+        key = (form.get(f'key_{i}') or '').strip().lower()
+        label = (form.get(f'label_{i}') or '').strip()
+        raw = (form.get(f'weight_{i}') or '').strip()
+        if not key and not label:
+            continue
+        if form.get(f'remove_{i}'):
+            continue
+        if not re.fullmatch(r'[a-z][a-z0-9_]{1,29}', key) or key in seen or key == 'other':
+            return back('/teacher/weights', request, f'Row {i + 1}: the key must be short lower-case letters/digits/_ and unique ("other" is reserved).', 'error')
+        try:
+            weight = float(raw)
+        except ValueError:
+            return back('/teacher/weights', request, f'Row {i + 1}: the weight must be a number.', 'error')
+        if not 0 <= weight <= 100 or not label:
+            return back('/teacher/weights', request, f'Row {i + 1}: give a name and a weight from 0 to 100.', 'error')
+        seen.add(key)
+        rows.append({'key': key, 'label': label[:120], 'weight': weight})
+    total = round(sum(r['weight'] for r in rows), 6)
+    if total != 100:
+        return back('/teacher/weights', request, f'The weights add up to {total:g}%, not 100%. Nothing was saved.', 'error')
+    before = settings.get(db, 'weights')
+    settings.put(db, 'weights', rows, user)
+    audit(db, request, user, 'weights_change', 'weights', before=before, after=rows)
+    db.commit()
+    jobs.cache_clear('analysis')
+    return back('/teacher/weights', request, 'Weighting saved. Overall grades now use it.')
+
+
+@router.get('/grades.xlsx')
+def grades_xlsx(user=Depends(require_staff), db: Session = Depends(get_db)):
+    return Response(grades.xlsx(db), media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                    headers={'Content-Disposition': 'attachment; filename="agentic-se-grades.xlsx"'})
+
+
+@router.get('/overall')
+def overall_page(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    studs = grades.class_students(db)
+    weights, res = grades.compute(db, studs)
+    return render(request, 'teacher/overall.html', user=user, students=studs, weights=weights, res=res)
+
+
+@router.post('/task/{tid}/grade/{uid}')
+def grade_without_submission(tid: int, uid: int, request: Request, grade: str = Form(''), feedback: str = Form(''),
+                             user=Depends(require_staff), db: Session = Depends(get_db)):
+    """Mark a student on a task they did not submit through the portal (participation, viva, Demo Day)."""
+    t, s = db.get(Task, tid), db.get(User, uid)
+    if not t or not s or not s.is_student or not logic.task_visible(t, s):
+        raise HTTPException(404)
+    try:
+        g = float(grade)
+    except ValueError:
+        return back(f'/teacher/task/{tid}', request, 'The grade must be a number.', 'error')
+    if not 0 <= g <= t.max_points:
+        return back(f'/teacher/task/{tid}', request, f'Grade must be 0 to {t.max_points:g}.', 'error')
+    sub = db.scalar(select(Submission).where(Submission.task_id == tid, Submission.user_id == uid))
+    before = sub.grade if sub else None
+    if not sub:
+        sub = Submission(task_id=tid, user_id=uid, text='', is_late=False)
+        db.add(sub)
+    sub.grade, sub.graded_by, sub.graded_at = g, user.id, now()
+    if feedback.strip():
+        sub.feedback = feedback.strip()[:10000]
+    db.flush()
+    audit(db, request, user, 'submission_grade', f'submission:{sub.id}', student=s.username, task=tid, before=before, after=g, without_submission=True)
+    db.commit()
+    return back(f'/teacher/task/{tid}', request, f'{s.full_name}: {g:g} / {t.max_points:g} saved.')
+
+
+# ---------------- announcements ----------------
+
+@router.get('/announcements')
+def announcements_page(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    items = list(db.scalars(select(Announcement).order_by(Announcement.created_at.desc()).limit(100)))
+    teams = sorted({u.team for u in db.scalars(select(User).where(User.with_role('student'))) if u.team})
+    return render(request, 'teacher/announcements.html', user=user, items=items, teams=teams, email_ok=config.email_configured())
+
+
+@router.post('/announcements')
+def announce(request: Request, title: str = Form(''), body: str = Form(''), target: str = Form('all'), team: str = Form(''),
+             send_email: str = Form(''), user=Depends(require_staff), db: Session = Depends(get_db)):
+    if not title.strip() or not body.strip():
+        return back('/teacher/announcements', request, 'Write a title and a message.', 'error')
+    if target not in ('all', 'team') or (target == 'team' and not team.strip()):
+        return back('/teacher/announcements', request, 'Choose everyone or a team.', 'error')
+    a = Announcement(title=title.strip()[:200], body=body.strip()[:10000], target=target, target_team=team.strip() if target == 'team' else None,
+                     send_email=bool(send_email) and config.email_configured(), created_by=user.id)
+    db.add(a)
+    db.flush()
+    audit(db, request, user, 'announcement', f'announcement:{a.id}', audience=target, team=a.target_team, email=a.send_email)
+    db.commit()
+    if a.send_email:
+        jobs.enqueue('app.tasks.announce', a.id)
+    return back('/teacher/announcements', request, 'Announcement posted' + (' and queued for email.' if a.send_email else '.'))
+
+
+@router.post('/announcements/{aid}/toggle')
+def announce_toggle(aid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    a = db.get(Announcement, aid)
+    if not a:
+        raise HTTPException(404)
+    a.active = not a.active
+    audit(db, request, user, 'announcement_' + ('show' if a.active else 'hide'), f'announcement:{a.id}')
+    db.commit()
+    return back('/teacher/announcements', request, 'Announcement ' + ('shown again.' if a.active else 'hidden.'))
+
+
+# ---------------- sign-up approvals ----------------
+
+@router.post('/student/{sid}/approve')
+def approve(sid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    s = db.get(User, sid)
+    if not s or s.approval != 'pending':
+        raise HTTPException(404)
+    if not s.email_verified:
+        return back('/teacher/students', request, 'This person has not confirmed their email yet.', 'error')
+    s.approval, s.active = 'approved', True
+    audit(db, request, user, 'signup_approve', f'user:{s.id}', email=s.email)
+    db.commit()
+    return back('/teacher/students', request, f'{s.full_name} can now log in.')
+
+
+@router.post('/student/{sid}/reject')
+def reject(sid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    s = db.get(User, sid)
+    if not s or s.approval != 'pending':
+        raise HTTPException(404)
+    audit(db, request, user, 'signup_reject', f'user:{s.id}', email=s.email)
+    db.delete(s)
+    db.commit()
+    return back('/teacher/students', request, 'Sign-up removed.')
+
+
+# ---------------- analysis ----------------
+
+def analysis_data(db):
+    cached = jobs.cache_get('analysis')
+    if cached:
+        return json.loads(cached)
+    studs = [s for s in grades.class_students(db) if s.active]
+    prog = logic.progress(db, studs)
+    weeks = sorted({w for p in prog.values() for w, c in p.items() if c['graded'] is not None or c['practice_n'] or c['tasks']})
+    trend = {'labels': [f'W{w}' for w in weeks], 'series': [
+        {'name': 'Graded quiz median %', 'values': [statistics.median([p[w]['graded'] for p in prog.values() if p[w]['graded'] is not None] or [0]) for w in weeks]},
+        {'name': 'Practice attempts per student', 'values': [round(sum(p[w]['practice_n'] for p in prog.values()) / max(1, len(prog)), 1) for w in weeks]},
+        {'name': 'Tasks submitted %', 'values': [round(100 * sum(p[w]['submitted'] for p in prog.values()) / max(1, sum(p[w]['tasks'] for p in prog.values())))
+                                                if sum(p[w]['tasks'] for p in prog.values()) else 0 for w in weeks]}]}
+    quizzes = []
+    for q in db.scalars(select(Quiz).where(Quiz.kind == 'graded', Quiz.present.is_(True)).order_by(Quiz.week)):
+        st = logic.quiz_stats(db, q)
+        atts = [a for a in db.scalars(select(Attempt).join(User, User.id == Attempt.user_id).where(
+            Attempt.quiz_id == q.id, Attempt.status == 'submitted', User.is_preview.is_(False)))]
+        bins = [0] * 10
+        for a in atts:
+            bins[min(9, a.percent // 10)] += 1
+        qs = q.content['questions']
+        quizzes.append({'id': q.id, 'title': q.title, 'n': st['n'], 'median': st['median'],
+                        'hist': {'labels': [f'{i * 10}–{i * 10 + 9}' if i < 9 else '90–100' for i in range(10)], 'series': [{'name': 'Students', 'values': bins}]},
+                        'difficulty': {'max': 100, 'labels': [x['id'] for x in qs], 'series': [{'name': 'Class score %', 'values': [st['per_question'].get(x['id'], 0) for x in qs]}],
+                                       'notes': [x['question'][:90] for x in qs]}})
+    weights, res = grades.compute(db, studs)
+    overall = [res[s.id]['to_date'] for s in studs if res[s.id]['to_date'] is not None]
+    obins = [0] * 10
+    for v in overall:
+        obins[min(9, int(v // 10))] += 1
+    data = {'trend': trend, 'quizzes': quizzes, 'overall': {'labels': [f'{i * 10}–{i * 10 + 9}' if i < 9 else '90–100' for i in range(10)],
+                                                         'series': [{'name': 'Students (overall to date)', 'values': obins}]}, 'n': len(studs)}
+    jobs.cache_set('analysis', json.dumps(data), 60)
+    return data
+
+
+@router.get('/analysis')
+def analysis(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    studs = [s for s in grades.class_students(db) if s.active]
+    risk = logic.at_risk(db, studs)
+    explains = {r['user'].id: tasks.latest_job(db, 'at_risk', f'user:{r["user"].id}') for r in risk}
+    return render(request, 'teacher/analysis.html', user=user, data=analysis_data(db), risk=risk, explains=explains,
+                  rules=logic.AT_RISK_RULES, ai_ok=config.ai_configured())
+
+
+@router.post('/at-risk/{uid}/explain')
+def at_risk_explain(uid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    s = db.get(User, uid)
+    if not s or not s.is_student:
+        raise HTTPException(404)
+    tasks.start_ai(db, 'at_risk', f'user:{uid}', user, user_id=uid)
+    return back('/teacher/analysis#at-risk', request, 'Asked the local AI for an explanation. It appears here in a minute.')
+
+
+# ---------------- AI assessment ----------------
+
+@router.post('/quiz/{qid}/ai')
+def quiz_ai(qid: int, request: Request, enabled: str = Form(''), mode: str = Form('draft'), user=Depends(require_staff), db: Session = Depends(get_db)):
+    q = db.get(Quiz, qid)
+    if not q:
+        raise HTTPException(404)
+    q.ai_enabled, q.ai_mode = bool(enabled), 'final' if mode == 'final' else 'draft'
+    audit(db, request, user, 'ai_settings', f'quiz:{q.key}', enabled=q.ai_enabled, mode=q.ai_mode)
+    db.commit()
+    return back(f'/teacher/quiz/{qid}', request, 'AI assessment ' + (f'on ({q.ai_mode}).' if q.ai_enabled else 'off.'))
+
+
+@router.post('/task/{tid}/ai')
+def task_ai(tid: int, request: Request, enabled: str = Form(''), mode: str = Form('draft'), rubric: str = Form(''),
+            user=Depends(require_staff), db: Session = Depends(get_db)):
+    t = db.get(Task, tid)
+    if not t:
+        raise HTTPException(404)
+    t.ai_enabled, t.ai_mode, t.rubric = bool(enabled), 'final' if mode == 'final' else 'draft', rubric.strip()[:5000] or None
+    audit(db, request, user, 'ai_settings', f'task:{t.id}', enabled=t.ai_enabled, mode=t.ai_mode)
+    db.commit()
+    return back(f'/teacher/task/{tid}', request, 'AI assessment ' + (f'on ({t.ai_mode}).' if t.ai_enabled else 'off.'))
+
+
+@router.post('/answer/{aid}/ai')
+def answer_ai(aid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    ans = db.get(Answer, aid)
+    if not ans or ans.attempt.status != 'submitted':
+        raise HTTPException(404)
+    if not ans.attempt.quiz.ai_enabled:
+        return back(f'/teacher/attempt/{ans.attempt_id}', request, 'Turn on AI assessment for this quiz first (on the quiz page).', 'error')
+    q = next((x for x in ans.attempt.snapshot['questions'] if x['id'] == ans.question_id), {})
+    if quizfmt.qtype(q) != 'open':
+        return back(f'/teacher/attempt/{ans.attempt_id}', request, 'AI assessment is for written answers.', 'error')
+    tasks.start_ai(db, 'assess_answer', f'answer:{aid}', user, answer_id=aid)
+    return back(f'/teacher/attempt/{ans.attempt_id}#ans{aid}', request, 'Asked the local AI to assess this answer.')
+
+
+@router.post('/answer/{aid}/ai-accept')
+def answer_ai_accept(aid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    ans = db.get(Answer, aid)
+    if not ans or ans.ai_points is None:
+        raise HTTPException(404)
+    before = ans.points
+    ans.manual_points = ans.ai_points
+    ans.feedback = ans.feedback or ans.ai_feedback
+    logic.recompute(ans.attempt)
+    ans.attempt.graded_by, ans.attempt.graded_at = user.id, now()
+    audit(db, request, user, 'ai_accept', f'answer:{aid}', before=before, after=ans.ai_points, model=ans.ai_model)
+    db.commit()
+    return back(f'/teacher/attempt/{ans.attempt_id}#ans{aid}', request, 'AI score accepted. You can still change it.')
+
+
+def get_sub(db, sid):
+    s = db.get(Submission, sid)
+    if not s:
+        raise HTTPException(404)
+    return s
+
+
+@router.post('/submission/{sid}/ai')
+def submission_ai(sid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    s = get_sub(db, sid)
+    if not s.task.ai_enabled:
+        return back(f'/teacher/submission/{sid}', request, 'Turn on AI assessment for this task first (on the task page).', 'error')
+    tasks.start_ai(db, 'assess_submission', f'submission:{sid}', user, submission_id=sid)
+    return back(f'/teacher/submission/{sid}', request, 'Asked the local AI to assess this submission.')
+
+
+@router.post('/submission/{sid}/ai-feedback')
+def submission_ai_feedback(sid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    get_sub(db, sid)
+    tasks.start_ai(db, 'draft_feedback', f'submission:{sid}', user, submission_id=sid)
+    return back(f'/teacher/submission/{sid}', request, 'Asked the local AI for a feedback draft.')
+
+
+@router.post('/submission/{sid}/ai-accept')
+def submission_ai_accept(sid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    s = get_sub(db, sid)
+    if s.ai_score is None:
+        raise HTTPException(404)
+    before = s.grade
+    s.grade, s.graded_by, s.graded_at = s.ai_score, user.id, now()
+    s.feedback = s.feedback or s.ai_feedback
+    audit(db, request, user, 'ai_accept', f'submission:{sid}', before=before, after=s.ai_score, model=s.ai_model)
+    db.commit()
+    return back(f'/teacher/submission/{sid}', request, 'AI score accepted. You can still change it.')
+
+
+@router.post('/task/{tid}/similarity')
+def similarity(tid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    if not db.get(Task, tid):
+        raise HTTPException(404)
+    tasks.start_ai(db, 'similarity', f'task:{tid}', user, task_id=tid)
+    return back(f'/teacher/task/{tid}#similarity', request, 'Similarity check started.')
+
+
+@router.get('/ai/questions')
+def questions_page(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    recent = list(db.scalars(select(AIJob).where(AIJob.kind == 'questions').order_by(AIJob.id.desc()).limit(10)))
+    return render(request, 'teacher/questions.html', user=user, recent=recent, types=quizfmt.AUTO_TYPES, ai_ok=config.ai_configured())
+
+
+@router.post('/ai/questions')
+def questions_start(request: Request, week: int = Form(1), n: int = Form(5), material: str = Form(''), types: list[str] = Form(default=[]),
+                    user=Depends(require_staff), db: Session = Depends(get_db)):
+    if not 1 <= week <= 14:
+        raise HTTPException(400)
+    types = [t for t in types if t in quizfmt.AUTO_TYPES] or ['single', 'true_false', 'short_answer']
+    text = material.strip() or tasks.week_material(week)
+    if not text:
+        return back('/teacher/ai/questions', request, 'No material: paste some text, or choose a week that has pages.', 'error')
+    job = tasks.start_ai(db, 'questions', f'week:{week}', user, week=week, n=max(1, min(10, n)), types=types, material=text[:7000])
+    return back(f'/teacher/ai/questions/{job.id}', request, 'Asked the local AI for question drafts. This can take a few minutes.')
+
+
+@router.get('/ai/questions/{jid}')
+def questions_result(jid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    job = db.get(AIJob, jid)
+    if not job or job.kind != 'questions':
+        raise HTTPException(404)
+    draft = json.dumps(job.result['draft'], indent=2, ensure_ascii=False) if job.result else ''
+    return render(request, 'teacher/question_job.html', user=user, job=job, draft=draft)
+
+
+@router.get('/ai/questions/{jid}/draft.json')
+def questions_download(jid: int, user=Depends(require_staff), db: Session = Depends(get_db)):
+    job = db.get(AIJob, jid)
+    if not job or not job.result:
+        raise HTTPException(404)
+    return Response(json.dumps(job.result['draft'], indent=2, ensure_ascii=False), media_type='application/json',
+                    headers={'Content-Disposition': f'attachment; filename="ai-draft-week-{job.params["week"]:02d}.json"'})
+
+
+# ---------------- admin settings ----------------
+
+@router.get('/settings')
+def settings_page(request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
+    preview = digest.build(db, use_ai=False) if request.query_params.get('preview') else None
+    return render(request, 'teacher/settings.html', user=user, sem=settings.get(db, 'semester'), dg=settings.get(db, 'digest'),
+                  email_ok=config.email_configured(), ai_ok=config.ai_configured(), queue_ok=bool(config.REDIS_URL),
+                  smtp_user=config.SMTP_USER, preview=preview, in_semester=digest.in_semester(db), allowlist=config.MAIL_ALLOWLIST)
+
+
+@router.post('/settings')
+def settings_save(request: Request, start: str = Form(''), end: str = Form(''), time: str = Form('08:00'), recipients: str = Form(''),
+                  enabled: str = Form(''), user=Depends(require_admin), db: Session = Depends(get_db)):
+    from datetime import date
+    try:
+        s = date.fromisoformat(start).isoformat() if start else None
+        e = date.fromisoformat(end).isoformat() if end else None
+    except ValueError:
+        return back('/teacher/settings', request, 'Dates must be valid.', 'error')
+    if s and e and e < s:
+        return back('/teacher/settings', request, 'The semester must end after it starts.', 'error')
+    if not re.fullmatch(r'([01]\d|2[0-3]):[0-5]\d', time):
+        return back('/teacher/settings', request, 'Send time must look like 08:00.', 'error')
+    rcp = [r.strip().lower() for r in re.split(r'[,\s]+', recipients) if r.strip()]
+    if any(not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', r) for r in rcp):
+        return back('/teacher/settings', request, 'Recipients must be email addresses.', 'error')
+    sem_before, dg = settings.get(db, 'semester'), settings.get(db, 'digest')
+    dg_before = dict(dg)
+    settings.put(db, 'semester', {'start': s, 'end': e}, user)
+    dg.update(time=time, recipients=rcp, enabled=bool(enabled))
+    settings.put(db, 'digest', dg, user)
+    audit(db, request, user, 'settings_change', 'semester/digest', before={'semester': sem_before, 'digest': dg_before},
+          after={'semester': {'start': s, 'end': e}, 'digest': dg})
+    db.commit()
+    return back('/teacher/settings', request, 'Settings saved.')
+
+
+@router.post('/settings/test-email')
+def test_email(request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
+    """Sends only to the admin's own address."""
+    if not config.email_configured():
+        return back('/teacher/settings', request, 'Email is not configured.', 'error')
+    if not user.email:
+        return back('/teacher/settings', request, 'Your account has no email address.', 'error')
+    jobs.enqueue('app.tasks.send_email', user.email, 'Test email from the Agentic SE course portal', 'test', {'who': user.full_name})
+    audit(db, request, user, 'email_test', None, to=user.email)
+    db.commit()
+    return back('/teacher/settings', request, f'Test email queued to {user.email}.')
+
+
+@router.post('/settings/digest-to-me')
+def digest_to_me(request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
+    """Today's digest, sent only to the admin's own address (the real recipients get nothing)."""
+    if not config.email_configured() or not user.email:
+        return back('/teacher/settings', request, 'Email is not configured, or your account has no email.', 'error')
+    jobs.enqueue('app.tasks.send_digest', True, user.email, timeout=config.AI_TIMEOUT + 120)
+    return back('/teacher/settings', request, f'Digest queued to {user.email} only.')

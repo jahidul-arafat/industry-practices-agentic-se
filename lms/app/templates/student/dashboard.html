@@ -4,6 +4,8 @@
 <h1>My dashboard</h1>
 <p class="muted">{{ user.full_name }} · student ID {{ user.student_id or '–' }}{% if user.team %} · team {{ user.team }}{% endif %}</p>
 
+{% for a in announcements %}<div class="announce"><h3>{{ a.title }}</h3><div class="prewrap">{{ a.body }}</div><div class="muted small">{{ a.author.full_name if a.author else '' }} · {{ a.created_at|dt }}</div></div>{% endfor %}
+{% if user.is_preview %}<p class="note">Staff preview record: you can take quizzes and submit tasks like a student, but this record is left out of every class statistic and export.</p>{% endif %}
 {% if unread %}<p class="note">You have {{ unread }} new feedback note{{ 's' if unread > 1 }}. <a href="/student/feedback">Read feedback</a></p>{% endif %}
 
 <div class="stats">
@@ -24,6 +26,7 @@
 </table>{% else %}<p class="muted">No home tasks waiting for you.</p>{% endif %}
 
 <h2>My semester, week by week</h2>
+<p class="small"><a href="/student/progress">See my progress as figures, against the class median</a></p>
 <div class="matrix"><table>
 <tr><th>Week</th><th>Graded quiz</th><th>Practice (best, attempts)</th><th>Home tasks submitted</th><th></th></tr>
 {% for w in range(1, 15) %}{% set c = prog[w] %}

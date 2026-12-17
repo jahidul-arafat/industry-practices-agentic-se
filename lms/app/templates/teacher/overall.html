@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% set title = 'Overall grades' %}
+{% block content %}
+<h1>Overall grades</h1>
+<p class="muted">Category scores to date (marked items only) and the overall grade: <b>to date</b> renormalises over categories that have marks; <b>final</b> counts unmarked items as 0.
+Staff preview records are left out. <a href="/teacher/weights">Change the weighting</a> · <a href="/teacher/grades.xlsx">Download .xlsx</a></p>
+<div class="matrix"><table><tr><th>Student</th>{% for w in weights %}<th title="{{ w.label }}">{{ w.key }}<br><span class="muted">{{ '%g' % w.weight }}%</span></th>{% endfor %}<th>To date</th><th>Final</th></tr>
+{% for s in students %}{% set r = res[s.id] %}<tr><td><a href="/teacher/student/{{ s.id }}">{{ s.student_id or s.username }}</a> <span class="muted">{{ s.full_name|truncate(20) }}</span></td>
+{% for w in weights %}{% set c = r.cats[w.key] %}<td>{{ c.to_date if c.to_date is not none else '–' }}</td>{% endfor %}
+<td><b>{{ r.to_date if r.to_date is not none else '–' }}</b></td><td>{{ r.final }}</td></tr>
+{% else %}<tr><td class="muted">No students yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

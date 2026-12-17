@@ -5,6 +5,15 @@
 <h2>Answer</h2>
 <div class="card prewrap">{{ s.text or 'No text.' }}</div>
 {% if s.files %}<h2>Files</h2><ul>{% for f in s.files %}<li><a href="/file/{{ f.id }}">{{ f.original_name }}</a> <span class="muted">({{ f.size|size }}, sha256 {{ f.sha256[:12] }}…)</span></li>{% endfor %}</ul>{% endif %}
+<h2>AI assistance (advisory)</h2>
+{% if s.ai_score is not none %}<div class="ai"><b>AI score:</b> {{ s.ai_score|num }} / {{ s.task.max_points|num }} · <b>AI feedback:</b> {{ s.ai_feedback }}
+<div class="muted small">{{ s.ai_model }} · {{ s.ai_at|dt }} · mode: {{ 'final' if s.task.ai_mode == 'final' else 'draft (you confirm)' }}</div>
+{% if s.grade != s.ai_score %}<form method="post" action="/teacher/submission/{{ s.id }}/ai-accept"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">Accept the AI score</button></form>{% endif %}</div>{% endif %}
+{% if ai_job and ai_job.status in ('queued', 'running') %}<p data-ai-pending>The AI is assessing…</p>{% elif ai_job and ai_job.status == 'failed' %}<p class="error small">AI assessment failed: {{ ai_job.error }}</p>{% endif %}
+{% if fb_job and fb_job.status == 'done' %}<div class="ai"><b>AI feedback draft</b> (edit before you save it):<div class="prewrap">{{ fb_job.result.feedback }}</div><div class="muted small">{{ fb_job.model }}</div></div>
+{% elif fb_job and fb_job.status in ('queued', 'running') %}<p data-ai-pending>Drafting feedback…</p>{% elif fb_job and fb_job.status == 'failed' %}<p class="error small">{{ fb_job.error }}</p>{% endif %}
+{% if ai_ok %}<div class="row">{% if s.task.ai_enabled %}<form class="inline" method="post" action="/teacher/submission/{{ s.id }}/ai"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">AI Assessment</button></form>{% else %}<span class="muted small">AI assessment is off for this task (turn it on on the task page).</span>{% endif %}
+<form class="inline" method="post" action="/teacher/submission/{{ s.id }}/ai-feedback"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Draft feedback with AI</button></form></div>{% endif %}
 <h2>Grade and feedback</h2>
 <form method="post" action="/teacher/submission/{{ s.id }}/grade"><input type="hidden" name="csrf" value="{{ csrf }}">
 <label>Grade (out of {{ s.task.max_points|num }}{% if s.is_late and s.task.late_policy == 'penalty' %}; the {{ s.task.late_penalty }}% late penalty is applied automatically{% endif %})</label>
@@ -13,4 +22,5 @@
 <p class="muted small">Leave the grade empty to send feedback only; the student can then resubmit. Once graded, the submission is closed.</p>
 <p><button class="btn">Save</button></p></form>
 {% if s.grade is not none %}<p>Grade after any penalty: <b>{{ effective_grade(s)|num }}</b></p>{% endif %}
+<script src="/static/app.js"></script>
 {% endblock %}

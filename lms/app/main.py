@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import __version__, config
-from .routes import auth, common, student, teacher
+from .routes import auth, common, manage, student, teacher
 from .security import LoginRequired, PasswordChangeRequired
 from .web import render
 
@@ -40,7 +40,7 @@ async def guard(request: Request, call_next):
 app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, session_cookie='lms_session',
                    max_age=config.SESSION_HOURS * 3600, same_site='lax', https_only=config.COOKIE_SECURE)
 app.mount('/static', StaticFiles(directory=os.path.join(os.path.dirname(__file__), 'static')), name='static')
-for r in (auth.router, common.router, student.router, teacher.router):
+for r in (auth.router, common.router, student.router, teacher.router, manage.router):
     app.include_router(r)
 
 

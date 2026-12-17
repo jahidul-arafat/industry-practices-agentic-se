@@ -52,3 +52,7 @@ figure{margin:10px 0;border:1px solid var(--line);padding:8px;background:var(--p
 .prewrap{white-space:pre-wrap}
 footer{max-width:1100px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
 .sample{border:1px dashed var(--warn);color:var(--warn);padding:2px 8px;font-size:13px}
+.switcher{display:inline-flex;border:1px solid var(--line);margin-right:8px}.switcher a{padding:1px 9px;font-size:13px;color:var(--accent);text-decoration:none;border-left:1px solid var(--line)}.switcher a:first-child{border-left:0}.switcher a.current{background:var(--accent);color:#fff}
+.chart{border:1px solid var(--line);background:var(--paper);padding:10px;margin:12px 0;position:relative}.chart svg{width:100%;height:auto;display:block}.chart .tip{position:absolute;pointer-events:none;background:var(--fg);color:#fff;font-size:12px;padding:3px 7px;display:none;white-space:nowrap}.chart .legend{font-size:13px;color:var(--muted)}.chart .legend button{background:none;border:1px solid var(--line);margin-right:6px;cursor:pointer;font-size:12px;padding:1px 8px}.chart .legend button.off{opacity:.4}
+.announce{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:10px 0}.announce h3{margin:0 0 4px;font-size:17px}
+.ai{border:1px dashed var(--accent);background:#F4F6F9;padding:8px 12px;margin:8px 0;font-size:15px}.ai b{color:var(--accent)}

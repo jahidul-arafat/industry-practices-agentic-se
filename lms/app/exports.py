@@ -133,7 +133,8 @@ def record_pdf(db: Session, student: User, attempts=None, submissions=None):
 
 
 def quiz_csv(db: Session, quiz: Quiz):
-    attempts = list(db.scalars(select(Attempt).where(Attempt.quiz_id == quiz.id).order_by(Attempt.user_id, Attempt.number)))
+    attempts = list(db.scalars(select(Attempt).join(User, User.id == Attempt.user_id)
+                               .where(Attempt.quiz_id == quiz.id, User.is_preview.is_(False)).order_by(Attempt.user_id, Attempt.number)))
     qids = [q['id'] for q in quiz.content['questions']]
     buf = io.StringIO()
     w = SafeWriter(buf)
@@ -159,7 +160,8 @@ def quiz_zip(db: Session, quiz: Quiz):
 
 
 def task_zip(db: Session, task: Task):
-    subs = list(db.scalars(select(Submission).where(Submission.task_id == task.id).order_by(Submission.user_id)))
+    subs = list(db.scalars(select(Submission).join(User, User.id == Submission.user_id)
+                           .where(Submission.task_id == task.id, User.is_preview.is_(False)).order_by(Submission.user_id)))
     root = f'task-{task.id}-{slug(task.title)}'
     buf = io.BytesIO()
     out = io.StringIO()
@@ -188,11 +190,11 @@ def task_zip(db: Session, task: Task):
 
 
 def gradebook_csv(db: Session):
-    students = list(db.scalars(select(User).where(User.role == 'student').order_by(User.student_id, User.username)))
+    students = list(db.scalars(select(User).where(User.class_member()).order_by(User.student_id, User.username)))
     quizzes = list(db.scalars(select(Quiz).where(Quiz.kind == 'graded', Quiz.present.is_(True)).order_by(Quiz.week)))
     tasks = list(db.scalars(select(Task).where(Task.active.is_(True)).order_by(Task.week, Task.id)))
     attempts = list(db.scalars(select(Attempt).where(Attempt.status == 'submitted')))
-    subs = {(s.task_id, s.user_id): s for s in db.scalars(select(Submission))}
+    subs = {(s.task_id, s.user_id): s for s in db.scalars(select(Submission))}  # rows of preview students are never read: they are not in `students`
     best = {}
     for a in attempts:
         k = (a.quiz_id, a.user_id)

@@ -1,0 +1,12 @@
+Hello {{ name }},
+
+You (or someone using your address) signed up for the course portal of Industry Practices in Agentic Software Engineering.
+Confirm your email by opening this link (valid {{ hours }} hours, once):
+
+{{ link }}
+{% if pending %}
+After you confirm, a teacher approves your account; you will be able to log in then.
+{% endif %}
+If you did not sign up, ignore this email.
+
+-- Department of CSE, MBSTU, with Orangebd · {{ site_url }}

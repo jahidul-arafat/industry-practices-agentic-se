@@ -1,0 +1,35 @@
+{% extends 'base.html' %}{% set title = 'Admin settings' %}
+{% block content %}
+<h1>Admin settings</h1>
+<p><a href="/teacher/staff">← Teachers and content</a></p>
+<div class="stats">
+<div class="stat"><b>{{ 'Configured' if email_ok else 'Not configured' }}</b>email{% if email_ok and smtp_user %} (from {{ smtp_user }}){% endif %}</div>
+<div class="stat"><b>{{ 'On' if queue_ok else 'Off' }}</b>background queue (Redis)</div>
+<div class="stat"><b>{{ 'On' if ai_ok else 'Off' }}</b>local AI model</div>
+<div class="stat"><b>{{ 'Yes' if in_semester else 'No' }}</b>in the semester today</div>
+</div>
+{% if not email_ok %}<p class="note">Email not configured: sign-up, password reset by email, announcement emails and the daily digest are off until the server's administrator adds the Gmail App Password (see the operations guide).</p>{% endif %}
+{% if allowlist %}<p class="note">Test mode: email goes only to {{ allowlist|join(', ') }}.</p>{% endif %}
+<form method="post" action="/teacher/settings" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<h3>Semester</h3>
+<label for="ss">Starts</label><input type="date" id="ss" name="start" value="{{ sem.start or '' }}">
+<label for="se">Ends</label><input type="date" id="se" name="end" value="{{ sem.end or '' }}">
+<h3>Daily digest</h3>
+<p class="small muted">Sent every day of the semester at this time (Bangladesh time): activity, grading queue, students who may need help, quiz statistics and a short AI summary.</p>
+<label class="plain"><input type="checkbox" name="enabled" value="1" {{ 'checked' if dg.enabled }}> Send the daily digest</label>
+<label for="st">Send time</label><input type="text" id="st" name="time" value="{{ dg.time }}" pattern="[0-2][0-9]:[0-5][0-9]">
+<label for="sr">Recipients (comma separated)</label><input type="text" id="sr" name="recipients" value="{{ dg.recipients|join(', ') }}">
+<p class="muted small">Last sent: {{ dg.last_sent or 'never' }}</p>
+<p><button class="btn">Save settings</button></p></form>
+<div class="row">
+<a class="btn secondary small" href="/teacher/settings?preview=1#preview">Preview today's digest (nothing is sent)</a>
+{% if email_ok %}
+<form class="inline" method="post" action="/teacher/settings/test-email"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn secondary small">Send a test email to me ({{ user.email }})</button></form>
+<form class="inline" method="post" action="/teacher/settings/digest-to-me"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn secondary small">Send today's digest to me only</button></form>
+{% endif %}
+</div>
+{% if preview %}<h2 id="preview">Digest preview</h2>
+<div class="card"><p><b>{{ preview.day }}</b> · week {{ preview.week or '–' }}</p><div class="ai">{{ preview.summary }}</div>
+<table>{% for label, value in preview.headline %}<tr><th>{{ label }}</th><td>{{ value }}</td></tr>{% endfor %}</table>
+<p><b>Waiting for grading:</b> {{ preview.pending|length }} · <b>may need help:</b> {{ preview.at_risk|length }} · <b>quizzes:</b> {{ preview.quizzes|length }}</p></div>{% endif %}
+{% endblock %}

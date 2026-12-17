@@ -10,12 +10,31 @@
 {% for s in studs %}{% set sub = subs.get(s.id) %}<tr><td>{{ s.student_id or s.username }} · {{ s.full_name }}</td>
 <td>{% if sub %}{{ sub.submitted_at|dt }}{% if sub.is_late %} <span class="badge late">late</span>{% endif %}{% else %}<span class="muted">not yet</span>{% endif %}</td>
 <td>{{ sub.files|length if sub else '' }}</td><td>{% if sub and sub.grade is not none %}{{ effective_grade(sub)|num }} / {{ t.max_points|num }}{% endif %}</td>
-<td>{% if sub %}<a href="/teacher/submission/{{ sub.id }}">{{ 'View' if sub.graded_at else 'Grade' }}</a>{% endif %}</td></tr>{% endfor %}
+<td>{% if sub and (sub.text or sub.files) %}<a href="/teacher/submission/{{ sub.id }}">{{ 'View' if sub.graded_at else 'Grade' }}</a>{% endif %}
+<form class="inline row" method="post" action="/teacher/task/{{ t.id }}/grade/{{ s.id }}"><input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="number" step="0.25" min="0" max="{{ t.max_points }}" name="grade" aria-label="Grade for {{ s.full_name }}" placeholder="mark"><button class="btn small secondary">Save</button></form>
+{% if s.is_preview %} <span class="badge">staff preview</span>{% endif %}</td></tr>{% endfor %}
 {% for uid, sub in subs.items() if uid not in studs|map(attribute='id')|list %}<tr><td>{{ sub.user.full_name }} <span class="muted">(no longer assigned)</span></td><td>{{ sub.submitted_at|dt }}</td><td>{{ sub.files|length }}</td><td></td><td><a href="/teacher/submission/{{ sub.id }}">View</a></td></tr>{% endfor %}
 </table>
+<p class="muted small">Counts towards: {{ categories.get(t.category, t.category) }}. You can mark a student here even without a portal submission (participation, viva, Demo Day).</p>
+<h2 id="similarity">Similarity check (local embeddings)</h2>
+<p class="muted small">Compares the text of every submission. A high similarity is a reason to look closer, never proof of copying.</p>
+{% if sim %}{% if sim.status in ('queued', 'running') %}<p data-ai-pending>Checking…</p>{% elif sim.status == 'failed' %}<p class="error small">{{ sim.error }}</p>
+{% else %}<p class="small muted">{{ sim.result.checked }} submissions compared · {{ sim.model }} · {{ sim.finished_at|dt }} · flag at {{ sim.result.threshold }}</p>
+{% if sim.result.pairs %}<table><tr><th>Student A</th><th>Student B</th><th>Similarity</th></tr>{% for p in sim.result.pairs %}<tr><td><a href="/teacher/submission/{{ p.a_id }}">{{ p.a }}</a></td><td><a href="/teacher/submission/{{ p.b_id }}">{{ p.b }}</a></td><td>{{ p.similarity }}{% if p.flag %} <span class="badge bad">look closer</span>{% endif %}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No similar pairs.</p>{% endif %}{% endif %}{% endif %}
+{% if ai_ok %}<form method="post" action="/teacher/task/{{ t.id }}/similarity"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Run the similarity check</button></form>{% endif %}
+<h2>AI assessment</h2>
+<form method="post" action="/teacher/task/{{ t.id }}/ai" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label class="plain"><input type="checkbox" name="enabled" value="1" {{ 'checked' if t.ai_enabled }}> Allow "AI assessment" on this task's submissions</label><br>
+<label class="plain"><input type="radio" name="mode" value="draft" {{ 'checked' if t.ai_mode != 'final' }}> AI score is a draft; a teacher confirms it</label><br>
+<label class="plain"><input type="radio" name="mode" value="final" {{ 'checked' if t.ai_mode == 'final' }}> AI score is final (a teacher can still change it)</label>
+<label for="f_rubric">Rubric</label><textarea id="f_rubric" name="rubric">{{ t.rubric or '' }}</textarea>
+<p><button class="btn small">Save AI settings</button></p></form>
 <h2>Change the task</h2>
 <form method="post" action="/teacher/task/{{ t.id }}/edit"><input type="hidden" name="csrf" value="{{ csrf }}">
 <label for="f_due_at">Due</label><input id="f_due_at" type="datetime-local" name="due_at" value="{{ t.due_at|local_input }}">
 <label class="plain"><input type="checkbox" name="active" value="1" {{ 'checked' if t.active }}> Active (students see it)</label>
 <p><button class="btn small">Save</button></p></form>
+<script src="/static/app.js"></script>
 {% endblock %}

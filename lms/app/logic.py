@@ -152,8 +152,8 @@ def task_visible(task: Task, user: User):
                             or (task.target == 'student' and task.target_user_id == user.id))
 
 
-def students_for_task(db: Session, task: Task):
-    q = select(User).where(User.role == 'student', User.active.is_(True))
+def students_for_task(db: Session, task: Task, include_preview=False):
+    q = select(User).where(User.class_member() if not include_preview else User.with_role('student'), User.active.is_(True))
     if task.target == 'team':
         q = q.where(User.team == task.target_team)
     elif task.target == 'student':
@@ -298,7 +298,8 @@ def progress(db: Session, students, for_student=False):
 
 
 def quiz_stats(db: Session, quiz: Quiz):
-    attempts = list(db.scalars(select(Attempt).where(Attempt.quiz_id == quiz.id, Attempt.status == 'submitted')))
+    attempts = list(db.scalars(select(Attempt).join(User, User.id == Attempt.user_id)
+                               .where(Attempt.quiz_id == quiz.id, Attempt.status == 'submitted', User.is_preview.is_(False))))
     pcts = sorted(a.percent for a in attempts)
     per_q = {}
     for a in attempts:
@@ -313,3 +314,38 @@ def quiz_stats(db: Session, quiz: Quiz):
         'pending': sum(1 for a in attempts if a.needs_grading),
         'per_question': {k: round(100 * v[0] / v[1]) if v[1] else 0 for k, v in per_q.items()},
     }
+
+
+# ---------------- students who may need help ----------------
+
+AT_RISK_RULES = ('a graded quiz below 50%', 'two or more home tasks missing after their deadline', 'no login for 7 days')
+
+
+def at_risk(db: Session, students, t=None):
+    """[{'user', 'name', 'reasons'}] for active class students; simple, explainable rules (AT_RISK_RULES)."""
+    t = t or now()
+    out = []
+    if not students:
+        return out
+    ids = [s.id for s in students]
+    tasks = [x for x in db.scalars(select(Task).where(Task.active.is_(True), Task.due_at.is_not(None), Task.due_at < t))]
+    subs = {(x.task_id, x.user_id) for x in db.scalars(select(Submission).where(Submission.user_id.in_(ids)))}
+    low = {}
+    for a in db.scalars(select(Attempt).join(Quiz, Quiz.id == Attempt.quiz_id).where(
+            Attempt.user_id.in_(ids), Attempt.status == 'submitted', Quiz.kind == 'graded', Attempt.needs_grading.is_(False))):
+        if a.percent < 50:
+            low.setdefault(a.user_id, []).append(f'{a.quiz.title.split(":")[0]} {a.percent}%')
+    for s in students:
+        if not s.active:
+            continue
+        reasons = []
+        if s.id in low:
+            reasons.append('low graded quiz: ' + ', '.join(low[s.id]))
+        missing = [x.title for x in tasks if task_visible(x, s) and (x.id, s.id) not in subs]
+        if len(missing) >= 2:
+            reasons.append(f'{len(missing)} home tasks missing after the deadline')
+        if not s.last_login_at or s.last_login_at < t - timedelta(days=7):
+            reasons.append('no login for 7 days' if s.last_login_at else 'has never logged in')
+        if reasons:
+            out.append({'user': s, 'name': f'{s.full_name} ({s.student_id or s.username})', 'reasons': reasons})
+    return out
