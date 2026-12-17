@@ -124,7 +124,7 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 
 
 def page(title, body):
-    nav = (f'<a href="{url("home")}">Home</a><a href="{url("view", "README.md")}">Course</a>'
+    nav = (f'<a href="{url("home")}">Home</a><a href="{url("view", "docs/course-overview.md")}">Course</a>'
            f'<a href="{url("home")}#weeks">Weeks</a><a href="{url("home")}#quizzes">Quizzes</a>'
            f'<a href="{url("datasets")}">Datasets</a><a href="{url("interactive")}">Figures</a>'
            f'<a href="{url("view", "docker/README.md")}">Course image</a><a href="{REPO_URL}">GitHub</a>')
@@ -160,7 +160,7 @@ def weeks():
         readme = os.path.join(root, d, 'README.md')
         if os.path.exists(readme):
             text = open(readme, encoding='utf-8').read()
-            status = 'Outline' if 'Status:** outline' in text else 'Complete'
+            status = 'Outline' if ('is an outline' in text or 'Status:** outline' in text) else 'Ready'
             out.append({'id': d, 'title': first_heading(readme), 'quiz': os.path.exists(os.path.join(root, d, 'quiz.json')), 'status': status})
     return out
 
@@ -259,7 +259,7 @@ def render_home():
         f'Set up with the <a href="{url("view", "docker/README.md")}">course image</a> (no installs beyond Docker or Codespaces), '
         f'then read the <a href="{url("view", "docs/agentic-toolchain.md")}">learning method</a> and the '
         f'<a href="{url("view", "policies/ai-tools-policy.md")}">AI tools policy</a>.</div>'
-        f'<div class="card"><h3>Instructors</h3>Read the <a href="{url("view", "README.md")}">course overview</a>: outcomes, weekly plan and assessment. '
+        f'<div class="card"><h3>Instructors</h3>Read the <a href="{url("view", "docs/course-overview.md")}">course overview</a>: outcomes, weekly plan and assessment. '
         f'Each complete week has a session plan, lab, homework, slides and a quiz. Run graded quizzes with '
         f'<code>docker run -p 8080:8080 {DOCKER_IMAGE} course-portal</code>.</div>'
         '</div>'

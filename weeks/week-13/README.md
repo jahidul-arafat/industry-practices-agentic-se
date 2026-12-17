@@ -1,30 +1,17 @@
 # Week 13: Presenting to clients and leadership; careers
 
-> **Status:** outline. Details will be added before the week is taught.
-
 <!-- figure:start -->
 <a href="https://thinking-automata.github.io/industry-practices-agentic-se/interactive/week-13.html"><img src="../../docs/figures/week-13.svg" alt="Week 13: Presenting and careers. Click to open the interactive version." width="100%"></a>
 
 *Click the figure to open the interactive version.*
 <!-- figure:end -->
 
-[← Course overview](../../README.md)
+This week is an outline. Full materials are added before it is taught.
 
-## Stream A: industry thinking (Md. Shamim Hossain, 2 hours)
+## This week
 
-**Session:** Presenting to clients and leadership; careers
+1. **Stream A (2 hours):** Presenting to clients and leadership; careers.
+2. **Stream B lab (1 hour):** Demo rehearsal; individual vivas.
+3. **Team deliverable:** Demo script; viva.
 
-Telling the value story; roles in the agentic era; CVs, portfolios, internships.
-
-Non-technical and not tool-driven. The session uses a real Orangebd case.
-
-## Stream B: hands-on lab (Orangebd SMEs, 1 hour + mentor check-in)
-
-Demo rehearsal with mentors; individual vivas.
-
-## Team deliverable this week
-
-Demo script; viva.
-
-
-[← Week 12](../week-12/) · [Week 14 →](../week-14/)
+[← Week 12](../week-12/) · [Week 14 →](../week-14/) · [Course home](../../README.md)

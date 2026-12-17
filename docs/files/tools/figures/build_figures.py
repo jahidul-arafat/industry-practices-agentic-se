@@ -124,7 +124,7 @@ def week_spec(n, a, b, ev, deliv, gate):
     edges = [['a1', 'a2'], ['a2', 'a3'], ['a3', 'b1', 'apply'], ['b1', 'b2'], ['b2', 'b3'], ['b3', 'e1'], ['e1', 'e2']]
     if gate:
         nodes.append({'id': 'g', 'lane': 2, 'col': 2, 'kind': 'gate', 'label': gate,
-                      'detail': f'{gate} of the course mark. See Assessment in the course README.', 'link': '../../README.md#assessment'})
+                      'detail': f'{gate} of the course mark. See Assessment in the course overview.', 'link': '../../docs/course-overview.md#assessment'})
         edges.append(['e2', 'g'])
     return {
         'slug': f'week-{n:02d}', 'readme': f'weeks/week-{n:02d}/README.md',

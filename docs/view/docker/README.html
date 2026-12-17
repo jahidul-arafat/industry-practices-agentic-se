@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Course environment: one Docker image for everything</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+<title>Course image</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
 :root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
 *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
 .brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
@@ -28,174 +28,45 @@ input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper
 footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
 </style></head><body>
 <div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
-<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/README.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
-<main><p class="muted">docker/README.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docker/README.md">source</a></p><h1 id="course-environment-one-docker-image-for-everything">Course environment: one Docker image for everything</h1>
-<p>Instead of installing a dozen tools on every laptop, every student uses the <strong>same course image</strong>:</p>
-<p><strong><code>jahidularafat/agentic-se-course</code></strong> on Docker Hub: https://hub.docker.com/r/jahidularafat/agentic-se-course</p>
-<p>It runs on Windows, macOS (Intel and Apple Silicon) and Linux. It has everything the labs need:</p>
-<table>
-<thead>
-<tr>
-<th>In the image</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Git, Git LFS, GitHub CLI (<code>gh</code>)</td>
-<td>Version control, pull requests, issues, project boards</td>
-</tr>
-<tr>
-<td>Python 3.12, pip, pipx</td>
-<td>Examples and scripts</td>
-</tr>
-<tr>
-<td>Node.js 22, npm</td>
-<td>Examples, the team product, agent CLIs</td>
-</tr>
-<tr>
-<td><strong>GitHub Copilot CLI</strong> (<code>copilot</code>)</td>
-<td>Main AI agent in the terminal (Track 1, free)</td>
-</tr>
-<tr>
-<td><strong>Aider</strong> (<code>aider</code>)</td>
-<td>Open-source agent for the local model (Track 2, free)</td>
-</tr>
-<tr>
-<td><strong>Claude Code</strong> (<code>claude</code>)</td>
-<td>Optional agent (Track 4: free models via OpenRouter or Ollama; see <a href="/industry-practices-agentic-se/view/docs/claude-code-free-models.html">the guide</a>)</td>
-</tr>
-<tr>
-<td><code>course-check</code></td>
-<td>Checks every tool, your logins and the local model</td>
-</tr>
-</tbody>
-</table>
-<p>The local AI model (Ollama) runs on <strong>your own computer</strong>, not in the container. That is much faster, because it can use your laptop's GPU or Apple chip. The container talks to it at <code>host.docker.internal:11434</code>.</p>
-<h2 id="tags-one-per-week">Tags: one per week</h2>
-<p>The image grows week by week. Each week has its own tag, and <code>latest</code> is always the newest week.</p>
-<table>
-<thead>
-<tr>
-<th>Tag</th>
-<th>Adds</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>week-01</code></td>
-<td>Git, GitHub CLI, Python, Node.js, Copilot CLI, Aider, Claude Code, <code>course-check</code></td>
-</tr>
-<tr>
-<td><code>week-02</code></td>
-<td>Same tools; <code>course-check</code> also checks the <code>gh</code> project scope (Week 2 labs)</td>
-</tr>
-<tr>
-<td><code>latest</code></td>
-<td>The newest week</td>
-</tr>
-</tbody>
-</table>
-<p>Use <code>latest</code> unless your instructor tells you otherwise.</p>
-<h2 id="three-ways-to-use-it">Three ways to use it</h2>
-<p>Pick <strong>one</strong>.</p>
-<h3 id="option-1-github-codespaces-no-install-at-all">Option 1. GitHub Codespaces (no install at all)</h3>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docker/README.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docker/README.md">source</a></p><h1 id="course-image">Course image</h1>
+<p>One Docker image holds every tool, all course materials, datasets and quizzes.
+It runs on Windows, macOS and Linux, so students skip the setup problems.</p>
+<p><strong>Image:</strong> <a href="https://hub.docker.com/r/jahidularafat/agentic-se-course"><code>jahidularafat/agentic-se-course</code></a></p>
+<h2 id="do-this">Do this</h2>
 <ol>
-<li>Open your team repository on GitHub.</li>
-<li>Copy this repository's <a href="/industry-practices-agentic-se/files/.devcontainer/devcontainer.json"><code>.devcontainer/devcontainer.json</code></a> into your team repository's <code>.devcontainer/</code> folder and commit it.</li>
-<li>Click <strong>Code → Codespaces → Create codespace on main</strong>.</li>
+<li>Install <a href="https://www.docker.com/products/docker-desktop/">Docker Desktop</a> (Windows, macOS) or <a href="https://docs.docker.com/engine/install/">Docker Engine</a> (Linux).</li>
+<li>Get the image: <code>docker pull jahidularafat/agentic-se-course</code></li>
+<li>Open the course website offline: <code>docker run -p 8080:8080 jahidularafat/agentic-se-course course-portal</code>, then go to http://localhost:8080</li>
+<li>Work in your team repository: run the image from that folder (commands in the <a href="/industry-practices-agentic-se/view/docker/details.html#option-3-plain-docker-in-a-terminal">full guide</a>).</li>
+<li>Inside the image, run <code>course-check</code> to see what is ready.</li>
 </ol>
-<p>VS Code opens in the browser, inside the course image, with GitHub Copilot ready. Personal GitHub accounts get free Codespaces hours every month, and the GitHub Student Developer Pack adds more. The local Ollama model is not available in Codespaces; use Copilot there.</p>
-<h3 id="option-2-vs-code-dev-containers-recommended-on-your-laptop">Option 2. VS Code + Dev Containers (recommended on your laptop)</h3>
-<ol>
-<li>Install <strong>Docker Desktop</strong> (Windows, macOS) or <strong>Docker Engine</strong> (Linux):
-   - Windows: https://docs.docker.com/desktop/setup/install/windows-install/ (uses WSL 2)
-   - macOS: https://docs.docker.com/desktop/setup/install/mac-install/
-   - Linux: https://docs.docker.com/engine/install/ (then https://docs.docker.com/engine/install/linux-postinstall/ to run Docker without <code>sudo</code>)</li>
-<li>Install VS Code and the <strong>Dev Containers</strong> extension (<code>ms-vscode-remote.remote-containers</code>).</li>
-<li>Put <a href="/industry-practices-agentic-se/files/.devcontainer/devcontainer.json"><code>.devcontainer/devcontainer.json</code></a> in your team repository, open the folder in VS Code, and choose <strong>Reopen in Container</strong>.</li>
-</ol>
-<p>The first start downloads the image (about 1–2 GB). After that it starts in seconds.</p>
-<h3 id="option-3-plain-docker-in-a-terminal">Option 3. Plain Docker in a terminal</h3>
-<pre><code class="language-bash">docker pull jahidularafat/agentic-se-course:latest
-</code></pre>
-<p>macOS / Linux, from your team repository folder:</p>
-<pre><code class="language-bash">docker run -it --rm \
-  --add-host=host.docker.internal:host-gateway \
-  -v &quot;$PWD&quot;:/workspace \
-  -v agentic-se-home:/home/student \
-  jahidularafat/agentic-se-course:latest
-</code></pre>
-<p>Windows (PowerShell), from your team repository folder:</p>
-<pre><code class="language-powershell">docker run -it --rm `
-  --add-host=host.docker.internal:host-gateway `
-  -v &quot;${PWD}:/workspace&quot; `
-  -v agentic-se-home:/home/student `
-  jahidularafat/agentic-se-course:latest
-</code></pre>
-<ul>
-<li><code>-v "$PWD":/workspace</code> puts your repository inside the container. Your files stay on your laptop.</li>
-<li><code>-v agentic-se-home:/home/student</code> keeps your logins (GitHub, Copilot, Aider settings) between runs.</li>
-<li>Or use Compose: <code>docker compose -f docker/docker-compose.yml run --rm course</code> (see <a href="/industry-practices-agentic-se/files/docker/docker-compose.yml">docker-compose.yml</a>).</li>
-</ul>
-<h2 id="first-run-inside-the-container">First run inside the container</h2>
-<pre><code class="language-bash">course-check                                   # see what is ready
-git config --global user.name &quot;Your Name&quot;
-git config --global user.email &quot;you@example.com&quot;
-gh auth login                                  # sign in to GitHub
-gh auth refresh -s project                     # needed from Week 2
-copilot                                        # first run asks you to sign in to GitHub Copilot
-</code></pre>
-<h2 id="the-local-model-track-2">The local model (Track 2)</h2>
-<p>Install Ollama <strong>on your computer</strong> (not in the container) and pull a model, as in the Week 1 setup guide:</p>
-<pre><code class="language-bash">ollama pull qwen2.5-coder:3b     # 8 GB laptops
-ollama pull qwen2.5-coder:7b     # 16 GB laptops
-</code></pre>
-<p>Then, inside the container:</p>
-<pre><code class="language-bash">aider --model ollama_chat/qwen2.5-coder:3b
-</code></pre>
-<p>No Ollama on your computer? Run it as a container instead (CPU only, slower):</p>
-<pre><code class="language-bash">docker compose -f docker/docker-compose.yml --profile local-model up -d
-docker compose -f docker/docker-compose.yml exec ollama ollama pull qwen2.5-coder:3b
-</code></pre>
-<p>and start the course container with <code>OLLAMA_API_BASE=http://ollama:11434</code>.</p>
-<h2 id="troubleshooting">Troubleshooting</h2>
+<p>No Docker at all? Use <a href="/industry-practices-agentic-se/view/docker/details.html#option-1-github-codespaces-no-install-at-all">GitHub Codespaces</a> in the browser.</p>
 <table>
 <thead>
 <tr>
-<th>Problem</th>
-<th>Fix</th>
+<th>Need</th>
+<th>Go to</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Cannot connect to the Docker daemon</code></td>
-<td>Start Docker Desktop (Windows/macOS) or <code>sudo systemctl start docker</code> (Linux)</td>
+<td>VS Code with the image</td>
+<td><a href="/industry-practices-agentic-se/view/docker/details.html#option-2-vs-code--dev-containers-recommended-on-your-laptop">Dev Containers</a></td>
 </tr>
 <tr>
-<td><code>course-check</code> says Ollama is not reachable</td>
-<td>Start Ollama on your computer; on Linux keep the <code>--add-host=host.docker.internal:host-gateway</code> flag</td>
+<td>The local AI model</td>
+<td><a href="/industry-practices-agentic-se/view/docker/details.html#the-local-model-track-2">Track 2 with Ollama</a></td>
 </tr>
 <tr>
-<td>Files created in the container belong to <code>root</code> on Linux</td>
-<td>You ran as root; use the image's default <code>student</code> user (do not add <code>--user root</code>)</td>
+<td>Something is broken</td>
+<td><a href="/industry-practices-agentic-se/view/docker/details.html#troubleshooting">Troubleshooting</a></td>
 </tr>
 <tr>
-<td>Windows: very slow file access</td>
-<td>Keep your repository inside WSL 2 (for example <code>\\wsl$\Ubuntu\home\you\team-repo</code>)</td>
-</tr>
-<tr>
-<td>Logins lost after each run</td>
-<td>Keep the <code>-v agentic-se-home:/home/student</code> volume</td>
+<td>Instructors: weekly updates</td>
+<td><a href="/industry-practices-agentic-se/view/docker/details.html#for-instructors-updating-the-image-each-week">Updating the image</a></td>
 </tr>
 </tbody>
 </table>
-<h2 id="for-instructors-updating-the-image-each-week">For instructors: updating the image each week</h2>
-<p>The Dockerfile is <a href="/industry-practices-agentic-se/files/docker/Dockerfile"><code>docker/Dockerfile</code></a>. For each new week, add what the labs need, rebuild for both chip types, and push the week tag and <code>latest</code>:</p>
-<pre><code class="language-bash">docker buildx build --platform linux/amd64,linux/arm64 -f docker/Dockerfile \
-  --build-arg COURSE_WEEK=week-03 \
-  -t jahidularafat/agentic-se-course:week-03 \
-  -t jahidularafat/agentic-se-course:latest --push .
-</code></pre>
-<p>Then add a row to the tag table above. Old week tags stay available, so a class can always pin a week.</p></main>
+<p><a href="/industry-practices-agentic-se/view/README.html">← Course home</a></p></main>
 <footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

@@ -1,0 +1,489 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Course overview: Industry Practices in Agentic Software Engineering</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/course-overview.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/course-overview.md">source</a></p><h1 id="course-overview-industry-practices-in-agentic-software-engineering">Course overview: Industry Practices in Agentic Software Engineering</h1>
+<p>A 14-week, industry-led course for final-year CSE students.
+Department of CSE, Mawlana Bhashani Science and Technology University (MBSTU), with Orangebd under the Department–Orangebd MoU.</p>
+<blockquote>
+<p><strong>Status:</strong> draft for discussion (v3, November 2026). Weeks 1 and 2 are complete. Weeks 3–14 are outlines and will be filled in week by week.</p>
+</blockquote>
+<hr />
+<h2 id="why-this-course">Why this course</h2>
+<p>Graduates know the theory but struggle in their first industry job.
+They have not worked on real problems, in real teams, to professional standards.
+They are also unsure how to use AI tools well.</p>
+<p>AI is changing how software is built.
+This course is designed for students who graduate in <strong>2028 and later</strong>, when AI agents do most of the hands-on labour of software work.
+The skills that matter then are understanding the problem, the process and the people, judging what the agents produce, deciding, and delivering as a team.
+This course teaches exactly that.
+Students leave thinking like product engineers, working to industry standards, managing their work like professional teams, and directing AI agents responsibly.</p>
+<h2 id="how-students-learn-agents-do-the-labour-students-think">How students learn: agents do the labour, students think</h2>
+<p>This course is fully agentic from the first class.
+It does not teach the traditional way of doing software engineering by hand.
+There are no whiteboards, sticky notes, paper exercises or hand-typed boilerplate.
+Brainstorming, maps, diagrams, documents, tests and code are all produced by AI assistants and coding agents.</p>
+<p>Agents do most of the labour. Students do four things:</p>
+<table>
+<thead>
+<tr>
+<th>Students…</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Brainstorm</strong></td>
+<td>Explore ideas and options together with the agent</td>
+</tr>
+<tr>
+<td><strong>Understand</strong></td>
+<td>Read and make sense of everything the agent produced</td>
+</tr>
+<tr>
+<td><strong>Explain</strong></td>
+<td>Say in their own words what was done, why, and what could be wrong</td>
+</tr>
+<tr>
+<td><strong>Decide</strong></td>
+<td>Choose, reject or redirect the agent's work, and own the decision</td>
+</tr>
+</tbody>
+</table>
+<p>The students' job is to <strong>direct the AI, check what it produced, explain it, and decide</strong>.
+Every task follows five steps: <strong>Ask → Inspect → Explain → Challenge and improve → Log.</strong>
+Marks go to understanding and judgement, not typing.
+In every review and viva, students must explain any part of their work.</p>
+<p>Every required tool is free: GitHub Copilot (free plan, or free Copilot Student for verified students) and a local model run with Ollama and the Aider agent.
+Details: <a href="/industry-practices-agentic-se/view/docs/agentic-toolchain.html">learning method and free toolchain</a>.</p>
+<h2 id="course-at-a-glance">Course at a glance</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Placement</td>
+<td>Fourth Year First Semester (Level 4, Term 1)</td>
+</tr>
+<tr>
+<td>Credits</td>
+<td>3.0 (Student Learning Time 120 hours; Credit = SLT/40)</td>
+</tr>
+<tr>
+<td>Contact hours</td>
+<td>42 face-to-face: Stream A 2 h/week (28 h) + Stream B 1 h/week (14 h)</td>
+</tr>
+<tr>
+<td>Stream A (major part)</td>
+<td>Industry thinking, standards, design thinking, as-is/to-be process, project management and Scrum, team dynamics and conflict management. Non-technical, not tool-driven. Led by Md. Shamim Hossain.</td>
+</tr>
+<tr>
+<td>Stream B</td>
+<td>Hands-on labs and project mentoring by Orangebd subject-matter experts: AI coding agents from Week 1 (GitHub Copilot and a local Ollama model), Git and GitHub, BPMN, prototyping with Lovable, building the product with the agent, run as Scrum sprints. All required tools are free.</td>
+</tr>
+<tr>
+<td>Teams</td>
+<td>4–5 students per team; 1–2 Orangebd mentors per team</td>
+</tr>
+<tr>
+<td>Assessment</td>
+<td>No written exam. Four project gates plus individual evidence (see <a href="#assessment">Assessment</a>).</td>
+</tr>
+<tr>
+<td>Prerequisites</td>
+<td>CSE3105 Software Engineering, CSE2203 Database Management Systems, CSE3107 Multimedia and Web Engineering</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-the-two-streams-connect">How the two streams connect</h2>
+<p>Every idea taught in Stream A is applied in Stream B within one or two weeks.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Stream A: think</th>
+<th>Stream B: build</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Understand</td>
+<td>Industry view; design thinking: empathise and define</td>
+<td>Stakeholder interviews; problem canvas</td>
+</tr>
+<tr>
+<td>2. As-is</td>
+<td>Map how the work is done today; find pain points</td>
+<td>Model the as-is process in BPMN 2.0</td>
+</tr>
+<tr>
+<td>3. To-be</td>
+<td>Redesign the process; set standards and measures</td>
+<td>Model the to-be process; derive requirements</td>
+</tr>
+<tr>
+<td>4. Prototype</td>
+<td>Ideate and test ideas with users</td>
+<td>Clickable prototype in Lovable; user testing</td>
+</tr>
+<tr>
+<td>5. Plan and team</td>
+<td>Project management, Scrum, team dynamics, conflict</td>
+<td>Sprint planning, stand-ups, reviews, retrospectives</td>
+</tr>
+<tr>
+<td>6. Build</td>
+<td>Quality, standards and ownership in delivery</td>
+<td>Build the product with the AI agent; review, test, release</td>
+</tr>
+<tr>
+<td>7. Present</td>
+<td>Communicating value to clients and leadership</td>
+<td>Demo Day</td>
+</tr>
+</tbody>
+</table>
+<h2 id="weekly-plan">Weekly plan</h2>
+<table>
+<thead>
+<tr>
+<th>Week</th>
+<th>Stream A (Shamim Hossain)</th>
+<th>Stream B (Orangebd SMEs)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/README.html">01</a></td>
+<td>How industry really works</td>
+<td>Team formation, problem pack, tool setup incl. AI agents (GitHub Copilot, local Ollama + Aider)</td>
+<td><strong>Complete</strong></td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/README.html">02</a></td>
+<td>Thinking before building</td>
+<td>Stakeholder interviews, AI-grouped themes (local model), problem canvas, GitHub Issues and Projects via agent</td>
+<td><strong>Complete</strong></td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-03/README.html">03</a></td>
+<td>Design thinking I: empathise and define</td>
+<td>Personas and journey maps</td>
+<td>Outline</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-04/README.html">04</a></td>
+<td>As-is analysis</td>
+<td>BPMN 2.0 basics; as-is model · <em>Industry visits: teams 1–3</em></td>
+<td>Outline</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-05/README.html">05</a></td>
+<td>Industry standards</td>
+<td>As-is review · <strong>Gate 1 (15%)</strong></td>
+<td>Outline</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-06/README.html">06</a></td>
+<td>To-be design</td>
+<td>To-be BPMN; user stories</td>
+<td>Outline</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-07/README.html">07</a></td>
+<td>Design thinking II: ideate, prototype, test</td>
+<td>Prototyping with Lovable · <em>Visits: teams 4–6</em></td>
+<td>Outline</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-08/README.html">08</a></td>
+<td>From process to product</td>
+<td>User testing · <strong>Gate 2 (20%)</strong></td>
+<td>Outline</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-09/README.html">09</a></td>
+<td>Project management and Scrum (high level)</td>
+<td>Sprint 1 planning; agent lab I: spec-driven development</td>
+<td>Outline</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-10/README.html">10</a></td>
+<td>Team dynamics and conflict management</td>
+<td>Sprint 1 review and retrospective; agent lab II · <em>Visits: teams 7–9</em></td>
+<td>Outline</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-11/README.html">11</a></td>
+<td>Quality and responsible practice</td>
+<td>Sprint 2; agent lab III · <strong>Gate 3 (20%)</strong></td>
+<td>Outline</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-12/README.html">12</a></td>
+<td>Industry trends</td>
+<td>Accessibility and usability fixes; documentation · <em>Visits: remaining teams</em></td>
+<td>Outline</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-13/README.html">13</a></td>
+<td>Presenting to clients and leadership; careers</td>
+<td>Demo rehearsal; individual vivas</td>
+<td>Outline</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-14/README.html">14</a></td>
+<td>Wrap-up</td>
+<td><strong>Gate 4: Demo Day (25%)</strong></td>
+<td>Outline</td>
+</tr>
+</tbody>
+</table>
+<h2 id="course-outcomes-obe">Course outcomes (OBE)</h2>
+<table>
+<thead>
+<tr>
+<th>CO</th>
+<th>On completion, students can…</th>
+<th>PO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CO1</td>
+<td>Explain how software is delivered in industry and apply relevant industry standards</td>
+<td>PO1, PO6</td>
+</tr>
+<tr>
+<td>CO2</td>
+<td>Apply design thinking to understand users and frame the right problem</td>
+<td>PO2, PO4</td>
+</tr>
+<tr>
+<td>CO3</td>
+<td>Analyse an as-is process and design an improved to-be process</td>
+<td>PO2, PO3</td>
+</tr>
+<tr>
+<td>CO4</td>
+<td>Model processes in BPMN 2.0 and prototype a solution with AI tools</td>
+<td>PO3, PO5</td>
+</tr>
+<tr>
+<td>CO5</td>
+<td>Build and release a working product with an AI coding agent, verifying its output</td>
+<td>PO3, PO5, PO8</td>
+</tr>
+<tr>
+<td>CO6</td>
+<td>Plan and run a project with Scrum; manage team dynamics and conflict</td>
+<td>PO9, PO11</td>
+</tr>
+<tr>
+<td>CO7</td>
+<td>Communicate with clients and leadership; reflect on trends, ethics and career</td>
+<td>PO8, PO10, PO12</td>
+</tr>
+</tbody>
+</table>
+<h2 id="assessment">Assessment</h2>
+<p>There is no written exam. The project is the evidence.</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Weight</th>
+<th>Week</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gate 1: Problem and as-is</td>
+<td>15%</td>
+<td>5</td>
+<td>Problem statement, user research, personas, journey map, as-is BPMN</td>
+</tr>
+<tr>
+<td>Gate 2: To-be design and prototype</td>
+<td>20%</td>
+<td>8</td>
+<td>To-be BPMN, KPIs, user stories, Lovable prototype, user-test findings</td>
+</tr>
+<tr>
+<td>Gate 3: Working product</td>
+<td>20%</td>
+<td>11</td>
+<td>Product built with the AI agent, reviewed and tested; sprint records; industry code review</td>
+</tr>
+<tr>
+<td>Gate 4: Demo Day</td>
+<td>25%</td>
+<td>14</td>
+<td>Live demo to judges</td>
+</tr>
+<tr>
+<td>AI usage log</td>
+<td>5%</td>
+<td>ongoing</td>
+<td><a href="/industry-practices-agentic-se/view/templates/ai-usage-log.html">AI usage log</a>, kept weekly</td>
+</tr>
+<tr>
+<td>Participation</td>
+<td>5%</td>
+<td>ongoing</td>
+<td>Stream A discussions, labs, Scrum events, visit reflection</td>
+</tr>
+<tr>
+<td>Individual</td>
+<td>10%</td>
+<td>13</td>
+<td>Viva, Git record, peer review</td>
+</tr>
+</tbody>
+</table>
+<p>Group gate marks are adjusted per student by a peer-evaluation factor (0.8–1.1).</p>
+<h2 id="repository-layout">Repository layout</h2>
+<pre><code>README.md                  this page
+policies/
+  ai-tools-policy.md       rules for using AI tools in the course
+templates/                 files every team copies into its own project repo
+  team-charter.md
+  problem-canvas.md
+  ai-usage-log.md
+  weekly-reflection.md
+docs/
+  week-layout.md           how every week folder is organised
+  agentic-toolchain.md     learning method and the free AI agent toolchain
+weeks/
+  week-01/ … week-14/      one folder per week, each with Stream A and Stream B
+</code></pre>
+<p>Complete weeks follow the layout in <a href="/industry-practices-agentic-se/view/docs/week-layout.html">docs/week-layout.md</a>: a week overview, a Stream A session plan, a Stream B lab with setup guides for macOS, Windows and Linux, examples, experiments, homework and slides (PDF).</p>
+<h2 id="tools-used-in-the-course">Tools used in the course</h2>
+<p>All required tools are free. Facts checked against official pages on 17 December 2026; see <a href="/industry-practices-agentic-se/view/docs/agentic-toolchain.html">docs/agentic-toolchain.md</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>First used</th>
+<th>Purpose</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GitHub Copilot (VS Code agent mode + Copilot CLI)</td>
+<td>Week 1</td>
+<td>Main AI coding agent, in the editor and the terminal</td>
+<td>Free plan; free Copilot Student for verified students</td>
+</tr>
+<tr>
+<td>Ollama + Qwen2.5-Coder + Aider</td>
+<td>Week 1</td>
+<td>Offline local agent; for sensitive data and when the cloud allowance runs out</td>
+<td>Free, open source</td>
+</tr>
+<tr>
+<td>Git and GitHub</td>
+<td>Week 1</td>
+<td>Version control, pull requests, code review, issues, project boards</td>
+<td>Free</td>
+</tr>
+<tr>
+<td>VS Code</td>
+<td>Week 1</td>
+<td>Editor</td>
+<td>Free</td>
+</tr>
+<tr>
+<td>Python 3.10+ and Node.js 20+</td>
+<td>Week 1</td>
+<td>Examples and, later, the team product</td>
+<td>Free</td>
+</tr>
+<tr>
+<td>GitHub CLI (<code>gh</code>)</td>
+<td>Week 2</td>
+<td>Issues and project boards, driven by the agent</td>
+<td>Free</td>
+</tr>
+<tr>
+<td>BPMN modeller (bpmn.io or Camunda Modeler)</td>
+<td>Week 4</td>
+<td>Process models, drafted with the agent</td>
+<td>Free</td>
+</tr>
+<tr>
+<td>Lovable</td>
+<td>Week 7</td>
+<td>Clickable prototypes from prompts</td>
+<td>Free plan (5 build credits a day)</td>
+</tr>
+<tr>
+<td>Google Antigravity, OpenAI Codex CLI</td>
+<td>Optional</td>
+<td>Compare agents</td>
+<td>Free plans</td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td>Optional</td>
+<td>With free OpenRouter or local Ollama models (unsupported by Anthropic; see toolchain doc), or sponsored seats</td>
+<td>Free with limits, or paid</td>
+</tr>
+</tbody>
+</table>
+<p>Students can also use the <a href="https://education.github.com/pack">GitHub Student Developer Pack</a> for free GitHub Pro and other tools.</p>
+<h2 id="policies">Policies</h2>
+<ul>
+<li><a href="/industry-practices-agentic-se/view/policies/ai-tools-policy.html">AI tools policy</a></li>
+<li>Every team keeps a <a href="/industry-practices-agentic-se/view/templates/team-charter.html">team charter</a> from Week 1 and revisits it in Week 10.</li>
+</ul>
+<h2 id="reading-list-indicative">Reading list (indicative)</h2>
+<ul>
+<li>Brown, <em>Change by Design</em>, revised ed., Harper Business, 2019</li>
+<li>Norman, <em>The Design of Everyday Things</em>, revised ed., Basic Books, 2013</li>
+<li>Dumas, La Rosa, Mendling and Reijers, <em>Fundamentals of Business Process Management</em>, 2nd ed., Springer, 2018</li>
+<li>OMG, <em>Business Process Model and Notation (BPMN) 2.0.2</em> (online)</li>
+<li>Schwaber and Sutherland, <em>The Scrum Guide</em>, 2020 (online, free)</li>
+<li>Project Management Institute, <em>PMBOK Guide</em>, 7th ed., 2021</li>
+<li>Lencioni, <em>The Five Dysfunctions of a Team</em>, Jossey-Bass, 2002</li>
+<li>Cagan, <em>Inspired</em>, 2nd ed., Wiley, 2018</li>
+<li>Winters, Manshreck and Wright, <em>Software Engineering at Google</em>, O'Reilly, 2020</li>
+<li>Chacon and Straub, <em>Pro Git</em>, 2nd ed., Apress, 2014 (free online)</li>
+</ul>
+<hr />
+<p>Prepared by Orange Business Development Limited for the Department of CSE, MBSTU.</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

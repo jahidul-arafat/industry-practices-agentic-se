@@ -1,32 +1,17 @@
 # Week 11: Quality and responsible practice
 
-> **Status:** outline. Details will be added before the week is taught.
-
 <!-- figure:start -->
 <a href="https://thinking-automata.github.io/industry-practices-agentic-se/interactive/week-11.html"><img src="../../docs/figures/week-11.svg" alt="Week 11: Quality and responsible practice. Click to open the interactive version." width="100%"></a>
 
 *Click the figure to open the interactive version.*
 <!-- figure:end -->
 
-[← Course overview](../../README.md)
+This week is an outline. Full materials are added before it is taught.
 
-**This week:** Gate 3: Working product (20%)
+## This week
 
-## Stream A: industry thinking (Md. Shamim Hossain, 2 hours)
+1. **Stream A (2 hours):** Quality and responsible practice.
+2. **Stream B lab (1 hour):** Sprint 2; agent lab III: release.
+3. **Team deliverable:** Gate 3 submission (20%).
 
-**Session:** Quality and responsible practice
-
-Definition of done; review culture; ethics; data privacy; security awareness; accessibility; responsible AI.
-
-Non-technical and not tool-driven. The session uses a real Orangebd case.
-
-## Stream B: hands-on lab (Orangebd SMEs, 1 hour + mentor check-in)
-
-Sprint 2; agent lab III: integration, hardening, release.
-
-## Team deliverable this week
-
-Gate 3 submission.
-
-
-[← Week 10](../week-10/) · [Week 12 →](../week-12/)
+[← Week 10](../week-10/) · [Week 12 →](../week-12/) · [Course home](../../README.md)
