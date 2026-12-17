@@ -42,9 +42,9 @@ def check(path):
             errors.append('practice files are named set-1.json, set-2.json or set-3.json')
         elif q.get('set') != int(m.group(1)):
             errors.append(f'"set" should be {m.group(1)} to match the file name')
-    week_dir = re.search(r'week-(\d{2})', path)
-    if week_dir and q.get('week') != int(week_dir.group(1)):
-        errors.append(f'"week" is {q.get("week")} but the file is in week-{week_dir.group(1)}')
+    week_dirs = re.findall(r'week-(\d{2})', path)  # the last one: a clone's own path may contain week-NN too
+    if week_dirs and q.get('week') != int(week_dirs[-1]):
+        errors.append(f'"week" is {q.get("week")} but the file is in week-{week_dirs[-1]}')
     qs = q.get('questions') or []
     lo, hi = (12, 15) if kind == 'graded' else (5, 15)
     if not lo <= len(qs) <= hi:
