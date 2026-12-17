@@ -20,7 +20,7 @@ x-app-env: &appenv
   EMBED_URL: http://embed:8080
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:17.12-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428   # PostgreSQL 17.12
     environment:
       POSTGRES_USER: lms
       POSTGRES_PASSWORD: local-only-password
@@ -28,11 +28,11 @@ services:
     volumes: [dbdata:/var/lib/postgresql/data]
     healthcheck: {test: ["CMD-SHELL", "pg_isready -U lms -d lms"], interval: 3s, timeout: 3s, retries: 20}
   redis:
-    image: redis:7-alpine
+    image: redis:7-alpine@sha256:ff02b58f971e7d7d156a1267e283fcbbeee91773b6aa36c49dac28ecfe28eadf   # Redis 7.4.11
     command: ["redis-server", "--maxmemory", "48mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
     mem_limit: 64m
   mailpit:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.30.7@sha256:d5ecbb067db3705fa953d79e1b7f81ef84038df67aba6c52825d8c02a1ea748a   # local mail catcher only
     ports: ["127.0.0.1:8025:8025"]
   app:
     build: {context: .., dockerfile: lms/Dockerfile, target: base}
@@ -51,14 +51,14 @@ services:
     environment: *appenv
     volumes: [uploads:/data/uploads, "${ASSESSMENTS_DIR:-./tests/fixtures/assessments}:/assessments:ro"]
   llm:
-    image: ghcr.io/ggml-org/llama.cpp:server
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:9222db8bf58b508a36df219e16c9c9d6e2e15c6e0b80df03896bba09a14b8ccf   # llama.cpp build b12679
     profiles: [ai]
     command: ["-m", "/models/qwen2.5-1.5b-instruct-q4_k_m.gguf", "--alias", "qwen2.5-1.5b-instruct", "--host", "0.0.0.0", "--port", "8080",
               "-c", "4096", "-t", "3", "--parallel", "1", "--sleep-idle-seconds", "300"]
     volumes: ["${MODELS_DIR:-~/agentic-se-models}:/models:ro"]
     mem_limit: 2g
   embed:
-    image: ghcr.io/ggml-org/llama.cpp:server
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:9222db8bf58b508a36df219e16c9c9d6e2e15c6e0b80df03896bba09a14b8ccf   # llama.cpp build b12679
     profiles: [ai]
     command: ["-m", "/models/nomic-embed-text-v1.5.Q4_K_M.gguf", "--alias", "nomic-embed-text-v1.5", "--embedding", "--pooling", "mean",
               "--host", "0.0.0.0", "--port", "8080", "-c", "2048", "-b", "2048", "-ub", "2048", "-t", "2", "--sleep-idle-seconds", "300"]

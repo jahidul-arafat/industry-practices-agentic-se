@@ -109,6 +109,9 @@ addresses while testing. The digest goes out only between the semester dates set
 A sync never changes lock state, attempt limits or attempts. New quizzes arrive locked. Each attempt keeps a copy of the questions it was
 answered against, so editing a quiz later never changes old scores. An admin can also press <strong>Sync content now</strong> on the Admin page.</p>
 <h2 id="release">Release</h2>
+<p>Every deployable change gets a new semver tag plus <code>latest</code>, built for amd64 and arm64 and pushed to Docker Hub. The server runs exactly that
+published tag (<code>LMS_VERSION</code> in <code>.env</code>), never a local build. Add a row to the Releases table in <a href="/industry-practices-agentic-se/view/lms/README.html">README.md</a>.
+Third-party images (Postgres, Redis, llama.cpp) are official images pinned by version and digest in the compose files.</p>
 <p>From the repo root on the Mac (builder <code>agentic-se</code>):</p>
 <pre><code class="language-bash">docker buildx build --builder agentic-se --platform linux/amd64,linux/arm64 -f lms/Dockerfile --target base -t jahidularafat/agentic-se-lms:VERSION -t jahidularafat/agentic-se-lms:latest --push .
 </code></pre>

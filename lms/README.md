@@ -12,12 +12,17 @@ It runs at **https://agentic-se.62-171-148-12.sslip.io** and keeps everything in
 5. **Quiz authors:** practice sets go in this repo, graded quizzes in the private repo: see [assessments](../docs/assessments.md).
 6. **Operators:** run, test and deploy it with the [operations guide](details.md).
 
-| Need | Go to |
-|---|---|
-| What each portal can do | [Features](details.md#features) |
-| Run it on a laptop | [Local run and tests](details.md#local-run-and-tests) |
-| Publish quizzes | [Content updates](details.md#content-updates) |
-| Server, backups, restore | [Server](details.md#the-server) |
-| Turn on email | [Gmail App Password](details.md#email-gmail-app-password) |
+More: [Features](details.md#features) · [Local run and tests](details.md#local-run-and-tests) · [Publish quizzes](details.md#content-updates) · [Server and backups](details.md#the-server) · [Turn on email](details.md#email-gmail-app-password)
+
+## Releases
+
+Image `jahidularafat/agentic-se-lms` on Docker Hub (amd64 + arm64); the server runs exactly the tag below. [How to release](details.md#release).
+
+| Tag | Date | What changed |
+|---|---|---|
+| 1.2.0 | 2026-12-17 | Sign-up by email, several roles, weighting and .xlsx grades, announcements, daily digest, figures, local AI |
+| 1.1.1 | 2026-12-17 | Practice sets 2–3 private, like graded quizzes |
+| 1.1.0 | 2026-12-17 | Graded quizzes read only from the private assessments folder |
+| 1.0.0 | 2026-12-17 | First release: both portals, quizzes, tasks, grading, downloads |
 
 [← Course home](../README.md)

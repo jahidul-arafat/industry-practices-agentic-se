@@ -96,6 +96,10 @@ answered against, so editing a quiz later never changes old scores. An admin can
 
 ## Release
 
+Every deployable change gets a new semver tag plus `latest`, built for amd64 and arm64 and pushed to Docker Hub. The server runs exactly that
+published tag (`LMS_VERSION` in `.env`), never a local build. Add a row to the Releases table in [README.md](README.md).
+Third-party images (Postgres, Redis, llama.cpp) are official images pinned by version and digest in the compose files.
+
 From the repo root on the Mac (builder `agentic-se`):
 
 ```bash
