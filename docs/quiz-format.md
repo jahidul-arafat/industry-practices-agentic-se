@@ -1,20 +1,21 @@
 # Quiz format (v2)
 
-Every complete week has up to three **practice sets** in this public repo, and one **graded quiz** in a private repo:
+Every complete week has one public **practice set** in this repo, and two more practice sets plus the **graded quiz** in a private repo:
 
 ```
-weeks/week-NN/practice/set-1.json    practice set 1 (sets 2 and 3 the same way); public
-weeks/week-NN/practice/figures/      images used by questions (any folder next to the file works)
-weeks/week-NN/quiz.json              graded quiz: ONLY in the private repo agentic-se-assessments
+weeks/week-NN/practice/set-1.json    practice set 1: the ONLY quiz file in this public repo
+weeks/week-NN/practice/figures/      images used by its questions (any folder next to the file works)
+weeks/week-NN/practice/set-2.json    practice sets 2 and 3: ONLY in the private repo agentic-se-assessments (LMS only)
+weeks/week-NN/quiz.json              graded quiz: ONLY in the private repo
 ```
 
-**Graded quizzes never go in this repo.** Their answer keys would be public. See [assessments](assessments.md) for where they live and how they reach the LMS.
-`tools/check_quiz.py` fails if it finds a `quiz.json` here.
+**Graded quizzes and practice sets 2–3 never go in this repo.** See [assessments](assessments.md) for where they live and how they reach the LMS.
+`tools/check_quiz.py` fails if it finds one here.
 
 The [course LMS](../lms/README.md) imports both kinds. New quizzes arrive **locked**; a teacher unlocks them.
 Graded quizzes allow 1 attempt (the teacher can allow 2, or give one student an extra attempt).
 Practice sets allow 5 attempts and show the score and explanations straight away.
-The course website and the course image also show the single-choice and true/false questions of each practice set, checked in the browser.
+The course website and the course image also show the single-choice and true/false questions of practice set 1, checked in the browser.
 
 ## The file
 
@@ -45,7 +46,7 @@ The course website and the course image also show the single-choice and true/fal
 | Top-level field | Rule |
 |---|---|
 | `format` | `2`. Files without it are format 1 and still valid. |
-| `kind` | `practice` (in `practice/set-K.json`, public) or `graded` (in `quiz.json`, private repo only) |
+| `kind` | `practice` (in `practice/set-K.json`; set 1 public, sets 2–3 private) or `graded` (in `quiz.json`, private) |
 | `set` | Practice sets only: `1`, `2` or `3`, matching the file name |
 | `sample` | Optional `true`: marks a sample set (shown with a "sample" label) |
 | `week`, `title` | Week number 1–14 and the title students see |

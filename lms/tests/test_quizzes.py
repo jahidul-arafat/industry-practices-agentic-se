@@ -51,7 +51,7 @@ def full_answers(q):
 def test_sync_imports_locked(content):
     qs = content.query(Quiz).all()
     keys = {q.key for q in qs}
-    assert {'week-01/graded', 'week-02/graded', 'week-01/practice-1', 'week-02/practice-1'} <= keys
+    assert {'week-01/graded', 'week-02/graded', 'week-01/practice-1', 'week-02/practice-1', 'week-01/practice-2'} <= keys
     assert all(q.locked for q in qs)
     assert quiz(content, 'week-01/practice-1').is_sample
     assert quiz(content, 'week-01/practice-1').max_attempts == 5
@@ -313,3 +313,14 @@ def test_graded_figure_comes_from_private_folder(content, login):
     unlock(content, 'week-01/graded')
     r = s.get(f'/figure/{q.id}/q04')
     assert r.status_code == 200 and r.headers['content-type'].startswith('image/svg')
+
+
+def test_practice_sets_2_and_3_only_from_private_folder(content, tmp_path):
+    from app.sync import sync
+    assert quiz(content, 'week-01/practice-2').source_path == 'weeks/week-01/practice/set-2.json'
+    # a set-2 among the public files is ignored
+    pub = tmp_path / 'pub' / 'weeks' / 'week-04' / 'practice'
+    pub.mkdir(parents=True)
+    (pub / 'set-2.json').write_text(open(__import__('app.config', fromlist=['x']).ASSESSMENTS_DIR + '/weeks/week-01/practice/set-2.json').read().replace('"week": 1', '"week": 4'))
+    sync(content, content_dir=str(tmp_path / 'pub'), log=lambda m: None)
+    assert content.query(Quiz).filter_by(key='week-04/practice-2').count() == 0

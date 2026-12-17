@@ -16,3 +16,5 @@ node_modules/
 agentic-se-assessments/
 quiz.json
 !lms/tests/fixtures/**/quiz.json
+weeks/*/practice/set-2.json
+weeks/*/practice/set-3.json

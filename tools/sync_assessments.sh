@@ -5,7 +5,7 @@
 #
 # 1. clones or pulls the private repo thinking-automata/agentic-se-assessments into $ASSESSMENTS_DIR
 #    (default ~/agentic-se-assessments; it must be outside this public repo)
-# 2. checks every weeks/week-NN/quiz.json with tools/check_quiz.py (stops on any error)
+# 2. checks every weeks/week-NN/quiz.json and practice/set-2.json, set-3.json with tools/check_quiz.py (stops on any error)
 # 3. copies weeks/ with rsync over SSH into the server's private folder /opt/agentic-se/assessments (mode 700)
 # 4. runs the LMS import: new quizzes arrive LOCKED; lock state and attempts are never changed
 #
@@ -36,7 +36,7 @@ fi
 echo "Private repo at $DIR, commit $(git -C "$DIR" rev-parse --short HEAD)"
 
 FILES=()
-while IFS= read -r f; do FILES+=("$f"); done < <(find "$DIR/weeks" -path '*/week-[0-9][0-9]/quiz.json' | sort)
+while IFS= read -r f; do FILES+=("$f"); done < <(find "$DIR/weeks" \( -path '*/week-[0-9][0-9]/quiz.json' -o -path '*/week-[0-9][0-9]/practice/set-[23].json' \) | sort)
 [ ${#FILES[@]} -gt 0 ] || { echo "No weeks/week-NN/quiz.json found in $DIR." >&2; exit 1; }
 python3 "$ROOT/tools/check_quiz.py" "${FILES[@]}"
 

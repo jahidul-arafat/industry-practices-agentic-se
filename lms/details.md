@@ -49,12 +49,12 @@ To make a local account: `docker compose exec -T app python -m app.cli create-us
 
 ## Content updates
 
-- **Graded quizzes** (private): commit them to `agentic-se-assessments`, then run `tools/sync_assessments.sh` from this repo.
+- **Graded quizzes and practice sets 2–3** (private): commit them to `agentic-se-assessments`, then run `tools/sync_assessments.sh` from this repo.
   It checks them, copies them with rsync over SSH to `/opt/agentic-se/assessments` (mode 700) and imports them. No image rebuild.
-- **Practice sets** (public): change `weeks/week-NN/practice/set-K.json`, run `python3 tools/check_quiz.py`, then build and deploy a new
+- **Practice set 1** (public): change `weeks/week-NN/practice/set-1.json`, run `python3 tools/check_quiz.py`, then build and deploy a new
   image (it carries the practice sets): see [Release](#release). The app syncs content when it starts.
 
-The app reads graded quizzes only from `ASSESSMENTS_DIR` (`/assessments` in the container) and ignores any `quiz.json` among the public files.
+The app reads graded quizzes and practice sets 2–3 only from `ASSESSMENTS_DIR` (`/assessments` in the container) and ignores them among the public files.
 A sync never changes lock state, attempt limits or attempts. New quizzes arrive locked. Each attempt keeps a copy of the questions it was
 answered against, so editing a quiz later never changes old scores. An admin can also press **Sync content now** on the Admin page.
 

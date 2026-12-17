@@ -31,17 +31,18 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
 <main><p class="muted">docs/assessments.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/assessments.md">source</a></p><h1 id="assessments-where-the-weekly-quizzes-live">Assessments: where the weekly quizzes live</h1>
 <p>For instructors. This page holds no questions.</p>
-<p>The <strong>graded weekly quiz</strong> of each week is private, so students cannot read the answer key before they sit it.
-It lives in the private repo <a href="https://github.com/thinking-automata/agentic-se-assessments">thinking-automata/agentic-se-assessments</a>
-(ask Jahidul Arafat for access), at <code>weeks/week-NN/quiz.json</code>. Students take it only in the <a href="/industry-practices-agentic-se/view/lms/README.html">course LMS</a>.</p>
-<p><strong>Practice sets</strong> are public and live in this repo at <code>weeks/week-NN/practice/set-K.json</code> (up to 3 per week).
-The LMS, the course website and the course image all offer them.</p>
-<h2 id="publish-a-graded-quiz">Publish a graded quiz</h2>
+<p>The <strong>graded weekly quiz</strong> and <strong>practice sets 2 and 3</strong> of each week are private, so students cannot read their answer keys.
+They live in the private repo <a href="https://github.com/thinking-automata/agentic-se-assessments">thinking-automata/agentic-se-assessments</a>
+(ask Jahidul Arafat for access), at <code>weeks/week-NN/quiz.json</code> and <code>weeks/week-NN/practice/set-2.json</code>, <code>set-3.json</code>.
+Students see them only after logging in to the <a href="/industry-practices-agentic-se/view/lms/README.html">course LMS</a>.</p>
+<p><strong>Practice set 1</strong> of each week is public and lives in this repo at <code>weeks/week-NN/practice/set-1.json</code>.
+The LMS, the course website and the course image all offer it.</p>
+<h2 id="publish-a-graded-quiz-or-a-private-practice-set">Publish a graded quiz or a private practice set</h2>
 <ol>
 <li>Write it in the <a href="/industry-practices-agentic-se/view/docs/quiz-format.html">quiz format</a> in your clone of the private repo; commit and push it there.</li>
 <li>From this repo, run <code>tools/sync_assessments.sh</code>. It checks every quiz, copies them with rsync over SSH to the LMS server's private folder and imports them.</li>
 <li>The quiz arrives <strong>locked</strong>. Unlock it in the LMS (Teacher → Quizzes) when the class is ready.</li>
 </ol>
-<p>Never put a <code>quiz.json</code> in this repo, a slide, the website or a chat: <code>tools/check_quiz.py</code> and the image builds refuse it.</p>
+<p>Never put a <code>quiz.json</code>, <code>set-2.json</code> or <code>set-3.json</code> in this repo, a slide, the website or a chat: <code>tools/check_quiz.py</code>, <code>.gitignore</code> and the image builds refuse them.</p>
 <p><a href="/industry-practices-agentic-se/view/docs/quiz-format.html">← Quiz format</a> · <a href="/industry-practices-agentic-se/view/lms/README.html">Course LMS</a></p></main>
 <footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

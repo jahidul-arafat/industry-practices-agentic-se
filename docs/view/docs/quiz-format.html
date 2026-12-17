@@ -30,17 +30,18 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
 <nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
 <main><p class="muted">docs/quiz-format.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/quiz-format.md">source</a></p><h1 id="quiz-format-v2">Quiz format (v2)</h1>
-<p>Every complete week has up to three <strong>practice sets</strong> in this public repo, and one <strong>graded quiz</strong> in a private repo:</p>
-<pre><code>weeks/week-NN/practice/set-1.json    practice set 1 (sets 2 and 3 the same way); public
-weeks/week-NN/practice/figures/      images used by questions (any folder next to the file works)
-weeks/week-NN/quiz.json              graded quiz: ONLY in the private repo agentic-se-assessments
+<p>Every complete week has one public <strong>practice set</strong> in this repo, and two more practice sets plus the <strong>graded quiz</strong> in a private repo:</p>
+<pre><code>weeks/week-NN/practice/set-1.json    practice set 1: the ONLY quiz file in this public repo
+weeks/week-NN/practice/figures/      images used by its questions (any folder next to the file works)
+weeks/week-NN/practice/set-2.json    practice sets 2 and 3: ONLY in the private repo agentic-se-assessments (LMS only)
+weeks/week-NN/quiz.json              graded quiz: ONLY in the private repo
 </code></pre>
-<p><strong>Graded quizzes never go in this repo.</strong> Their answer keys would be public. See <a href="/industry-practices-agentic-se/view/docs/assessments.html">assessments</a> for where they live and how they reach the LMS.
-<code>tools/check_quiz.py</code> fails if it finds a <code>quiz.json</code> here.</p>
+<p><strong>Graded quizzes and practice sets 2–3 never go in this repo.</strong> See <a href="/industry-practices-agentic-se/view/docs/assessments.html">assessments</a> for where they live and how they reach the LMS.
+<code>tools/check_quiz.py</code> fails if it finds one here.</p>
 <p>The <a href="/industry-practices-agentic-se/view/lms/README.html">course LMS</a> imports both kinds. New quizzes arrive <strong>locked</strong>; a teacher unlocks them.
 Graded quizzes allow 1 attempt (the teacher can allow 2, or give one student an extra attempt).
 Practice sets allow 5 attempts and show the score and explanations straight away.
-The course website and the course image also show the single-choice and true/false questions of each practice set, checked in the browser.</p>
+The course website and the course image also show the single-choice and true/false questions of practice set 1, checked in the browser.</p>
 <h2 id="the-file">The file</h2>
 <pre><code class="language-json">{
   &quot;format&quot;: 2,
@@ -78,7 +79,7 @@ The course website and the course image also show the single-choice and true/fal
 </tr>
 <tr>
 <td><code>kind</code></td>
-<td><code>practice</code> (in <code>practice/set-K.json</code>, public) or <code>graded</code> (in <code>quiz.json</code>, private repo only)</td>
+<td><code>practice</code> (in <code>practice/set-K.json</code>; set 1 public, sets 2–3 private) or <code>graded</code> (in <code>quiz.json</code>, private)</td>
 </tr>
 <tr>
 <td><code>set</code></td>

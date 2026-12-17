@@ -2,8 +2,8 @@
 """Validate quiz files (format v2 in docs/quiz-format.md; v1 files are still valid).
 
 Usage: python3 tools/check_quiz.py [file.json ...]
-       no arguments: every practice set in this repo (weeks/*/practice/set-*.json)
-       graded quizzes live in the PRIVATE repo agentic-se-assessments; check them by passing their paths
+       no arguments: every practice set in this repo (only weeks/*/practice/set-1.json is allowed here)
+       graded quizzes and practice sets 2-3 live in the PRIVATE repo agentic-se-assessments; check them by passing their paths
        (tools/sync_assessments.sh does this before every sync).
 Exit code 1 if any file has an error, or if a graded quiz (quiz.json) is found inside this public repo.
 Uses the same engine as the LMS (lms/app/quizfmt.py).
@@ -34,6 +34,8 @@ def check(path):
     inside_public = os.path.abspath(path).startswith(ROOT + os.sep) and os.sep + 'fixtures' + os.sep not in os.path.abspath(path)
     if kind == 'graded' and inside_public:
         errors.append('graded quizzes must not be in the public repo: move it to the private agentic-se-assessments repo')
+    if kind == 'practice' and inside_public and os.path.basename(path) != 'set-1.json':
+        errors.append('only practice set 1 is public: sets 2 and 3 belong in the private agentic-se-assessments repo')
     if kind == 'practice':
         m = re.fullmatch(r'set-([123])\.json', os.path.basename(path))
         if not m:

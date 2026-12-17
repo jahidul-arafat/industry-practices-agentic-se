@@ -13,7 +13,7 @@ One codebase, two ways to run:
    Writes a static copy of the same site into docs/ (index.html, view/, files/, quiz/, datasets.html).
    Practice sets there work the same way.
 
-Graded quizzes are NOT here: they are private and run only in the course LMS (lms/, LMS_URL).
+Graded quizzes and practice sets 2-3 are NOT here: they are private and run only in the course LMS (lms/, LMS_URL).
 
 Routes (live portal):
   /                      home: weeks, quizzes, datasets, figures
@@ -21,7 +21,7 @@ Routes (live portal):
   /files/<path>          any course file (PDF slides, datasets, scripts)
   /interactive/, /figures/, /assets/   figures and logos
   /datasets              every dataset in the course
-  /quiz/<week>/set-<n>   a week's practice set (e.g. /quiz/week-01/set-1; /quiz/week-01 opens set 1)
+  /quiz/<week>/set-1     a week's public practice set (e.g. /quiz/week-01/set-1; /quiz/week-01 opens it too)
 
 Env:  PORT (8080), COURSE_DIR (/course or the repo root)
 Python standard library, plus the optional `markdown` package for nicer pages.
@@ -156,15 +156,14 @@ def weeks():
         if os.path.exists(readme):
             text = open(readme, encoding='utf-8').read()
             status = 'Outline' if ('is an outline' in text or 'Status:** outline' in text) else 'Ready'
-            sets = sorted(int(m.group(1)) for f in os.listdir(os.path.join(root, d, 'practice')) if (m := re.fullmatch(r'set-([1-3])\.json', f))) \
-                if os.path.isdir(os.path.join(root, d, 'practice')) else []
+            sets = [1] if os.path.exists(os.path.join(root, d, 'practice', 'set-1.json')) else []  # only set 1 is public
             out.append({'id': d, 'title': first_heading(readme), 'sets': sets, 'status': status})
     return out
 
 
 def load_quiz(week, set_no=1):
     """A practice set (weeks/week-NN/practice/set-K.json). Graded quizzes are private and never loaded here."""
-    if not re.fullmatch(r'week-\d{2}', week) or set_no not in (1, 2, 3):
+    if not re.fullmatch(r'week-\d{2}', week) or set_no != 1:  # sets 2-3 and graded quizzes are private (LMS only)
         return None
     path = os.path.join(COURSE_DIR, 'weeks', week, 'practice', f'set-{set_no}.json')
     if not os.path.exists(path):
@@ -445,8 +444,6 @@ def export(out_dir):
         for n in w['sets']:
             write(os.path.join('quiz', f'{w["id"]}-set-{n}.html'), render_quiz(w['id'], n))
             n_quiz += 1
-        if 1 in w['sets']:  # old address quiz/week-NN.html opens practice set 1
-            write(os.path.join('quiz', w['id'] + '.html'), render_quiz(w['id'], 1))
     print(f'exported {n_pages} pages, {n_files} files, {n_quiz} practice sets to {out_dir}')
 
 

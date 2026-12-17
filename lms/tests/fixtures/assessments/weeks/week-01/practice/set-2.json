@@ -1,0 +1,20 @@
+{
+  "format": 2,
+  "kind": "practice",
+  "set": 2,
+  "week": 1,
+  "title": "TEST FIXTURE private practice set 2",
+  "questions": [
+    {
+      "id": "p01",
+      "type": "single",
+      "question": "TEST FIXTURE private practice question.",
+      "options": [
+        "A",
+        "B"
+      ],
+      "answer": 1,
+      "explanation": "Fixture private practice explanation."
+    }
+  ]
+}

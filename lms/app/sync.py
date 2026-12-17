@@ -2,8 +2,9 @@
 
 ASSESSMENTS_DIR/weeks/week-NN/quiz.json        -> the graded quiz of week NN  (key week-NN/graded)
     a PRIVATE folder on the server, filled from the private assessments repo by tools/sync_assessments.sh
-CONTENT_DIR/weeks/week-NN/practice/set-K.json  -> practice set K of week NN   (key week-NN/practice-K)
-    the public course files baked into the image. A quiz.json here is ignored: graded quizzes are never public.
+ASSESSMENTS_DIR/weeks/week-NN/practice/set-2.json, set-3.json  -> practice sets 2 and 3 (private: LMS only)
+CONTENT_DIR/weeks/week-NN/practice/set-1.json  -> practice set 1 of week NN  (key week-NN/practice-1)
+    the public course files baked into the image. Anything else there (a quiz.json, set-2, set-3) is ignored.
 
 New quizzes arrive LOCKED. Lock state, windows, attempt limits and every attempt stay in the
 database; a sync only updates the questions. Attempts keep a copy of the questions they were
@@ -27,15 +28,21 @@ def find_files(content_dir, assessments_dir):
     for path in sorted(glob.glob(os.path.join(assessments_dir, 'weeks', 'week-[0-9][0-9]', 'quiz.json'))):
         week = int(re.search(r'week-(\d{2})', path).group(1))
         out.append((f'week-{week:02d}/graded', 'graded', week, 0, path))
-    for path in sorted(glob.glob(os.path.join(content_dir, 'weeks', 'week-[0-9][0-9]', 'practice', 'set-[1-3].json'))):
+    paths = sorted(glob.glob(os.path.join(content_dir, 'weeks', 'week-[0-9][0-9]', 'practice', 'set-1.json'))
+                   + glob.glob(os.path.join(assessments_dir, 'weeks', 'week-[0-9][0-9]', 'practice', 'set-[23].json')))
+    for path in paths:
         week = int(re.search(r'week-(\d{2})', path).group(1))
         n = int(re.search(r'set-(\d)\.json$', path).group(1))
         out.append((f'week-{week:02d}/practice-{n}', 'practice', week, n, path))
     return out
 
 
-def root_for(kind, content_dir=None, assessments_dir=None):
-    return (assessments_dir or config.ASSESSMENTS_DIR) if kind == 'graded' else (content_dir or config.CONTENT_DIR)
+def is_private(kind, set_no):
+    return kind == 'graded' or set_no > 1
+
+
+def root_for(kind, content_dir=None, assessments_dir=None, set_no=0):
+    return (assessments_dir or config.ASSESSMENTS_DIR) if is_private(kind, set_no) else (content_dir or config.CONTENT_DIR)
 
 
 def sync(db: Session, content_dir=None, assessments_dir=None, log=print):
@@ -46,7 +53,7 @@ def sync(db: Session, content_dir=None, assessments_dir=None, log=print):
         log(f'NOTE no private assessments folder at {assessments_dir}: graded quizzes are not imported (existing ones are kept)')
     seen, problems = set(), 0
     for key, kind, week, set_no, path in find_files(content_dir, assessments_dir):
-        rel = os.path.relpath(path, root_for(kind, content_dir, assessments_dir))
+        rel = os.path.relpath(path, root_for(kind, content_dir, assessments_dir, set_no))
         try:
             raw = open(path, 'rb').read()
             content = json.loads(raw.decode('utf-8-sig'))
@@ -80,7 +87,7 @@ def sync(db: Session, content_dir=None, assessments_dir=None, log=print):
         quiz.present = True
         quiz.synced_at = now()
     for quiz in db.scalars(select(Quiz).where(Quiz.present.is_(True))):
-        if quiz.key not in seen and have.get(quiz.kind):
+        if quiz.key not in seen and have['graded' if is_private(quiz.kind, quiz.set_no) else 'practice']:
             quiz.present = False
             log(f'GONE {quiz.key}: file no longer in the repo (attempts are kept)')
     db.commit()
@@ -93,7 +100,7 @@ def figure_file(quiz: Quiz, q, content_dir=None):
     src = fig.get('src')
     if not src:
         return None
-    base = os.path.abspath(os.path.join(root_for(quiz.kind, content_dir), os.path.dirname(quiz.source_path)))
+    base = os.path.abspath(os.path.join(root_for(quiz.kind, content_dir, None, quiz.set_no), os.path.dirname(quiz.source_path)))
     path = os.path.abspath(os.path.join(base, src))
     if not path.startswith(base + os.sep) or not path.lower().endswith(quizfmt.FIGURE_EXT) or not os.path.isfile(path):
         return None
