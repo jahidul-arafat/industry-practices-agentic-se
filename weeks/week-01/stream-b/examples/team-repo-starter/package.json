@@ -1,0 +1,12 @@
+{
+  "name": "team-project",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Team project for Industry Practices in Agentic Software Engineering",
+  "scripts": {
+    "hello": "node hello/hello.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

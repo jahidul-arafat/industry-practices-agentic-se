@@ -1,0 +1,248 @@
+% Week 1 slides: Industry Practices in Agentic Software Engineering
+% Build: pdflatex week-01-slides.tex (run twice)
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme[progressbar=frametitle]{metropolis}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+
+\definecolor{orangebd}{HTML}{E8710A}
+\setbeamercolor{progress bar}{fg=orangebd}
+\setbeamercolor{alerted text}{fg=orangebd}
+\setbeamertemplate{frame footer}{Week 1 \textperiodcentered{} How industry really works}
+
+\newcommand{\case}[1]{\begin{alertblock}{Orangebd case}#1\end{alertblock}}
+
+\title{Week 1: How industry really works}
+\subtitle{Industry Practices in Agentic Software Engineering}
+\author{Md.\ Shamim Hossain (Stream A) \textperiodcentered{} Orangebd SMEs (Stream B)}
+\institute{Department of CSE, MBSTU \textperiodcentered{} with Orangebd}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{frame}{This course in one slide}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Two streams every week}
+      \begin{itemize}
+        \item \textbf{Stream A} (2 h): how to \alert{think}
+        \item \textbf{Stream B} (1 h + mentor): how to \alert{build}
+      \end{itemize}
+      \medskip
+      \textbf{One real problem}, one team of 4--5, all semester.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{No written exam}
+      \begin{itemize}
+        \item Gates 1--4: weeks 5, 8, 11, 14
+        \item AI usage log 5\%
+        \item Participation 5\%
+        \item Individual 10\%
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{Stream A: How industry really works}
+
+\begin{frame}{Four parts of every project}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{description}
+        \item[Client] pays and accepts the work
+        \item[Product] what solves the user's problem
+      \end{description}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{description}
+        \item[Team] people with different roles
+        \item[Delivery] on time, on budget, kept running
+      \end{description}
+    \end{column}
+  \end{columns}
+  \bigskip
+  \centering
+  A project can fail in \alert{any} of the four, even with excellent code.\\[0.5em]
+  The client is often \alert{not} the user.
+\end{frame}
+
+\begin{frame}{From tender to release and support}
+  \small
+  \begin{tabularx}{\textwidth}{@{}lX@{}}
+    \toprule
+    1. Tender or brief & The client publishes a need \\
+    2. Proposal and contract & Solution, team, time and price are agreed \\
+    3. Requirements & Study how work is done today \\
+    4. Design & Process, screens, data, architecture \\
+    5. Build and test & Short cycles, reviewed and tested \\
+    6. User acceptance & The client tests and signs off \\
+    7. Release and training & Go live, train users, move data \\
+    8. Support and change & Often for years \\
+    \bottomrule
+  \end{tabularx}
+  \par\medskip
+  Most cost and effort come \alert{after} the first release.
+\end{frame}
+
+\begin{frame}{Orangebd cases}
+  \case{One project's journey from tender to go-live. What took longer than expected, and why?}
+  \bigskip
+  \case{A project where the client and the users wanted different things.}
+\end{frame}
+
+\begin{frame}{Group exercise: who does what? (30 min)}
+  \textbf{Scenario:} trade licence renewal goes online in six months.
+  \begin{enumerate}
+    \item List every role: client side, users, company side, others (5 min)
+    \item Mark R (responsible) or C (consulted) for each stage (10 min)
+    \item Find the risks: who could stop the project? (5 min)
+    \item Two or three groups share (10 min)
+  \end{enumerate}
+  \medskip
+  Do not forget clerks, inspectors, the bank, trainers and the help desk.
+\end{frame}
+
+\begin{frame}{Why projects fail}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item Wrong problem
+        \item Unclear or changing scope
+        \item Poor communication
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{itemize}
+        \item Weak team practices
+        \item Ignoring users
+        \item No plan for after release
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \bigskip
+  \centering
+  Most failures are about \alert{people, process and understanding}, not code.
+  \medskip
+  \case{A project that went wrong, or nearly did. What was the real cause?}
+\end{frame}
+
+\begin{frame}{Ownership}
+  \begin{itemize}
+    \item Treat the problem as yours, not only your task
+    \item Raise risks early, even bad news
+    \item Finish: tested, documented, handed over
+    \item Follow up when something you built breaks
+    \item No blame: ``the AI wrote it'' is never an excuse
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Your first 90 days}
+  \small
+  \begin{tabularx}{\textwidth}{@{}lX@{}}
+    \toprule
+    \textbf{Days 1--30: Learn} & The product, client, code and team. Ask good questions. \\
+    \textbf{Days 31--60: Contribute} & Small, complete, reviewed work. Fix your own bugs. \\
+    \textbf{Days 61--90: Own} & Own a small area. Help someone newer. Improve one thing. \\
+    \bottomrule
+  \end{tabularx}
+  \par\bigskip
+  \normalsize
+  Employers value: \alert{reliability}, clear writing,\\
+  asking for help at the right time, learning fast, respect.
+\end{frame}
+
+\section{Stream B: Team formation and tool setup}
+
+\begin{frame}{Teams and starting roles}
+  Teams of 4--5. Mixed skills. Roles rotate after each gate.
+  \par\medskip
+  \small
+  \begin{tabularx}{\textwidth}{@{}lX@{}}
+    \toprule
+    Product owner & The client's voice; keeps the problem clear \\
+    Scrum master & Runs meetings; raises blockers \\
+    Process analyst & Leads the as-is study \\
+    Designer & Personas, journeys, later the prototype \\
+    Quality and release lead & Owns the repository and reviews \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{The problem pack}
+  Six to eight real, anonymised Orangebd problems, for example:
+  \begin{columns}[T]
+    \begin{column}{0.45\textwidth}
+      \begin{itemize}
+        \item Trade licence application
+        \item Training management
+        \item Disaster early warning
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{itemize}
+        \item Citizen complaints
+        \item Parcel tracking
+        \item Health worker visits
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \medskip
+  Rank your \alert{top three} with reasons. Do not design a solution yet.
+\end{frame}
+
+\begin{frame}[fragile]{Tool setup and the setup check}
+  Git 2.28+ \textperiodcentered{} VS Code \textperiodcentered{} Python 3.10+ \textperiodcentered{} Node.js 20+ \textperiodcentered{} GitHub account
+  \medskip
+
+  \textbf{macOS / Linux}
+\begin{verbatim}
+bash weeks/week-01/stream-b/scripts/check-setup.sh
+\end{verbatim}
+  \textbf{Windows (PowerShell)}
+\begin{verbatim}
+powershell -ExecutionPolicy Bypass -File
+    .\weeks\week-01\stream-b\scripts\check-setup.ps1
+\end{verbatim}
+  The last line must say \alert{RESULT: PASS}.
+\end{frame}
+
+\begin{frame}[fragile]{The pull request workflow}
+\begin{verbatim}
+git switch main && git pull
+git switch -c add-<username>
+# edit, then:
+git add README.md
+git commit -m "Add <name> to team table"
+git push -u origin add-<username>
+\end{verbatim}
+  Then on GitHub: open a pull request \(\rightarrow\) teammate reviews \(\rightarrow\) merge.
+  \medskip
+
+  Nobody pushes straight to \texttt{main}.
+\end{frame}
+
+\begin{frame}{Homework (due before Week 2)}
+  \textbf{Team}
+  \begin{itemize}
+    \item Team charter, reviewed and signed by everyone
+    \item Problem ranking (top three, with reasons)
+    \item Every member's setup-check output
+  \end{itemize}
+  \textbf{Individual}
+  \begin{itemize}
+    \item Weekly reflection (about 200 words)
+    \item AI usage log entry, if you used AI
+  \end{itemize}
+  All through pull requests. Feeds \alert{Gate 1} (Week 5).
+\end{frame}
+
+\begin{frame}[standout]
+  Questions?\\[1em]
+  \normalsize Next week: thinking before building
+\end{frame}
+
+\end{document}
