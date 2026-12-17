@@ -14,7 +14,7 @@ Agents do the labour; you brainstorm, understand, explain and decide ([how](../.
 1. Set up at home with the course image: [macOS](stream-b/setup/macos.md), [Windows](stream-b/setup/windows.md) or [Linux](stream-b/setup/linux.md).
 2. Join the Stream A session and its [AI-assisted exercise](stream-a/exercise.md).
 3. In the Stream B lab, do the [experiments](stream-b/experiments.md) with your team.
-4. Take the [quiz](details.md#quiz): run `course-portal`, open `localhost:8080/quiz/week-01`.
+4. Practise with [set 1](practice/set-1.json), then take the graded [quiz](details.md#quiz) in the [LMS](https://agentic-se.62-171-148-12.sslip.io).
 5. Finish the [homework](homework.md) before the Week 2 class.
 
 | Page | What it is |

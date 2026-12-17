@@ -25,7 +25,7 @@ The model download (1.9 to 4.7 GB) must happen at home, not on the lab Wi-Fi.
 ## Before the lab (SME and mentors)
 
 - [ ] Send students the three setup guides: [macOS](setup/macos.md), [Windows](setup/windows.md), [Linux](setup/linux.md). Recommend **Path A, the course image** ([guide](../../../docker/README.md)); Path B is the native alternative. Ask them to run the setup check at home.
-- [ ] Pull the course image on the classroom computer and run `course-portal`, so you can show the Week 1 quiz at `http://localhost:8080/quiz/week-01`.
+- [ ] Pull the course image on the classroom computer and run `course-portal`, so you can show Week 1 practice set 1 at `http://localhost:8080/quiz/week-01`. The graded quiz is in the LMS.
 - [ ] Prepare the final team list, or the rules for forming teams in class (see below).
 - [ ] Replace the [sample problem pack](examples/problem-pack.md) with the real one. Name a mentor for each problem.
 - [ ] Ask each mentor to create a GitHub account and share their username.

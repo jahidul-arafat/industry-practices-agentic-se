@@ -61,12 +61,14 @@ Path B, the native install, is the alternative for students who cannot run Docke
 
 ## Quiz
 
-Fifteen multiple-choice questions, half Stream A and half Stream B, many about judging agent output.
-You get your score and an explanation for every answer straight away.
+The graded Week 1 quiz is in the [course LMS](https://agentic-se.62-171-148-12.sslip.io). It mixes question types, half Stream A and half Stream B, and most questions ask you to judge agent output.
+It opens when the teacher unlocks it. Each student gets one attempt.
 
-- In the course image, run `course-portal` and open <http://localhost:8080/quiz/week-01>.
-- Instructors can run the same command on the classroom computer and show it on the projector.
-- Questions: [quiz.json](quiz.json).
+Three practice sets help you prepare. Each shows your score and an explanation for every answer straight away.
+
+- Practice set 1 is public: [practice/set-1.json](practice/set-1.json). In the course image, run `course-portal` and open <http://localhost:8080/quiz/week-01>.
+- Practice sets 2 and 3 are in the LMS only.
+- Instructors can show practice set 1 on the projector with `course-portal`.
 
 ## Files and datasets
 
@@ -83,7 +85,7 @@ In the course portal (`course-portal`), follow the links on this page, or open *
 | [stream-b/scripts/check-setup.sh](stream-b/scripts/check-setup.sh) and [check-setup.ps1](stream-b/scripts/check-setup.ps1) | Setup check scripts | Experiment 1, homework T3 |
 | [stream-a/exercise.md](stream-a/exercise.md) | Starting prompt and checklist for the AI-assisted "who does what" map | Stream A exercise |
 | [stream-b/experiments.md](stream-b/experiments.md) | Every prompt and specification for the seven experiments | Stream B lab and homework |
-| [quiz.json](quiz.json) | The Week 1 quiz | Quiz |
+| [practice/set-1.json](practice/set-1.json) | Practice set 1 (the graded quiz and sets 2–3 are in the LMS) | Quiz |
 
 ## Homework and slides
 

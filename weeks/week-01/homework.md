@@ -96,15 +96,15 @@ As a team, also make sure these are on `main`, each merged by a reviewed pull re
 
 ## Individual tasks
 
-### I0. Week 1 quiz (in class or at home, 15 minutes)
+### I0. Week 1 quiz (in the LMS, 25 minutes)
 
-Fifteen multiple-choice questions on Stream A and Stream B, many about judging agent output.
-You see your score and an explanation for every question at once.
+The graded quiz is in the [course LMS](https://agentic-se.62-171-148-12.sslip.io). It opens when your teacher unlocks it, and you get one attempt.
+It mixes question types, and most questions ask you to judge agent output. One or two ask you to explain a decision in your own words.
 
-- **In the course image:** run `course-portal`, then open <http://localhost:8080/quiz/week-01>.
-- The questions are in [quiz.json](quiz.json). Your mentor may run the portal on a projector for the whole class.
+Practise first. The three practice sets show your score and an explanation for every answer at once.
 
-The quiz is practice for the viva. It is not marked on its own; the pass mark is 60%.
+- **Practice set 1** is public: [practice/set-1.json](practice/set-1.json). Take it in the LMS, or in the course image with `course-portal` and <http://localhost:8080/quiz/week-01>.
+- **Practice sets 2 and 3** are in the LMS only.
 
 ### I1. Weekly reflection
 
@@ -171,7 +171,7 @@ Your mentor will check that:
 - [ ] T2. `docs/problem-ranking.md` merged
 - [ ] T3. `docs/setup-checks/<username>.txt` for every member, ending in `RESULT: PASS`
 - [ ] T4. Track 1 and Track 2 lines in each setup-check file; `hello/`, fixed `fees/`, `docs/agent-comparison.md` and `docs/week-01-who-does-what.md` merged
-- [ ] I0. Week 1 quiz done (score seen, explanations read)
+- [ ] I0. Week 1 quiz done in the LMS; practice set explanations read
 - [ ] I1. `reflections/<username>/week-01.md` for every member
 - [ ] I2. `docs/explain-back/<username>-week-01.md` for every member
 - [ ] I3. `AI_USAGE_LOG.md` has a row for every agent session

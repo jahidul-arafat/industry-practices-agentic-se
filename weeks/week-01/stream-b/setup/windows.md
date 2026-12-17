@@ -53,7 +53,7 @@ Do [Step 1](#step-1-create-a-github-account-and-apply-for-the-student-developer-
 
 Install **Docker Desktop for Windows** with the WSL 2 backend: <https://docs.docker.com/desktop/setup/install/windows-install/>.
 Restart when asked, open Docker Desktop once, and wait until it says it is running. Check in PowerShell: `docker --version`.
-For speed, keep your team repository inside WSL 2 (see the [course image guide](../../../../docker/README.md#troubleshooting)).
+For speed, keep your team repository inside WSL 2 (see the [course image guide](../../../../docker/details.md#troubleshooting)).
 
 ### A3. Start the course environment (pick one)
 
