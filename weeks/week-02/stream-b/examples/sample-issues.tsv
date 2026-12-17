@@ -1,0 +1,9 @@
+# title	labels	body (use \n for a new line)
+Finding: shop owners visit three or four desks to renew	finding,stakeholder:shop-owner	**Evidence:** S1-01, S1-02, A1-03\n\nA renewal needs the ward office, the licence section, the bank booth and the licence section again.
+Finding: payment is cash only and the bank booth closes at 1 PM	finding,stakeholder:bank,theme:payment	**Evidence:** S1-03, A1-01, A1-02\n\nLate arrivals must come back the next day.
+Finding: about half of renewal files are incomplete	finding,stakeholder:licence-officer,theme:documents	**Evidence:** O1-03, S1-07\n\nOfficer's estimate. Count real files to confirm.
+Finding: payment receipts are matched by hand a day later	finding,stakeholder:licence-officer,theme:handoffs,theme:payment	**Evidence:** O1-02, A1-05
+Finding: files wait for one signing officer	finding,needs-evidence,stakeholder:licence-officer	**Evidence:** O1-07 only.\n\nWe have not met the signing officer.
+Question: who sets the 30 June renewal date?	question	**Why it matters:** one fixed date causes the June-July peak (O1-01).\n\n**Who can answer:** mentor, licence section head.
+Question: does the bank offer online payment for other city fees?	question,theme:payment,stakeholder:bank	**Who can answer:** accounts section.
+Question: how many shop owners use agents?	question,assumption,stakeholder:shop-owner	**Why it matters:** agents show the process is hard (S1-05, O1-05, A1-06).\n\n**How:** interview 3 more shop owners in two markets.

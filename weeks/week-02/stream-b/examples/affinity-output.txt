@@ -1,0 +1,50 @@
+20 notes, 10 themes
+
+## manual-handoffs  (5 notes, 3 interviews)
+   stakeholders: accounts clerk, licence officer, shop owner
+   - [S1-04] "Last year they said my holding tax receipt was missing. It was in the file, but they could not find it."
+   - [O1-02] "We check the bank receipt by hand against the bank's daily list. The list comes the next day."
+
+## payment-limits  (4 notes, 3 interviews)
+   stakeholders: accounts clerk, licence officer, shop owner
+   - [S1-03] "The bank booth closes at 1 o'clock. If you reach after that, you come again tomorrow."
+   - [O1-02] "We check the bank receipt by hand against the bank's daily list. The list comes the next day."
+
+## agents  (3 notes, 3 interviews)
+   stakeholders: accounts clerk, licence officer, shop owner
+   - [S1-05] "Some people pay a man outside, five hundred taka, and he does everything. I did that once when I was sick."
+   - [O1-05] "The agents outside know the process better than the citizens. Sometimes their files are more complete."
+
+## unclear-requirements  (3 notes, 3 interviews)
+   stakeholders: accounts clerk, licence officer, shop owner
+   - [S1-07] "I don't need anything fancy. I just want to know what papers to bring, once."
+   - [O1-03] "Half the files are incomplete. People don't know they need the holding tax receipt."
+
+## many-visits  (3 notes, 2 interviews)
+   stakeholders: accounts clerk, shop owner
+   - [S1-01] "Every July I lose two working days to this. I close the shop or my nephew sits here."
+   - [S1-02] "First you go to the ward office for a paper. Then to the city office. Then to the bank booth. Then back to the city office."
+
+## missing-documents  (2 notes, 2 interviews)
+   stakeholders: licence officer, shop owner
+   - [S1-04] "Last year they said my holding tax receipt was missing. It was in the file, but they could not find it."
+   - [O1-03] "Half the files are incomplete. People don't know they need the holding tax receipt."
+
+## peak-load  (2 notes, 2 interviews)
+   stakeholders: accounts clerk, licence officer
+   - [O1-01] "In June and July we get three times the normal files. Everyone's licence ends on 30 June."
+   - [A1-06] "In July the line goes outside the building. Some days I see the same agent ten times."
+
+## unclear-fees  (2 notes, 2 interviews)
+   stakeholders: licence officer, shop owner
+   - [S1-06] "Nobody tells you the fee before you reach the counter. One year it went up and I did not have enough cash."
+   - [O1-06] "If the fee changes, we get a circular. We put it on the notice board inside."
+
+## approval-wait  (1 note, 1 interview)  WEAK: check with more interviews
+   stakeholders: licence officer
+   - [O1-07] "I can't approve anything. I prepare the file and it waits for the signature."
+
+## lost-time  (1 note, 1 interview)  WEAK: check with more interviews
+   stakeholders: shop owner
+   - [S1-01] "Every July I lose two working days to this. I close the shop or my nephew sits here."
+

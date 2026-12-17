@@ -1,0 +1,138 @@
+# Week 2 setup: macOS
+
+[← Stream B lab](../README.md) · [Windows](windows.md) · [Linux](linux.md)
+
+You set up Git, GitHub, VS Code and Python in Week 1.
+This week you add the **GitHub CLI** (`gh`), give it access to **GitHub Projects**, and make sure VS Code shows **Mermaid** diagrams.
+Time needed: about 15 minutes.
+
+Commands were checked against the official documentation in December 2026.
+Each section links to its source.
+
+## 1. Install the GitHub CLI
+
+Source: [GitHub CLI: install on macOS](https://github.com/cli/cli/blob/trunk/docs/install_macos.md)
+
+You need Homebrew from Week 1. Open **Terminal** and run:
+
+```bash
+brew install gh
+```
+
+Check that it worked:
+
+```bash
+gh --version
+```
+
+You should see a line such as `gh version 2.x.x (...)`.
+Any version 2.40 or newer is fine.
+
+To upgrade later:
+
+```bash
+brew upgrade gh
+```
+
+## 2. Log in to GitHub
+
+Source: [gh auth login manual](https://cli.github.com/manual/gh_auth_login)
+
+```bash
+gh auth login
+```
+
+Answer the questions like this:
+
+| Question | Answer |
+|---|---|
+| Where do you use GitHub? | **GitHub.com** |
+| Preferred protocol for Git operations? | **HTTPS** (the same as Week 1) |
+| Authenticate Git with your GitHub credentials? | **Yes** |
+| How would you like to authenticate? | **Login with a web browser** |
+
+`gh` shows a one-time code, such as `ABCD-1234`.
+Press Enter, paste the code in the browser page, and approve.
+The token is saved in the macOS Keychain.
+
+Newer versions of `gh` use tokens that expire and renew themselves. You do not need to do anything about this.
+
+## 3. Add the `project` scope
+
+Source: [gh project manual](https://cli.github.com/manual/gh_project) and [gh auth refresh manual](https://cli.github.com/manual/gh_auth_refresh)
+
+By default, `gh` cannot use GitHub Projects.
+The `gh project` commands, and `gh issue create --project`, need the `project` scope.
+Add it once:
+
+```bash
+gh auth refresh -s project
+```
+
+A browser page opens again. Approve it.
+
+## 4. Check your login and scopes
+
+Source: [gh auth status manual](https://cli.github.com/manual/gh_auth_status)
+
+```bash
+gh auth status
+```
+
+You should see something like:
+
+```text
+github.com
+  ✓ Logged in to github.com account your-username (keyring)
+  - Active account: true
+  - Git operations protocol: https
+  - Token: gho_************************************
+  - Token scopes: 'gist', 'project', 'read:org', 'repo', 'workflow'
+```
+
+The important parts are **Logged in** and **'project'** in the scopes list.
+Never share or screenshot the full token.
+
+## 5. Preview Markdown and Mermaid in VS Code
+
+Source: [VS Code: Markdown](https://code.visualstudio.com/docs/languages/markdown) and [GitHub: creating diagrams](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams)
+
+1. Open any `.md` file in VS Code.
+2. Press **⇧⌘V** (Shift+Command+V) to open the preview.
+3. Press **⌘K** then **V** to open the preview next to the editor.
+4. Open [`stakeholder-map.md`](../examples/stakeholder-map.md) from the examples. You should see a drawn diagram, not code.
+
+Recent VS Code versions (1.121 and later) draw Mermaid diagrams in the built-in preview.
+Check your version in **Code > About Visual Studio Code**.
+If your version is older, update VS Code (**Code > Check for Updates…**).
+If you cannot update, install the older **Markdown Preview Mermaid Support** extension (ID `bierner.markdown-mermaid`) from the Extensions view (⇧⌘X).
+It is deprecated in new VS Code versions, so do not install it if your preview already shows diagrams.
+
+GitHub draws Mermaid blocks automatically in Markdown files, issues and pull requests.
+The VS Code preview does not support every GitHub feature, so always check the final view on GitHub.
+
+## 6. Run the setup check
+
+From your copy of the course repository (or after downloading the script):
+
+```bash
+bash weeks/week-02/stream-b/scripts/check-setup.sh
+```
+
+The last line should be `You are ready for the Week 2 lab.`
+A `[WARN]` line is advice. A `[FAIL]` line must be fixed.
+
+## Troubleshooting (macOS)
+
+| Problem | What to do |
+|---|---|
+| `zsh: command not found: brew` | Homebrew is not installed or not on your PATH. Repeat the Homebrew step from the Week 1 macOS guide, then open a new Terminal window. |
+| `zsh: command not found: gh` after install | Open a new Terminal window. Then run `which gh`. On Apple Silicon it should be `/opt/homebrew/bin/gh`. |
+| `gh auth login` does not open a browser | Copy the URL `gh` prints (`https://github.com/login/device`) into your browser and enter the code by hand. |
+| The browser says the code expired | Run `gh auth login` again. Codes last about 15 minutes. |
+| `Token scopes` does not list `project` | Run `gh auth refresh -s project` and approve in the browser. |
+| A `gh project` command fails with an error about missing scopes | Same fix: `gh auth refresh -s project`. |
+| Organisation repo: "Resource protected by SAML enforcement" or access denied | Your team repo may belong to an organisation that needs approval. Ask your mentor to approve the GitHub CLI app for the organisation. |
+| You logged in to the wrong GitHub account | `gh auth logout`, then `gh auth login` again. |
+| Mermaid shows as plain code in VS Code | Update VS Code (see step 5). Make sure the block starts with three backticks and the word `mermaid`. |
+| Mermaid shows an error on GitHub | Check the syntax in the [Mermaid live editor](https://mermaid.live). A missing quote or bracket is the usual cause. |
