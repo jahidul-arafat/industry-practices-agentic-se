@@ -1,6 +1,6 @@
 # Group exercise: who does what when a citizen service goes online
 
-[← Stream A session plan](README.md)
+[← Stream A session plan](session-plan.md)
 
 **Time:** 35 minutes (Block 4 of the session)
 **Groups:** 4 or 5 students

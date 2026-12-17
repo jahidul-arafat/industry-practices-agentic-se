@@ -1,6 +1,6 @@
 # Week 1 discussion questions
 
-[← Stream A session plan](README.md)
+[← Stream A session plan](session-plan.md)
 
 Use these in class, in your team, or to prepare your reflection.
 You may ask an AI assistant for ideas first. Then challenge its answer and give your own view with an example.

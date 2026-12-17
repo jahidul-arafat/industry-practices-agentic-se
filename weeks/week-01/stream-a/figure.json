@@ -14,7 +14,7 @@
       "kind": "a",
       "label": "1. Why this course",
       "detail": "Two streams, one real problem, no exam. Agents do the labour; students brainstorm, understand, explain and decide.",
-      "link": "README.md"
+      "link": "session-plan.md"
     },
     {
       "id": "t2",
@@ -23,7 +23,7 @@
       "kind": "a",
       "label": "2. Client, product, team, delivery",
       "detail": "The four parts of every project, with an Orangebd case where the client and the users wanted different things.",
-      "link": "README.md"
+      "link": "session-plan.md"
     },
     {
       "id": "t3",
@@ -32,7 +32,7 @@
       "kind": "a",
       "label": "3. Tender to release and support",
       "detail": "Eight stages; most cost comes after release. Orangebd case: one project's journey to go-live.",
-      "link": "README.md"
+      "link": "session-plan.md"
     },
     {
       "id": "t5",
@@ -41,7 +41,7 @@
       "kind": "a",
       "label": "5. Why projects fail; ownership",
       "detail": "The class's answers are grouped by an AI live; the class critiques the grouping. Then: what ownership means.",
-      "link": "README.md"
+      "link": "session-plan.md"
     },
     {
       "id": "t6",
@@ -68,7 +68,7 @@
       "kind": "ai",
       "label": "AI groups failure reasons",
       "detail": "Live on the projector, the AI groups the class's answers into themes for the class to critique.",
-      "link": "README.md"
+      "link": "session-plan.md"
     },
     {
       "id": "s1",

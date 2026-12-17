@@ -6,25 +6,21 @@
 *Click the figure to open the interactive version.*
 <!-- figure:end -->
 
-In [Experiment 4](../../experiments.md#experiment-4-the-agent-writes-the-hello-checks-and-a-test-pairs-20-min), the agent writes the hello checks and their tests for you.
-These files are **one** correct answer, for mentors and for comparison afterwards.
-Do not copy them into your team repository before you have done the experiment.
+One correct answer for [Experiment 4](../../experiments.md#experiment-4-the-agent-writes-the-hello-checks-and-a-test-pairs-20-min), for mentors and for comparing after you finish.
+Your agent's version does not need to match line by line.
+
+## Do this
+
+1. Finish Experiment 4 with your agent first.
+2. Copy the four files below into a `hello/` folder.
+3. Run them: `python3 -m unittest discover -s hello -v` and `node --test hello/hello.test.js`.
+4. Compare with your agent's version, and explain each difference.
 
 | File | What it does |
 |---|---|
-| `hello.py` | Prints the Python version and `OK`; fails on Python older than 3.10 |
-| `test_hello.py` | Three unit tests for `is_supported()` |
-| `hello.js` | Prints the Node.js version and `OK`; fails on Node.js older than 20 |
-| `hello.test.js` | Three tests for `isSupported()` using the built-in `node:test` runner |
+| [hello.py](hello.py) | Prints the Python version and `OK`; fails on Python older than 3.10 |
+| [test_hello.py](test_hello.py) | Three unit tests for `is_supported()` |
+| [hello.js](hello.js) | Prints the Node.js version and `OK`; fails on Node.js older than 20 |
+| [hello.test.js](hello.test.js) | Three tests for `isSupported()` with the built-in `node:test` runner |
 
-Run them from a folder that contains `hello/` with these files:
-
-```bash
-python3 hello/hello.py
-python3 -m unittest discover -s hello -v
-node hello/hello.js
-node --test hello/hello.test.js
-```
-
-Your agent's version does not need to match these files line by line.
-It must meet the same specification and pass the same kind of tests.
+[← Experiments](../../experiments.md) · [Stream B](../../README.md)
