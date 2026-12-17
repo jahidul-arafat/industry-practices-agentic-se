@@ -2,7 +2,7 @@
 
 **From symptom to root cause with an AI assistant, then practise the interview**
 
-[← Stream A session plan](README.md)
+[← Stream A](README.md) · [Session plan](session-plan.md)
 
 - **Time:** 30 minutes
 - **Groups:** your project team (4–5 students), at least one laptop

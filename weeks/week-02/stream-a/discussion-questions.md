@@ -1,6 +1,6 @@
 # Week 2, Stream A: Discussion questions
 
-[← Stream A session plan](README.md)
+[← Stream A](README.md) · [Session plan](session-plan.md)
 
 Use these during the session or in the last 10 minutes of a team meeting.
 There are no single right answers.

@@ -253,7 +253,7 @@ Copilot is a cloud tool. It sees only [findings.md](examples/findings.md) and [l
    Paste the text of [prompt 04](examples/prompts/04-stakeholder-map.txt). Leave Aider with `/exit`.
 
 4. **Inspect.** Run `git diff`. Open the file in the VS Code preview (**⇧⌘V** on macOS, **Ctrl+Shift+V** on Windows/Linux). Does it render? Is every arrow backed by a note ID? Is any role missing?
-5. **Challenge, improve and decide.** Tell Aider exactly what is wrong (for example "node IDs must not contain spaces") and let it fix the file. Decide when it is right. Compare with the real 3B draft in [agent-run/](examples/agent-run/README.md#run-4-stakeholder-map-draft-llama323b) and the reviewed sample [stakeholder-map.md](examples/stakeholder-map.md).
+5. **Challenge, improve and decide.** Tell Aider exactly what is wrong (for example "node IDs must not contain spaces") and let it fix the file. Decide when it is right. Compare with the real 3B draft in [agent-run/](examples/agent-run/runs.md#run-4-stakeholder-map-draft-llama323b) and the reviewed sample [stakeholder-map.md](examples/stakeholder-map.md).
 6. **Explain.** Each member explains two arrows: who passes what to whom, and which note shows it.
 7. Commit, push the branch, and open a pull request. Merge after one teammate reviews it.
 8. **Log:** one row.
