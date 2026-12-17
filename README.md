@@ -1,0 +1,148 @@
+# Industry Practices in Agentic Software Engineering
+
+A 14-week, industry-led course for final-year CSE students.
+Department of CSE, Mawlana Bhashani Science and Technology University (MBSTU), with Orangebd under the Department–Orangebd MoU.
+
+> **Status:** draft for discussion (v3, November 2026). Weeks 1 and 2 are complete. Weeks 3–14 are outlines and will be filled in week by week.
+
+---
+
+## Why this course
+
+Graduates know the theory but struggle in their first industry job.
+They have not worked on real problems, in real teams, to professional standards.
+They are also unsure how to use AI tools well.
+
+AI is changing how software is built.
+The hardest part of the job is still understanding the problem, the process and the people, and delivering as a team.
+This course closes that gap.
+Students leave thinking like product engineers, working to industry standards, managing their work like professional teams, and using AI tools responsibly.
+
+## Course at a glance
+
+| Item | Detail |
+|---|---|
+| Placement | Fourth Year First Semester (Level 4, Term 1) |
+| Credits | 3.0 (Student Learning Time 120 hours; Credit = SLT/40) |
+| Contact hours | 42 face-to-face: Stream A 2 h/week (28 h) + Stream B 1 h/week (14 h) |
+| Stream A (major part) | Industry thinking, standards, design thinking, as-is/to-be process, project management and Scrum, team dynamics and conflict management. Non-technical, not tool-driven. Led by Md. Shamim Hossain. |
+| Stream B | Hands-on labs and project mentoring by Orangebd subject-matter experts: Git and GitHub, BPMN, prototyping with Lovable, building with Claude, run as Scrum sprints. |
+| Teams | 4–5 students per team; 1–2 Orangebd mentors per team |
+| Assessment | No written exam. Four project gates plus individual evidence (see [Assessment](#assessment)). |
+| Prerequisites | CSE3105 Software Engineering, CSE2203 Database Management Systems, CSE3107 Multimedia and Web Engineering |
+
+## How the two streams connect
+
+Every idea taught in Stream A is applied in Stream B within one or two weeks.
+
+| Step | Stream A: think | Stream B: build |
+|---|---|---|
+| 1. Understand | Industry view; design thinking: empathise and define | Stakeholder interviews; problem canvas |
+| 2. As-is | Map how the work is done today; find pain points | Model the as-is process in BPMN 2.0 |
+| 3. To-be | Redesign the process; set standards and measures | Model the to-be process; derive requirements |
+| 4. Prototype | Ideate and test ideas with users | Clickable prototype in Lovable; user testing |
+| 5. Plan and team | Project management, Scrum, team dynamics, conflict | Sprint planning, stand-ups, reviews, retrospectives |
+| 6. Build | Quality, standards and ownership in delivery | Build the product with Claude; review, test, release |
+| 7. Present | Communicating value to clients and leadership | Demo Day |
+
+## Weekly plan
+
+| Week | Stream A (Shamim Hossain) | Stream B (Orangebd SMEs) | Status |
+|---|---|---|---|
+| [01](weeks/week-01/) | How industry really works | Team formation, problem pack, tool setup (Git, GitHub, VS Code, Python, Node.js) | **Complete** |
+| [02](weeks/week-02/) | Thinking before building | Stakeholder interviews, problem canvas, GitHub Issues and Projects | **Complete** |
+| [03](weeks/week-03/) | Design thinking I: empathise and define | Personas and journey maps | Outline |
+| [04](weeks/week-04/) | As-is analysis | BPMN 2.0 basics; as-is model · *Industry visits: teams 1–3* | Outline |
+| [05](weeks/week-05/) | Industry standards | As-is review · **Gate 1 (15%)** | Outline |
+| [06](weeks/week-06/) | To-be design | To-be BPMN; user stories | Outline |
+| [07](weeks/week-07/) | Design thinking II: ideate, prototype, test | Prototyping with Lovable · *Visits: teams 4–6* | Outline |
+| [08](weeks/week-08/) | From process to product | User testing · **Gate 2 (20%)** | Outline |
+| [09](weeks/week-09/) | Project management and Scrum (high level) | Sprint 1 planning; Claude lab I | Outline |
+| [10](weeks/week-10/) | Team dynamics and conflict management | Sprint 1 review and retrospective; Claude lab II · *Visits: teams 7–9* | Outline |
+| [11](weeks/week-11/) | Quality and responsible practice | Sprint 2; Claude lab III · **Gate 3 (20%)** | Outline |
+| [12](weeks/week-12/) | Industry trends | Accessibility and usability fixes; documentation · *Visits: remaining teams* | Outline |
+| [13](weeks/week-13/) | Presenting to clients and leadership; careers | Demo rehearsal; individual vivas | Outline |
+| [14](weeks/week-14/) | Wrap-up | **Gate 4: Demo Day (25%)** | Outline |
+
+## Course outcomes (OBE)
+
+| CO | On completion, students can… | PO |
+|---|---|---|
+| CO1 | Explain how software is delivered in industry and apply relevant industry standards | PO1, PO6 |
+| CO2 | Apply design thinking to understand users and frame the right problem | PO2, PO4 |
+| CO3 | Analyse an as-is process and design an improved to-be process | PO2, PO3 |
+| CO4 | Model processes in BPMN 2.0 and prototype a solution with AI tools | PO3, PO5 |
+| CO5 | Build and release a working product with an AI coding agent, verifying its output | PO3, PO5, PO8 |
+| CO6 | Plan and run a project with Scrum; manage team dynamics and conflict | PO9, PO11 |
+| CO7 | Communicate with clients and leadership; reflect on trends, ethics and career | PO8, PO10, PO12 |
+
+## Assessment
+
+There is no written exam. The project is the evidence.
+
+| Component | Weight | Week | Evidence |
+|---|---|---|---|
+| Gate 1: Problem and as-is | 15% | 5 | Problem statement, user research, personas, journey map, as-is BPMN |
+| Gate 2: To-be design and prototype | 20% | 8 | To-be BPMN, KPIs, user stories, Lovable prototype, user-test findings |
+| Gate 3: Working product | 20% | 11 | Product built with Claude, reviewed and tested; sprint records; industry code review |
+| Gate 4: Demo Day | 25% | 14 | Live demo to judges |
+| AI usage log | 5% | ongoing | [AI usage log](templates/ai-usage-log.md), kept weekly |
+| Participation | 5% | ongoing | Stream A discussions, labs, Scrum events, visit reflection |
+| Individual | 10% | 13 | Viva, Git record, peer review |
+
+Group gate marks are adjusted per student by a peer-evaluation factor (0.8–1.1).
+
+## Repository layout
+
+```
+README.md                  this page
+policies/
+  ai-tools-policy.md       rules for using AI tools in the course
+templates/                 files every team copies into its own project repo
+  team-charter.md
+  problem-canvas.md
+  ai-usage-log.md
+  weekly-reflection.md
+docs/
+  week-layout.md           how every week folder is organised
+weeks/
+  week-01/ … week-14/      one folder per week, each with Stream A and Stream B
+```
+
+Complete weeks follow the layout in [docs/week-layout.md](docs/week-layout.md): a week overview, a Stream A session plan, a Stream B lab with setup guides for macOS, Windows and Linux, examples, experiments, homework and slides (PDF).
+
+## Tools used in the course
+
+| Tool | First used | Purpose |
+|---|---|---|
+| Git and GitHub | Week 1 | Version control, pull requests, code review, issues, project boards |
+| VS Code | Week 1 | Editor |
+| Python 3.10+ and Node.js 20+ | Week 1 | Small examples and, later, the team product |
+| GitHub CLI (`gh`) | Week 2 | Issues and project boards from the terminal |
+| BPMN modeller (bpmn.io or Camunda Modeler) | Week 4 | Process models |
+| Lovable | Week 7 | Clickable prototypes |
+| Claude (Claude Code) | Week 9 | AI coding agent for building the product |
+
+Students can use the [GitHub Student Developer Pack](https://education.github.com/pack) for free GitHub Pro and other tools.
+
+## Policies
+
+- [AI tools policy](policies/ai-tools-policy.md)
+- Every team keeps a [team charter](templates/team-charter.md) from Week 1 and revisits it in Week 10.
+
+## Reading list (indicative)
+
+- Brown, *Change by Design*, revised ed., Harper Business, 2019
+- Norman, *The Design of Everyday Things*, revised ed., Basic Books, 2013
+- Dumas, La Rosa, Mendling and Reijers, *Fundamentals of Business Process Management*, 2nd ed., Springer, 2018
+- OMG, *Business Process Model and Notation (BPMN) 2.0.2* (online)
+- Schwaber and Sutherland, *The Scrum Guide*, 2020 (online, free)
+- Project Management Institute, *PMBOK Guide*, 7th ed., 2021
+- Lencioni, *The Five Dysfunctions of a Team*, Jossey-Bass, 2002
+- Cagan, *Inspired*, 2nd ed., Wiley, 2018
+- Winters, Manshreck and Wright, *Software Engineering at Google*, O'Reilly, 2020
+- Chacon and Straub, *Pro Git*, 2nd ed., Apress, 2014 (free online)
+
+---
+
+Prepared by Orange Business Development Limited for the Department of CSE, MBSTU.
