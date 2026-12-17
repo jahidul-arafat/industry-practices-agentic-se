@@ -77,13 +77,21 @@ def units_for(db, job, only_failed):
     if kind == 'quiz':
         quiz = db.get(Quiz, tid)
         atts = list(db.scalars(select(Attempt).where(Attempt.quiz_id == quiz.id, Attempt.status == 'submitted').order_by(Attempt.user_id, Attempt.number)))
+        opens, wrong = [], {}
         for a in atts:
             qs = {q['id']: q for q in a.snapshot['questions']}
             for ans in a.answers:
-                if quizfmt.qtype(qs.get(ans.question_id, {})) == 'open' and ans.status in ('manual', 'graded'):
-                    units.append(('open', ans.id))
-            if not (job.params or {}).get('quick'):
-                units.append(('student', a.id))       # quick mode: no per-student AI feedback (the quiz explanations stand)
+                t = quizfmt.qtype(qs.get(ans.question_id, {}))
+                if t == 'open' and ans.status in ('manual', 'graded'):
+                    opens.append((ans.question_id, ans.id))
+                elif t != 'open' and ans.status in ('wrong', 'partial'):
+                    # the same wrong answer from many students needs only one feedback text
+                    wrong.setdefault((ans.question_id, json.dumps(ans.response, sort_keys=True)), ans.id)
+        # grouped by question: the question and rubric stay in the model's prompt cache from one student to the next
+        units += [('open', aid) for _, aid in sorted(opens)]
+        if not (job.params or {}).get('quick'):
+            units += [('wrong', aid) for _, aid in sorted(wrong.items(), key=lambda kv: kv[0])]
+        units += [('student', a.id) for a in atts]      # summary from the marks (no model call)
     else:
         for s in db.scalars(select(Submission).where(Submission.task_id == tid).order_by(Submission.user_id)):
             units.append(('submission', s.id))
@@ -99,6 +107,9 @@ def _who(db, unit):
     if kind == 'student':
         a = db.get(Attempt, uid)
         return a.user.full_name, a.id
+    if kind == 'wrong':
+        ans = db.get(Answer, uid)
+        return f'wrong answers to {ans.question_id}', None
     if kind == 'submission':
         s = db.get(Submission, uid)
         return s.user.full_name, s.id
@@ -113,27 +124,39 @@ def _do(db, unit):
         r = ai.assess(q['question'], q.get('rubric'), q.get('sample_answer'), str(ans.response or ''), ans.max_points)
         ans.ai_points, ans.ai_feedback, ans.ai_model, ans.ai_at = r['score'], r['feedback'], r['model'], now()
         return f'marked an open answer: {r["score"]:g} / {ans.max_points:g}'
+    if kind == 'wrong':
+        ans = db.get(Answer, uid)
+        q = next(x for x in ans.attempt.snapshot['questions'] if x['id'] == ans.question_id)
+        text, model = ai.wrong_feedback(q['question'], quizfmt.response_text(q, ans.response), quizfmt.answer_text(q), q.get('explanation'))
+        same = list(db.scalars(select(Answer).join(Attempt, Attempt.id == Answer.attempt_id).where(
+            Attempt.quiz_id == ans.attempt.quiz_id, Attempt.status == 'submitted', Answer.question_id == ans.question_id,
+            Answer.status.in_(('wrong', 'partial')))))
+        n = 0
+        for other in same:
+            if json.dumps(other.response, sort_keys=True) == json.dumps(ans.response, sort_keys=True):
+                other.ai_feedback, other.ai_model, other.ai_at = text, model, now()
+                n += 1
+        return f'feedback written for {ans.question_id} ({n} students gave this answer)'
     if kind == 'student':
         a = db.get(Attempt, uid)
         qs = {q['id']: q for q in a.snapshot['questions']}
-        items = []
+        got = mx = 0.0
+        missed, strong = [], []
         for ans in a.answers:
-            q = qs.get(ans.question_id)
-            if not q:
-                continue
-            got = ans.manual_points if ans.manual_points is not None else (ans.ai_points if ans.ai_points is not None and ans.status in ('manual', 'graded') else ans.auto_points)
-            if got >= ans.max_points:
-                continue
-            items.append({'id': ans.question_id, 'question': q['question'], 'yours': quizfmt.response_text(q, ans.response),
-                          'right': quizfmt.answer_text(q) if quizfmt.qtype(q) != 'open' else (q.get('sample_answer') or ''),
-                          'marks': f'{got:g} / {ans.max_points:g}'})
-        items.sort(key=lambda i: -float(i['marks'].split(' / ')[1]) + float(i['marks'].split(' / ')[0]))   # biggest loss first
-        fb, summary, model = ai.student_feedback(items[:8])
-        for ans in a.answers:
-            if ans.question_id in fb and (quizfmt.qtype(qs.get(ans.question_id, {})) != 'open' or not ans.ai_feedback):
-                ans.ai_feedback, ans.ai_model, ans.ai_at = fb[ans.question_id], model, now()
-        a.ai_summary, a.ai_summary_model = summary, model
-        return f'feedback written for {len(items)} answers'
+            q = qs.get(ans.question_id, {})
+            p = ans.manual_points if ans.manual_points is not None else (ans.ai_points if ans.ai_points is not None and ans.status in ('manual', 'graded') else ans.auto_points)
+            got, mx = got + p, mx + ans.max_points
+            topic = (q.get('topic') or ans.question_id).split('·')[-1].strip()
+            (strong if p >= ans.max_points else missed).append(topic)
+        pct = round(100 * got / mx) if mx else 0
+        uniq = lambda xs: list(dict.fromkeys(xs))
+        parts = [f'You scored {got:g} of {mx:g} ({pct}%).']
+        if strong:
+            parts.append('You did well on: ' + ', '.join(uniq(strong)[:4]) + '.')
+        if missed:
+            parts.append('Review: ' + ', '.join(uniq(missed)[:5]) + '. Read the feedback on each of those questions.')
+        a.ai_summary, a.ai_summary_model = ' '.join(parts), 'summary from the marks'
+        return f'summary written ({pct}%)'
     if kind == 'submission':
         s = db.get(Submission, uid)
         from .tasks import submission_text
@@ -207,8 +230,8 @@ def run_batch(job_id, only_failed=False):
             if sid and sid not in seen_students and unit[0] != 'class':
                 seen_students.append(sid)
             st['current'] = f'student {len(seen_students)} of {st["students"]}' if unit[0] != 'class' else 'class summary'
-            st['step'] = {'open': f'marking an open answer ({name})', 'student': f'writing feedback ({name})', 'submission': f'assessing ({name})',
-                          'class': 'writing the class summary'}[unit[0]]
+            st['step'] = {'open': f'marking a written answer ({name})', 'wrong': f'writing feedback on {name}', 'student': f'summing up ({name})',
+                          'submission': f'assessing ({name})', 'class': 'writing the class summary'}[unit[0]]
             _save(db, job, st)
             err = None
             for attempt in range(RETRIES):

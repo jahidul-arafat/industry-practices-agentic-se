@@ -99,6 +99,124 @@ http://localhost:8025; nothing leaves the laptop) and the made-up graded quizzes
 The tests fake the model and the mail server. The second runs the tests (auth, permissions,
 locks and attempt limits, reseal, reset, grading of every question type, uploads, CSV import, downloads) against a separate test database.
 To make a local account: <code>docker compose exec -T app python -m app.cli create-user --role admin --username me --name "Me"</code> (prints the username and a first password).</p>
+<h2 id="marking-speed-and-quality-local-ai">Marking speed and quality (local AI)</h2>
+<p>The AI marker is <strong>Qwen2.5-1.5B-Instruct Q4_K_M</strong> with the rubric-check prompt in <code>app/ai.py</code>, 3 CPU threads, 2 GB cap.
+Chosen on 17 Dec 2026 by <code>bench/bench_marking.py</code> on 32 hand-labelled answers to the Week 1–2 open questions (the labels are in
+the private assessments repo, <code>bench/open-answers.json</code>), run on the server with the production limits:</p>
+<table>
+<thead>
+<tr>
+<th>Model / prompt</th>
+<th>s per answer</th>
+<th>Exact</th>
+<th>Within 1 point</th>
+<th>Mean error (points)</th>
+<th>Peak memory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-1.5B Q4_K_M / rubric checks (<strong>chosen</strong>)</td>
+<td>17.7</td>
+<td>53%</td>
+<td>91%</td>
+<td><strong>0.36</strong></td>
+<td>983 MiB</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Q4_K_M / compact (yes-no per point, JSON schema)</td>
+<td>7.5</td>
+<td>38%</td>
+<td>66%</td>
+<td>0.97</td>
+<td>823 MiB</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Q3_K_M / compact</td>
+<td>7.4</td>
+<td>38%</td>
+<td>72%</td>
+<td>0.94</td>
+<td>1349 MiB</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Q4_K_M / compact</td>
+<td>4.0</td>
+<td>38%</td>
+<td>78%</td>
+<td>0.97</td>
+<td>640 MiB</td>
+</tr>
+<tr>
+<td>Llama-3.2-1B Q4_K_M / compact</td>
+<td>6.6</td>
+<td>34%</td>
+<td>59%</td>
+<td>1.22</td>
+<td>1465 MiB</td>
+</tr>
+<tr>
+<td>Gemma-3-1B Q4_K_M / compact</td>
+<td>12.4</td>
+<td>28%</td>
+<td>84%</td>
+<td>0.91</td>
+<td>1099 MiB</td>
+</tr>
+<tr>
+<td>Qwen3-1.7B Q4_K_M / compact</td>
+<td>10.6</td>
+<td>66%</td>
+<td>81%</td>
+<td>0.56</td>
+<td>1884 MiB</td>
+</tr>
+<tr>
+<td>Qwen3-1.7B Q4_K_M / evidence quotes per point</td>
+<td>18.6</td>
+<td>69%</td>
+<td>84%</td>
+<td>0.47</td>
+<td>1441 MiB</td>
+</tr>
+<tr>
+<td>Qwen3-1.7B Q4_K_M / compact, 4 threads</td>
+<td>13.9</td>
+<td>62%</td>
+<td>88%</td>
+<td>0.50</td>
+<td>1140 MiB</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Q4_K_M / evidence quotes per point</td>
+<td>16.5</td>
+<td>34%</td>
+<td>81%</td>
+<td>0.94</td>
+<td>1901 MiB</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Q4_K_M / short reason per point</td>
+<td>14.0</td>
+<td>47%</td>
+<td>62%</td>
+<td>1.03</td>
+<td>830 MiB</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Q4_K_M / evidence quotes per point</td>
+<td>8.4</td>
+<td>31%</td>
+<td>62%</td>
+<td>1.22</td>
+<td>649 MiB</td>
+</tr>
+</tbody>
+</table>
+<p>No CPU-only option reached the 5 s per answer target with marking close to the chosen one: the only model near it (0.5B) makes
+almost three times the error. Speed comes instead from the batch design: written answers are grouped by question (the server reuses
+the cached question and rubric), feedback on auto-marked questions is written once per distinct wrong answer and reused, and each
+student's summary is built from the marks without a model call. Teacher review before release stays mandatory.</p>
 <h2 id="email-gmail-app-password">Email (Gmail App Password)</h2>
 <p>Email goes out through Gmail SMTP as <code>jahidapon@gmail.com</code>. It needs a Gmail <strong>App Password</strong> (Google Account → Security → 2-Step Verification →
 App passwords). Only the account owner creates it and types it in. On a Mac with the server's SSH login, run this one command; it asks for
@@ -133,6 +251,11 @@ Third-party images (Postgres, Redis, llama.cpp) are official images pinned by ve
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>1.2.0</td>
+<td>2026-12-17</td>
+<td>Sign-up by email, several roles, weighting and .xlsx grades, announcements, daily digest, figures, local AI</td>
+</tr>
 <tr>
 <td>1.1.1</td>
 <td>2026-12-17</td>

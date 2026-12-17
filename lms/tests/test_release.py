@@ -181,6 +181,8 @@ def fake_ai(monkeypatch):
             raise ai.AIUnavailable('the local model did not answer (timeout)')
         if 'mark one student answer' in system:
             content = json.dumps({'score': 1.5, 'feedback': 'Names accountability; add a risk.'})
+        elif 'see why a quiz answer is wrong' in system:
+            content = json.dumps({'feedback': 'Review ' + re.search(r'Question: (\S+)', user).group(1)[:20] + '.'})
         elif 'short, specific feedback' in system:
             ids = re.findall(r'^\[([\w-]+)\]', user, re.M)
             content = json.dumps({'feedback': {i: f'Review {i}.' for i in ids}, 'summary': 'Good effort; review the basics.'})
@@ -215,17 +217,20 @@ def test_ai_batch_review_release(content, login, fake_ai):
     t.post(f'/teacher/quiz/{q.id}/ai-batch')
     job = content.query(AIJob).filter_by(kind='batch').one()
     st = t.get(f'/teacher/ai-batch/{job.id}/status').json()
-    assert st['state'] == 'done' and st['total'] == 2 * 2 + 1 and st['done'] == st['total'] and st['percent'] == 100 and not st['failed']
-    assert any('marked an open answer' in l for l in st['log'])
+    # 2 written answers + 1 distinct wrong answer (both gave the same) + 2 summaries + class summary
+    assert st['state'] == 'done' and st['total'] == 6 and st['done'] == st['total'] and st['percent'] == 100 and not st['failed']
+    assert any('marked an open answer' in l for l in st['log']) and any('2 students gave this answer' in l for l in st['log'])
     content.expire_all()
     a = content.query(Attempt).order_by(Attempt.id).first()
     open_ans = [x for x in a.answers if x.status == 'manual'][0]
     assert open_ans.ai_points == 1.5 and open_ans.manual_points is None and 'fake-model' in open_ans.ai_model
-    assert a.ai_summary == 'Good effort; review the basics.' and next(x for x in a.answers if x.question_id == 'p01').ai_feedback == 'Review p01.'
+    assert a.ai_summary.startswith('You scored ') and 'Review:' in a.ai_summary
+    p01 = next(x for x in a.answers if x.question_id == 'p01')
+    assert p01.ai_feedback.startswith('Review ') and p01.ai_model and 'fake-model' in p01.ai_model
     # nothing reaches students before release
     s = login('ann')
     res = s.get(f'/student/attempt/{a.id}').text
-    assert 'Review p01' not in res and 'Good effort' not in res and '/ 10' not in res and not mailer.OUTBOX
+    assert p01.ai_feedback not in res and 'You scored' not in res and '/ 10' not in res and not mailer.OUTBOX
     rev = t.get(f'/teacher/quiz/{q.id}/ai-review').text
     assert 'Most students missed' in rev and 'Release results and send feedback to students' in rev
     # the teacher overrides one AI mark, then accepts the rest
@@ -235,15 +240,15 @@ def test_ai_batch_review_release(content, login, fake_ai):
     other = content.query(Attempt).order_by(Attempt.id).all()[1]
     assert next(x for x in a.answers if x.id == open_ans.id).manual_points == 2
     assert next(x for x in other.answers if x.status == 'manual').manual_points == 1.5 and not other.needs_grading
-    assert a.feedback == 'Good effort; review the basics.'
+    assert a.feedback.startswith('You scored ')
     log = content.query(AuditLog).filter_by(action='ai_review_accept_all').one()
     assert log.detail['changes'][0]['ai'] == 1.5 and log.detail['changes'][0]['to'] == 2
     t.post(f'/teacher/quiz/{q.id}/release', {'level': 'full', 'notify': '1'})
     assert sorted(m['To'] for m in mailer.OUTBOX) == ['ann@example.edu', 'ben@example.edu']
     body = [m for m in mailer.OUTBOX if m['To'] == 'ann@example.edu'][0].get_body(('plain',)).get_content()
-    assert 'Review p01.' in body and 'Good effort' in body and 'Score: 9 / 10' in body
+    assert p01.ai_feedback in body and 'You scored' in body and 'Score: 9 / 10' in body
     res = s.get(f'/student/attempt/{a.id}').text
-    assert 'Review p01' in res and '9 / 10' in res
+    assert p01.ai_feedback in res and '9 / 10' in res
 
 
 def test_ai_batch_failures_retry_and_cancel(content, login, fake_ai, monkeypatch):
@@ -311,9 +316,9 @@ def test_ai_batch_quick_mode_skips_student_feedback(content, login, fake_ai):
     t.post(f'/teacher/quiz/{q.id}/ai-batch', {'quick': '1'})
     job = content.query(AIJob).filter_by(kind='batch').one()
     st = t.get(f'/teacher/ai-batch/{job.id}/status').json()
-    assert st['state'] == 'done' and st['total'] == 2 and job.params['quick']           # one open answer + class summary
+    assert st['state'] == 'done' and st['total'] == 3 and job.params['quick']           # one open answer + summary + class summary
     content.expire_all()
-    assert content.query(Attempt).one().ai_summary is None
+    assert all(x.ai_feedback is None for x in content.query(Attempt).one().answers if x.status != 'manual')
 
 
 def test_release_refused_while_written_answers_unmarked(content, login, fake_ai):

@@ -20,10 +20,10 @@ Image `jahidularafat/agentic-se-lms` on Docker Hub (amd64 + arm64); the server r
 
 | Tag | Date | What changed |
 |---|---|---|
+| 1.3.4 | 2026-12-17 | Faster AI Assessment: feedback once per distinct wrong answer, summaries from the marks; marker benchmark |
 | 1.3.3 | 2026-12-17 | Release waits until written answers are marked; mark fields accept any decimal; plain-text email fixed |
 | 1.3.2 | 2026-12-17 | AI feedback no longer cut short on long quizzes; "Quick" AI Assessment (written answers only) |
 | 1.3.1 | 2026-12-17 | Graded results only after the teacher releases them; one-click AI Assessment with review before release; worker without forking |
 | 1.3.0 | 2026-12-17 | Admin portal: course setup, people, access, email, content, AI and system pages; semester rollover |
-| 1.2.0 | 2026-12-17 | Sign-up by email, several roles, weighting and .xlsx grades, announcements, daily digest, figures, local AI |
 
 [← Course home](../README.md)

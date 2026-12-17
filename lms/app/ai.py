@@ -25,13 +25,15 @@ def _post(url, payload, timeout):
         raise AIUnavailable(f'the local model did not answer ({e})') from e
 
 
-def chat(system, user, max_tokens=400, json_mode=False, temperature=0.2):
-    """Returns (text, model). Raises AIUnavailable."""
+def chat(system, user, max_tokens=400, json_mode=False, temperature=0.2, schema=None):
+    """Returns (text, model). Raises AIUnavailable. schema: a JSON schema the server enforces with a grammar (no retries needed)."""
     if not config.LLM_URL:
         raise AIUnavailable('the local model is not configured on this server')
-    payload = {'model': config.LLM_MODEL, 'temperature': temperature, 'max_tokens': max_tokens,
+    payload = {'model': config.LLM_MODEL, 'temperature': temperature, 'max_tokens': max_tokens, 'cache_prompt': True,
                'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}]}
-    if json_mode:
+    if schema:
+        payload['response_format'] = {'type': 'json_schema', 'json_schema': {'name': 'reply', 'schema': schema}}
+    elif json_mode:
         payload['response_format'] = {'type': 'json_object'}
     out = _post(config.LLM_URL.rstrip('/') + '/v1/chat/completions', payload, config.AI_TIMEOUT)
     try:
@@ -65,6 +67,8 @@ def parse_json(text):
     return json.loads(m.group(0))
 
 
+# Benchmarked on 32 labelled answers (lms/details.md, "Marking speed and quality"): this rubric-check prompt with
+# Qwen2.5-1.5B marks best (mean error 0.36 points); shorter prompts and smaller models were faster but far less accurate.
 SYSTEM_ASSESS = ('You are a careful, fair teaching assistant for a university software engineering course. '
                  'You mark one student answer against a rubric. Go through the rubric one point at a time: for each point, '
                  'decide if the answer meets it (meaning matters, not exact words; do not reward length). '
@@ -140,3 +144,14 @@ def student_feedback(items):
     data = parse_json(text)
     fb = data.get('feedback') if isinstance(data.get('feedback'), dict) else {}
     return {str(k): str(v).strip()[:1000] for k, v in fb.items()}, str(data.get('summary', '')).strip()[:1500], model
+
+
+def wrong_feedback(question, response, right, explanation):
+    """One sentence for a wrong answer to an auto-marked question. The batch asks once per distinct wrong answer and reuses it."""
+    system = ('You help a university student see why a quiz answer is wrong. Reply with JSON {"feedback": "<ONE sentence, at most 30 words, '
+              'to the student as you: why the answer is wrong and the right idea>"}.')
+    user = (f'Question: {question[:700]}\nCorrect answer: {right[:300]}\n' + (f'Teacher note: {explanation[:300]}\n' if explanation else '')
+            + f'Student answered: {response[:300]}')
+    schema = {'type': 'object', 'properties': {'feedback': {'type': 'string', 'maxLength': 240}}, 'required': ['feedback']}
+    text, model = chat(system, user, max_tokens=80, schema=schema, temperature=0.2)
+    return str(parse_json(text).get('feedback', '')).strip()[:400], model

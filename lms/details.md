@@ -80,6 +80,32 @@ The tests fake the model and the mail server. The second runs the tests (auth, p
 locks and attempt limits, reseal, reset, grading of every question type, uploads, CSV import, downloads) against a separate test database.
 To make a local account: `docker compose exec -T app python -m app.cli create-user --role admin --username me --name "Me"` (prints the username and a first password).
 
+## Marking speed and quality (local AI)
+
+The AI marker is **Qwen2.5-1.5B-Instruct Q4_K_M** with the rubric-check prompt in `app/ai.py`, 3 CPU threads, 2 GB cap.
+Chosen on 17 Dec 2026 by `bench/bench_marking.py` on 32 hand-labelled answers to the Week 1–2 open questions (the labels are in
+the private assessments repo, `bench/open-answers.json`), run on the server with the production limits:
+
+| Model / prompt | s per answer | Exact | Within 1 point | Mean error (points) | Peak memory |
+|---|---|---|---|---|---|
+| Qwen2.5-1.5B Q4_K_M / rubric checks (**chosen**) | 17.7 | 53% | 91% | **0.36** | 983 MiB |
+| Qwen2.5-1.5B Q4_K_M / compact (yes-no per point, JSON schema) | 7.5 | 38% | 66% | 0.97 | 823 MiB |
+| Qwen2.5-1.5B Q3_K_M / compact | 7.4 | 38% | 72% | 0.94 | 1349 MiB |
+| Qwen2.5-0.5B Q4_K_M / compact | 4.0 | 38% | 78% | 0.97 | 640 MiB |
+| Llama-3.2-1B Q4_K_M / compact | 6.6 | 34% | 59% | 1.22 | 1465 MiB |
+| Gemma-3-1B Q4_K_M / compact | 12.4 | 28% | 84% | 0.91 | 1099 MiB |
+| Qwen3-1.7B Q4_K_M / compact | 10.6 | 66% | 81% | 0.56 | 1884 MiB |
+| Qwen3-1.7B Q4_K_M / evidence quotes per point | 18.6 | 69% | 84% | 0.47 | 1441 MiB |
+| Qwen3-1.7B Q4_K_M / compact, 4 threads | 13.9 | 62% | 88% | 0.50 | 1140 MiB |
+| Qwen2.5-1.5B Q4_K_M / evidence quotes per point | 16.5 | 34% | 81% | 0.94 | 1901 MiB |
+| Qwen2.5-1.5B Q4_K_M / short reason per point | 14.0 | 47% | 62% | 1.03 | 830 MiB |
+| Qwen2.5-0.5B Q4_K_M / evidence quotes per point | 8.4 | 31% | 62% | 1.22 | 649 MiB |
+
+No CPU-only option reached the 5 s per answer target with marking close to the chosen one: the only model near it (0.5B) makes
+almost three times the error. Speed comes instead from the batch design: written answers are grouped by question (the server reuses
+the cached question and rubric), feedback on auto-marked questions is written once per distinct wrong answer and reused, and each
+student's summary is built from the marks without a model call. Teacher review before release stays mandatory.
+
 ## Email (Gmail App Password)
 
 Email goes out through Gmail SMTP as `jahidapon@gmail.com`. It needs a Gmail **App Password** (Google Account → Security → 2-Step Verification →
@@ -117,6 +143,7 @@ The five newest releases are in [README.md](README.md#releases). Older ones:
 
 | Tag | Date | What changed |
 |---|---|---|
+| 1.2.0 | 2026-12-17 | Sign-up by email, several roles, weighting and .xlsx grades, announcements, daily digest, figures, local AI |
 | 1.1.1 | 2026-12-17 | Practice sets 2–3 private, like graded quizzes |
 | 1.1.0 | 2026-12-17 | Graded quizzes read only from the private assessments folder |
 | 1.0.0 | 2026-12-17 | First release: both portals, quizzes, tasks, grading, downloads |
