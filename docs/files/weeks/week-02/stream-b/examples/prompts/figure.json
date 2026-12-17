@@ -68,7 +68,7 @@
       "kind": "b",
       "label": "Cross-check with affinity.py",
       "detail": "Decide which themes to keep, rename, merge or drop.",
-      "link": "../README.md#4-count-and-cross-check-with-affinitypy"
+      "link": "../files.md#4-count-and-cross-check-with-affinitypy"
     }
   ],
   "edges": [

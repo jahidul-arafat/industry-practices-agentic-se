@@ -35,78 +35,41 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <p><em>Click the figure to open the interactive version.</em></p>
 <!-- figure:end -->
 
-<p><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/README.html">← Examples</a></p>
-<p>Save your team's real prompts in your repo too (for example <code>research/prompts/</code>).
-A saved prompt is evidence for the AI usage log and lets anyone repeat the step.</p>
+<p>Six saved prompts for this week's agent tasks.
+Prompts with interview notes go only to the local model; Copilot sees only <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/findings.html">findings.md</a>.</p>
+<h2 id="do-this">Do this</h2>
+<ol>
+<li>From the examples folder, send a prompt to the local model: <code>python3 ask_local.py prompts/01-group-notes.txt interview-quotes.csv</code>.</li>
+<li>For prompts 04 and 05, start Aider and paste the prompt text.</li>
+<li>After every task, use <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/06-explain-back.html">prompt 06</a> to explain and challenge.</li>
+<li>Save the prompts you really used in your team repo (<code>research/prompts/</code>).</li>
+</ol>
 <table>
 <thead>
 <tr>
-<th>#</th>
 <th>Prompt</th>
-<th>Tool (track)</th>
-<th>Data it sees</th>
-<th>Used in</th>
+<th>Tool</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>01</td>
-<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/01-group-notes.txt">Group notes into themes</a></td>
-<td>Local model, Ollama (Track 2)</td>
-<td>Anonymised quotes</td>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-2-local-model-groups-the-notes-into-themes">Experiment 2</a></td>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/01-group-notes.txt">01 Group notes into themes</a> · <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/02-challenge-themes.txt">02 Challenge them</a></td>
+<td>Local model</td>
 </tr>
 <tr>
-<td>02</td>
-<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/02-challenge-themes.txt">Challenge the themes</a></td>
-<td>Local model (Track 2)</td>
-<td>Anonymised quotes</td>
-<td>Experiment 2</td>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/03-gh-issues-copilot.html">03 Labels and issues with gh</a></td>
+<td>Copilot CLI</td>
 </tr>
 <tr>
-<td>03</td>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/03-gh-issues-copilot.html">Labels and issues with gh</a></td>
-<td>Copilot CLI (Track 1)</td>
-<td>Finding titles, labels, note IDs only</td>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-4-the-agent-creates-labels-and-issues-with-gh">Experiment 4</a></td>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/04-stakeholder-map.txt">04 Stakeholder map</a> · <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/05-problem-canvas.txt">05 Problem canvas</a></td>
+<td>Aider + local model</td>
 </tr>
 <tr>
-<td>04</td>
-<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/04-stakeholder-map.txt">Draft the stakeholder map</a></td>
-<td>Aider + local model (Track 2)</td>
-<td>Anonymised notes and themes</td>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-6-the-agent-drafts-the-stakeholder-map-you-fix-and-render-it">Experiment 6</a></td>
-</tr>
-<tr>
-<td>05</td>
-<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/05-problem-canvas.txt">Draft the problem canvas v1</a></td>
-<td>Aider + local model (Track 2)</td>
-<td>Anonymised notes and themes</td>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-7-the-agent-drafts-problem-canvas-v1-you-challenge-it">Experiment 7</a></td>
-</tr>
-<tr>
-<td>06</td>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/06-explain-back.html">Explain-back and challenge</a></td>
-<td>People first; local model for challenges</td>
-<td>Depends on the step</td>
-<td>Every experiment</td>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/06-explain-back.html">06 Explain-back and challenge</a></td>
+<td>People first</td>
 </tr>
 </tbody>
 </table>
-<h2 id="how-to-send-a-prompt-to-the-local-model">How to send a prompt to the local model</h2>
-<pre><code class="language-bash">python3 ask_local.py prompts/01-group-notes.txt interview-quotes.csv &gt; agent-themes.csv
-</code></pre>
-<p>Run it from the examples folder. It works natively and inside the course image (see <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/ask_local.py">ask_local.py</a>).
-For prompts 04 and 05, Aider reads the files itself; paste the prompt text into Aider.</p>
-<h2 id="the-privacy-rule">The privacy rule</h2>
-<p>Interview notes never go to a cloud tool, even when anonymised.
-Prompts 01, 02, 04 and 05 include notes, so they run <strong>only</strong> on the local model.
-Prompt 03 goes to Copilot, so it sees only <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/findings.html">findings.md</a>: titles, labels and note IDs, with no quotes.
-See the <a href="/industry-practices-agentic-se/view/policies/ai-tools-policy.html">AI tools policy</a>, rule 7.</p>
-<h2 id="tips-for-small-local-models">Tips for small local models</h2>
-<ul>
-<li>Give one task at a time. A 3B model follows three rules better than ten.</li>
-<li>Ask for a fixed format (a CSV header, a Markdown table) so you can check it with a script.</li>
-<li>Real runs on the sample notes are in <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/README.html">agent-run/</a>. Read them before you trust your own.</li>
-</ul></main>
+<p>More: <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/prompts.html">which data each prompt sees, and tips for small models</a>.</p>
+<p><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/README.html">← Examples</a></p></main>
 <footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

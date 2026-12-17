@@ -77,7 +77,7 @@
       "kind": "b",
       "label": "Invalid Mermaid, invented O2-01",
       "detail": "Spaces in node IDs, bad arrows, themes as labels.",
-      "link": "README.md#run-4-stakeholder-map-draft-llama323b"
+      "link": "runs.md#run-4-stakeholder-map-draft-llama323b"
     },
     {
       "id": "d1",
@@ -86,7 +86,7 @@
       "kind": "a",
       "label": "Reject; smaller task or bigger model",
       "detail": "Never fill in IDs to make output look right.",
-      "link": "README.md#run-2-the-challenge-step-with-the-same-small-model"
+      "link": "runs.md#run-2-the-challenge-step-with-the-same-small-model"
     },
     {
       "id": "d2",
@@ -95,7 +95,7 @@
       "kind": "a",
       "label": "Keep supported themes, add missed",
       "detail": "Read the unused notes; decide from the quotes.",
-      "link": "README.md#run-3-grouping-with-a-larger-model-qwen2514b"
+      "link": "runs.md#run-3-grouping-with-a-larger-model-qwen2514b"
     },
     {
       "id": "d3",

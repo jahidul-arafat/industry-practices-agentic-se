@@ -1,0 +1,304 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 2 examples: files and walkthrough</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">weeks/week-02/stream-b/examples/files.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-02/stream-b/examples/files.md">source</a></p><h1 id="week-2-examples-files-and-walkthrough">Week 2 examples: files and walkthrough</h1>
+<p><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/README.html">← Back to the short page</a></p>
+<blockquote>
+<p><strong>Everything in this folder is fictional.</strong> Nodipar City Corporation, the people (S1, O1, A1), the quotes and the numbers are invented for teaching. They are not Orangebd client data. Use them to practise, then do the same steps on your own team's problem.</p>
+</blockquote>
+<p><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/README.html">← Stream B lab</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html">Experiments</a></p>
+<h2 id="what-is-here">What is here</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/interview-guide.html">interview-guide.md</a></td>
+<td>A one-page plan for a stakeholder interview: consent script, open questions, roles</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/interviews/interview-01-shop-owner.html">interviews/interview-01-shop-owner.md</a></td>
+<td>Anonymised notes from a shop owner</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/interviews/interview-02-licence-officer.html">interviews/interview-02-licence-officer.md</a></td>
+<td>Anonymised notes from a licence officer</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/interviews/interview-03-accounts-clerk.html">interviews/interview-03-accounts-clerk.md</a></td>
+<td>Anonymised notes from a bank booth clerk</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/interview-quotes.csv">interview-quotes.csv</a></td>
+<td>The same quotes, one per row, <strong>without</strong> tags: the input for the local model</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/README.html">prompts/</a></td>
+<td>Saved prompts for every agent step this week</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/README.html">agent-run/</a></td>
+<td>Real, unedited local-model output on these notes, with what was wrong</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/interview-notes.csv">interview-notes.csv</a></td>
+<td>The quotes with the team's <strong>verified</strong> theme tags</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/affinity.py">affinity.py</a></td>
+<td>Counts verified themes, and cross-checks an agent's themes (<code>--compare</code>)</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/affinity-output.txt">affinity-output.txt</a></td>
+<td>The real output of <code>affinity.py</code> on the sample CSV</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/problem-canvas.html">problem-canvas.md</a></td>
+<td>A filled problem canvas v1, built from the notes</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/stakeholder-map.html">stakeholder-map.md</a></td>
+<td>A Mermaid stakeholder map and a power/interest chart</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/.github/ISSUE_TEMPLATE/finding.html">.github/ISSUE_TEMPLATE/finding.md</a></td>
+<td>Issue template for a finding</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/.github/ISSUE_TEMPLATE/question.html">.github/ISSUE_TEMPLATE/question.md</a></td>
+<td>Issue template for an open question</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/findings.html">findings.md</a></td>
+<td>Finding titles, labels and note IDs, no quotes: the only research file a cloud agent may see</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/labels.tsv">labels.tsv</a></td>
+<td>The label set: name, colour, description</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/sample-issues.tsv">sample-issues.tsv</a></td>
+<td>Eight sample issues (five findings, three questions)</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/ask_local.py">ask_local.py</a></td>
+<td>Sends a saved prompt and data files to the local model (Ollama); works natively and in the course image</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/bootstrap_issues.sh">bootstrap_issues.sh</a></td>
+<td>A fixed script that creates the same labels and issues; used to check what the agent did</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-the-pieces-fit">How the pieces fit</h2>
+<pre><code class="language-mermaid">flowchart LR
+    G[Interview guide&lt;br/&gt;AI draft, team checks] --&gt; I[Interview notes&lt;br/&gt;human interviews]
+    I --&gt; Q[interview-quotes.csv]
+    Q --&gt; L[Local model&lt;br/&gt;proposes themes]
+    L --&gt; X[affinity.py --compare&lt;br/&gt;cross-check]
+    X --&gt; V[Team verifies&lt;br/&gt;interview-notes.csv]
+    V --&gt; F[findings.md]
+    F --&gt; C[Copilot CLI + gh&lt;br/&gt;issues and board]
+    V --&gt; M[Aider + local model&lt;br/&gt;stakeholder map draft]
+    V --&gt; P[Aider + local model&lt;br/&gt;problem canvas draft]
+    M --&gt; R[Team fixes and explains]
+    P --&gt; R
+</code></pre>
+<p>Every arrow into a box marked "AI" or "model" is followed by <strong>Inspect, Explain, Challenge and improve, Log</strong>.</p>
+<h2 id="1-read-the-interview-guide-and-notes">1. Read the interview guide and notes</h2>
+<p>Read <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/interview-guide.html">interview-guide.md</a> first.
+Then read the three interview files.
+Notice three things:</p>
+<ul>
+<li>Names are replaced by codes (S1, O1, A1). No phone numbers, NID numbers or shop names.</li>
+<li><strong>Quotes</strong> (their words), <strong>observations</strong> (what we saw) and <strong>guesses</strong> (marked <code>[G]</code>) are kept apart.</li>
+<li>Each file ends with follow-up questions. Those become <code>question</code> issues.</li>
+</ul>
+<h2 id="2-let-the-local-model-group-the-notes-then-verify">2. Let the local model group the notes, then verify</h2>
+<p>Raw quotes go in <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/interview-quotes.csv">interview-quotes.csv</a>: one quote per row, with a <code>note_id</code>.
+The local model proposes themes with <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/01-group-notes.txt">prompt 01</a>:</p>
+<pre><code class="language-bash">python3 ask_local.py prompts/01-group-notes.txt interview-quotes.csv &gt; agent-themes.csv
+</code></pre>
+<p><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/ask_local.py">ask_local.py</a> sends the prompt and the notes to Ollama on your own computer, natively or from the course image. It never downloads a model and never calls a cloud service.</p>
+<p>Then the team checks every theme against the quotes and writes the <strong>verified</strong> tags into <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/interview-notes.csv">interview-notes.csv</a>:</p>
+<pre><code class="language-text">note_id,interview,stakeholder,tags,quote
+S1-03,01,shop owner,payment-limits,&quot;The bank booth closes at 1 o'clock. If you reach after that, you come again tomorrow.&quot;
+</code></pre>
+<ul>
+<li><code>note_id</code> lets anyone trace a theme back to the exact quote.</li>
+<li><code>tags</code> holds one or more short theme names, separated by <code>;</code>.</li>
+<li>Put quotes inside double quotes, because they often contain commas.</li>
+<li>Notes go <strong>only</strong> to the local model, never to a cloud tool.</li>
+</ul>
+<p>Read the <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/README.html">real agent runs</a> first: they show the mistakes to look for.</p>
+<h2 id="3-turn-findings-into-issues">3. Turn findings into issues</h2>
+<p>A <strong>finding</strong> is something you learned, with evidence.
+A <strong>question</strong> is something you do not know yet.
+Use the two templates in <a href="https://github.com/thinking-automata/industry-practices-agentic-se/tree/main/weeks/week-02/stream-b/examples/.github/ISSUE_TEMPLATE">.github/ISSUE_TEMPLATE/</a>.
+Copy that folder into the root of your team repository (so the path is <code>.github/ISSUE_TEMPLATE/finding.md</code>).
+GitHub then offers "Finding" and "Open question" when anyone clicks <strong>New issue</strong>.</p>
+<p>In the lab, <strong>Copilot CLI</strong> creates the labels and issues from <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/findings.html">findings.md</a>, one approved command at a time (<a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/03-gh-issues-copilot.html">prompt 03</a>).
+Copilot sees only titles, labels and note IDs, never quotes.</p>
+<p>The fixed script below does the same job. Use its dry run to check the agent's commands.
+To see what the script would do in a <strong>practice</strong> repository:</p>
+<pre><code class="language-bash">./bootstrap_issues.sh --repo YOUR-USERNAME/week2-practice --dry-run
+</code></pre>
+<p>Then run it for real, without <code>--dry-run</code>.
+Use a practice repo, not your team repo, so the fictional issues do not mix with your real findings.
+On Windows, run it in Git Bash.</p>
+<blockquote>
+<p><strong>Course team note:</strong> this script was tested with <code>--dry-run</code> only. It was not run against any real repository while preparing the course.</p>
+</blockquote>
+<p>The start of the dry-run output looks like this (real output, shortened):</p>
+<pre><code class="language-text"># DRY RUN: nothing will be sent to GitHub.
+# Labels for team-0/licence-renewal
++ gh label create finding --repo team-0/licence-renewal --color 0E8A16 --description Something\ we\ learned\,\ with\ evidence --force
+...
+# Issues for team-0/licence-renewal
++ gh issue create --repo team-0/licence-renewal --title Finding:\ shop\ owners\ visit\ three\ or\ four\ desks\ to\ renew --label finding\,stakeholder:shop-owner --body $'**Evidence:** S1-01, S1-02, A1-03\n\n...'
+...
+# Done (dry run): 10 labels and 8 issues would be created.
+</code></pre>
+<p>The backslashes (<code>\</code>) are only how the dry run shows spaces safely. The real command sends normal text.</p>
+<h2 id="4-count-and-cross-check-with-affinitypy">4. Count and cross-check with affinity.py</h2>
+<p><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/affinity.py">affinity.py</a> is a tiny "affinity map" helper. It uses no AI, so it gives the same answer every time.
+It does two jobs:</p>
+<ol>
+<li><strong>Cross-check an agent</strong> (<code>--compare</code>): finds invented note IDs, weak themes, unused notes and team themes the agent missed.</li>
+</ol>
+<p><code>bash
+   python3 affinity.py interview-notes.csv --compare agent-themes.csv</code></p>
+<p>Real reports: <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/agent-run/compare-llama3.2-3b.txt">small model</a> · <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/agent-run/compare-qwen2.5-14b.txt">larger model</a>.</p>
+<ol start="2">
+<li><strong>Count the verified themes</strong> (below).
+It counts how often each tag appears, in how many different interviews, and shows example quotes.
+It needs only Python 3.10+ (no extra packages).</li>
+</ol>
+<pre><code class="language-bash">python3 affinity.py interview-notes.csv
+</code></pre>
+<p>On Windows use <code>py affinity.py interview-notes.csv</code>.</p>
+<p>Options:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--quotes 3</code></td>
+<td>Show 3 example quotes per theme (default 2)</td>
+</tr>
+<tr>
+<td><code>--min-interviews 2</code></td>
+<td>Mark a theme <code>WEAK</code> if it comes from fewer interviews (default 2)</td>
+</tr>
+<tr>
+<td><code>--format markdown</code></td>
+<td>Print a Markdown table you can paste into an issue or the canvas</td>
+</tr>
+<tr>
+<td><code>--compare FILE</code></td>
+<td>Check an agent's <code>theme,note_ids,why</code> CSV against the notes</td>
+</tr>
+</tbody>
+</table>
+<p>This is the real output on the sample CSV (also saved in <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/affinity-output.txt">affinity-output.txt</a>):</p>
+<pre><code class="language-text">20 notes, 10 themes
+
+## manual-handoffs  (5 notes, 3 interviews)
+   stakeholders: accounts clerk, licence officer, shop owner
+   - [S1-04] &quot;Last year they said my holding tax receipt was missing. It was in the file, but they could not find it.&quot;
+   - [O1-02] &quot;We check the bank receipt by hand against the bank's daily list. The list comes the next day.&quot;
+
+## payment-limits  (4 notes, 3 interviews)
+   stakeholders: accounts clerk, licence officer, shop owner
+   - [S1-03] &quot;The bank booth closes at 1 o'clock. If you reach after that, you come again tomorrow.&quot;
+   - [O1-02] &quot;We check the bank receipt by hand against the bank's daily list. The list comes the next day.&quot;
+
+## agents  (3 notes, 3 interviews)
+   stakeholders: accounts clerk, licence officer, shop owner
+   - [S1-05] &quot;Some people pay a man outside, five hundred taka, and he does everything. I did that once when I was sick.&quot;
+   - [O1-05] &quot;The agents outside know the process better than the citizens. Sometimes their files are more complete.&quot;
+
+## unclear-requirements  (3 notes, 3 interviews)
+   stakeholders: accounts clerk, licence officer, shop owner
+   - [S1-07] &quot;I don't need anything fancy. I just want to know what papers to bring, once.&quot;
+   - [O1-03] &quot;Half the files are incomplete. People don't know they need the holding tax receipt.&quot;
+
+## many-visits  (3 notes, 2 interviews)
+   stakeholders: accounts clerk, shop owner
+   - [S1-01] &quot;Every July I lose two working days to this. I close the shop or my nephew sits here.&quot;
+   - [S1-02] &quot;First you go to the ward office for a paper. Then to the city office. Then to the bank booth. Then back to the city office.&quot;
+
+## missing-documents  (2 notes, 2 interviews)
+   stakeholders: licence officer, shop owner
+   - [S1-04] &quot;Last year they said my holding tax receipt was missing. It was in the file, but they could not find it.&quot;
+   - [O1-03] &quot;Half the files are incomplete. People don't know they need the holding tax receipt.&quot;
+
+## peak-load  (2 notes, 2 interviews)
+   stakeholders: accounts clerk, licence officer
+   - [O1-01] &quot;In June and July we get three times the normal files. Everyone's licence ends on 30 June.&quot;
+   - [A1-06] &quot;In July the line goes outside the building. Some days I see the same agent ten times.&quot;
+
+## unclear-fees  (2 notes, 2 interviews)
+   stakeholders: licence officer, shop owner
+   - [S1-06] &quot;Nobody tells you the fee before you reach the counter. One year it went up and I did not have enough cash.&quot;
+   - [O1-06] &quot;If the fee changes, we get a circular. We put it on the notice board inside.&quot;
+
+## approval-wait  (1 note, 1 interview)  WEAK: check with more interviews
+   stakeholders: licence officer
+   - [O1-07] &quot;I can't approve anything. I prepare the file and it waits for the signature.&quot;
+
+## lost-time  (1 note, 1 interview)  WEAK: check with more interviews
+   stakeholders: shop owner
+   - [S1-01] &quot;Every July I lose two working days to this. I close the shop or my nephew sits here.&quot;
+</code></pre>
+<p><strong>How to read it</strong></p>
+<ul>
+<li><code>manual-handoffs</code> and <code>payment-limits</code> appear in all three interviews. They are strong findings.</li>
+<li><code>approval-wait</code> has one source. It becomes a <code>question</code> issue with the <code>needs-evidence</code> label, not a finding.</li>
+<li>The script only counts tags <strong>you</strong> chose. It does not understand the quotes. The thinking is still your team's job.</li>
+<li>Compare this with the agent's grouping. Every difference is a question for the team: who is right, and which quote proves it?</li>
+</ul>
+<h2 id="5-stakeholder-map-and-problem-canvas-agent-drafts-team-fixes">5. Stakeholder map and problem canvas: agent drafts, team fixes</h2>
+<p>The local agent (Aider) drafts both from the verified notes with <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/04-stakeholder-map.txt">prompt 04</a> and <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/05-problem-canvas.txt">prompt 05</a>.
+The team then fixes them.
+<a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/stakeholder-map.html">stakeholder-map.md</a> and <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/problem-canvas.html">problem-canvas.md</a> are the reviewed results.
+Compare them with the real 3B draft in <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/runs.html#run-4-stakeholder-map-draft-llama323b">agent-run/</a> to see how much the team changed.</p>
+<p>Open <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/stakeholder-map.html">stakeholder-map.md</a> on GitHub or in the VS Code preview.
+Change one arrow, save, and watch the diagram update.</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

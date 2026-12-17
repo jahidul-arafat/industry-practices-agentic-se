@@ -35,9 +35,15 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <p><em>Click the figure to open the interactive version.</em></p>
 <!-- figure:end -->
 
-<p>In <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/experiments.html#experiment-4-the-agent-writes-the-hello-checks-and-a-test-pairs-20-min">Experiment 4</a>, the agent writes the hello checks and their tests for you.
-These files are <strong>one</strong> correct answer, for mentors and for comparison afterwards.
-Do not copy them into your team repository before you have done the experiment.</p>
+<p>One correct answer for <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/experiments.html#experiment-4-the-agent-writes-the-hello-checks-and-a-test-pairs-20-min">Experiment 4</a>, for mentors and for comparing after you finish.
+Your agent's version does not need to match line by line.</p>
+<h2 id="do-this">Do this</h2>
+<ol>
+<li>Finish Experiment 4 with your agent first.</li>
+<li>Copy the four files below into a <code>hello/</code> folder.</li>
+<li>Run them: <code>python3 -m unittest discover -s hello -v</code> and <code>node --test hello/hello.test.js</code>.</li>
+<li>Compare with your agent's version, and explain each difference.</li>
+</ol>
 <table>
 <thead>
 <tr>
@@ -47,29 +53,22 @@ Do not copy them into your team repository before you have done the experiment.<
 </thead>
 <tbody>
 <tr>
-<td><code>hello.py</code></td>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/examples/hello-reference/hello.py">hello.py</a></td>
 <td>Prints the Python version and <code>OK</code>; fails on Python older than 3.10</td>
 </tr>
 <tr>
-<td><code>test_hello.py</code></td>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/examples/hello-reference/test_hello.py">test_hello.py</a></td>
 <td>Three unit tests for <code>is_supported()</code></td>
 </tr>
 <tr>
-<td><code>hello.js</code></td>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/examples/hello-reference/hello.js">hello.js</a></td>
 <td>Prints the Node.js version and <code>OK</code>; fails on Node.js older than 20</td>
 </tr>
 <tr>
-<td><code>hello.test.js</code></td>
-<td>Three tests for <code>isSupported()</code> using the built-in <code>node:test</code> runner</td>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/examples/hello-reference/hello.test.js">hello.test.js</a></td>
+<td>Three tests for <code>isSupported()</code> with the built-in <code>node:test</code> runner</td>
 </tr>
 </tbody>
 </table>
-<p>Run them from a folder that contains <code>hello/</code> with these files:</p>
-<pre><code class="language-bash">python3 hello/hello.py
-python3 -m unittest discover -s hello -v
-node hello/hello.js
-node --test hello/hello.test.js
-</code></pre>
-<p>Your agent's version does not need to match these files line by line.
-It must meet the same specification and pass the same kind of tests.</p></main>
+<p><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/experiments.html">← Experiments</a> · <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/README.html">Stream B</a></p></main>
 <footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

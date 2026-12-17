@@ -30,117 +30,49 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
 <nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
 <main><p class="muted">weeks/week-02/stream-b/examples/agent-run/README.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-02/stream-b/examples/agent-run/README.md">source</a></p><h1 id="real-agent-runs-on-the-sample-notes">Real agent runs on the sample notes</h1>
-<blockquote>
-<p><strong>Fictional notes, real model output.</strong> These files are the unedited output of local models on the fictional trade licence notes. They were produced on the course author's Mac on 17 December 2026 with Ollama 0.13.5.
-The course model <code>qwen2.5-coder</code> was not installed on that machine, and no model was downloaded for this page. Two models already on the machine were used instead: <strong>llama3.2:3b</strong> (a small model, like <code>qwen2.5-coder:3b</code> on an 8 GB laptop) and <strong>qwen2.5:14b</strong> (a larger model).
-Your output will be different. Models give different answers each run. That is why every answer is checked.</p>
-</blockquote>
 <!-- figure:start -->
 <p><a href="/industry-practices-agentic-se/interactive/week-02-stream-b-examples-agent-run.html"><img src="/industry-practices-agentic-se/figures/week-02-stream-b-examples-agent-run.svg" alt="Real agent runs on the sample notes. Click to open the interactive version." width="100%"></a></p>
 <p><em>Click the figure to open the interactive version.</em></p>
 <!-- figure:end -->
 
-<p><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/README.html">← Examples</a></p>
-<h2 id="how-the-runs-were-made">How the runs were made</h2>
-<p>The prompt file and the quotes file were joined and sent to the model:</p>
-<pre><code class="language-bash">cat prompts/01-group-notes.txt interview-quotes.csv | ollama run llama3.2:3b &gt; agent-run/llama3.2-3b-themes.csv
-</code></pre>
-<p>Each result was then checked with the deterministic cross-check:</p>
-<pre><code class="language-bash">python3 affinity.py interview-notes.csv --compare agent-run/llama3.2-3b-themes.csv
-</code></pre>
-<h2 id="run-1-grouping-with-a-small-model-llama323b">Run 1: grouping with a small model (llama3.2:3b)</h2>
-<p>Files: <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/agent-run/llama3.2-3b-themes.csv">llama3.2-3b-themes.csv</a> · <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/agent-run/compare-llama3.2-3b.txt">cross-check</a></p>
-<p>What the cross-check and reading the quotes showed:</p>
-<table>
-<thead>
-<tr>
-<th>Problem</th>
-<th>Evidence</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>It grouped by <strong>who spoke</strong>, not by <strong>what the problem is</strong></td>
-<td>5 of 7 themes use notes from one interview only (marked <code>WEAK</code>)</td>
-</tr>
-<tr>
-<td>Theme names do not match the quotes</td>
-<td><code>stakeholder-experience</code> says "missing documents" but cites booth hours (S1-03, A1-02) and peak load (O1-01)</td>
-</tr>
-<tr>
-<td>Wrong evidence</td>
-<td><code>citizen-information</code> cites A1-05, which is about the daily bank list, not about agents</td>
-</tr>
-<tr>
-<td>Notes left out</td>
-<td>S1-02 and O1-06 are in no theme</td>
-</tr>
-<tr>
-<td>Team themes missed</td>
-<td>manual-handoffs, agents, unclear-requirements, many-visits</td>
-</tr>
-<tr>
-<td>Format</td>
-<td>No header row, and spaces after commas (the cross-check accepts this)</td>
-</tr>
-</tbody>
-</table>
-<p>It invented no note IDs. That is good, but it does not make the themes right.</p>
-<h2 id="run-2-the-challenge-step-with-the-same-small-model">Run 2: the challenge step with the same small model</h2>
-<p>Files: <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/agent-run/llama3.2-3b-themes-v2.csv">llama3.2-3b-themes-v2.csv</a> · <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/agent-run/compare-llama3.2-3b-v2.txt">cross-check</a></p>
-<p>The team sent the problems above back with <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/02-challenge-themes.txt">prompt 02</a>.
-The answer got <strong>worse</strong>: it lost the CSV format and put theme names where note IDs belong.
-The cross-check reports <code>Invented note IDs in total: 3</code> and <code>Notes the agent did not use</code> lists all 20 notes.</p>
-<p><strong>Lesson:</strong> a small model can fail at a task with many rules. When that happens:</p>
+<p>Unedited output from two local models on the fictional notes, with the cross-check report for each.
+Use it to learn what to look for before you trust your own agent.</p>
+<h2 id="do-this">Do this</h2>
 <ol>
-<li>Do not accept the output, even if it looks tidy.</li>
-<li>Make the task smaller (for example, one theme at a time), or</li>
-<li>Use a larger local model (<code>qwen2.5-coder:7b</code> on a 16 GB laptop), or</li>
-<li>Split the job: ask for one theme at a time, then let the cross-check combine the results.</li>
+<li>Open a run's output, then its cross-check report.</li>
+<li>Find the problem: grouping by speaker, invented IDs, missed themes or invalid Mermaid.</li>
+<li>Read the <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/runs.html">run-by-run notes</a> and decide what you would do.</li>
 </ol>
-<h2 id="run-3-grouping-with-a-larger-model-qwen2514b">Run 3: grouping with a larger model (qwen2.5:14b)</h2>
-<p>Files: <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/agent-run/qwen2.5-14b-themes.csv">qwen2.5-14b-themes.csv</a> · <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/agent-run/compare-qwen2.5-14b.txt">cross-check</a></p>
-<p>Much better: correct format, every theme uses two or more interviews, and no invented IDs.
-But the cross-check still shows gaps:</p>
-<ul>
-<li>Six notes were not used, including O1-02, A1-04 and A1-05, which describe the hand-offs.</li>
-<li>So the team's strongest theme, <strong>manual-handoffs</strong> (5 notes, 3 interviews), is missing.</li>
-<li><code>annual-processing-bulk</code> mixes peak load with missing papers and many visits. The team must split it.</li>
-</ul>
-<p><strong>Lesson:</strong> a bigger model makes fewer mistakes, not zero. The team's check is still required.</p>
-<h2 id="run-4-stakeholder-map-draft-llama323b">Run 4: stakeholder map draft (llama3.2:3b)</h2>
-<p>File: <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/llama3.2-3b-stakeholder-map-draft.html">llama3.2-3b-stakeholder-map-draft.md</a></p>
-<p>Made with <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/04-stakeholder-map.txt">prompt 04</a>. The notes and team themes were pasted into the prompt, because Aider was not installed on the authoring machine.
-Compare it with the team's reviewed map in <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/stakeholder-map.html">stakeholder-map.md</a>.</p>
 <table>
 <thead>
 <tr>
-<th>Problem</th>
-<th>Why it matters</th>
+<th>Run</th>
+<th>Output</th>
+<th>Cross-check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>The Mermaid code is invalid: node IDs contain spaces (<code>shop owner[Shop Owner]</code>), and the arrows use <code>--&gt;|label|&gt;</code>, which is not Mermaid syntax</td>
-<td>GitHub will show an error instead of a diagram. Always render it.</td>
+<td>1. 3B model groups notes</td>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/agent-run/llama3.2-3b-themes.csv">themes</a></td>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/agent-run/compare-llama3.2-3b.txt">report</a></td>
 </tr>
 <tr>
-<td>Arrows are labelled with theme names (<code>peak-load</code>), not flows ("pays cash before 1 PM")</td>
-<td>A stakeholder map shows who passes what to whom</td>
+<td>2. 3B model, challenged</td>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/agent-run/llama3.2-3b-themes-v2.csv">themes</a></td>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/agent-run/compare-llama3.2-3b-v2.txt">report</a></td>
 </tr>
 <tr>
-<td>Ward office, bank and signing officer are missing; the agent (middleman) is not a node</td>
-<td>The map hides half of the process</td>
+<td>3. 14B model groups notes</td>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/agent-run/qwen2.5-14b-themes.csv">themes</a></td>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/agent-run/compare-qwen2.5-14b.txt">report</a></td>
 </tr>
 <tr>
-<td>The table cites <code>O2-01</code>, a note that does not exist</td>
-<td>Invented evidence</td>
-</tr>
-<tr>
-<td>Subgraphs are one per person, not one per organisation</td>
-<td>The prompt's rule was ignored</td>
+<td>4. 3B stakeholder map</td>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/llama3.2-3b-stakeholder-map-draft.html">draft</a></td>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/runs.html#run-4-stakeholder-map-draft-llama323b">notes</a></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Lesson:</strong> treat the draft as a first idea. Tell the agent exactly what is wrong, render the result, and explain every arrow from a note before you accept it.</p></main>
+<p><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/README.html">← Examples</a></p></main>
 <footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

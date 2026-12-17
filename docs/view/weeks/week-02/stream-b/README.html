@@ -35,264 +35,37 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <p><em>Click the figure to open the interactive version.</em></p>
 <!-- figure:end -->
 
-<p><strong>Lead:</strong> Orangebd subject-matter expert (SME), with each team's mentor
-<strong>Length:</strong> 1 hour lab + mentor check-in (about 20 minutes per team, same week)
-<strong>Format:</strong> hands-on, in teams, laptops open, inside the course Docker image. Agents do the labour; students brainstorm, understand, explain and decide.</p>
-<p><a href="/industry-practices-agentic-se/view/weeks/week-02/README.html">← Week 2 overview</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html">Experiments</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/README.html">Examples</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/README.html">Saved prompts</a></p>
-<h2 id="why-this-lab-matters">Why this lab matters</h2>
-<p>In Stream A students learned to ask good questions and look for root causes.
-This lab turns interviews into evidence the whole team can see and track.
-AI agents do most of the work: a local model groups the notes, Copilot CLI creates the GitHub issues, and an agent drafts the stakeholder map and the problem canvas.
-The students' job is the part an agent cannot do: check every claim against what stakeholders really said, and explain it.
-This is the start of the evidence for <strong>Gate 1</strong> in Week 5.</p>
-<h2 id="the-learning-method">The learning method</h2>
-<p>Every task follows the five steps of the <a href="/industry-practices-agentic-se/view/docs/agentic-toolchain.html">learning method</a>:</p>
+<p>A one-hour lab with an Orangebd SME, plus a mentor check-in.
+Agents group the notes and create the GitHub issues; students verify every claim and decide.</p>
+<h2 id="do-this">Do this</h2>
+<ol>
+<li>Set up: course image first, native as a fallback (<a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/macos.html">macOS</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/windows.html">Windows</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/linux.html">Linux</a>).</li>
+<li>Run the check: <code>course-check</code>, then <code>bash /course/weeks/week-02/stream-b/scripts/check-setup.sh</code>.</li>
+<li>Work through the eight <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html">experiments</a>.</li>
+<li>Use the <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/README.html">examples</a> and <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/README.html">saved prompts</a>.</li>
+<li>SME: run the lab from the <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/lab-plan.html">lab plan</a>.</li>
+</ol>
 <table>
 <thead>
 <tr>
-<th>Step</th>
-<th>In this lab</th>
+<th>Page</th>
+<th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Ask</strong></td>
-<td>Use a saved prompt from <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/README.html">examples/prompts/</a></td>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html">Experiments</a></td>
+<td>Eight steps, each ending in an explain-back and a log row</td>
 </tr>
 <tr>
-<td><strong>Inspect</strong></td>
-<td>Read every theme, command, arrow and canvas cell; run the cross-check script</td>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/lab-plan.html">Lab plan</a></td>
+<td>60-minute timetable, tool-for-data table, mentor checklist</td>
 </tr>
 <tr>
-<td><strong>Explain</strong></td>
-<td>Each member explains one part, with the note that proves it</td>
-</tr>
-<tr>
-<td><strong>Challenge, improve and decide</strong></td>
-<td>Find what the agent got wrong, tell it exactly what to fix, and decide what to keep</td>
-</tr>
-<tr>
-<td><strong>Log</strong></td>
-<td>One row in <code>AI_USAGE_LOG.md</code> per AI-assisted task</td>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/scripts/check-setup.sh">Scripts</a></td>
+<td>Week 2 setup check (<a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/scripts/check-setup.ps1">PowerShell</a>)</td>
 </tr>
 </tbody>
 </table>
-<h2 id="which-tool-for-which-data">Which tool for which data</h2>
-<table>
-<thead>
-<tr>
-<th>Task</th>
-<th>Tool</th>
-<th>Why</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Group interview notes into themes</td>
-<td>Local model: Ollama + <code>qwen2.5-coder</code> (Track 2)</td>
-<td>Notes never leave the laptop</td>
-</tr>
-<tr>
-<td>Cross-check the grouping</td>
-<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/affinity.py"><code>affinity.py</code></a> (no AI)</td>
-<td>Deterministic; same answer every time</td>
-</tr>
-<tr>
-<td>Labels, issues, project board</td>
-<td>Copilot CLI with <code>gh</code> (Track 1)</td>
-<td>Sees only finding titles, labels and note IDs</td>
-</tr>
-<tr>
-<td>Stakeholder map, problem canvas</td>
-<td>Aider + local model (Track 2)</td>
-<td>Drafts from notes, so it stays local</td>
-</tr>
-<tr>
-<td>Stream A exercise (fictional case)</td>
-<td>Any AI chat assistant</td>
-<td>No real data involved</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Privacy rule (AI tools policy, rule 7):</strong> interview notes never go to a cloud tool, even when anonymised.</p>
-<p><strong>Optional Track 4.</strong> Teams that want to compare agents may try Claude Code pointed at free OpenRouter models or local Ollama. Anthropic does not support routing Claude Code to non-Claude models, and the free OpenRouter quota is small. Use it only for comparison, never for work the team depends on, and never with interview notes through OpenRouter. See the <a href="/industry-practices-agentic-se/view/docs/agentic-toolchain.html#track-4-optional-claude-code-with-free-models">toolchain guide</a>.</p>
-<h2 id="learning-goals">Learning goals</h2>
-<p>By the end of the lab students can:</p>
-<ol>
-<li>Plan a stakeholder interview with the mentor, using an interview guide.</li>
-<li>Use a local model to group anonymised notes into themes, and check every theme against real quotes.</li>
-<li>Use a deterministic script to cross-check an AI's grouping, and explain the differences.</li>
-<li>Direct Copilot CLI to create labels and issues with <code>gh</code>, approving each command.</li>
-<li>Organise issues on a GitHub Projects board with Status columns.</li>
-<li>Get an agent to draft a Mermaid stakeholder map and a problem canvas v1, then correct them.</li>
-<li>Explain any part of the result and log the AI use.</li>
-</ol>
-<h2 id="before-the-lab">Before the lab</h2>
-<p><strong>SME</strong></p>
-<ul>
-<li>Check that every team has a GitHub repo from Week 1 and that the SME and mentor are collaborators.</li>
-<li>Check that most students can start the course image and that <code>course-check</code> passes. Ollama runs on each laptop, outside the container.</li>
-<li>Run <code>course-portal</code> in the image on the projector laptop to show this week's quiz at http://localhost:8080/quiz/week-02.</li>
-<li>Run <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/scripts/check-setup.sh"><code>scripts/check-setup.sh</code></a> on your own laptop.</li>
-<li>Read the real agent runs in <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/README.html">examples/agent-run/</a>. Use them to show what goes wrong.</li>
-<li>Agree with mentors which stakeholders each team can interview this week, and how contact is arranged.</li>
-</ul>
-<p><strong>Students</strong> (sent with the Week 1 homework)</p>
-<ul>
-<li><strong>Easiest:</strong> start the course Docker image, run <code>course-check</code>, then <code>gh auth refresh -s project</code> and <code>bash /course/weeks/week-02/stream-b/scripts/check-setup.sh</code>. See the "Easiest path" in the setup guides: <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/macos.html">macOS</a>, <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/windows.html">Windows</a>, <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/linux.html">Linux</a>.</li>
-<li><strong>Alternative:</strong> a native install, from the same guides. Run <code>bash weeks/week-02/stream-b/scripts/check-setup.sh</code> (macOS/Linux) or the <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/scripts/check-setup.ps1">PowerShell version</a> on Windows.</li>
-</ul>
-<h2 id="lab-plan-60-minutes">Lab plan (60 minutes)</h2>
-<table>
-<thead>
-<tr>
-<th>Time</th>
-<th>Minutes</th>
-<th>Block</th>
-<th>Experiments</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0:00</td>
-<td>5</td>
-<td>Setup check; helpers fix FAILs</td>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-1-install-and-authenticate-gh">1</a></td>
-</tr>
-<tr>
-<td>0:05</td>
-<td>7</td>
-<td>Plan the interviews with the AI; mentor reviews</td>
-<td>—</td>
-</tr>
-<tr>
-<td>0:12</td>
-<td>15</td>
-<td>Local model groups the sample notes; cross-check with <code>affinity.py</code>; explain the differences</td>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-2-local-model-groups-the-notes-into-themes">2</a>, <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-3-cross-check-the-agent-with-affinitypy">3</a></td>
-</tr>
-<tr>
-<td>0:27</td>
-<td>13</td>
-<td>Copilot CLI creates labels and issues; project board</td>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-4-the-agent-creates-labels-and-issues-with-gh">4</a>, <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-5-build-a-projects-board-with-status-columns">5</a></td>
-</tr>
-<tr>
-<td>0:40</td>
-<td>12</td>
-<td>Agent drafts the stakeholder map; teams fix and render it</td>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-6-the-agent-drafts-the-stakeholder-map-you-fix-and-render-it">6</a></td>
-</tr>
-<tr>
-<td>0:52</td>
-<td>5</td>
-<td>Log and explain-back</td>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-8-write-the-ai-usage-log-rows-and-the-explain-back-note">8</a></td>
-</tr>
-<tr>
-<td>0:57</td>
-<td>3</td>
-<td>Wrap-up and homework</td>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-02/homework.html">homework</a></td>
-</tr>
-</tbody>
-</table>
-<p>Experiment 7 (problem canvas) is done after the real interviews, as homework.</p>
-<h3 id="block-1-setup-check-5-min">Block 1. Setup check (5 min)</h3>
-<p>Everyone runs the check script.
-Pair a student whose check passes with one whose check fails.
-Most failures are "open a new terminal", "run <code>gh auth refresh -s project</code>" or "start Ollama".</p>
-<h3 id="block-2-plan-the-interviews-with-the-ai-7-min">Block 2. Plan the interviews with the AI (7 min)</h3>
-<p>Show the sample <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/interview-guide.html">interview guide</a>.
-Each team asks an AI assistant to adapt it to their problem.
-The problem pack is a client document, so use the <strong>local model</strong> for this.</p>
-<blockquote>
-<p>"Here is our interview guide template and a short description of our problem. Adapt the goal and write 8 open questions about how the process works today. Do not suggest a solution. Mark any question that could be leading."</p>
-</blockquote>
-<p>Then the team <strong>inspects</strong>: removes leading and future-tense questions, and checks the consent script is unchanged.
-The mentor reviews the guide before any interview.</p>
-<p><strong>Interview rules for this course</strong></p>
-<ul>
-<li>The mentor arranges every contact with a client organisation. Students do not contact officials on their own.</li>
-<li>Interviews are human: no AI in the room. Ask for consent and write "consent: yes" in the notes. No audio recording unless the person agrees and the mentor approves.</li>
-<li>Remove names, phone numbers, NID numbers, addresses and shop or office names before notes go into the repo.</li>
-<li>Keep the repo <strong>private</strong>.</li>
-</ul>
-<h3 id="block-3-from-notes-to-themes-15-min">Block 3. From notes to themes (15 min)</h3>
-<ol>
-<li>Teams send the sample quotes to the local model with <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/01-group-notes.txt">prompt 01</a> and <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/ask_local.py"><code>ask_local.py</code></a> (Experiment 2).</li>
-<li>They run the cross-check: <code>python3 affinity.py interview-notes.csv --compare agent-themes.csv</code> (Experiment 3).</li>
-<li>Show the real runs in <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/README.html">agent-run/</a>: the 3B model grouped notes by speaker, the challenge made it worse, and the 14B model still missed the strongest theme.</li>
-<li>Ask each team: "Which agent theme would you keep? Show me the quote."</li>
-</ol>
-<p>Key message: the agent is fast at a first draft. The script is exact at counting. Only people can judge meaning.</p>
-<h3 id="block-4-issues-and-the-board-by-agent-13-min">Block 4. Issues and the board, by agent (13 min)</h3>
-<p>Demo on the projector, then teams repeat in a <strong>practice repo</strong>:</p>
-<ol>
-<li>Start <code>copilot</code> in the practice repo folder with <code>findings.md</code> and <code>labels.tsv</code> (Experiment 4, <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/03-gh-issues-copilot.html">prompt 03</a>).</li>
-<li>Approve each <code>gh</code> command one at a time. Read it aloud before approving.</li>
-<li>Compare with <code>bootstrap_issues.sh --dry-run</code>. Ask: "What does <code>--force</code> do? What happens if we run this twice?"</li>
-<li>Ask Copilot to create the project and add the issues (Experiment 5). Set up the Status columns on the web.</li>
-</ol>
-<p>Suggested Status columns for the research phase:</p>
-<table>
-<thead>
-<tr>
-<th>Column</th>
-<th>Meaning</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Inbox</td>
-<td>New finding or question, not yet discussed</td>
-</tr>
-<tr>
-<td>To verify</td>
-<td>Needs another source, or an answer from the mentor or client</td>
-</tr>
-<tr>
-<td>Confirmed</td>
-<td>Finding with at least two sources</td>
-</tr>
-<tr>
-<td>Answered</td>
-<td>Question with an answer recorded in the issue</td>
-</tr>
-</tbody>
-</table>
-<h3 id="block-5-stakeholder-map-12-min">Block 5. Stakeholder map (12 min)</h3>
-<ol>
-<li>Teams create a branch and start Aider with the local model and <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/04-stakeholder-map.txt">prompt 04</a> (Experiment 6).</li>
-<li>They render the draft in VS Code, tell Aider exactly what is wrong, and decide when it is right.</li>
-<li>Show the real 3B draft in <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/README.html#run-4-stakeholder-map-draft-llama323b">agent-run/</a>: invalid Mermaid, theme names as arrows, an invented note ID.</li>
-<li>Each student explains two arrows of their fixed map.</li>
-</ol>
-<h3 id="block-6-log-and-explain-back-5-min">Block 6. Log and explain-back (5 min)</h3>
-<p>Each team adds one log row per AI-assisted task (Experiment 8).
-Pick one student per team at random to explain one theme, one issue and one arrow to the SME.</p>
-<h3 id="block-7-wrap-up-3-min">Block 7. Wrap-up (3 min)</h3>
-<p>Walk through the <a href="/industry-practices-agentic-se/view/weeks/week-02/homework.html">homework</a>.
-Interviews happen this week with the mentor. After the interviews, teams repeat the same agent workflow on their real notes.</p>
-<h2 id="mentor-check-in-about-20-minutes-per-team">Mentor check-in (about 20 minutes per team)</h2>
-<ul>
-<li>[ ] Interview guide reviewed and approved (AI draft checked by the team)</li>
-<li>[ ] Three or more stakeholders agreed, with at least two different roles, and dates set</li>
-<li>[ ] Consent script ready; team knows the anonymisation rules</li>
-<li>[ ] Team knows that notes go only to the local model</li>
-<li>[ ] Repo is private; mentor and SME are collaborators</li>
-<li>[ ] Labels and issue templates in the repo; project board linked</li>
-<li>[ ] Agents work on branches; commands approved one by one</li>
-<li>[ ] AI usage log has this week's rows</li>
-</ul>
-<p>After the interviews, the mentor spends five minutes on the board: is every finding backed by a quote? Ask one student to explain one agent-drafted part without notes.</p>
-<h2 id="files-for-this-lab">Files for this lab</h2>
-<ul>
-<li>Setup: <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/macos.html">macOS</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/windows.html">Windows</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/linux.html">Linux</a></li>
-<li>Scripts: <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/scripts/check-setup.sh">check-setup.sh</a> · <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/scripts/check-setup.ps1">check-setup.ps1</a></li>
-<li><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/README.html">Examples</a> (fictional trade licence renewal) and <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/README.html">saved prompts</a></li>
-<li><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/README.html">Real agent runs</a></li>
-<li><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html">Experiments</a></li>
-<li><a href="/industry-practices-agentic-se/view/weeks/week-02/homework.html">Homework</a></li>
-</ul></main>
+<p><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-a/README.html">← Stream A</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/README.html">Week 2</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/homework.html">Homework →</a></p></main>
 <footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

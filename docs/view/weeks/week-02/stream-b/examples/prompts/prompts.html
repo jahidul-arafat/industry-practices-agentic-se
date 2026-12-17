@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saved prompts: data, privacy and tips</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">weeks/week-02/stream-b/examples/prompts/prompts.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-02/stream-b/examples/prompts/prompts.md">source</a></p><h1 id="saved-prompts-data-privacy-and-tips">Saved prompts: data, privacy and tips</h1>
+<p><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/README.html">← Back to the short page</a></p>
+<p><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/README.html">← Examples</a></p>
+<p>Save your team's real prompts in your repo too (for example <code>research/prompts/</code>).
+A saved prompt is evidence for the AI usage log and lets anyone repeat the step.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Prompt</th>
+<th>Tool (track)</th>
+<th>Data it sees</th>
+<th>Used in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/01-group-notes.txt">Group notes into themes</a></td>
+<td>Local model, Ollama (Track 2)</td>
+<td>Anonymised quotes</td>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-2-local-model-groups-the-notes-into-themes">Experiment 2</a></td>
+</tr>
+<tr>
+<td>02</td>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/02-challenge-themes.txt">Challenge the themes</a></td>
+<td>Local model (Track 2)</td>
+<td>Anonymised quotes</td>
+<td>Experiment 2</td>
+</tr>
+<tr>
+<td>03</td>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/03-gh-issues-copilot.html">Labels and issues with gh</a></td>
+<td>Copilot CLI (Track 1)</td>
+<td>Finding titles, labels, note IDs only</td>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-4-the-agent-creates-labels-and-issues-with-gh">Experiment 4</a></td>
+</tr>
+<tr>
+<td>04</td>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/04-stakeholder-map.txt">Draft the stakeholder map</a></td>
+<td>Aider + local model (Track 2)</td>
+<td>Anonymised notes and themes</td>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-6-the-agent-drafts-the-stakeholder-map-you-fix-and-render-it">Experiment 6</a></td>
+</tr>
+<tr>
+<td>05</td>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/05-problem-canvas.txt">Draft the problem canvas v1</a></td>
+<td>Aider + local model (Track 2)</td>
+<td>Anonymised notes and themes</td>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-7-the-agent-drafts-problem-canvas-v1-you-challenge-it">Experiment 7</a></td>
+</tr>
+<tr>
+<td>06</td>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/06-explain-back.html">Explain-back and challenge</a></td>
+<td>People first; local model for challenges</td>
+<td>Depends on the step</td>
+<td>Every experiment</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-to-send-a-prompt-to-the-local-model">How to send a prompt to the local model</h2>
+<pre><code class="language-bash">python3 ask_local.py prompts/01-group-notes.txt interview-quotes.csv &gt; agent-themes.csv
+</code></pre>
+<p>Run it from the examples folder. It works natively and inside the course image (see <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/ask_local.py">ask_local.py</a>).
+For prompts 04 and 05, Aider reads the files itself; paste the prompt text into Aider.</p>
+<h2 id="the-privacy-rule">The privacy rule</h2>
+<p>Interview notes never go to a cloud tool, even when anonymised.
+Prompts 01, 02, 04 and 05 include notes, so they run <strong>only</strong> on the local model.
+Prompt 03 goes to Copilot, so it sees only <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/findings.html">findings.md</a>: titles, labels and note IDs, with no quotes.
+See the <a href="/industry-practices-agentic-se/view/policies/ai-tools-policy.html">AI tools policy</a>, rule 7.</p>
+<h2 id="tips-for-small-local-models">Tips for small local models</h2>
+<ul>
+<li>Give one task at a time. A 3B model follows three rules better than ten.</li>
+<li>Ask for a fixed format (a CSV header, a Markdown table) so you can check it with a script.</li>
+<li>Real runs on the sample notes are in <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/README.html">agent-run/</a>. Read them before you trust your own.</li>
+</ul></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

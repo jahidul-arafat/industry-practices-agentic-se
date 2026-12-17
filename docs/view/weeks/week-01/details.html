@@ -1,0 +1,272 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 1 details</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">weeks/week-01/details.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-01/details.md">source</a></p><h1 id="week-1-details">Week 1 details</h1>
+<p><a href="/industry-practices-agentic-se/view/weeks/week-01/README.html">← Week 1 overview</a></p>
+<p>Everything about Week 1 in one place: goals, schedule, files, datasets, checklist and what it feeds into.</p>
+<p>This week you meet the industry view of software, form your team, see the problems you can choose from, and start working with AI agents.
+By the end of the week, your team has a shared GitHub repository, two working AI agents on every laptop, and every member has reviewed and explained an agent's change.</p>
+<p>How you learn: see the <a href="/industry-practices-agentic-se/view/docs/agentic-toolchain.html">learning method and free toolchain</a>.</p>
+<h2 id="goals">Goals</h2>
+<p>By the end of Week 1, you can:</p>
+<ol>
+<li>explain the four parts of an industry project: client, product, team and delivery;</li>
+<li>describe how a software company takes a project from tender to release and support;</li>
+<li>give common reasons why projects fail, and explain what ownership means;</li>
+<li>work in a team of 4 or 5 with a clear starting role;</li>
+<li>use Git and GitHub to clone a repository, commit, open a pull request and review a teammate's work;</li>
+<li>use two free AI agents, GitHub Copilot (Track 1) and a local model with Ollama and Aider (Track 2), from the course image;</li>
+<li>direct an agent to make a change on a branch, read its diff, explain it, decide whether to keep it, and log it;</li>
+<li>judge agent output: spot what it missed, what it invented, and when to use the local model instead.</li>
+</ol>
+<h2 id="class-schedule">Class schedule</h2>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Length</th>
+<th>Led by</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stream A</td>
+<td>2 hours</td>
+<td>Md. Shamim Hossain (Orangebd)</td>
+<td>Talk and real Orangebd cases (non-technical, no tool training). Group exercise with an AI chat assistant: the AI maps who does what, groups check, explain and improve it.</td>
+</tr>
+<tr>
+<td>Stream B lab</td>
+<td>1 hour</td>
+<td>Orangebd subject-matter expert</td>
+<td>Team formation, problem pack, setup check (both agent tracks), team repository explained by the agent, first agent-made pull request</td>
+</tr>
+<tr>
+<td>Mentor check-in</td>
+<td>about 15 minutes per team</td>
+<td>Team mentor(s)</td>
+<td>Roles, setup and agent problems, first explain-backs, first questions about the problems</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Before class:</strong> set up at home. The easiest way is <strong>Path A, the course image</strong>.
+Install Docker, then start the image with Codespaces, VS Code Dev Containers or <code>docker run</code>. See <a href="/industry-practices-agentic-se/view/docker/README.html">the course image guide</a> and Path A in your setup guide.
+Then install Ollama on your own computer and pull the model (1.9 to 4.7 GB). The lab Wi-Fi cannot handle 40 downloads at once.
+Path B, the native install, is the alternative for students who cannot run Docker.
+<strong>Bring your laptop to both streams.</strong> The Stream A exercise needs one laptop per group with an AI chat assistant.</p>
+<h2 id="stream-a-how-industry-really-works">Stream A: How industry really works</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-a/session-plan.html">stream-a/session-plan.md</a></td>
+<td>Session plan with timed agenda and key points</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-a/discussion-questions.html">stream-a/discussion-questions.md</a></td>
+<td>Questions for class, team or reflection</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-a/exercise.html">stream-a/exercise.md</a></td>
+<td>AI-assisted group exercise: who does what when a citizen service goes online</td>
+</tr>
+</tbody>
+</table>
+<h2 id="stream-b-team-formation-tool-setup-and-first-agents">Stream B: Team formation, tool setup and first agents</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/lab-plan.html">stream-b/lab-plan.md</a></td>
+<td>Lab plan: teams, roles, timings</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/macos.html">stream-b/setup/macos.md</a></td>
+<td>Setup guide for macOS: tools, Track 1 (Copilot), Track 2 (Ollama + Aider), optional Track 4</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/windows.html">stream-b/setup/windows.md</a></td>
+<td>Setup guide for Windows: same tracks</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/linux.html">stream-b/setup/linux.md</a></td>
+<td>Setup guide for Linux (Ubuntu/Debian, with Fedora notes): same tracks</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/scripts/check-setup.sh">stream-b/scripts/check-setup.sh</a></td>
+<td>Setup check for macOS and Linux</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/scripts/check-setup.ps1">stream-b/scripts/check-setup.ps1</a></td>
+<td>Setup check for Windows</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/problem-pack.html">stream-b/examples/problem-pack.md</a></td>
+<td>Sample problem pack (to be replaced by Orangebd)</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/team-repo-starter/README.html">stream-b/examples/team-repo-starter/</a></td>
+<td>Starter files for your team repository, with a planted bug to fix</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/hello-reference/README.html">stream-b/examples/hello-reference/</a></td>
+<td>One correct answer for Experiment 4 (look after you finish)</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/experiments.html">stream-b/experiments.md</a></td>
+<td>Seven agentic experiments: the agent explains the repo, writes code and tests, fixes a bug; local vs Copilot; a merge conflict</td>
+</tr>
+</tbody>
+</table>
+<h2 id="quiz">Quiz</h2>
+<p>Fifteen multiple-choice questions, half Stream A and half Stream B, many about judging agent output.
+You get your score and an explanation for every answer straight away.</p>
+<ul>
+<li>In the course image, run <code>course-portal</code> and open <a href="http://localhost:8080/quiz/week-01">http://localhost:8080/quiz/week-01</a>.</li>
+<li>Instructors can run the same command on the classroom computer and show it on the projector.</li>
+<li>Questions: <a href="/industry-practices-agentic-se/files/weeks/week-01/quiz.json">quiz.json</a>.</li>
+</ul>
+<h2 id="files-and-datasets">Files and datasets</h2>
+<p>Everything you need this week is in this folder. In the course image it is at <code>/course/weeks/week-01/</code>.
+In the course portal (<code>course-portal</code>), follow the links on this page, or open <strong>All datasets</strong> for the data files.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>What it is</th>
+<th>Used in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/problem-pack.html">stream-b/examples/problem-pack.md</a></td>
+<td>Sample problem pack: six anonymised problems</td>
+<td>Stream B lab, homework T2</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/examples/problem-pack.csv">stream-b/examples/problem-pack.csv</a></td>
+<td>The same six problems as a table, for agents to summarise and compare</td>
+<td>Homework T2</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/team-repo-starter/README.html">stream-b/examples/team-repo-starter/</a></td>
+<td>Starter files for your team repository: charter, AI usage log, folders</td>
+<td>Experiment 2</td>
+</tr>
+<tr>
+<td><a href="https://github.com/thinking-automata/industry-practices-agentic-se/tree/main/weeks/week-01/stream-b/examples/team-repo-starter/fees">stream-b/examples/team-repo-starter/fees/</a></td>
+<td>Practice code with a planted bug, and its tests</td>
+<td>Experiments 5 and 6</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/hello-reference/README.html">stream-b/examples/hello-reference/</a></td>
+<td>One correct answer for the hello checks (look after you finish)</td>
+<td>Experiment 4</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/scripts/check-setup.sh">stream-b/scripts/check-setup.sh</a> and <a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/scripts/check-setup.ps1">check-setup.ps1</a></td>
+<td>Setup check scripts</td>
+<td>Experiment 1, homework T3</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-a/exercise.html">stream-a/exercise.md</a></td>
+<td>Starting prompt and checklist for the AI-assisted "who does what" map</td>
+<td>Stream A exercise</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/experiments.html">stream-b/experiments.md</a></td>
+<td>Every prompt and specification for the seven experiments</td>
+<td>Stream B lab and homework</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-01/quiz.json">quiz.json</a></td>
+<td>The Week 1 quiz</td>
+<td>Quiz</td>
+</tr>
+</tbody>
+</table>
+<h2 id="homework-and-slides">Homework and slides</h2>
+<ul>
+<li><a href="/industry-practices-agentic-se/view/weeks/week-01/homework.html">Homework</a>: team charter, problem ranking, setup checks with agent proof, explain-back note, quiz, reflection, AI usage log. Due before the Week 2 class.</li>
+<li><a href="/industry-practices-agentic-se/files/weeks/week-01/slides/week-01-slides.pdf">Slides (PDF)</a> and <a href="/industry-practices-agentic-se/files/weeks/week-01/slides/week-01-slides.tex">LaTeX source</a></li>
+</ul>
+<h2 id="course-files-used-this-week">Course files used this week</h2>
+<ul>
+<li><a href="/industry-practices-agentic-se/view/templates/team-charter.html">Team charter template</a></li>
+<li><a href="/industry-practices-agentic-se/view/templates/ai-usage-log.html">AI usage log template</a></li>
+<li><a href="/industry-practices-agentic-se/view/templates/weekly-reflection.html">Weekly reflection template</a></li>
+<li><a href="/industry-practices-agentic-se/view/policies/ai-tools-policy.html">AI tools policy</a></li>
+<li><a href="/industry-practices-agentic-se/view/docs/agentic-toolchain.html">Learning method and free toolchain</a></li>
+</ul>
+<h2 id="student-checklist">Student checklist</h2>
+<p>Before the lab:</p>
+<ul>
+<li>[ ] GitHub account created, two-factor authentication on</li>
+<li>[ ] Student Developer Pack applied for</li>
+<li>[ ] Git, VS Code, Python 3.10+ and Node.js 20+ installed with your setup guide</li>
+<li>[ ] Git configured with your name and GitHub email</li>
+<li>[ ] Course image running (Path A), or every tool installed natively (Path B)</li>
+<li>[ ] Track 1: signed in to Copilot in VS Code (agent mode works) and Copilot CLI installed</li>
+<li>[ ] Track 2: Ollama installed on your computer, <code>qwen2.5-coder</code> model pulled, context set to 8192; Aider ready (in the image, or installed)</li>
+<li>[ ] Setup check run; last line says <code>RESULT: PASS</code></li>
+</ul>
+<p>In class:</p>
+<ul>
+<li>[ ] Stream A: mapped "who does what" with an AI assistant, found its mistakes and explained one part</li>
+<li>[ ] Joined a team of 4 or 5 and agreed a starting role</li>
+<li>[ ] Read the problem pack with your team</li>
+<li>[ ] Cloned the team repository and asked the agent to explain it</li>
+<li>[ ] Opened your first agent-made pull request, read the diff, and reviewed a teammate's</li>
+</ul>
+<p>Before Week 2:</p>
+<ul>
+<li>[ ] Experiments 1 to 7 done, each with an explain-back and a log row</li>
+<li>[ ] Week 1 <a href="#quiz">quiz</a> done, explanations read</li>
+<li>[ ] All <a href="/industry-practices-agentic-se/view/weeks/week-01/homework.html">homework</a> tasks merged into your team repository</li>
+</ul>
+<h2 id="feeds-into">Feeds into</h2>
+<ul>
+<li><strong>Gate 1 (Week 5, 15%):</strong> your charter, problem choice and Git history are the start of your Gate 1 evidence.</li>
+<li><strong>AI usage log (5%)</strong> and <strong>participation (5%)</strong> start this week.</li>
+</ul>
+<p><a href="/industry-practices-agentic-se/view/weeks/week-01/README.html">← Week 1 overview</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/README.html">Week 2 →</a></p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

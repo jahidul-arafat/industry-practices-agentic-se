@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Week 1, Stream B: team formation, tool setup and first agents</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+<title>Week 1, Stream B: teams, tools and first agents</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
 :root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
 *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
 .brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
@@ -29,291 +29,47 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 </style></head><body>
 <div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
 <nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
-<main><p class="muted">weeks/week-01/stream-b/README.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-01/stream-b/README.md">source</a></p><h1 id="week-1-stream-b-team-formation-tool-setup-and-first-agents">Week 1, Stream B: team formation, tool setup and first agents</h1>
+<main><p class="muted">weeks/week-01/stream-b/README.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-01/stream-b/README.md">source</a></p><h1 id="week-1-stream-b-teams-tools-and-first-agents">Week 1, Stream B: teams, tools and first agents</h1>
 <!-- figure:start -->
 <p><a href="/industry-practices-agentic-se/interactive/week-01-stream-b.html"><img src="/industry-practices-agentic-se/figures/week-01-stream-b.svg" alt="Week 1 · Stream B: team formation, tools and first agents. Click to open the interactive version." width="100%"></a></p>
 <p><em>Click the figure to open the interactive version.</em></p>
 <!-- figure:end -->
 
-<p><a href="/industry-practices-agentic-se/view/weeks/week-01/README.html">← Week 1 overview</a></p>
-<p><strong>Led by:</strong> Orangebd subject-matter expert (SME), with team mentors
-<strong>Length:</strong> 1 hour lab + mentor check-in (about 15 minutes per team)
-<strong>Room needs:</strong> projector, Wi-Fi for every student, power sockets</p>
-<h2 id="goals-for-the-lab">Goals for the lab</h2>
-<p>By the end of the lab, every student:</p>
+<p>A 1-hour lab plus a mentor check-in: form teams, set up two free AI agents, and make your first agent change.
+The agent does the work; you read every diff, explain it and decide.</p>
+<h2 id="do-this">Do this</h2>
 <ol>
-<li>is in a team of 4 or 5, with a starting role;</li>
-<li>has read the problem pack;</li>
-<li>has Git, VS Code, Python, Node.js and both AI agent tracks working, or a clear plan to fix what is missing. <strong>Track 1</strong> is GitHub Copilot in VS Code and Copilot CLI. <strong>Track 2</strong> is Ollama with <code>qwen2.5-coder</code> and Aider;</li>
-<li>has used an agent to explain the team repository and to make a change, read the diff, and explained it;</li>
-<li>has made at least one commit through a reviewed pull request, with an AI usage log row.</li>
+<li>Set up before the lab: <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/macos.html">macOS</a>, <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/windows.html">Windows</a> or <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/linux.html">Linux</a> (start with the course image).</li>
+<li>Run the setup check until it says <code>RESULT: PASS</code> (<a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/experiments.html#experiment-1-check-your-setup-and-let-the-agent-explain-it-individual-10-min">Experiment 1</a>).</li>
+<li>Form your team and rank the <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/problem-pack.html">problem pack</a>.</li>
+<li>Create the team repository from the <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/team-repo-starter/README.html">starter files</a>.</li>
+<li>Do the seven <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/experiments.html">experiments</a>, each with an explain-back and a log row.</li>
 </ol>
-<p>All tools are free. See the <a href="/industry-practices-agentic-se/view/docs/agentic-toolchain.html">learning method and free toolchain</a>.
-Every lab activity follows <strong>Ask → Inspect → Explain → Challenge and improve → Log</strong>: agents do the labour; students brainstorm, understand, explain and decide.</p>
-<p>Students can only finish this if they install the tools <strong>before</strong> the lab.
-Send the setup guides to students at least three days before Week 1 (see "Before the lab" below).
-The model download (1.9 to 4.7 GB) must happen at home, not on the lab Wi-Fi.</p>
-<h2 id="before-the-lab-sme-and-mentors">Before the lab (SME and mentors)</h2>
-<ul>
-<li>[ ] Send students the three setup guides: <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/macos.html">macOS</a>, <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/windows.html">Windows</a>, <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/linux.html">Linux</a>. Recommend <strong>Path A, the course image</strong> (<a href="/industry-practices-agentic-se/view/docker/README.html">guide</a>); Path B is the native alternative. Ask them to run the setup check at home.</li>
-<li>[ ] Pull the course image on the classroom computer and run <code>course-portal</code>, so you can show the Week 1 quiz at <code>http://localhost:8080/quiz/week-01</code>.</li>
-<li>[ ] Prepare the final team list, or the rules for forming teams in class (see below).</li>
-<li>[ ] Replace the <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/problem-pack.html">sample problem pack</a> with the real one. Name a mentor for each problem.</li>
-<li>[ ] Ask each mentor to create a GitHub account and share their username.</li>
-<li>[ ] Test the <a href="https://github.com/thinking-automata/industry-practices-agentic-se/tree/main/weeks/week-01/stream-b/scripts">setup-check scripts</a> and the <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/team-repo-starter/README.html">team repository starter</a> on one Windows, one macOS and one Linux laptop.</li>
-<li>[ ] Put the installers and the <code>qwen2.5-coder:3b</code> model files on a USB drive in case the network is slow.</li>
-<li>[ ] Remind students to apply for GitHub Education early. Copilot Student needs it; Copilot Free works meanwhile.</li>
-<li>[ ] Read the agent safety rules in the toolchain guide. Enforce them in the lab: branches only, read every diff, no auto-approve.</li>
-</ul>
-<h2 id="timed-plan-60-minutes">Timed plan (60 minutes)</h2>
 <table>
 <thead>
 <tr>
-<th>Time</th>
-<th>Activity</th>
-<th>Who</th>
-<th>Output</th>
+<th>Page</th>
+<th>For</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>0:00–0:05</td>
-<td>Welcome. How Stream B works: one lab a week, then mentor check-in.</td>
-<td>SME</td>
-<td>—</td>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/lab-plan.html">Lab plan</a></td>
+<td>Orangebd SME and mentors: timings, roles, common problems</td>
 </tr>
 <tr>
-<td>0:05–0:15</td>
-<td><strong>Form teams.</strong> 4 or 5 students each. Mix skills and backgrounds. Agree starting roles (see table below).</td>
-<td>Students, SME</td>
-<td>Team list with roles</td>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/experiments.html">Experiments</a></td>
+<td>Students: seven agentic experiments</td>
 </tr>
 <tr>
-<td>0:15–0:25</td>
-<td><strong>Release the problem pack.</strong> Walk through it. Teams start ranking their top three.</td>
-<td>SME</td>
-<td>Draft ranking</td>
+<td><a href="https://github.com/thinking-automata/industry-practices-agentic-se/tree/main/weeks/week-01/stream-b/scripts">Setup scripts</a></td>
+<td><code>check-setup.sh</code> (macOS, Linux, course image) and <code>check-setup.ps1</code> (Windows)</td>
 </tr>
 <tr>
-<td>0:25–0:32</td>
-<td><strong>Setup check.</strong> Everyone runs the check script and asks Copilot CLI to explain it (<a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/experiments.html#experiment-1-check-your-setup-and-let-the-agent-explain-it-individual-10-min">Experiment 1</a>). Mentors help anyone with a <code>FAIL</code>.</td>
-<td>All</td>
-<td>Setup-check output</td>
-</tr>
-<tr>
-<td>0:32–0:47</td>
-<td><strong>Team repository.</strong> Create the repo, add starter files, clone; the agent explains the repo, students check its answer (<a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/experiments.html#experiment-2-create-the-team-repository-and-let-the-agent-explain-it-team-15-min">Experiment 2</a>).</td>
-<td>Release lead, team</td>
-<td>Repo with starter layout</td>
-</tr>
-<tr>
-<td>0:47–0:57</td>
-<td><strong>First pull request with the agent.</strong> Each member asks the agent to add their row to the team table, reads the diff, opens a pull request (<a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/experiments.html#experiment-3-your-first-pull-request-made-with-the-agent-every-member-10-min">Experiment 3</a>).</td>
-<td>All</td>
-<td>At least one merged pull request</td>
-</tr>
-<tr>
-<td>0:57–1:00</td>
-<td>Explain the <a href="/industry-practices-agentic-se/view/weeks/week-01/homework.html">homework</a> and the <a href="/industry-practices-agentic-se/view/weeks/week-01/README.html#quiz">quiz</a>. Experiments 4 to 7 are done at home or in the mentor check-in.</td>
-<td>SME</td>
-<td>—</td>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/hello-reference/README.html">Reference hello checks</a></td>
+<td>One correct answer for Experiment 4</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Mentor check-in (after the lab, about 15 minutes per team).</strong>
-Meet each team at its table. Check the team list and roles. Note anyone whose setup still fails, and agree a fix by Week 2. Answer first questions about the problems. Record in your notes who was present.</p>
-<h2 id="forming-teams">Forming teams</h2>
-<ul>
-<li>4 or 5 students per team. Avoid teams of 3; they struggle when one member is absent.</li>
-<li>Mix skills: each team should have at least one confident programmer and at least one confident writer or presenter.</li>
-<li>Avoid teams made only of close friends. In industry you do not choose your colleagues.</li>
-<li>Option: let students form teams for 5 minutes, then the SME adjusts sizes and balance.</li>
-</ul>
-<h2 id="starting-roles">Starting roles</h2>
-<p>Roles help the team share work. They rotate after each gate, so everyone tries several roles.
-Every role still writes code and documents. A role is a responsibility, not a limit.</p>
-<table>
-<thead>
-<tr>
-<th>Role</th>
-<th>Main responsibility until Gate 1</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Product owner (client voice)</td>
-<td>Speaks for the client and users. Keeps the problem statement clear. Ranks the work.</td>
-</tr>
-<tr>
-<td>Scrum master / facilitator</td>
-<td>Runs team meetings. Tracks actions. Raises blockers with the mentor.</td>
-</tr>
-<tr>
-<td>Process analyst</td>
-<td>Leads the as-is study: interviews, process notes, later the BPMN model.</td>
-</tr>
-<tr>
-<td>Designer</td>
-<td>Leads personas, journey maps and, later, the prototype.</td>
-</tr>
-<tr>
-<td>Quality and release lead</td>
-<td>Owns the repository: settings, reviews, setup checks, and the gate submission.</td>
-</tr>
-</tbody>
-</table>
-<p>A team of 4 merges designer and process analyst, or the product owner takes the designer role.</p>
-<h2 id="files-for-this-lab">Files for this lab</h2>
-<table>
-<thead>
-<tr>
-<th>File</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/macos.html">setup/macos.md</a></td>
-<td>Step-by-step setup for macOS</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/windows.html">setup/windows.md</a></td>
-<td>Step-by-step setup for Windows</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/linux.html">setup/linux.md</a></td>
-<td>Step-by-step setup for Ubuntu/Debian, with Fedora notes</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/scripts/check-setup.sh">scripts/check-setup.sh</a></td>
-<td>Setup check for macOS and Linux</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/scripts/check-setup.ps1">scripts/check-setup.ps1</a></td>
-<td>Setup check for Windows (PowerShell)</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/problem-pack.html">examples/problem-pack.md</a></td>
-<td>Sample problem pack (Orangebd replaces it with the real one)</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/team-repo-starter/README.html">examples/team-repo-starter/</a></td>
-<td>Starter files for each team repository, including practice code with a planted bug (<code>fees/</code>)</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/hello-reference/README.html">examples/hello-reference/</a></td>
-<td>One correct answer for Experiment 4, for mentors and comparison</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/experiments.html">experiments.md</a></td>
-<td>Seven agentic experiments, each with expected result, explain-back and log row</td>
-</tr>
-</tbody>
-</table>
-<h2 id="what-the-setup-check-tests">What the setup check tests</h2>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>Minimum</th>
-<th>Required</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Git</td>
-<td>2.28 (needed for <code>init.defaultBranch</code>)</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td>Python</td>
-<td>3.10</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td>Node.js</td>
-<td>20</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td>npm</td>
-<td>9</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td>VS Code <code>code</code> command</td>
-<td>1.80</td>
-<td>No (warning only)</td>
-</tr>
-<tr>
-<td>GitHub CLI <code>gh</code></td>
-<td>2.0</td>
-<td>No (needed from Week 2)</td>
-</tr>
-<tr>
-<td>GitHub Copilot CLI (<code>copilot</code>)</td>
-<td>installed</td>
-<td>Yes (Track 1)</td>
-</tr>
-<tr>
-<td>Ollama (<code>ollama</code>)</td>
-<td>installed</td>
-<td>Yes (Track 2)</td>
-</tr>
-<tr>
-<td>Ollama server reachable at <code>http://127.0.0.1:11434</code> (or <code>OLLAMA_API_BASE</code>)</td>
-<td>running</td>
-<td>Yes (Track 2)</td>
-</tr>
-<tr>
-<td>A <code>qwen2.5-coder</code> model pulled</td>
-<td>any size</td>
-<td>Yes (Track 2)</td>
-</tr>
-<tr>
-<td>Aider (<code>aider</code>)</td>
-<td>installed</td>
-<td>Yes (Track 2)</td>
-</tr>
-<tr>
-<td>Claude Code (<code>claude</code>)</td>
-<td>1.0</td>
-<td>No (optional Track 4)</td>
-</tr>
-<tr>
-<td><code>git config user.name</code> and <code>user.email</code></td>
-<td>set</td>
-<td>Yes</td>
-</tr>
-<tr>
-<td><code>init.defaultBranch</code></td>
-<td><code>main</code></td>
-<td>No (warning only)</td>
-</tr>
-<tr>
-<td><code>core.autocrlf</code> (Windows only)</td>
-<td><code>true</code></td>
-<td>No (warning only)</td>
-</tr>
-</tbody>
-</table>
-<p>The script exits with code 0 when all required checks pass, and 1 otherwise.
-It reads settings only. It does not install or change anything.
-The script cannot check that you are signed in to Copilot. Experiment 1 checks that.</p>
-<h2 id="common-problems-in-the-lab">Common problems in the lab</h2>
-<ul>
-<li><strong>Slow Wi-Fi.</strong> Do not let 40 students download installers at once in the lab. Setup should be done at home. Use the USB drive for the few who could not.</li>
-<li><strong>Windows "not recognized" after install.</strong> Students must open a new terminal window.</li>
-<li><strong>Wrong email in Git.</strong> Commits will not link to the student's GitHub profile. Fix with <code>git config --global user.email</code> and use the GitHub email.</li>
-<li><strong>Model download not done.</strong> Copy <code>qwen2.5-coder:3b</code> from the USB drive, or pair the student with a teammate for Track 2 today.</li>
-<li><strong>Copilot "no access".</strong> The student has not signed in to Copilot in VS Code yet. Signing in once starts Copilot Free.</li>
-<li><strong>Slow local model.</strong> On 8 GB laptops, use <code>qwen2.5-coder:3b</code> (or <code>:1.5b</code>) and close the browser.</li>
-<li><strong>Students accepting agent changes without reading them.</strong> Stop and ask them to explain the diff. This is the core skill of the course.</li>
-<li><strong>Students who cannot finish setup.</strong> Pair them with a teammate for today. Record their name and agree a fix before Week 2. Nobody should fall behind in silence.</li>
-</ul>
-<h2 id="link-to-later-weeks">Link to later weeks</h2>
-<ul>
-<li>Week 2 uses this repository for interview notes (grouped by the local model only), the problem canvas, and GitHub Issues and a project board created through the agent.</li>
-<li>The setup-check output, charter and problem ranking are part of the <a href="/industry-practices-agentic-se/view/weeks/week-01/homework.html">Week 1 homework</a>, which feeds Gate 1 (Week 5).</li>
-</ul></main>
+<p><a href="/industry-practices-agentic-se/view/weeks/week-01/README.html">← Week 1</a> · <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-a/README.html">← Stream A</a></p></main>
 <footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>
