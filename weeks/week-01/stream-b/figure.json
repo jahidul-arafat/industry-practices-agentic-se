@@ -1,0 +1,173 @@
+{
+  "title": "Week 1 · Stream B: team formation, tools and first agents",
+  "subtitle": "Every step: Ask → Inspect → Explain → Challenge and decide → Log. Click any step.",
+  "lanes": [
+    "Set up",
+    "Agents do",
+    "You decide",
+    "Evidence"
+  ],
+  "nodes": [
+    {
+      "id": "s1",
+      "lane": 0,
+      "col": 0,
+      "kind": "b",
+      "label": "Course image (or native)",
+      "detail": "Easiest: the course Docker image via Codespaces, Dev Containers or docker run. Native install is the alternative.",
+      "link": "setup/macos.md"
+    },
+    {
+      "id": "s2",
+      "lane": 0,
+      "col": 1,
+      "kind": "b",
+      "label": "Tracks 1 and 2 + setup check",
+      "detail": "Copilot (Track 1) and Ollama + qwen2.5-coder + Aider (Track 2). The check script must end in RESULT: PASS.",
+      "link": "scripts/check-setup.sh"
+    },
+    {
+      "id": "s3",
+      "lane": 0,
+      "col": 2,
+      "kind": "b",
+      "label": "Team repo from the starter",
+      "detail": "One private repository per team, created from the starter files.",
+      "link": "examples/team-repo-starter/README.md"
+    },
+    {
+      "id": "a1",
+      "lane": 1,
+      "col": 2,
+      "kind": "ai",
+      "label": "Explains repo and setup script",
+      "detail": "Experiments 1 and 2: Copilot explains the setup check and the starter repository. You check its claims against the files.",
+      "link": "experiments.md"
+    },
+    {
+      "id": "a2",
+      "lane": 1,
+      "col": 3,
+      "kind": "ai",
+      "label": "Writes hello checks and tests",
+      "detail": "Experiment 4: Copilot writes hello.py / hello.js and their tests from a specification, on a branch.",
+      "link": "experiments.md"
+    },
+    {
+      "id": "a3",
+      "lane": 1,
+      "col": 4,
+      "kind": "ai",
+      "label": "Fixes the planted fee bug",
+      "detail": "Experiment 5: Aider with the local model finds and fixes the bug in fees/fee.py.",
+      "link": "experiments.md"
+    },
+    {
+      "id": "a4",
+      "lane": 1,
+      "col": 5,
+      "kind": "ai",
+      "label": "Explains a merge conflict",
+      "detail": "Experiment 7: the agent explains both sides of the conflict. It does not resolve it.",
+      "link": "experiments.md"
+    },
+    {
+      "id": "d1",
+      "lane": 2,
+      "col": 3,
+      "kind": "b",
+      "label": "Read every diff; review PRs",
+      "detail": "Keep only changes you asked for and can explain. A teammate reviews every pull request.",
+      "link": "experiments.md"
+    },
+    {
+      "id": "d2",
+      "lane": 2,
+      "col": 4,
+      "kind": "b",
+      "label": "Local vs Copilot: which, when?",
+      "detail": "Experiment 6: the same task with both agents. Decide which change to merge, and why.",
+      "link": "experiments.md"
+    },
+    {
+      "id": "d3",
+      "lane": 2,
+      "col": 5,
+      "kind": "b",
+      "label": "People agree the resolution",
+      "detail": "You and your teammate decide the charter title and remove the conflict markers.",
+      "link": "experiments.md"
+    },
+    {
+      "id": "e1",
+      "lane": 3,
+      "col": 4,
+      "kind": "evidence",
+      "label": "PRs, explain-backs, log rows",
+      "detail": "Every experiment ends with an explain-back and a row in AI_USAGE_LOG.md.",
+      "link": "../homework.md"
+    },
+    {
+      "id": "e2",
+      "lane": 3,
+      "col": 5,
+      "kind": "gate",
+      "label": "Homework → Gate 1",
+      "detail": "Setup proof, explain-back note, comparison and charter feed Gate 1 in Week 5.",
+      "link": "../homework.md"
+    }
+  ],
+  "edges": [
+    [
+      "s1",
+      "s2"
+    ],
+    [
+      "s2",
+      "s3"
+    ],
+    [
+      "s3",
+      "a1"
+    ],
+    [
+      "a1",
+      "a2"
+    ],
+    [
+      "a2",
+      "a3"
+    ],
+    [
+      "a3",
+      "a4"
+    ],
+    [
+      "a2",
+      "d1",
+      "inspect"
+    ],
+    [
+      "a3",
+      "d2",
+      "compare"
+    ],
+    [
+      "a4",
+      "d3",
+      "decide"
+    ],
+    [
+      "d2",
+      "e1"
+    ],
+    [
+      "d3",
+      "e2"
+    ],
+    [
+      "e1",
+      "e2"
+    ]
+  ]
+}

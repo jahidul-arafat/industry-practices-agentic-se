@@ -5,6 +5,8 @@
 > Names of offices, places and numbers are made up.
 > They show the shape and level of detail the real pack should have.
 
+The same problems are in [problem-pack.csv](problem-pack.csv), one row per problem. Give the CSV to an agent to summarise or compare the problems. Then check its summary against this page.
+
 ## How to use this pack
 
 1. Read all six problems as a team. Take about 10 minutes.

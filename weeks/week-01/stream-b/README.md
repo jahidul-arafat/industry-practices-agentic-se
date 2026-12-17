@@ -1,5 +1,11 @@
 # Week 1, Stream B: team formation, tool setup and first agents
 
+<!-- figure:start -->
+<a href="https://thinking-automata.github.io/industry-practices-agentic-se/interactive/week-01-stream-b.html"><img src="../../../docs/figures/week-01-stream-b.svg" alt="Week 1 · Stream B: team formation, tools and first agents. Click to open the interactive version." width="100%"></a>
+
+*Click the figure to open the interactive version.*
+<!-- figure:end -->
+
 [← Week 1 overview](../README.md)
 
 **Led by:** Orangebd subject-matter expert (SME), with team mentors
@@ -17,7 +23,7 @@ By the end of the lab, every student:
 5. has made at least one commit through a reviewed pull request, with an AI usage log row.
 
 All tools are free. See the [learning method and free toolchain](../../../docs/agentic-toolchain.md).
-Every lab activity follows **Ask → Inspect → Explain → Challenge and improve → Log**: the agent does the work, students check and explain it.
+Every lab activity follows **Ask → Inspect → Explain → Challenge and improve → Log**: agents do the labour; students brainstorm, understand, explain and decide.
 
 Students can only finish this if they install the tools **before** the lab.
 Send the setup guides to students at least three days before Week 1 (see "Before the lab" below).
@@ -25,7 +31,8 @@ The model download (1.9 to 4.7 GB) must happen at home, not on the lab Wi-Fi.
 
 ## Before the lab (SME and mentors)
 
-- [ ] Send students the three setup guides: [macOS](setup/macos.md), [Windows](setup/windows.md), [Linux](setup/linux.md). Ask them to run the setup check at home.
+- [ ] Send students the three setup guides: [macOS](setup/macos.md), [Windows](setup/windows.md), [Linux](setup/linux.md). Recommend **Path A, the course image** ([guide](../../../docker/README.md)); Path B is the native alternative. Ask them to run the setup check at home.
+- [ ] Pull the course image on the classroom computer and run `course-portal`, so you can show the Week 1 quiz at `http://localhost:8080/quiz/week-01`.
 - [ ] Prepare the final team list, or the rules for forming teams in class (see below).
 - [ ] Replace the [sample problem pack](examples/problem-pack.md) with the real one. Name a mentor for each problem.
 - [ ] Ask each mentor to create a GitHub account and share their username.
@@ -44,7 +51,7 @@ The model download (1.9 to 4.7 GB) must happen at home, not on the lab Wi-Fi.
 | 0:25–0:32 | **Setup check.** Everyone runs the check script and asks Copilot CLI to explain it ([Experiment 1](experiments.md#experiment-1-check-your-setup-and-let-the-agent-explain-it-individual-10-min)). Mentors help anyone with a `FAIL`. | All | Setup-check output |
 | 0:32–0:47 | **Team repository.** Create the repo, add starter files, clone; the agent explains the repo, students check its answer ([Experiment 2](experiments.md#experiment-2-create-the-team-repository-and-let-the-agent-explain-it-team-15-min)). | Release lead, team | Repo with starter layout |
 | 0:47–0:57 | **First pull request with the agent.** Each member asks the agent to add their row to the team table, reads the diff, opens a pull request ([Experiment 3](experiments.md#experiment-3-your-first-pull-request-made-with-the-agent-every-member-10-min)). | All | At least one merged pull request |
-| 0:57–1:00 | Explain the [homework](../homework.md). Experiments 4 to 7 are done at home or in the mentor check-in. | SME | — |
+| 0:57–1:00 | Explain the [homework](../homework.md) and the [quiz](../README.md#quiz). Experiments 4 to 7 are done at home or in the mentor check-in. | SME | — |
 
 **Mentor check-in (after the lab, about 15 minutes per team).**
 Meet each team at its table. Check the team list and roles. Note anyone whose setup still fails, and agree a fix by Week 2. Answer first questions about the problems. Record in your notes who was present.

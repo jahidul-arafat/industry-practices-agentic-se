@@ -2,11 +2,13 @@
 
 [← Stream B lab](../README.md) · [macOS](macos.md) · [Windows](windows.md)
 
+**Start with Path A, the course image.** It is the easiest way: one download gives you every tool. Path B (native install) is the alternative.
+
 This guide is written for **Ubuntu 22.04 / 24.04 and Debian 12**.
 Notes for **Fedora** are given where the commands differ.
 Open a terminal and copy each command. You will need your password for `sudo`.
 
-By the end you will have:
+By the end of either path you will have:
 
 | Tool | Minimum version | Why |
 |---|---|---|
@@ -22,6 +24,86 @@ The commands were checked against the official pages linked in each step (Decemb
 If a page shows a newer command, follow the page.
 
 ---
+
+## Choose your path
+
+| Path | What you install on this computer | Best for |
+|---|---|---|
+| **Path A: the course image (easiest, recommended)** | Docker Engine and Ollama (or nothing, with Codespaces) | Everyone. Every student gets the same, ready-made toolchain. |
+| Path B: native install (Steps 1 to 9) | Git, Python, Node.js, VS Code, Copilot CLI, Aider, Ollama, one by one | Students who cannot run Docker, or want to learn each tool |
+
+In both paths, **agents do the labour**: you set up the agents once, and from then on they write, explain and fix.
+Your job is to brainstorm with them, understand what they produced, explain it, and decide what to keep.
+
+---
+
+## Path A: use the course image
+
+The course image (`jahidularafat/agentic-se-course`) already contains Git, the GitHub CLI, Python, Node.js, Copilot CLI, Aider, Claude Code and a `course-check` command.
+The whole course, including every exercise file and dataset, is inside it at `/course`.
+Full details: [course image guide](../../../../docker/README.md).
+
+### A1. GitHub account
+
+Do [Step 1](#step-1-create-a-github-account-and-apply-for-the-student-developer-pack) below: a GitHub account and the Student Developer Pack.
+
+### A2. Install Docker
+
+Install **Docker Engine** for your distribution: <https://docs.docker.com/engine/install/>.
+Then follow the post-install steps so you can run Docker without `sudo`: <https://docs.docker.com/engine/install/linux-postinstall/>.
+Check: `docker --version` and `docker run --rm hello-world`.
+
+### A3. Start the course environment (pick one)
+
+1. **GitHub Codespaces (nothing to install).** Copy [`.devcontainer/devcontainer.json`](../../../../.devcontainer/devcontainer.json) into your team repository's `.devcontainer/` folder and commit it. On GitHub, click **Code → Codespaces → Create codespace on main**. The local model is not available in Codespaces, so use Copilot there.
+2. **VS Code + Dev Containers (recommended on a laptop).** Install VS Code ([Step 5](#step-5-install-vs-code)) and the **Dev Containers** extension (`ms-vscode-remote.remote-containers`). Put the same `devcontainer.json` in your team repository, open the folder, and choose **Reopen in Container**. Copilot is preinstalled there.
+3. **Plain Docker in a terminal.** From your team repository folder:
+
+```bash
+docker run -it --rm \
+  --add-host=host.docker.internal:host-gateway \
+  -v "$PWD":/workspace \
+  -v agentic-se-home:/home/student \
+  jahidularafat/agentic-se-course:latest
+```
+
+The first start downloads about 1 to 2 GB. After that it starts in seconds.
+
+### A4. Sign in, inside the container
+
+```bash
+course-check
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+gh auth login
+copilot
+```
+
+`gh auth login` signs Git and the GitHub CLI in to GitHub. Choose HTTPS and answer yes to authenticating Git.
+In `copilot`, type `/login` and follow the steps. In VS Code, sign in to Copilot as in [Track 1, step 2](#72-copilot-in-vs-code-agent-mode).
+
+### A5. The local model runs on your computer, not in the container
+
+Install Ollama on **this computer** and pull a model: do [Track 2](#step-8-track-2-a-local-model-with-ollama-and-aider-offline-agent) steps 1 to 3 below.
+Skip step 4: Aider is already in the image. The container reaches Ollama at `host.docker.internal:11434`.
+
+**Linux only.** By default Ollama listens only on `127.0.0.1`, which a container cannot reach. Choose one:
+
+- Simplest: start the container with `--network host -e OLLAMA_API_BASE=http://127.0.0.1:11434` instead of the `--add-host` flag.
+- Or make Ollama listen for containers: in Track 2 step 3, also add `Environment="OLLAMA_HOST=0.0.0.0:11434"` to the service override. Only do this on a trusted network, because other computers on it can then reach your model.
+
+### A6. Run the setup check inside the container
+
+```bash
+bash /course/weeks/week-01/stream-b/scripts/check-setup.sh
+```
+
+The last line must say `RESULT: PASS`. Inside the container, `ollama` shows `on host`, and `code` shows `WARN`. Both are fine.
+Path A is now complete. Go to the [experiments](../experiments.md).
+
+---
+
+## Path B: native install
 
 ## Step 1. Create a GitHub account and apply for the Student Developer Pack
 

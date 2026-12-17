@@ -1,5 +1,11 @@
 # Reference hello checks
 
+<!-- figure:start -->
+<a href="https://thinking-automata.github.io/industry-practices-agentic-se/interactive/week-01-stream-b-examples-hello-reference.html"><img src="../../../../../docs/figures/week-01-stream-b-examples-hello-reference.svg" alt="Week 1 · Reference hello checks (Experiment 4). Click to open the interactive version." width="100%"></a>
+
+*Click the figure to open the interactive version.*
+<!-- figure:end -->
+
 In [Experiment 4](../../experiments.md#experiment-4-the-agent-writes-the-hello-checks-and-a-test-pairs-20-min), the agent writes the hello checks and their tests for you.
 These files are **one** correct answer, for mentors and for comparison afterwards.
 Do not copy them into your team repository before you have done the experiment.

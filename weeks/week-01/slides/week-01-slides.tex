@@ -10,7 +10,7 @@
 \definecolor{orangebd}{HTML}{E8710A}
 \setbeamercolor{progress bar}{fg=orangebd}
 \setbeamercolor{alerted text}{fg=orangebd}
-\setbeamertemplate{frame footer}{Week 1 \textperiodcentered{} How industry really works \textperiodcentered{} the AI does, you explain}
+\setbeamertemplate{frame footer}{Week 1 \textperiodcentered{} How industry really works \textperiodcentered{} agents do the labour, you decide}
 
 \newcommand{\case}[1]{\begin{alertblock}{Orangebd case}#1\end{alertblock}}
 
@@ -47,7 +47,7 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{How you learn: the AI does, you explain}
+\begin{frame}{How you learn: agents do the labour, you decide}
   \centering
   \textbf{Ask} \(\rightarrow\) \textbf{Inspect} \(\rightarrow\) \textbf{Explain} \(\rightarrow\) \textbf{Challenge and improve} \(\rightarrow\) \textbf{Log}
   \par\medskip
@@ -57,13 +57,13 @@
     Ask & Give the AI a clear goal, context and limits \\
     Inspect & Read everything it produced: every idea, diff and test \\
     Explain & Each member explains one part in their own words \\
-    Challenge and improve & Find a weakness and get it fixed \\
+    Challenge and improve & Find a weakness, get it fixed, and \textbf{decide} what to keep \\
     Log & Add a row to the AI usage log \\
     \bottomrule
   \end{tabularx}
   \par\medskip
   \normalsize
-  No paper, no whiteboard. Marks go to \alert{understanding}, not typing.
+  You brainstorm, understand, explain and decide. No paper, no whiteboard, no hand-typed boilerplate.
 \end{frame}
 
 \section{Stream A: How industry really works}
@@ -228,17 +228,18 @@
   \end{tabularx}
   \par\medskip
   \normalsize
+  Easiest: the \alert{course Docker image} (Codespaces, Dev Containers or \texttt{docker run}).\\
   Everyone sets up \alert{Tracks 1 and 2}. Sensitive data goes \alert{only} to the local model.\\
   Start Ollama with a larger context: \texttt{OLLAMA\_CONTEXT\_LENGTH=8192 ollama serve}
 \end{frame}
 
 \begin{frame}[fragile]{Tool setup and the setup check}
-  Git \textperiodcentered{} VS Code \textperiodcentered{} Python 3.10+ \textperiodcentered{} Node.js 20+ \textperiodcentered{} Copilot CLI \textperiodcentered{} Ollama + model \textperiodcentered{} Aider
+  \textbf{Path A (easiest):} the course image has every tool. \textbf{Path B:} native install.
   \medskip
 
-  \textbf{macOS / Linux}
+  \textbf{Course image, macOS, Linux}
 \begin{verbatim}
-bash weeks/week-01/stream-b/scripts/check-setup.sh
+bash /course/weeks/week-01/stream-b/scripts/check-setup.sh
 \end{verbatim}
   \textbf{Windows (PowerShell)}
 \begin{verbatim}
@@ -273,6 +274,7 @@ git diff          # read every line the agent changed
   \textbf{Individual}
   \begin{itemize}
     \item Explain-back note on one agent change (no AI help)
+    \item Week 1 quiz: \texttt{course-portal} \(\rightarrow\) \texttt{localhost:8080/quiz/week-01}
     \item Weekly reflection; AI usage log row for every agent session
   \end{itemize}
   All through pull requests. Feeds \alert{Gate 1} (Week 5).

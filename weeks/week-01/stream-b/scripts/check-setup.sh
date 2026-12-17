@@ -103,34 +103,40 @@ check "copilot" "copilot --version" "0.0.1" yes "Install GitHub Copilot CLI (set
 echo
 
 echo "AI agents: Track 2 (local model)"
-check "ollama"  "ollama --version"  "0.0.1"   yes "Install Ollama (setup guide, Track 2)."
-check "aider"   "aider --version"   "0.0.1"   yes "Install Aider (setup guide, Track 2)."
+check "aider"   "aider --version"   "0.0.1" yes "Install Aider (setup guide, Track 2)."
 
-# Is the Ollama server running, and is a qwen2.5-coder model pulled?
+# Ollama runs on your computer. Inside the course container there is no
+# ollama command; the container reaches the server at OLLAMA_API_BASE.
 OLLAMA_URL="${OLLAMA_API_BASE:-http://127.0.0.1:11434}"
+OLLAMA_URL="${OLLAMA_URL%/}"
+models=""
+if command -v curl > /dev/null 2>&1; then
+  models="$(curl -s -m 5 "$OLLAMA_URL/api/tags" 2>/dev/null || true)"
+fi
+if [ -z "$models" ] && command -v ollama > /dev/null 2>&1; then
+  models="$(ollama list 2>/dev/null || true)"
+fi
+
 if command -v ollama > /dev/null 2>&1; then
-  models=""
-  if command -v curl > /dev/null 2>&1 \
-     && models="$(curl -s -m 5 "$OLLAMA_URL/api/tags" 2>/dev/null)" && [ -n "$models" ]; then
-    line PASS "ollama server" "running" "$OLLAMA_URL"
-  elif models="$(ollama list 2>/dev/null)"; then
-    line PASS "ollama server" "running" "ollama list works"
+  check "ollama" "ollama --version" "0.0.1" yes "Install Ollama (setup guide, Track 2)."
+elif [ -n "$models" ]; then
+  line PASS "ollama" "on host" "no ollama command here, but the server answers"
+else
+  line FAIL "ollama" "missing" "install Ollama on your computer (setup guide, Track 2)"
+  FAILS=$((FAILS + 1))
+fi
+
+if [ -n "$models" ]; then
+  line PASS "ollama server" "running" "$OLLAMA_URL"
+  coder="$(printf '%s\n' "$models" | tr ',' '\n' | sed -n 's/.*\(qwen2\.5-coder:[0-9a-z.]*\).*/\1/p' | head -n 1)"
+  if [ -n "$coder" ]; then
+    line PASS "coding model" "$coder" "pulled"
   else
-    models=""
-    line FAIL "ollama server" "not running" "start it: OLLAMA_CONTEXT_LENGTH=8192 ollama serve"
+    line FAIL "coding model" "missing" "run: ollama pull qwen2.5-coder:3b (8 GB RAM) or :7b (16 GB)"
     FAILS=$((FAILS + 1))
   fi
-  if [ -n "$models" ]; then
-    coder="$(printf '%s\n' "$models" | tr ',' '\n' | sed -n 's/.*\(qwen2\.5-coder:[0-9a-z.]*\).*/\1/p' | head -n 1)"
-    if [ -n "$coder" ]; then
-      line PASS "coding model" "$coder" "pulled"
-    else
-      line FAIL "coding model" "missing" "run: ollama pull qwen2.5-coder:3b (8 GB RAM) or :7b (16 GB)"
-      FAILS=$((FAILS + 1))
-    fi
-  fi
 else
-  line FAIL "ollama server" "-" "install Ollama first"
+  line FAIL "ollama server" "not running" "start Ollama on your computer: OLLAMA_CONTEXT_LENGTH=8192 ollama serve"
   FAILS=$((FAILS + 1))
 fi
 echo

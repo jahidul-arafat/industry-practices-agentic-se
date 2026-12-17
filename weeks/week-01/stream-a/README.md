@@ -1,5 +1,11 @@
 # Week 1, Stream A: How industry really works
 
+<!-- figure:start -->
+<a href="https://thinking-automata.github.io/industry-practices-agentic-se/interactive/week-01-stream-a.html"><img src="../../../docs/figures/week-01-stream-a.svg" alt="Week 1 · Stream A: How industry really works. Click to open the interactive version." width="100%"></a>
+
+*Click the figure to open the interactive version.*
+<!-- figure:end -->
+
 [← Week 1 overview](../README.md)
 
 **Led by:** Md. Shamim Hossain, CEO, Orangebd
@@ -56,7 +62,7 @@ Key points:
 - How the course works: two streams every week. Stream A is how to **think**. Stream B is how to **build**.
 - There is no written exam. Students are assessed through four project gates and their own evidence.
 - AI tools are changing how software is built. The hard part is still understanding the problem, the people and the process. That is what this course trains.
-- How students learn in this course: **the AI does, you explain.** Every task follows five steps: Ask → Inspect → Explain → Challenge and improve → Log. Marks go to understanding and judgement, not typing. (Details: [learning method](../../../docs/agentic-toolchain.md).)
+- How students learn in this course: **agents do the labour; students brainstorm, understand, explain and decide.** This prepares graduates of 2028 and later for how software is now built. Every task follows five steps: Ask → Inspect → Explain → Challenge and improve → Log. Marks go to understanding and judgement, not typing. (Details: [learning method](../../../docs/agentic-toolchain.md).)
 - There are no paper or whiteboard exercises. Group work is done with an AI assistant, then discussed and critiqued.
 
 Ask the room: "Who has built software that someone else, outside the university, really used?" Usually very few hands go up. Use this to set the goal for the semester.

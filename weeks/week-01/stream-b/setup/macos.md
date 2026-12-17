@@ -2,10 +2,12 @@
 
 [← Stream B lab](../README.md) · [Windows](windows.md) · [Linux](linux.md)
 
-Follow the steps in order. Copy each command into the **Terminal** app and press Enter.
+**Start with Path A, the course image.** It is the easiest way: one download gives you every tool. Path B (native install) is the alternative.
+
+For Path B, follow the steps in order. Copy each command into the **Terminal** app and press Enter.
 Most steps take a few minutes. Homebrew and Xcode tools can take 10 to 20 minutes on a slow connection, so start them early.
 
-By the end you will have:
+By the end of either path you will have:
 
 | Tool | Minimum version | Why |
 |---|---|---|
@@ -21,6 +23,80 @@ The commands were checked against the official pages linked in each step (Decemb
 If a page shows a newer command, follow the page.
 
 ---
+
+## Choose your path
+
+| Path | What you install on this computer | Best for |
+|---|---|---|
+| **Path A: the course image (easiest, recommended)** | Docker Desktop and Ollama (or nothing, with Codespaces) | Everyone. Every student gets the same, ready-made toolchain. |
+| Path B: native install (Steps 1 to 10) | Git, Python, Node.js, VS Code, Copilot CLI, Aider, Ollama, one by one | Students who cannot run Docker, or want to learn each tool |
+
+In both paths, **agents do the labour**: you set up the agents once, and from then on they write, explain and fix.
+Your job is to brainstorm with them, understand what they produced, explain it, and decide what to keep.
+
+---
+
+## Path A: use the course image
+
+The course image (`jahidularafat/agentic-se-course`) already contains Git, the GitHub CLI, Python, Node.js, Copilot CLI, Aider, Claude Code and a `course-check` command.
+The whole course, including every exercise file and dataset, is inside it at `/course`.
+Full details: [course image guide](../../../../docker/README.md).
+
+### A1. GitHub account
+
+Do [Step 1](#step-1-create-a-github-account-and-apply-for-the-student-developer-pack) below: a GitHub account and the Student Developer Pack.
+
+### A2. Install Docker
+
+Install **Docker Desktop for Mac**, choosing the Apple silicon or Intel version: <https://docs.docker.com/desktop/setup/install/mac-install/>.
+Open Docker Desktop once and wait until it says it is running. Check in Terminal: `docker --version`.
+
+### A3. Start the course environment (pick one)
+
+1. **GitHub Codespaces (nothing to install).** Copy [`.devcontainer/devcontainer.json`](../../../../.devcontainer/devcontainer.json) into your team repository's `.devcontainer/` folder and commit it. On GitHub, click **Code → Codespaces → Create codespace on main**. The local model is not available in Codespaces, so use Copilot there.
+2. **VS Code + Dev Containers (recommended on a laptop).** Install VS Code ([Step 6](#step-6-install-vs-code)) and the **Dev Containers** extension (`ms-vscode-remote.remote-containers`). Put the same `devcontainer.json` in your team repository, open the folder, and choose **Reopen in Container**. Copilot is preinstalled there.
+3. **Plain Docker in a terminal.** From your team repository folder:
+
+```bash
+docker run -it --rm \
+  --add-host=host.docker.internal:host-gateway \
+  -v "$PWD":/workspace \
+  -v agentic-se-home:/home/student \
+  jahidularafat/agentic-se-course:latest
+```
+
+The first start downloads about 1 to 2 GB. After that it starts in seconds.
+
+### A4. Sign in, inside the container
+
+```bash
+course-check
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+gh auth login
+copilot
+```
+
+`gh auth login` signs Git and the GitHub CLI in to GitHub. Choose HTTPS and answer yes to authenticating Git.
+In `copilot`, type `/login` and follow the steps. In VS Code, sign in to Copilot as in [Track 1, step 2](#82-copilot-in-vs-code-agent-mode).
+
+### A5. The local model runs on your computer, not in the container
+
+Install Ollama on **this computer** and pull a model: do [Track 2](#step-9-track-2-a-local-model-with-ollama-and-aider-offline-agent) steps 1 to 3 below.
+Skip step 4: Aider is already in the image. The container reaches Ollama at `host.docker.internal:11434`.
+
+### A6. Run the setup check inside the container
+
+```bash
+bash /course/weeks/week-01/stream-b/scripts/check-setup.sh
+```
+
+The last line must say `RESULT: PASS`. Inside the container, `ollama` shows `on host`, and `code` shows `WARN`. Both are fine.
+Path A is now complete. Go to the [experiments](../experiments.md).
+
+---
+
+## Path B: native install
 
 ## Step 1. Create a GitHub account and apply for the Student Developer Pack
 

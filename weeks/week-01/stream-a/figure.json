@@ -1,0 +1,124 @@
+{
+  "title": "Week 1 · Stream A: How industry really works",
+  "subtitle": "A 2-hour session. The AI drafts; groups inspect, explain and decide. Click any block.",
+  "lanes": [
+    "Talk and cases",
+    "AI does",
+    "Students do"
+  ],
+  "nodes": [
+    {
+      "id": "t1",
+      "lane": 0,
+      "col": 0,
+      "kind": "a",
+      "label": "1. Why this course",
+      "detail": "Two streams, one real problem, no exam. Agents do the labour; students brainstorm, understand, explain and decide.",
+      "link": "README.md"
+    },
+    {
+      "id": "t2",
+      "lane": 0,
+      "col": 1,
+      "kind": "a",
+      "label": "2. Client, product, team, delivery",
+      "detail": "The four parts of every project, with an Orangebd case where the client and the users wanted different things.",
+      "link": "README.md"
+    },
+    {
+      "id": "t3",
+      "lane": 0,
+      "col": 2,
+      "kind": "a",
+      "label": "3. Tender to release and support",
+      "detail": "Eight stages; most cost comes after release. Orangebd case: one project's journey to go-live.",
+      "link": "README.md"
+    },
+    {
+      "id": "t5",
+      "lane": 0,
+      "col": 4,
+      "kind": "a",
+      "label": "5. Why projects fail; ownership",
+      "detail": "The class's answers are grouped by an AI live; the class critiques the grouping. Then: what ownership means.",
+      "link": "README.md"
+    },
+    {
+      "id": "t6",
+      "lane": 0,
+      "col": 5,
+      "kind": "a",
+      "label": "6-7. First 90 days; reflection",
+      "detail": "Learn, contribute, own. Students write an individual reflection after class.",
+      "link": "../homework.md"
+    },
+    {
+      "id": "x1",
+      "lane": 1,
+      "col": 3,
+      "kind": "ai",
+      "label": "4a. AI maps who does what",
+      "detail": "An AI chat assistant drafts the roles × stages map (R / C) and the top three risks from the group's prompt.",
+      "link": "exercise.md"
+    },
+    {
+      "id": "x2",
+      "lane": 1,
+      "col": 4,
+      "kind": "ai",
+      "label": "AI groups failure reasons",
+      "detail": "Live on the projector, the AI groups the class's answers into themes for the class to critique.",
+      "link": "README.md"
+    },
+    {
+      "id": "s1",
+      "lane": 2,
+      "col": 3,
+      "kind": "evidence",
+      "label": "4b. Inspect, explain, decide",
+      "detail": "Find missing roles and vague risks, each member explains one part, get two mistakes fixed, log it.",
+      "link": "exercise.md"
+    },
+    {
+      "id": "s2",
+      "lane": 2,
+      "col": 5,
+      "kind": "evidence",
+      "label": "Discussion questions",
+      "detail": "18 questions for class, team or reflection, including what the AI got wrong.",
+      "link": "discussion-questions.md"
+    }
+  ],
+  "edges": [
+    [
+      "t1",
+      "t2"
+    ],
+    [
+      "t2",
+      "t3"
+    ],
+    [
+      "t3",
+      "x1"
+    ],
+    [
+      "x1",
+      "s1",
+      "check"
+    ],
+    [
+      "t5",
+      "x2",
+      "live"
+    ],
+    [
+      "t5",
+      "t6"
+    ],
+    [
+      "t6",
+      "s2"
+    ]
+  ]
+}

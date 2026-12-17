@@ -7,7 +7,7 @@
 **Feeds:** [Gate 1: Problem and as-is (Week 5, 15%)](../week-05/), plus the AI usage log (5%) and participation (5%).
 
 There are four team tasks and three individual tasks.
-Use the AI agents for the work, and follow the five steps: **Ask → Inspect → Explain → Challenge and improve → Log**.
+Agents do the labour; you brainstorm, understand, explain and decide. Follow the five steps: **Ask → Inspect → Explain → Challenge and improve → Log**.
 You are marked on what you understand and can explain, not on how much you typed.
 
 ---
@@ -41,7 +41,7 @@ Create `docs/problem-ranking.md` with this structure:
 **How we decided:** (one or two sentences: discussion, vote, ...)
 ```
 
-You may ask an agent to summarise each problem or list its risks. Then challenge it: is the summary faithful to the pack? The ranking and the reasons must be the team's own.
+You may give [problem-pack.csv](stream-b/examples/problem-pack.csv) to an agent and ask it to summarise each problem or list its risks. Then challenge it: is the summary faithful to the pack? The ranking and the reasons must be the team's own.
 Good reasons mention the users, the size of the pain, and what your team can learn. "It looks easy" is not a good reason.
 The SME assigns problems before Week 2. You may not get your first choice.
 
@@ -95,6 +95,16 @@ As a team, also make sure these are on `main`, each merged by a reviewed pull re
 ---
 
 ## Individual tasks
+
+### I0. Week 1 quiz (in class or at home, 15 minutes)
+
+Fifteen multiple-choice questions on Stream A and Stream B, many about judging agent output.
+You see your score and an explanation for every question at once.
+
+- **In the course image:** run `course-portal`, then open <http://localhost:8080/quiz/week-01>.
+- The questions are in [quiz.json](quiz.json). Your mentor may run the portal on a projector for the whole class.
+
+The quiz is practice for the viva. It is not marked on its own; the pass mark is 60%.
 
 ### I1. Weekly reflection
 
@@ -161,6 +171,7 @@ Your mentor will check that:
 - [ ] T2. `docs/problem-ranking.md` merged
 - [ ] T3. `docs/setup-checks/<username>.txt` for every member, ending in `RESULT: PASS`
 - [ ] T4. Track 1 and Track 2 lines in each setup-check file; `hello/`, fixed `fees/`, `docs/agent-comparison.md` and `docs/week-01-who-does-what.md` merged
+- [ ] I0. Week 1 quiz done (score seen, explanations read)
 - [ ] I1. `reflections/<username>/week-01.md` for every member
 - [ ] I2. `docs/explain-back/<username>-week-01.md` for every member
 - [ ] I3. `AI_USAGE_LOG.md` has a row for every agent session

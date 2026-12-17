@@ -1,0 +1,24 @@
+{
+  "title": "Week 1 · Reference hello checks (Experiment 4)",
+  "subtitle": "One correct answer to compare with your agent's version. Click any file.",
+  "lanes": ["Specification", "Agent writes", "You check"],
+  "nodes": [
+    {"id": "p1", "lane": 0, "col": 0, "kind": "b", "label": "Python specification",
+     "detail": "hello.py prints the version and OK; is_supported((major, minor)) checks Python 3.10 or newer.", "link": "../../experiments.md"},
+    {"id": "n1", "lane": 0, "col": 2, "kind": "b", "label": "Node.js specification",
+     "detail": "hello.js prints the version and OK; isSupported(major) checks Node.js 20 or newer and is exported.", "link": "../../experiments.md"},
+    {"id": "p2", "lane": 1, "col": 0, "kind": "ai", "label": "hello.py",
+     "detail": "Standard library only. Exits with code 1 and a FAIL message on old Python.", "link": "hello.py"},
+    {"id": "p3", "lane": 1, "col": 1, "kind": "ai", "label": "test_hello.py",
+     "detail": "Three unittest tests: (3, 9) False, (3, 10) True, (4, 0) True.", "link": "test_hello.py"},
+    {"id": "n2", "lane": 1, "col": 2, "kind": "ai", "label": "hello.js",
+     "detail": "Runs main() only when started directly, so the test can import it.", "link": "hello.js"},
+    {"id": "n3", "lane": 1, "col": 3, "kind": "ai", "label": "hello.test.js",
+     "detail": "Three tests with the built-in node:test runner: 18 false, 20 true, 26 true.", "link": "hello.test.js"},
+    {"id": "c1", "lane": 2, "col": 1, "kind": "evidence", "label": "Run it; read the diff",
+     "detail": "python3 -m unittest discover -s hello -v and node --test hello/hello.test.js must pass.", "link": "README.md"},
+    {"id": "c2", "lane": 2, "col": 3, "kind": "evidence", "label": "Compare and explain",
+     "detail": "Your agent's version need not match line by line. Explain each difference and decide which is better.", "link": "README.md"}
+  ],
+  "edges": [["p1", "p2"], ["p2", "p3"], ["n1", "n2"], ["n2", "n3"], ["p3", "c1"], ["n3", "c2"], ["c1", "c2"]]
+}

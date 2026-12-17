@@ -28,6 +28,7 @@ Your group must produce a map of **who does what** to deliver this project, from
 
 ## The five steps
 
+Agents do the labour; your group brainstorms, understands, explains and decides.
 Every exercise in this course follows the same five steps: **Ask → Inspect → Explain → Challenge and improve → Log.**
 
 ### Step 1. Ask (5 minutes)
@@ -68,7 +69,7 @@ Each member takes **one** part of the map and explains it to the group in their 
 
 If nobody can explain a part, it is a sign the part is weak or wrong.
 
-### Step 4. Challenge and improve (7 minutes)
+### Step 4. Challenge, improve and decide (7 minutes)
 
 Pick the two most important problems from Step 2. Ask the AI to fix them. For example:
 

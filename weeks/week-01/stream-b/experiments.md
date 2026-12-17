@@ -2,7 +2,8 @@
 
 [← Stream B lab](README.md)
 
-In this course **the AI does the work and you explain it**.
+In this course **agents do the labour**. You brainstorm with them, understand what they produced, explain it, and decide what to keep.
+No step here asks you to type boilerplate by hand: if you are typing code yourself, ask the agent instead, then check it.
 Every experiment follows the same five steps:
 
 | Step | What you do |
@@ -10,7 +11,7 @@ Every experiment follows the same five steps:
 | 1. **Ask** | Give the agent a clear goal, context and limits. |
 | 2. **Inspect** | Read everything it produced: every line of the diff, every command it ran. |
 | 3. **Explain** | Explain the result in your own words, to a teammate or in a short note. |
-| 4. **Challenge and improve** | Find at least one weakness and get it fixed. |
+| 4. **Challenge and improve** | Find at least one weakness, get it fixed, and **decide** what to keep, reject or redirect. |
 | 5. **Log** | Add a row to `AI_USAGE_LOG.md`. |
 
 Each experiment ends with an **explain-back** and a **log row**. Marks go to understanding, not typing.
@@ -26,6 +27,7 @@ Each experiment ends with an **explain-back** and a **log row**. Marks go to und
 
 Before you start: finish the setup guide for your system ([macOS](setup/macos.md), [Windows](setup/windows.md), [Linux](setup/linux.md)), including Track 1 (Copilot) and Track 2 (Ollama and Aider).
 Commands are the same on macOS, Linux and Windows (PowerShell or Git Bash), unless a note says otherwise. On Windows, type `python` instead of `python3`.
+**Using the course image (Path A)?** Run every command inside the container. The course files are at `/course`, so the setup check is `bash /course/weeks/week-01/stream-b/scripts/check-setup.sh` and the starter files are in `/course/weeks/week-01/stream-b/examples/team-repo-starter/`.
 
 **How to write a log row.** Add one line to the table in `AI_USAGE_LOG.md`:
 

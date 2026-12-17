@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1190 540" width="1190" height="540" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker></defs>
+<rect width="1190" height="540" fill="#ffffff" rx="10"/>
+<text x="20" y="32" font-size="19" font-weight="bold" fill="#222">Week 1 · How industry really works, and your first agents</text>
+<rect x="8" y="74" width="1174" height="96" rx="8" fill="#F4F4F4"/>
+<text x="20" y="118.0" font-size="12.5" font-weight="bold" fill="#555">Stream A: think</text>
+<rect x="8" y="178" width="1174" height="96" rx="8" fill="#FAFAFA"/>
+<text x="20" y="222.0" font-size="12.5" font-weight="bold" fill="#555">Stream B: build</text>
+<rect x="8" y="282" width="1174" height="96" rx="8" fill="#F4F4F4"/>
+<text x="20" y="326.0" font-size="12.5" font-weight="bold" fill="#555">Agents do</text>
+<rect x="8" y="386" width="1174" height="96" rx="8" fill="#FAFAFA"/>
+<text x="20" y="430.0" font-size="12.5" font-weight="bold" fill="#555">You deliver</text>
+<path d="M308,122 L332,122" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M478,122 L502,122" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M648,122 L672,122" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M308,226 L332,226" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M478,226 L502,226" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M235,258 L235,278 L405,278 L405,298" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M478,330 L502,330" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M575,298 L575,278 L575,278 L575,258" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M818,434 L842,434" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M988,434 L1012,434" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M575,362 L575,382 L745,382 L745,402" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="664" y="378" font-size="11" fill="#777" text-anchor="middle">evidence</text>
+<rect x="162" y="90" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="235" y="119" font-size="12.5" fill="#222" text-anchor="middle">Client, product,</text>
+<text x="235" y="134" font-size="12.5" fill="#222" text-anchor="middle">team, delivery</text>
+<rect x="332" y="90" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="405" y="119" font-size="12.5" fill="#222" text-anchor="middle">Tender to release and</text>
+<text x="405" y="134" font-size="12.5" fill="#222" text-anchor="middle">support</text>
+<rect x="502" y="90" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="575" y="119" font-size="12.5" fill="#222" text-anchor="middle">Who does what (AI-</text>
+<text x="575" y="134" font-size="12.5" fill="#222" text-anchor="middle">assisted)</text>
+<rect x="672" y="90" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="745" y="119" font-size="12.5" fill="#222" text-anchor="middle">Why projects fail;</text>
+<text x="745" y="134" font-size="12.5" fill="#222" text-anchor="middle">ownership</text>
+<rect x="162" y="194" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="235" y="223" font-size="12.5" fill="#222" text-anchor="middle">Course image or</text>
+<text x="235" y="238" font-size="12.5" fill="#222" text-anchor="middle">native setup</text>
+<rect x="332" y="194" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="405" y="223" font-size="12.5" fill="#222" text-anchor="middle">Teams and problem</text>
+<text x="405" y="238" font-size="12.5" fill="#222" text-anchor="middle">pack</text>
+<rect x="502" y="194" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="575" y="223" font-size="12.5" fill="#222" text-anchor="middle">Seven agentic</text>
+<text x="575" y="238" font-size="12.5" fill="#222" text-anchor="middle">experiments</text>
+<rect x="332" y="298" width="146" height="64" rx="9" fill="#E6F4EA" stroke="#2E7D32" stroke-width="1.6"/>
+<text x="405" y="327" font-size="12.5" fill="#222" text-anchor="middle">Copilot: Track 1</text>
+<text x="405" y="342" font-size="12.5" fill="#222" text-anchor="middle">cloud agent</text>
+<rect x="502" y="298" width="146" height="64" rx="9" fill="#E6F4EA" stroke="#2E7D32" stroke-width="1.6"/>
+<text x="575" y="327" font-size="12.5" fill="#222" text-anchor="middle">Ollama + Aider: Track</text>
+<text x="575" y="342" font-size="12.5" fill="#222" text-anchor="middle">2 local agent</text>
+<rect x="672" y="402" width="146" height="64" rx="9" fill="#F1F1F1" stroke="#666666" stroke-width="1.6"/>
+<text x="745" y="431" font-size="12.5" fill="#222" text-anchor="middle">Charter, ranking,</text>
+<text x="745" y="446" font-size="12.5" fill="#222" text-anchor="middle">setup checks</text>
+<rect x="842" y="402" width="146" height="64" rx="9" fill="#F1F1F1" stroke="#666666" stroke-width="1.6"/>
+<text x="915" y="431" font-size="12.5" fill="#222" text-anchor="middle">Explain-back, log,</text>
+<text x="915" y="446" font-size="12.5" fill="#222" text-anchor="middle">quiz</text>
+<rect x="1012" y="402" width="146" height="64" rx="9" fill="#FFF4CC" stroke="#B7791F" stroke-width="1.6"/>
+<text x="1085" y="438" font-size="12.5" fill="#222" text-anchor="middle">Feeds Gate 1 (Week 5)</text>
+<rect x="0" y="506" width="1190" height="34" fill="#E8590C" rx="0"/>
+<text x="595" y="528" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">▶ Click to open the interactive version</text>
+</svg>

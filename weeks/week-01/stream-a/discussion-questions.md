@@ -36,7 +36,7 @@ There are no single right answers. Good answers use a concrete example.
 14. When is the right time to ask a senior colleague for help? How long should you try alone first?
 15. What one habit could you start this semester that would help you in your first job?
 
-## Working with AI: the AI does, you explain
+## Working with AI: agents do the labour, you decide
 
 16. In the group exercise, what did the AI get wrong? How did your group notice?
 17. The AI produced a full map in seconds. What was left for your group to do, and why does that part matter more?

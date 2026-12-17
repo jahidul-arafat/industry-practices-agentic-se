@@ -94,33 +94,36 @@ Test-Tool 'copilot' 'copilot' '--version' '0.0.1' $true 'Install GitHub Copilot 
 Write-Output ''
 
 Write-Output 'AI agents: Track 2 (local model)'
-Test-Tool 'ollama' 'ollama' '--version' '0.0.1' $true 'Install Ollama (setup guide, Track 2).'
 Test-Tool 'aider'  'aider'  '--version' '0.0.1' $true 'Install Aider (setup guide, Track 2).'
 
-# Is the Ollama server running, and is a qwen2.5-coder model pulled?
+# Ollama runs on your computer. Inside the course container there is no
+# ollama command; the container reaches the server at OLLAMA_API_BASE.
 $ollamaUrl = if ($env:OLLAMA_API_BASE) { $env:OLLAMA_API_BASE.TrimEnd('/') } else { 'http://127.0.0.1:11434' }
-if (Get-Command 'ollama' -ErrorAction SilentlyContinue) {
+$tags = $null
+try {
+    $tags = Invoke-RestMethod -Uri "$ollamaUrl/api/tags" -TimeoutSec 5 -ErrorAction Stop
+} catch {
     $tags = $null
-    try {
-        $tags = Invoke-RestMethod -Uri "$ollamaUrl/api/tags" -TimeoutSec 5 -ErrorAction Stop
-    } catch {
-        $tags = $null
-    }
-    if ($null -ne $tags) {
-        Write-Row 'PASS' 'ollama server' 'running' $ollamaUrl
-        $coder = @($tags.models | Where-Object { $_.name -like 'qwen2.5-coder:*' } | Select-Object -First 1)
-        if ($coder.Count -gt 0 -and $coder[0]) {
-            Write-Row 'PASS' 'coding model' $coder[0].name 'pulled'
-        } else {
-            Write-Row 'FAIL' 'coding model' 'missing' 'run: ollama pull qwen2.5-coder:3b (8 GB RAM) or :7b (16 GB)'
-            $script:Fails++
-        }
+}
+if (Get-Command 'ollama' -ErrorAction SilentlyContinue) {
+    Test-Tool 'ollama' 'ollama' '--version' '0.0.1' $true 'Install Ollama (setup guide, Track 2).'
+} elseif ($null -ne $tags) {
+    Write-Row 'PASS' 'ollama' 'on host' 'no ollama command here, but the server answers'
+} else {
+    Write-Row 'FAIL' 'ollama' 'missing' 'install Ollama on your computer (setup guide, Track 2)'
+    $script:Fails++
+}
+if ($null -ne $tags) {
+    Write-Row 'PASS' 'ollama server' 'running' $ollamaUrl
+    $coder = @($tags.models | Where-Object { $_.name -like 'qwen2.5-coder:*' } | Select-Object -First 1)
+    if ($coder.Count -gt 0 -and $coder[0]) {
+        Write-Row 'PASS' 'coding model' $coder[0].name 'pulled'
     } else {
-        Write-Row 'FAIL' 'ollama server' 'not running' 'start the Ollama app, or run: ollama serve'
+        Write-Row 'FAIL' 'coding model' 'missing' 'run: ollama pull qwen2.5-coder:3b (8 GB RAM) or :7b (16 GB)'
         $script:Fails++
     }
 } else {
-    Write-Row 'FAIL' 'ollama server' '-' 'install Ollama first'
+    Write-Row 'FAIL' 'ollama server' 'not running' 'start the Ollama app on your computer, or run: ollama serve'
     $script:Fails++
 }
 Write-Output ''

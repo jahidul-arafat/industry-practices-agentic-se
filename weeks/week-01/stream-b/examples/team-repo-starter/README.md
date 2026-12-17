@@ -44,7 +44,7 @@ The hello programs print `OK` and all tests pass when your setup is good.
 
 ## How we work
 
-- The AI does, we explain: every task follows **Ask → Inspect → Explain → Challenge and improve → Log**.
+- Agents do the labour; we brainstorm, understand, explain and decide. Every task follows **Ask → Inspect → Explain → Challenge and improve → Log**.
 - All work goes through a branch and a pull request. Nobody, and no agent, pushes straight to `main`.
 - We read every diff an agent makes before we accept it. If we cannot explain a change, we do not keep it.
 - We approve agent commands one at a time. No auto-approve modes.
