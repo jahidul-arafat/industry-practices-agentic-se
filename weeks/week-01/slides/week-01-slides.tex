@@ -1,16 +1,57 @@
 % Week 1 slides: Industry Practices in Agentic Software Engineering
 % Build: pdflatex week-01-slides.tex (run twice)
 \documentclass[aspectratio=169,11pt]{beamer}
-\usetheme[progressbar=frametitle]{metropolis}
+% Plain, light academic look: default theme, dove colours, navy and grey only.
+\usetheme{default}
+\usecolortheme{dove}
+\usefonttheme{structurebold}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{xcolor}
+\usepackage{graphicx}
 
-\definecolor{orangebd}{HTML}{E8710A}
-\setbeamercolor{progress bar}{fg=orangebd}
-\setbeamercolor{alerted text}{fg=orangebd}
-\setbeamertemplate{frame footer}{Week 1 \textperiodcentered{} How industry really works \textperiodcentered{} agents do the labour, you decide}
+\definecolor{navy}{HTML}{1F3A5F}
+\definecolor{ash}{HTML}{F2F3F5}
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{rule}{HTML}{8A9099}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{fg=navy,bg=ash}
+\setbeamercolor{title}{fg=navy}
+\setbeamercolor{alerted text}{fg=navy}
+\setbeamercolor{block title alerted}{fg=navy,bg=ash}
+\setbeamercolor{block body alerted}{fg=ink,bg=ash!50}
+\setbeamercolor{footline}{fg=rule}
+\setbeamerfont{frametitle}{family=\rmfamily,series=\bfseries,size=\large}
+\setbeamerfont{title}{family=\rmfamily,series=\bfseries,size=\LARGE}
+\setbeamerfont{section title}{family=\rmfamily,series=\bfseries}
+\setbeamerfont{alerted text}{series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{enumerate items}[default]
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.4ex,leftskip=1.2em]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}%
+  {\color{rule}\hrule height 0.4pt}%
+}
+\setbeamertemplate{footline}{%
+  \hbox{\begin{beamercolorbox}[wd=\paperwidth,ht=2.8ex,dp=1.2ex,leftskip=1.2em,rightskip=1.2em]{footline}%
+    \usebeamerfont{footline}\scriptsize Week 1 \textperiodcentered{} How industry really works \textperiodcentered{} agents do the labour, you decide\hfill\insertframenumber
+  \end{beamercolorbox}}}
+\AtBeginSection[]{%
+  \begin{frame}[plain,noframenumbering]
+    \vfill
+    \centering
+    {\usebeamerfont{section title}\color{navy}\Large\insertsectionhead\par}
+    \vspace{0.6em}
+    {\color{rule}\rule{0.4\textwidth}{0.4pt}}
+    \vfill
+  \end{frame}}
 
 \newcommand{\case}[1]{\begin{alertblock}{Orangebd case}#1\end{alertblock}}
 
@@ -19,10 +60,11 @@
 \author{Md.\ Shamim Hossain (Stream A) \textperiodcentered{} Orangebd SMEs (Stream B)}
 \institute{Department of CSE, MBSTU \textperiodcentered{} with Orangebd}
 \date{}
+\titlegraphic{\includegraphics[height=1.1cm]{../../../docs/assets/mbstu-logo.png}\hspace{2em}\includegraphics[height=1.1cm]{../../../docs/assets/orangebd-logo.png}}
 
 \begin{document}
 
-\maketitle
+\begin{frame}[plain,noframenumbering]\titlepage\end{frame}
 
 \begin{frame}{This course in one slide}
   \begin{columns}[T]
@@ -280,9 +322,13 @@ git diff          # read every line the agent changed
   All through pull requests. Feeds \alert{Gate 1} (Week 5).
 \end{frame}
 
-\begin{frame}[standout]
-  Questions?\\[1em]
-  \normalsize Next week: thinking before building
+\begin{frame}[plain]
+  \vfill
+  \centering
+  {\usebeamerfont{title}\color{navy}Questions?\par}
+  \vspace{1em}
+  Next week: thinking before building
+  \vfill
 \end{frame}
 
 \end{document}
