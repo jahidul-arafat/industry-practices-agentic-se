@@ -49,32 +49,34 @@ except ImportError:  # minimal fallback: readable, not pretty
         return '<pre style="white-space:pre-wrap">' + html.escape(text) + '</pre>'
 
 CSS = """
-:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d0d7de;--accent:#E8590C;--ok:#1a7f37;--bad:#cf222e;--card:#f6f8fa}
-@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#30363d;--card:#161b22;--ok:#3fb950;--bad:#f85149}}
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
 *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
-header{border-bottom:3px solid var(--accent);padding:12px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-header a{color:var(--fg);text-decoration:none;font-weight:600} header .brand{font-size:17px}
-main{max-width:980px;margin:0 auto;padding:20px}
-a{color:#0969da} @media (prefers-color-scheme:dark){a{color:#58a6ff}}
-table{border-collapse:collapse;width:100%;margin:12px 0} th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
-th{background:var(--card)} code,pre{background:var(--card);border-radius:6px} code{padding:1px 5px} pre{padding:12px;overflow:auto}
-img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
-.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer;text-decoration:none;font-size:15px}
-.q{border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0} .q h3{margin:0 0 8px;font-size:16px}
-.opt{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer}
-.opt input{margin-right:8px} .right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
-.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)} .expl{margin-top:8px;padding:10px;border-left:4px solid var(--accent);background:var(--card)}
-input[type=text]{padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);width:100%;max-width:320px}
-.score{font-size:28px;font-weight:800}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
 """
 
 
 def page(title, body):
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><style>{CSS}</style></head><body>
-<header><a class="brand" href="/">Agentic SE course</a><a href="/view/README.md">Course</a><a href="/#weeks">Weeks</a>
-<a href="/#quizzes">Quizzes</a><a href="/datasets">Datasets</a><a href="/interactive/">Figures</a></header>
+<div class="brandbar"><span class="mbstu"><img src="/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/">Home</a><a href="/view/README.md">Course</a><a href="/#weeks">Weeks</a><a href="/#quizzes">Quizzes</a><a href="/datasets">Datasets</a><a href="/interactive/">Figures</a></nav>
 <main>{body}</main></body></html>"""
 
 
@@ -230,6 +232,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.file(safe_path('docs/index.html'), rewrite_index=True)
         if path.startswith('/interactive/'):
             return self.file(safe_path('docs/interactive/' + path[len('/interactive/'):]))
+        if path.startswith('/assets/'):
+            return self.file(safe_path('docs/assets/' + path[len('/assets/'):]))
         if path == '/datasets':
             return self.datasets_page()
         m = re.fullmatch(r'/quiz/(week-\d{2})', path)

@@ -43,13 +43,15 @@ LANE_H = 104
 TOP = 70
 PAD = 20
 
-KIND_COLOURS = {  # fill, stroke (light theme for the static SVG)
-    'a': ('#FDE8DC', '#E8590C'),
-    'b': ('#DCEBFD', '#1C64C8'),
-    'ai': ('#E6F4EA', '#2E7D32'),
-    'gate': ('#FFF4CC', '#B7791F'),
-    'evidence': ('#F1F1F1', '#666666'),
+# Plain academic palette: light ash background, greyscale boxes, one quiet navy accent. No orange, no dark mode.
+KIND_COLOURS = {  # fill, stroke, dash
+    'a': ('#FFFFFF', '#2B3138', ''),
+    'b': ('#E4E8ED', '#1F3A5F', ''),
+    'ai': ('#F4F5F7', '#5C636B', '5 3'),
+    'gate': ('#FFFFFF', '#1F3A5F', ''),
+    'evidence': ('#ECEEF0', '#8A9199', '2 3'),
 }
+SERIF = 'Georgia, \'Times New Roman\', serif'
 
 # Outline weeks: (week, stream A topic, stream B lab, event, deliverable, gate)
 WEEKS = [
@@ -190,28 +192,31 @@ def static_svg(spec):
     e = html.escape
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height + 34}" width="{width}" height="{height + 34}" font-family="Arial, Helvetica, sans-serif">',
            '<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker></defs>',
-           f'<rect width="{width}" height="{height + 34}" fill="#ffffff" rx="10"/>',
-           f'<text x="{PAD}" y="32" font-size="19" font-weight="bold" fill="#222">{e(spec["title"])}</text>']
+           f'<rect width="{width}" height="{height + 34}" fill="#EEF0F2"/>',
+           f'<text x="{PAD}" y="34" font-size="20" font-family="{SERIF}" fill="#22262B">{e(spec["title"])}</text>',
+           f'<line x1="{PAD}" y1="46" x2="{width - PAD}" y2="46" stroke="#C5CAD0" stroke-width="1"/>']
     for i, lane in enumerate(spec['lanes']):
         y = TOP + i * LANE_H
-        out.append(f'<rect x="8" y="{y + 4}" width="{width - 16}" height="{LANE_H - 8}" rx="8" fill="{"#FAFAFA" if i % 2 else "#F4F4F4"}"/>')
+        out.append(f'<rect x="8" y="{y + 4}" width="{width - 16}" height="{LANE_H - 8}" rx="2" fill="{"#F4F5F7" if i % 2 else "#F8F9FA"}" stroke="#D5D9DE" stroke-width="0.8"/>')
         for j, line in enumerate(wrap(lane, 18, 2)):
-            out.append(f'<text x="{PAD}" y="{y + LANE_H / 2 - 4 + j * 15}" font-size="12.5" font-weight="bold" fill="#555">{e(line)}</text>')
+            out.append(f'<text x="{PAD}" y="{y + LANE_H / 2 - 4 + j * 15}" font-size="12.5" font-style="italic" font-family="{SERIF}" fill="#4A5158">{e(line)}</text>')
     for edge in spec['edges']:
         d, (lx, ly) = edge_path(pos[edge[0]], pos[edge[1]])
-        out.append(f'<path d="{d}" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>')
+        out.append(f'<path d="{d}" fill="none" stroke="#7A828B" stroke-width="1.3" marker-end="url(#arr)"/>')
         if len(edge) > 2:
             out.append(f'<text x="{lx:.0f}" y="{ly:.0f}" font-size="11" fill="#777" text-anchor="middle">{e(edge[2])}</text>')
     for n in spec['nodes']:
         x, y = pos[n['id']]
-        fill, stroke = KIND_COLOURS.get(n.get('kind', 'b'), KIND_COLOURS['b'])
-        out.append(f'<rect x="{x:.0f}" y="{y:.0f}" width="{NODE_W}" height="{NODE_H}" rx="9" fill="{fill}" stroke="{stroke}" stroke-width="1.6"/>')
+        fill, stroke, dash = KIND_COLOURS.get(n.get('kind', 'b'), KIND_COLOURS['b'])
+        sw = '2.4' if n.get('kind') == 'gate' else '1.3'
+        dash_attr = f' stroke-dasharray="{dash}"' if dash else ''
+        out.append(f'<rect x="{x:.0f}" y="{y:.0f}" width="{NODE_W}" height="{NODE_H}" rx="3" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{dash_attr}/>')
         lines = wrap(n['label'])
         y0 = y + NODE_H / 2 - (len(lines) - 1) * 7.5 + 4.5
         for j, line in enumerate(lines):
-            out.append(f'<text x="{x + NODE_W / 2:.0f}" y="{y0 + j * 15:.0f}" font-size="12.5" fill="#222" text-anchor="middle">{e(line)}</text>')
-    out.append(f'<rect x="0" y="{height}" width="{width}" height="34" fill="#E8590C" rx="0"/>')
-    out.append(f'<text x="{width / 2:.0f}" y="{height + 22}" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">▶ Click to open the interactive version</text>')
+            out.append(f'<text x="{x + NODE_W / 2:.0f}" y="{y0 + j * 15:.0f}" font-size="12.5" fill="#22262B" text-anchor="middle">{e(line)}</text>')
+    out.append(f'<line x1="{PAD}" y1="{height + 4}" x2="{width - PAD}" y2="{height + 4}" stroke="#C5CAD0" stroke-width="1"/>')
+    out.append(f'<text x="{width / 2:.0f}" y="{height + 24}" font-size="13.5" font-family="{SERIF}" font-style="italic" fill="#1F3A5F" text-anchor="middle">Click the figure to open the interactive version →</text>')
     out.append('</svg>')
     return '\n'.join(out)
 
@@ -223,42 +228,44 @@ HTML_TEMPLATE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITLE__</title>
 <style>
-:root { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --lane1:#f4f4f4; --lane2:#fafafa; --panel:#f6f8fa; --edge:#9aa0a6;
-  --a-fill:#FDE8DC; --a-stroke:#E8590C; --b-fill:#DCEBFD; --b-stroke:#1C64C8; --ai-fill:#E6F4EA; --ai-stroke:#2E7D32;
-  --gate-fill:#FFF4CC; --gate-stroke:#B7791F; --ev-fill:#F1F1F1; --ev-stroke:#666; --focus:#E8590C; }
-@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --lane1:#161b22; --lane2:#11161d; --panel:#161b22; --edge:#6e7681;
-  --a-fill:#3d2417; --b-fill:#16263d; --ai-fill:#17301e; --gate-fill:#3a2f12; --ev-fill:#23272e; } }
+:root { color-scheme: light; --bg:#EEF0F2; --fg:#22262B; --muted:#5C636B; --line:#C5CAD0; --lane1:#F8F9FA; --lane2:#F4F5F7; --panel:#FFFFFF; --edge:#7A828B;
+  --a-fill:#FFFFFF; --a-stroke:#2B3138; --b-fill:#E4E8ED; --b-stroke:#1F3A5F; --ai-fill:#F4F5F7; --ai-stroke:#5C636B;
+  --gate-fill:#FFFFFF; --gate-stroke:#1F3A5F; --ev-fill:#ECEEF0; --ev-stroke:#8A9199; --focus:#1F3A5F;
+  --serif: Georgia, "Times New Roman", serif; }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 -apple-system, "Segoe UI", Arial, sans-serif; }
-header { padding:18px 20px 6px; }
-h1 { font-size:20px; margin:0 0 4px; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 -apple-system, "Segoe UI", Arial, sans-serif; }
+.brandbar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 20px; border-bottom:1px solid var(--line); background:var(--panel); }
+.brandbar img { height:38px; width:auto; } .brandbar .mbstu { display:flex; align-items:center; gap:10px; font-family:var(--serif); color:var(--muted); font-size:14px; }
+header { padding:18px 20px 8px; border-bottom:1px solid var(--line); margin:0 20px; padding-left:0; padding-right:0; }
+h1 { font-family:var(--serif); font-weight:normal; font-size:24px; margin:0 0 4px; }
 .sub { color:var(--muted); margin:0; }
 .wrap { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:16px; padding:12px 20px 24px; }
 @media (max-width: 860px) { .wrap { grid-template-columns:1fr; } }
-.canvas { overflow-x:auto; border-radius:10px; }
+.canvas { overflow-x:auto; border:1px solid var(--line); background:var(--panel); }
 svg text { fill:var(--fg); }
-.lane-label { font-weight:700; fill:var(--muted); font-size:12.5px; }
+.lane-label { font-style:italic; font-family:var(--serif); fill:var(--muted); font-size:12.5px; }
 .node { cursor:pointer; outline:none; }
-.node rect { stroke-width:1.6; transition:transform .1s; }
-.node:hover rect, .node:focus rect { stroke-width:3; }
-.node.sel rect { stroke:var(--focus); stroke-width:3.5; }
+.node rect { stroke-width:1.3; }
+.node:hover rect, .node:focus rect { stroke-width:2.4; }
+.node.sel rect { stroke:var(--focus); stroke-width:3; }
 .node text { font-size:12.5px; pointer-events:none; }
 .k-a rect { fill:var(--a-fill); stroke:var(--a-stroke); } .k-b rect { fill:var(--b-fill); stroke:var(--b-stroke); }
-.k-ai rect { fill:var(--ai-fill); stroke:var(--ai-stroke); } .k-gate rect { fill:var(--gate-fill); stroke:var(--gate-stroke); }
-.k-evidence rect { fill:var(--ev-fill); stroke:var(--ev-stroke); }
-.edge { fill:none; stroke:var(--edge); stroke-width:1.6; } .edge.hi { stroke:var(--focus); stroke-width:2.6; }
+.k-ai rect { fill:var(--ai-fill); stroke:var(--ai-stroke); stroke-dasharray:5 3; } .k-gate rect { fill:var(--gate-fill); stroke:var(--gate-stroke); stroke-width:2.4; }
+.k-evidence rect { fill:var(--ev-fill); stroke:var(--ev-stroke); stroke-dasharray:2 3; }
+.edge { fill:none; stroke:var(--edge); stroke-width:1.3; } .edge.hi { stroke:var(--focus); stroke-width:2.4; }
 .elabel { font-size:11px; fill:var(--muted); }
-aside { background:var(--panel); border-radius:10px; padding:16px; align-self:start; position:sticky; top:12px; }
-aside h2 { font-size:16px; margin:0 0 8px; } aside p { margin:0 0 12px; }
-aside a { color:var(--b-stroke); font-weight:600; }
+aside { background:var(--panel); border:1px solid var(--line); padding:16px; align-self:start; position:sticky; top:12px; }
+aside h2 { font-family:var(--serif); font-weight:normal; font-size:18px; margin:0 0 8px; } aside p { margin:0 0 12px; }
+aside a { color:var(--focus); }
 .legend { display:flex; flex-wrap:wrap; gap:10px; padding:0 20px; color:var(--muted); font-size:13px; }
-.sw { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-1px; border:1.5px solid; }
+.sw { display:inline-block; width:12px; height:12px; margin-right:5px; vertical-align:-1px; border:1.5px solid; }
 .hint { color:var(--muted); font-size:13px; }
 footer { padding:0 20px 20px; color:var(--muted); font-size:13px; }
 footer a { color:inherit; }
 </style>
 </head>
 <body>
+<div class="brandbar"><span class="mbstu"><img src="../assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="../assets/orangebd-logo.png" alt="Orangebd logo"></div>
 <header><h1>__TITLE__</h1><p class="sub">__SUBTITLE__</p></header>
 <div class="legend">
   <span><span class="sw" style="background:var(--a-fill);border-color:var(--a-stroke)"></span>Stream A · think</span>
@@ -398,8 +405,10 @@ def main():
     open(os.path.join(ROOT, 'docs/index.html'), 'w', encoding='utf-8').write(
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         '<title>Industry Practices in Agentic SE: interactive figures</title>'
-        '<style>body{font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;color:#1f2328;background:#fff}'
-        '@media (prefers-color-scheme: dark){body{color:#e6edf3;background:#0d1117}a{color:#79c0ff}}</style></head><body>'
+        '<style>body{font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;color:#22262B;background:#EEF0F2}'
+        'h1{font-family:Georgia,"Times New Roman",serif;font-weight:normal;border-bottom:1px solid #C5CAD0;padding-bottom:8px}a{color:#1F3A5F}'
+        '.brand{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid #C5CAD0;padding-bottom:12px;margin-bottom:20px}.brand img{height:42px}'
+        '</style></head><body><div class="brand"><img src="assets/mbstu-logo.png" alt="MBSTU logo"><img src="assets/orangebd-logo.png" alt="Orangebd logo"></div>'
         f'<h1>Industry Practices in Agentic Software Engineering</h1><p>Interactive figures for the course. The course itself lives in the <a href="{REPO_URL}">GitHub repository</a>.</p>'
         f'<ul>{items}</ul></body></html>')
 
