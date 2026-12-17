@@ -2,6 +2,12 @@
 
 > **Status:** outline. Details will be added before the week is taught.
 
+<!-- figure:start -->
+<a href="https://thinking-automata.github.io/industry-practices-agentic-se/interactive/week-08.html"><img src="../../docs/figures/week-08.svg" alt="Week 8: From process to product. Click to open the interactive version." width="100%"></a>
+
+*Click the figure to open the interactive version.*
+<!-- figure:end -->
+
 [← Course overview](../../README.md)
 
 **This week:** Gate 2: To-be design and prototype (20%)

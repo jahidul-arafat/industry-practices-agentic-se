@@ -1,5 +1,11 @@
 # Industry Practices in Agentic Software Engineering
 
+<!-- figure:start -->
+<a href="https://thinking-automata.github.io/industry-practices-agentic-se/interactive/course-map.html"><img src="docs/figures/course-map.svg" alt="Course map: 14 weeks, two streams. Click to open the interactive version." width="100%"></a>
+
+*Click the figure to open the interactive version.*
+<!-- figure:end -->
+
 A 14-week, industry-led course for final-year CSE students.
 Department of CSE, Mawlana Bhashani Science and Technology University (MBSTU), with Orangebd under the Department–Orangebd MoU.
 

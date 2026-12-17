@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1360 540" width="1360" height="540" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker></defs>
+<rect width="1360" height="540" fill="#ffffff" rx="10"/>
+<text x="20" y="32" font-size="19" font-weight="bold" fill="#222">Course map: 14 weeks, two streams</text>
+<rect x="8" y="74" width="1344" height="96" rx="8" fill="#F4F4F4"/>
+<text x="20" y="118.0" font-size="12.5" font-weight="bold" fill="#555">Weeks 1-7 · Stream</text>
+<text x="20" y="133.0" font-size="12.5" font-weight="bold" fill="#555">A</text>
+<rect x="8" y="178" width="1344" height="96" rx="8" fill="#FAFAFA"/>
+<text x="20" y="222.0" font-size="12.5" font-weight="bold" fill="#555">Weeks 1-7 · Stream</text>
+<text x="20" y="237.0" font-size="12.5" font-weight="bold" fill="#555">B</text>
+<rect x="8" y="282" width="1344" height="96" rx="8" fill="#F4F4F4"/>
+<text x="20" y="326.0" font-size="12.5" font-weight="bold" fill="#555">Weeks 8-14 ·</text>
+<text x="20" y="341.0" font-size="12.5" font-weight="bold" fill="#555">Stream A</text>
+<rect x="8" y="386" width="1344" height="96" rx="8" fill="#FAFAFA"/>
+<text x="20" y="430.0" font-size="12.5" font-weight="bold" fill="#555">Weeks 8-14 ·</text>
+<text x="20" y="445.0" font-size="12.5" font-weight="bold" fill="#555">Stream B</text>
+<path d="M235,154 L235,174 L235,174 L235,194" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M308,226 L332,226" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M405,154 L405,174 L405,174 L405,194" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M478,226 L502,226" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M575,154 L575,174 L575,174 L575,194" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M648,226 L672,226" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M745,154 L745,174 L745,174 L745,194" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M818,226 L842,226" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M915,154 L915,174 L915,174 L915,194" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M988,226 L1012,226" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1085,154 L1085,174 L1085,174 L1085,194" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1158,226 L1182,226" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1255,154 L1255,174 L1255,174 L1255,194" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M235,362 L235,382 L235,382 L235,402" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M308,434 L332,434" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M405,362 L405,382 L405,382 L405,402" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M478,434 L502,434" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M575,362 L575,382 L575,382 L575,402" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M648,434 L672,434" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M745,362 L745,382 L745,382 L745,402" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M818,434 L842,434" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M915,362 L915,382 L915,382 L915,402" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M988,434 L1012,434" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1085,362 L1085,382 L1085,382 L1085,402" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1158,434 L1182,434" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1255,362 L1255,382 L1255,382 L1255,402" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M1255,258 L1255,278 L235,278 L235,298" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="749" y="274" font-size="11" fill="#777" text-anchor="middle">continues</text>
+<rect x="162" y="90" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="235" y="119" font-size="12.5" fill="#222" text-anchor="middle">W1 · How industry</text>
+<text x="235" y="134" font-size="12.5" fill="#222" text-anchor="middle">really works</text>
+<rect x="162" y="194" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="235" y="216" font-size="12.5" fill="#222" text-anchor="middle">W1 · Team formation;</text>
+<text x="235" y="230" font-size="12.5" fill="#222" text-anchor="middle">tool and AI agent</text>
+<text x="235" y="246" font-size="12.5" fill="#222" text-anchor="middle">setup</text>
+<rect x="332" y="90" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="405" y="119" font-size="12.5" fill="#222" text-anchor="middle">W2 · Thinking before</text>
+<text x="405" y="134" font-size="12.5" fill="#222" text-anchor="middle">building</text>
+<rect x="332" y="194" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="405" y="216" font-size="12.5" fill="#222" text-anchor="middle">W2 · Interviews; AI-</text>
+<text x="405" y="230" font-size="12.5" fill="#222" text-anchor="middle">grouped themes;</text>
+<text x="405" y="246" font-size="12.5" fill="#222" text-anchor="middle">issues board</text>
+<rect x="502" y="90" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="575" y="112" font-size="12.5" fill="#222" text-anchor="middle">W3 · Design thinking</text>
+<text x="575" y="126" font-size="12.5" fill="#222" text-anchor="middle">I: empathise and</text>
+<text x="575" y="142" font-size="12.5" fill="#222" text-anchor="middle">define</text>
+<rect x="502" y="194" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="575" y="216" font-size="12.5" fill="#222" text-anchor="middle">W3 · Personas and</text>
+<text x="575" y="230" font-size="12.5" fill="#222" text-anchor="middle">journey maps with the</text>
+<text x="575" y="246" font-size="12.5" fill="#222" text-anchor="middle">agent</text>
+<rect x="672" y="90" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="745" y="126" font-size="12.5" fill="#222" text-anchor="middle">W4 · As-is analysis</text>
+<rect x="672" y="194" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="745" y="216" font-size="12.5" fill="#222" text-anchor="middle">W4 · BPMN 2.0 as-is</text>
+<text x="745" y="230" font-size="12.5" fill="#222" text-anchor="middle">model, drafted with</text>
+<text x="745" y="246" font-size="12.5" fill="#222" text-anchor="middle">the agent</text>
+<rect x="842" y="90" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="915" y="119" font-size="12.5" fill="#222" text-anchor="middle">W5 · Industry</text>
+<text x="915" y="134" font-size="12.5" fill="#222" text-anchor="middle">standards</text>
+<rect x="842" y="194" width="146" height="64" rx="9" fill="#FFF4CC" stroke="#B7791F" stroke-width="1.6"/>
+<text x="915" y="216" font-size="12.5" fill="#222" text-anchor="middle">W5 · As-is review</text>
+<text x="915" y="230" font-size="12.5" fill="#222" text-anchor="middle">with mentor · Gate 1:</text>
+<text x="915" y="246" font-size="12.5" fill="#222" text-anchor="middle">15%</text>
+<rect x="1012" y="90" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="1085" y="126" font-size="12.5" fill="#222" text-anchor="middle">W6 · To-be design</text>
+<rect x="1012" y="194" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="1085" y="216" font-size="12.5" fill="#222" text-anchor="middle">W6 · To-be BPMN; user</text>
+<text x="1085" y="230" font-size="12.5" fill="#222" text-anchor="middle">stories with the</text>
+<text x="1085" y="246" font-size="12.5" fill="#222" text-anchor="middle">agent</text>
+<rect x="1182" y="90" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="1255" y="112" font-size="12.5" fill="#222" text-anchor="middle">W7 · Design thinking</text>
+<text x="1255" y="126" font-size="12.5" fill="#222" text-anchor="middle">II: ideate,</text>
+<text x="1255" y="142" font-size="12.5" fill="#222" text-anchor="middle">prototype, test</text>
+<rect x="1182" y="194" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="1255" y="223" font-size="12.5" fill="#222" text-anchor="middle">W7 · Prototype with</text>
+<text x="1255" y="238" font-size="12.5" fill="#222" text-anchor="middle">Lovable (free plan)</text>
+<rect x="162" y="298" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="235" y="327" font-size="12.5" fill="#222" text-anchor="middle">W8 · From process to</text>
+<text x="235" y="342" font-size="12.5" fill="#222" text-anchor="middle">product</text>
+<rect x="162" y="402" width="146" height="64" rx="9" fill="#FFF4CC" stroke="#B7791F" stroke-width="1.6"/>
+<text x="235" y="424" font-size="12.5" fill="#222" text-anchor="middle">W8 · User testing of</text>
+<text x="235" y="438" font-size="12.5" fill="#222" text-anchor="middle">the prototype · Gate</text>
+<text x="235" y="454" font-size="12.5" fill="#222" text-anchor="middle">2: 20%</text>
+<rect x="332" y="298" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="405" y="327" font-size="12.5" fill="#222" text-anchor="middle">W9 · Project</text>
+<text x="405" y="342" font-size="12.5" fill="#222" text-anchor="middle">management and Scrum</text>
+<rect x="332" y="402" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="405" y="424" font-size="12.5" fill="#222" text-anchor="middle">W9 · Sprint 1</text>
+<text x="405" y="438" font-size="12.5" fill="#222" text-anchor="middle">planning; agent lab</text>
+<text x="405" y="454" font-size="12.5" fill="#222" text-anchor="middle">I: spec first</text>
+<rect x="502" y="298" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="575" y="327" font-size="12.5" fill="#222" text-anchor="middle">W10 · Team dynamics</text>
+<text x="575" y="342" font-size="12.5" fill="#222" text-anchor="middle">and conflict</text>
+<rect x="502" y="402" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="575" y="424" font-size="12.5" fill="#222" text-anchor="middle">W10 · Sprint review</text>
+<text x="575" y="438" font-size="12.5" fill="#222" text-anchor="middle">and retro; agent lab</text>
+<text x="575" y="454" font-size="12.5" fill="#222" text-anchor="middle">II</text>
+<rect x="672" y="298" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="745" y="327" font-size="12.5" fill="#222" text-anchor="middle">W11 · Quality and</text>
+<text x="745" y="342" font-size="12.5" fill="#222" text-anchor="middle">responsible practice</text>
+<rect x="672" y="402" width="146" height="64" rx="9" fill="#FFF4CC" stroke="#B7791F" stroke-width="1.6"/>
+<text x="745" y="424" font-size="12.5" fill="#222" text-anchor="middle">W11 · Sprint 2; agent</text>
+<text x="745" y="438" font-size="12.5" fill="#222" text-anchor="middle">lab III: release ·</text>
+<text x="745" y="454" font-size="12.5" fill="#222" text-anchor="middle">Gate 3: 20%</text>
+<rect x="842" y="298" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="915" y="334" font-size="12.5" fill="#222" text-anchor="middle">W12 · Industry trends</text>
+<rect x="842" y="402" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="915" y="424" font-size="12.5" fill="#222" text-anchor="middle">W12 · Accessibility</text>
+<text x="915" y="438" font-size="12.5" fill="#222" text-anchor="middle">fixes; docs with the</text>
+<text x="915" y="454" font-size="12.5" fill="#222" text-anchor="middle">agent</text>
+<rect x="1012" y="298" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="1085" y="327" font-size="12.5" fill="#222" text-anchor="middle">W13 · Presenting and</text>
+<text x="1085" y="342" font-size="12.5" fill="#222" text-anchor="middle">careers</text>
+<rect x="1012" y="402" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="1085" y="431" font-size="12.5" fill="#222" text-anchor="middle">W13 · Demo rehearsal;</text>
+<text x="1085" y="446" font-size="12.5" fill="#222" text-anchor="middle">individual vivas</text>
+<rect x="1182" y="298" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="1255" y="334" font-size="12.5" fill="#222" text-anchor="middle">W14 · Wrap-up</text>
+<rect x="1182" y="402" width="146" height="64" rx="9" fill="#FFF4CC" stroke="#B7791F" stroke-width="1.6"/>
+<text x="1255" y="431" font-size="12.5" fill="#222" text-anchor="middle">W14 · Demo Day with</text>
+<text x="1255" y="446" font-size="12.5" fill="#222" text-anchor="middle">judges · Gate 4: 25%</text>
+<rect x="0" y="506" width="1360" height="34" fill="#E8590C" rx="0"/>
+<text x="680" y="528" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">▶ Click to open the interactive version</text>
+</svg>

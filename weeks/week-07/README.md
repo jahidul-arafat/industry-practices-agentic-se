@@ -2,6 +2,12 @@
 
 > **Status:** outline. Details will be added before the week is taught.
 
+<!-- figure:start -->
+<a href="https://thinking-automata.github.io/industry-practices-agentic-se/interactive/week-07.html"><img src="../../docs/figures/week-07.svg" alt="Week 7: Design thinking II: ideate, prototype, test. Click to open the interactive version." width="100%"></a>
+
+*Click the figure to open the interactive version.*
+<!-- figure:end -->
+
 [← Course overview](../../README.md)
 
 **This week:** Industry visits: teams 4–6
