@@ -2,7 +2,13 @@
 
 **Lead:** Md. Shamim Hossain (Orangebd)
 **Length:** 2 hours (120 minutes)
-**Format:** talk, discussion, small-group exercise, role-play. No code, no tools.
+**Format:** talk, discussion, AI-assisted team exercise, role-play. The lead's teaching is non-technical: no code and no tool training.
+
+**How students learn (whole course):** the AI does, students explain.
+No whiteboards, sticky notes or paper.
+In the exercise, teams brainstorm with an AI chat assistant, then discuss, critique and explain what it produced.
+Every activity follows five steps: **Ask → Inspect → Explain → Challenge and improve → Log.**
+See the [learning method](../../../docs/agentic-toolchain.md).
 
 [← Week 2 overview](../README.md) · [Discussion questions](discussion-questions.md) · [In-class exercise](exercise.md)
 
@@ -31,28 +37,30 @@ These goals support course outcome CO2 (frame the right problem) and prepare tea
 ## Before the session
 
 - Bring two or three real Orangebd stories for the case slots below.
-- Print or project the [exercise](exercise.md) sheet (one per team).
-- Arrange the room so teams of 4–5 can sit together.
+- Share the [exercise](exercise.md) link with every team before class.
+- Arrange the room so teams of 4–5 can sit together, with at least one laptop per team.
+- Each team needs an AI chat assistant set up in Week 1: Copilot Chat in VS Code, the local model (`ollama run qwen2.5-coder:3b`), or a free cloud assistant. The exercise case is fictional, so any of these may be used.
+- Ask a Stream B SME or teaching assistant to drive the projector laptop for the two live AI demos. You lead the discussion; you do not need to operate the tool.
 - Make sure the Week 1 problem packs are with each team.
 
 ## Timed agenda
 
 | Time | Minutes | Block | Method |
 |---|---|---|---|
-| 0:00 | 10 | 1. Opening: "What did your client ask for?" | Whole class |
+| 0:00 | 10 | 1. Opening: "What did your client ask for?" | Whole class; answers typed into a shared document |
 | 0:10 | 15 | 2. Problem before solution | Talk + **[Orangebd case 1]** |
 | 0:25 | 10 | 3. First principles | Talk + quick pair task |
 | 0:35 | 20 | 4. Systems thinking: iceberg, loops, side effects | Talk + **[Orangebd case 2]** |
 | 0:55 | 5 | Break | |
-| 1:00 | 15 | 5. Asking the right questions: 5 Whys; open vs leading | Talk + live demo |
-| 1:15 | 30 | 6. Exercise: 5 Whys, iceberg and interview role-play | Teams ([exercise.md](exercise.md)) |
+| 1:00 | 15 | 5. Asking the right questions: 5 Whys; open vs leading | Talk + live AI demo, class critiques |
+| 1:15 | 30 | 6. Exercise: AI drafts 5 Whys, iceberg and interview questions; teams critique and explain; human role-play | Teams ([exercise.md](exercise.md)) |
 | 1:45 | 10 | 7. Running a stakeholder interview well | Talk + **[Orangebd case 3]** |
 | 1:55 | 5 | 8. Close and link to Stream B | Whole class |
 
 ## Block 1. Opening (10 min)
 
 Ask each team: "In one sentence, what did your client ask for?"
-Write three or four answers on the board.
+Each team types its sentence into a shared document shown on the projector (for example a Markdown file in the course repo, or a shared online document).
 Then ask: "Is that the problem, or is that a solution someone already picked?"
 Leave the question open. You come back to it at the end.
 
@@ -124,9 +132,18 @@ Lasting change usually needs a change in structure or in beliefs.
 - "Because Karim is lazy" is not a root cause. "Because nobody is told when a file reaches their desk" is.
 - A real problem often has more than one chain. That is fine. Draw two chains.
 
-**Live demo (5 min).** Do the 5 Whys on the board with the class for this symptom:
-"Shop owners queue for three hours to renew a trade licence."
-One possible chain:
+**Live AI demo (5 min).** The SME on the projector laptop asks an AI chat assistant:
+
+> "Do a 5 Whys analysis for this symptom: shop owners queue for three hours to renew a trade licence. Mark each answer as fact or guess."
+
+The class does the thinking. Ask:
+
+- "Which step is a guess dressed up as a fact?"
+- "Did it blame a person, or name a technology as the cause?"
+- "Where would you stop, and why?"
+
+Ask the SME to type one correction from the class and let the AI redo the chain.
+Then compare it with this chain:
 
 1. They come in person.
 2. Payment can only be made at the counter.
@@ -135,6 +152,7 @@ One possible chain:
 5. Nobody owns joining them.
 
 Show that the root cause (no owner for joining two systems) is very different from the symptom (long queue).
+Make the point of the method: the AI produced a chain in seconds, but only the people in the room could judge it.
 
 **Key points: open vs leading questions**
 
@@ -154,11 +172,13 @@ Show that the root cause (no owner for joining two systems) is very different fr
 
 Teams run the in-class [exercise](exercise.md):
 
-- Part 1 (10 min): 5 Whys on a citizen-service complaint.
-- Part 2 (8 min): the same case on the iceberg.
-- Part 3 (12 min): interview role-play in threes (interviewer, stakeholder, observer).
+- Part 1 (10 min): the AI drafts a 5 Whys chain for a citizen-service complaint; the team inspects, explains and corrects it.
+- Part 2 (8 min): the AI drafts an iceberg and a feedback loop; the team challenges it.
+- Part 3 (12 min): the AI drafts interview questions and a persona brief; students run a **human** role-play in threes; the AI then critiques the questions that were asked.
 
-Walk between teams. Push them past the first "why". Stop any team that writes a technology as a root cause.
+Walk between teams. Ask any student to explain one line of the AI's answer in their own words.
+Stop any team that accepts the AI's first answer without a change.
+Stop any team that keeps a technology as a root cause.
 
 ## Block 7. Running a stakeholder interview well (10 min)
 
@@ -177,8 +197,8 @@ Walk between teams. Push them past the first "why". Stop any team that writes a 
 
 ## Block 8. Close (5 min)
 
-Go back to the board from Block 1.
-Ask each team to rewrite their sentence as a problem, not a solution.
+Go back to the shared document from Block 1.
+Ask each team to rewrite their sentence as a problem, not a solution, under the original.
 Tell them:
 
 - This week in Stream B they will plan and run real interviews with their mentor.

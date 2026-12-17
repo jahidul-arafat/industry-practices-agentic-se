@@ -3,8 +3,12 @@
 [← Stream B lab](../README.md) · [macOS](macos.md) · [Linux](linux.md)
 
 You set up Git, GitHub, VS Code and Python in Week 1.
-This week you add the **GitHub CLI** (`gh`), give it access to **GitHub Projects**, and make sure VS Code shows **Mermaid** diagrams.
+This week you add the **GitHub CLI** (`gh`) and give it access to **GitHub Projects**.
+You also check that VS Code shows **Mermaid** diagrams, and point your Week 1 agents at this week's tasks.
 Time needed: about 15 minutes.
+
+**Already done in Week 1:** Track 1 (GitHub Copilot in VS Code and Copilot CLI) and Track 2 (Ollama with `qwen2.5-coder`, and Aider).
+This guide does not repeat those steps. If they are missing, see the [Week 1 lab](../../../week-01/stream-b/README.md) and the [toolchain guide](../../../../docs/agentic-toolchain.md).
 
 Commands were checked against the official documentation in December 2026.
 Each section links to its source.
@@ -128,10 +132,44 @@ powershell -ExecutionPolicy Bypass -File weeks\week-02\stream-b\scripts\check-se
 
 `-ExecutionPolicy Bypass` lets this one script run without changing your system settings.
 The last line should be `You are ready for the Week 2 lab.`
+The check also asks your local model for a one-word answer. If Ollama is not running, or the model is missing, you get a `[WARN]`, not a `[FAIL]`.
 A `[WARN]` line is advice. A `[FAIL]` line must be fixed.
 
 The sample script [`bootstrap_issues.sh`](../examples/bootstrap_issues.sh) is a bash script.
 On Windows, run it in **Git Bash** (installed with Git in Week 1).
+
+## 7. Agent prompts for this week
+
+Week 2 uses the agents from Week 1 in three ways.
+The saved prompts are in [examples/prompts/](../examples/prompts/README.md).
+
+| Job | Tool | How you start it |
+|---|---|---|
+| Group interview notes into themes | Local model (Track 2) | Pipe a prompt file and the notes into `ollama run` |
+| Labels, issues, project board | Copilot CLI (Track 1) | `copilot` in your practice repo folder |
+| Draft the stakeholder map and problem canvas | Aider + local model (Track 2) | `aider --model ollama_chat/qwen2.5-coder:3b --no-auto-commits ...` |
+
+**Local model, one-shot** (from the `examples` folder):
+
+```powershell
+Get-Content prompts\01-group-notes.txt, interview-quotes.csv | ollama run qwen2.5-coder:3b | Out-File -Encoding utf8 agent-themes.csv
+```
+
+**Aider needs to know where Ollama is** ([Aider docs: Ollama](https://aider.chat/docs/llms/ollama.html)):
+
+```powershell
+setx OLLAMA_API_BASE http://127.0.0.1:11434
+```
+
+Run `setx` once, then open a new terminal window.
+
+**Copilot CLI** asks before it runs each command ([GitHub docs: about Copilot CLI](https://docs.github.com/en/copilot/concepts/agents/about-copilot-cli)).
+Choose **Yes** once per command. In this course, never approve a tool "for the rest of the session", and never start it with `--allow-all-tools`, `--allow-all` or `--yolo`.
+
+**Bigger laptop?** With 16 GB of memory or more, use `qwen2.5-coder:7b` instead of `:3b`.
+**Long notes?** Ollama's default context is 4,096 tokens and it silently drops longer input ([Ollama FAQ](https://docs.ollama.com/faq)). Send at most about 40 notes at a time.
+
+**Optional Track 4:** Claude Code pointed at free OpenRouter models or local Ollama. Anthropic does not support this, and the free quota is small. Use it only to compare agents, never with interview notes through OpenRouter. See the [toolchain guide](../../../../docs/agentic-toolchain.md#track-4-optional-claude-code-with-free-models).
 
 ## Troubleshooting (Windows)
 
@@ -147,5 +185,8 @@ On Windows, run it in **Git Bash** (installed with Git in Week 1).
 | "running scripts is disabled on this system" | Use the exact command in step 6 with `-ExecutionPolicy Bypass`. Do not change the system policy. |
 | Organisation repo: "Resource protected by SAML enforcement" or access denied | Ask your mentor to approve the GitHub CLI app for the organisation. |
 | University network blocks the login page | Try a phone hotspot, or ask the lab SME for the approved network. |
+| `[WARN] Ollama is not running` in the check | Start the Ollama app, or run `ollama serve` in another terminal. Then run the check again. |
+| `[WARN] No qwen2.5-coder model` in the check | Finish the Week 1 Track 2 setup. Do not download models on mobile data: the 3B model is 1.9 GB. |
+| Aider cannot reach the model | Check `OLLAMA_API_BASE` in this terminal (step 7) and that `ollama list` shows the model. |
 | Mermaid shows as plain code in VS Code | Update VS Code (see step 5). Make sure the block starts with three backticks and the word `mermaid`. |
 | Mermaid shows an error on GitHub | Check the syntax in the [Mermaid live editor](https://mermaid.live). A missing quote or bracket is the usual cause. |

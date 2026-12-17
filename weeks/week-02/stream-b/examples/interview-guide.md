@@ -1,6 +1,8 @@
 # Interview guide (sample): trade licence renewal
 
 > **Fictional example.** The city corporation, people and numbers are invented for teaching. Use this file as a model for your own team's guide.
+>
+> **How to use it this week:** ask the **local model** to adapt it to your problem (your problem pack is a client document, so it stays local). Then inspect the draft: remove leading or future-tense questions, keep the consent script word for word, and get your mentor's approval. The interview itself is human: no AI in the room.
 
 [← Examples](README.md)
 
@@ -20,7 +22,7 @@ We are **not** testing a solution idea.
 | Role | Job |
 |---|---|
 | Lead | Asks the questions. Keeps time. |
-| Note-taker | Writes exact quotes. Marks guesses with "[G]". |
+| Note-taker | Types exact quotes on a laptop. Marks guesses with "[G]". |
 | Observer (optional) | Watches body language, documents and the place. |
 
 Never send more than three students to one interview.
@@ -93,5 +95,6 @@ You do not need to ask every question. Follow the person's story.
 1. Type the notes into `research/interviews/interview-NN-<role>.md` in the team repo.
 2. Remove names, phone numbers, NID numbers and shop names. Use codes such as S1, O1, A1.
 3. Separate **quotes** (their words) from **observations** (what you saw) and **guesses** (your ideas).
-4. Add one row per useful note to `research/notes.csv` with a tag (see [affinity.py](README.md#4-group-notes-with-affinitypy)).
-5. Open GitHub Issues for new findings and open questions.
+4. Add one row per useful quote to `research/quotes.csv` (columns `note_id,interview,stakeholder,quote`).
+5. Let the local model propose themes, cross-check them with `affinity.py --compare`, and write the verified tags into `research/notes.csv` (see [section 2](README.md#2-let-the-local-model-group-the-notes-then-verify)).
+6. Put findings in `research/findings.md` (titles, labels, note IDs, no quotes) and let Copilot CLI open the GitHub Issues, one approved command at a time.

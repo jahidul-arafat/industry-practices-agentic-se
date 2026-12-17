@@ -1,0 +1,11 @@
+Read the anonymised interview notes in research/notes.csv, our verified themes in research/themes.md,
+and the empty template in docs/problem-canvas.md.
+
+Fill the problem canvas (version 1). Rules:
+- Keep all nine section headings of the template.
+- Every pain point and every "How we know" cell must cite note IDs, for example (S1-03, A1-01).
+- Section 1: one or two sentences. Name who is affected and what hurts. Do not name a technology or a solution.
+- Section 5: a 5 Whys chain. Mark each answer F (fact from a note) or G (guess to check).
+- Section 6: at least one measurable sign of success. If you do not know today's number, write "baseline unknown".
+- Section 8: list the guesses from section 5 as assumptions to test.
+- If the notes do not tell you something, write "Unknown - ask the mentor". Do not invent facts.

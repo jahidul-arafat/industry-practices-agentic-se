@@ -1,22 +1,33 @@
 # Week 2, Stream B: Experiments
 
-[← Stream B lab](README.md) · [Examples](examples/README.md)
+[← Stream B lab](README.md) · [Examples](examples/README.md) · [Saved prompts](examples/prompts/README.md)
 
-Do these in order.
-Each experiment says what you should see when it works, and what to do if it does not.
-Replace `OWNER/REPO` with your team repo (for example `team-07/licence-renewal`) and `OWNER` with the account or organisation that owns it.
+The agent does the heavy lifting. Your job is to direct it, check it and explain it.
+Every experiment follows the five steps of the [learning method](../../../docs/agentic-toolchain.md):
 
-Commands are the same on macOS, Linux and Windows unless a note says otherwise.
-On Windows, use PowerShell or Git Bash.
+**Ask → Inspect → Explain → Challenge and improve → Log**
+
+Every experiment ends with an **explain-back** (people explain, not the AI) and **one row in `AI_USAGE_LOG.md`**.
+
+**Rules for every experiment**
+
+- **Interview notes go only to the local model** (Track 2: Ollama). Never paste notes into Copilot or any cloud tool, even when anonymised.
+- **Agents work on a branch**, never on `main`: `git switch -c week2-agent-drafts`.
+- **Approve commands one at a time.** Never use `--allow-all-tools`, `--allow-all`, `--yolo` or "approve for the session".
+- **GitHub write commands go to a practice repo first** (for example `YOUR-USERNAME/week2-practice`), then to your team repo once you trust them.
+
+Replace `OWNER/REPO` with the repo you are using.
+Replace `qwen2.5-coder:3b` with `qwen2.5-coder:7b` if your laptop has 16 GB of memory or more.
+Commands work on macOS, Linux and Windows unless a note says otherwise. On Windows, use PowerShell or Git Bash as shown.
 
 ---
 
 ## Experiment 1. Install and authenticate `gh`
 
-**Goal:** `gh` is installed, logged in, and has the `project` scope.
+**Goal:** `gh` is installed, logged in and has the `project` scope. Your local model answers.
 
 1. Follow the setup guide for your system: [macOS](setup/macos.md), [Windows](setup/windows.md), [Linux](setup/linux.md).
-2. Run the check script from the root of the course repo:
+2. Run the check from the root of the course repo:
 
    macOS / Linux:
 
@@ -30,224 +41,258 @@ On Windows, use PowerShell or Git Bash.
    powershell -ExecutionPolicy Bypass -File weeks\week-02\stream-b\scripts\check-setup.ps1
    ```
 
-**Expected result:** lines marked `[ OK ]` for Git, GitHub CLI, login and the `project` scope. The last line is `You are ready for the Week 2 lab.`
+3. **Explain-back:** each member says, in one sentence, why `gh` needs the `project` scope and why the notes must go to the local model.
+4. **Log:** no AI was used yet, so no log row is needed for this experiment.
+
+**Expected result:** `[ OK ]` for Git, GitHub CLI, login and the `project` scope. The local model line is `[ OK ]` or a `[WARN]`. The last line is `You are ready for the Week 2 lab.`
 
 **If it fails**
 
-- `GitHub CLI (gh) not found`: open a new terminal window, then run the check again. If it still fails, repeat step 1 of the setup guide.
+- `GitHub CLI (gh) not found`: open a new terminal window. If it still fails, repeat step 1 of the setup guide.
 - `gh is not logged in`: run `gh auth login`.
-- `Token is missing the 'project' scope`: run `gh auth refresh -s project` and approve in the browser.
-- See the troubleshooting table at the end of your setup guide.
+- `Token is missing the 'project' scope`: run `gh auth refresh -s project`.
+- `[WARN] Ollama is not running`: start the Ollama app, or run `ollama serve` in another terminal.
+- `[WARN] No qwen2.5-coder model`: the Week 1 setup was not finished. See the [Week 1 lab](../../week-01/stream-b/README.md) and the [toolchain guide](../../../docs/agentic-toolchain.md#which-model-on-which-laptop-track-2).
 
 ---
 
-## Experiment 2. Create labels
+## Experiment 2. Local model groups the notes into themes
 
-**Goal:** your team repo has labels for findings, questions and stakeholders.
+**Goal:** the local agent proposes themes from the anonymised quotes. You find what it got wrong.
 
-1. Look at the sample label set in [examples/labels.tsv](examples/labels.tsv).
-2. Create the two core labels:
+Work in `weeks/week-02/stream-b/examples` first. Then repeat with your team's own notes.
 
-   ```bash
-   gh label create finding --repo OWNER/REPO --color 0E8A16 --description "Something we learned, with evidence"
-   gh label create question --repo OWNER/REPO --color 1D76DB --description "Something we do not know yet"
-   gh label create needs-evidence --repo OWNER/REPO --color D93F0B --description "Only one source so far"
-   ```
+1. **Ask.** Send the saved prompt and the quotes to the local model:
 
-3. Add one `stakeholder:...` label for each stakeholder role in your problem (for example `stakeholder:citizen`).
-4. List the labels:
+   macOS / Linux / Git Bash:
 
    ```bash
-   gh label list --repo OWNER/REPO
+   cd weeks/week-02/stream-b/examples
+   cat prompts/01-group-notes.txt interview-quotes.csv | ollama run qwen2.5-coder:3b > agent-themes.csv
    ```
 
-**Expected result:** each `create` prints a short confirmation that the label was created. The list shows your new labels next to GitHub's default ones (`bug`, `documentation`, …).
+   Windows PowerShell:
+
+   ```powershell
+   cd weeks\week-02\stream-b\examples
+   Get-Content prompts\01-group-notes.txt, interview-quotes.csv | ollama run qwen2.5-coder:3b | Out-File -Encoding utf8 agent-themes.csv
+   ```
+
+2. Open `agent-themes.csv`. It should be a CSV with the header `theme,note_ids,why`.
+3. **Inspect.** For every theme, read every cited quote in [interview-quotes.csv](examples/interview-quotes.csv). Does each quote really say what the theme name says? Mark each theme **keep**, **rename**, **merge** or **drop**.
+4. **Explain.** Each member explains one theme to the team: what it means and which quote proves it.
+5. **Challenge and improve.** Copy [prompt 02](examples/prompts/02-challenge-themes.txt), replace the example problems with the ones you found, and send it the same way. Compare the new answer with the old one.
+6. **Log:** add a row (see Experiment 8 for the format).
+
+**Expected result:** a CSV of five to eight themes with note IDs. Some themes will be weak or wrong. Compare with the real runs in [examples/agent-run/](examples/agent-run/README.md): a 3B model often groups notes by *who spoke* instead of *what the problem is*.
 
 **If it fails**
 
-- An error says the label already exists: someone on your team created it. Add `--force` to update it, or skip it.
-- `HTTP 404` or `Could not resolve to a Repository`: check `OWNER/REPO`. Run `gh repo view OWNER/REPO` to test.
-- `HTTP 403`: you are not a collaborator with write access. Ask the repo owner to add you.
-- Colours are six hex digits **without** `#`.
-
-**Optional:** to create the whole sample label set in a **practice** repo, run `examples/bootstrap_issues.sh --repo YOUR-USERNAME/week2-practice --labels-only --dry-run` first, then without `--dry-run`.
+- It starts downloading a model: the model is not on your laptop, so `ollama run` fetches it (1.9 GB for the 3B model). Press Ctrl+C if you are on mobile data. Run `ollama list` to see which models you have, and use that name.
+- `could not connect to ollama`: start the Ollama app, or run `ollama serve` in another terminal.
+- The answer has extra text or a code fence around the CSV: delete the extra lines by hand, or move on. The cross-check in Experiment 3 accepts code fences.
+- Very long notes: Ollama's default context is 4,096 tokens and longer input is silently cut. Send at most about 40 notes at a time, or start Ollama with `OLLAMA_CONTEXT_LENGTH=8192 ollama serve`.
+- The challenge makes it worse: this happens with small models (see agent-run, run 2). Make the task smaller, use the 7B model, or group the notes yourselves and use the model only to challenge your grouping.
 
 ---
 
-## Experiment 3. Create issues from findings
+## Experiment 3. Cross-check the agent with `affinity.py`
 
-**Goal:** at least one finding and one question are tracked as issues.
+**Goal:** a deterministic script checks the agent's evidence. You compare the two groupings.
 
-1. Copy the issue templates into your team repo. From the root of your **team** repo (adjust the path to where you keep the course repo):
+[affinity.py](examples/affinity.py) does not use AI. It only counts and looks things up, so it gives the same answer every time.
 
-   ```bash
-   mkdir -p .github/ISSUE_TEMPLATE
-   cp PATH-TO-COURSE-REPO/weeks/week-02/stream-b/examples/.github/ISSUE_TEMPLATE/*.md .github/ISSUE_TEMPLATE/
-   git add .github/ISSUE_TEMPLATE
-   git commit -m "Add finding and question issue templates"
-   git push
-   ```
-
-   On Windows PowerShell, use `New-Item -ItemType Directory -Force .github\ISSUE_TEMPLATE` and `Copy-Item` instead of `mkdir -p` and `cp`, or run the commands in Git Bash.
-
-2. On GitHub, open **Issues > New issue**. Choose **Finding**. Fill it in from a real note (or a sample note if you have no interviews yet).
-3. Create a question from the terminal:
+1. **Ask (the script).** Check the agent's themes against the notes:
 
    ```bash
-   gh issue create --repo OWNER/REPO --title "Question: who approves the final step?" --label question --body "Why it matters: ... Who can answer: mentor."
+   python3 affinity.py interview-notes.csv --compare agent-themes.csv
    ```
 
-4. List open findings:
+   On Windows use `py` instead of `python3`.
+
+2. **Inspect.** Read the report. Look for these lines:
+   - `INVENTED note IDs`: the agent cited a note that does not exist.
+   - `WEAK`: the theme comes from only one interview.
+   - `closest team theme`: how the agent's theme matches the team's own tags.
+   - `Notes the agent did not use` and `Team themes the agent missed`.
+3. **Improve.** Write your team's final, checked tags in the `tags` column of your notes CSV (the sample's final version is [interview-notes.csv](examples/interview-notes.csv)). Then count the verified themes:
 
    ```bash
-   gh issue list --repo OWNER/REPO --label finding
+   python3 affinity.py interview-notes.csv
+   python3 affinity.py interview-notes.csv --format markdown > themes.md
    ```
 
-**Expected result:** **New issue** shows a chooser with "Finding" and "Open question". `gh issue create` prints the new issue URL, for example `https://github.com/OWNER/REPO/issues/2`. `gh issue list` shows your finding.
+4. **Explain.** Each member explains one difference between the agent's grouping and the team's grouping, and who was right.
+5. **Log:** one row.
+
+**Expected result:** on the sample, `python3 affinity.py interview-notes.csv` starts with `20 notes, 10 themes` and lists `manual-handoffs  (5 notes, 3 interviews)` first. The full output is in [affinity-output.txt](examples/affinity-output.txt). Compare reports for real agent runs are in [agent-run/](examples/agent-run/README.md).
 
 **If it fails**
 
-- The chooser does not appear: the templates must be on the **default branch** (usually `main`) in `.github/ISSUE_TEMPLATE/`. Check the folder name; it starts with a dot.
-- An error says the label was not found: create the label first (Experiment 2).
-- The command waits for input: you left out `--title` or `--body`. Press Ctrl+C and run it again with both.
+- `error: ... missing column(s)`: the first line of the notes CSV must be `note_id,interview,stakeholder,tags,quote`.
+- `error: ... no themes found`: the agent's file has no usable rows. Open it and check that it has lines like `theme,S1-01;O1-02,why`.
+- `warning: line N ... has no tags; skipped`: add at least one tag to that row.
+- `SyntaxError` or `python3: command not found`: you need Python 3.10+ (Week 1). On Windows use `py`.
 
 ---
 
-## Experiment 4. Build a Projects board with Status columns
+## Experiment 4. The agent creates labels and issues with `gh`
 
-**Goal:** a team board shows every finding and question in a Status column.
+**Goal:** Copilot CLI turns your findings into labels and issues. You approve every command.
 
-1. Create a project. `OWNER` is your username (or `@me`) for a personal project, or the organisation name if your team repo is in an organisation:
+Copilot is a cloud tool. It sees only [findings.md](examples/findings.md) and [labels.tsv](examples/labels.tsv): titles, labels and note IDs. **No quotes. No notes.**
 
-   ```bash
-   gh project create --owner OWNER --title "Team NN research board"
-   ```
-
-   Note the project **number** in the URL it prints (for example `.../projects/3` means number 3).
-
-2. Link the project to your repo, so it appears in the repo's **Projects** tab. `--repo` takes the repo **name** only:
+1. Create a practice repo and clone it:
 
    ```bash
-   gh project link 3 --owner OWNER --repo REPO
+   gh repo create week2-practice --private --clone
+   cd week2-practice
    ```
 
-3. Add an issue to the project:
+2. Copy `findings.md` and `labels.tsv` from the course examples into this folder.
+3. **Ask.** Start `copilot` in the folder. Trust the folder for this session only. Paste the prompt from [prompt 03](examples/prompts/03-gh-issues-copilot.md).
+4. **Inspect.** Before you approve each command, read it. Is the repo right? Is the label right? Choose **Yes** once per command. Choose **No** and tell Copilot what is wrong if anything looks odd.
+5. **Explain.** After the run, ask the explain-back prompt in prompt 03. Then each member explains one command in their own words without reading Copilot's answer.
+6. **Challenge and improve.** Compare with the course script's dry run:
 
    ```bash
-   gh project item-add 3 --owner OWNER --url https://github.com/OWNER/REPO/issues/1
+   bash PATH-TO-COURSE-REPO/weeks/week-02/stream-b/examples/bootstrap_issues.sh --repo OWNER/week2-practice --dry-run
    ```
 
-   Repeat for each issue, or add them on the web: open the project, click **+ Add item**, type `#` and choose issues.
+   Which flags differ? What happens if each version runs twice (look for `--force`)?
 
-4. On the web, open the project. Click the view menu and choose **Board** layout. The board groups items by the **Status** field.
-5. Set up the Status columns for research: **Inbox**, **To verify**, **Confirmed**, **Answered**. Rename or add options in the Status field (column menu, or **+** at the right of the board, or **Settings > Status** in the project).
-6. Drag each issue into the right column.
-7. Check from the terminal:
+7. Check the result:
 
    ```bash
-   gh project item-list 3 --owner OWNER
+   gh label list --repo OWNER/week2-practice
+   gh issue list --repo OWNER/week2-practice --label finding
    ```
 
-**Expected result:** the board shows four columns with your issues as cards. `gh project item-list` lists the same issues.
+8. **Log:** one row. Once you trust the process, repeat it for your **team** repo with your **own** findings.
+
+**Expected result:** about 10 labels and 8 issues in the practice repo. Each issue body names its evidence (note IDs).
+
+**If it fails**
+
+- `copilot: command not found`: finish the Week 1 Track 1 setup ([toolchain guide](../../../docs/agentic-toolchain.md#the-three-tracks)).
+- Copilot wants to use the GitHub MCP server instead of `gh`: choose **No** and say "use the gh command so I can see it".
+- An error says the label already exists: add `--force`, or skip it.
+- An error says the label was not found: create the labels before the issues.
+- `HTTP 404` or `Could not resolve to a Repository`: check `OWNER/REPO` with `gh repo view OWNER/REPO`.
+- Your Copilot allowance has run out: run the dry-run commands from `bootstrap_issues.sh` yourself, one at a time.
+
+---
+
+## Experiment 5. Build a Projects board with Status columns
+
+**Goal:** every finding and question sits in a Status column on a team board.
+
+1. **Ask.** In `copilot` (Track 1), ask:
+
+   ```text
+   Using gh, create a project called "Team NN research board" owned by OWNER, link it to the repo REPO,
+   and add every open issue in OWNER/REPO to it. Show me each command and wait for my approval.
+   ```
+
+2. **Inspect.** Check each command before approving it. You should see `gh project create`, `gh project link` and `gh project item-add`. Note the project number (for example `.../projects/3` means 3).
+3. On the web, open the project, choose the **Board** layout, and set up the Status columns: **Inbox**, **To verify**, **Confirmed**, **Answered** (rename or add options in the Status field).
+4. Move each issue into the right column. A finding with one source goes to **To verify**.
+5. **Explain.** Each member explains why one card is in its column.
+6. Check from the terminal: `gh project item-list 3 --owner OWNER`.
+7. **Log:** one row.
+
+**Expected result:** a board with four columns and all your issues as cards.
 
 **If it fails**
 
 - An error about missing scopes: run `gh auth refresh -s project`.
-- The owner or project is not found: check that `OWNER` is the account that owns the project. For an organisation, you need permission to create projects there; ask your mentor.
-- New issues do not appear on the board by themselves: add them with `item-add` or **+ Add item**. (Projects can also auto-add items with built-in workflows; ask your SME if you want to try.)
+- The owner or project is not found: `OWNER` must be the account or organisation that owns the project. Ask your mentor about organisation permissions.
+- `gh project link` fails: `--repo` takes the repo **name** only (for example `--repo week2-practice`), not `OWNER/REPO`.
 
 ---
 
-## Experiment 5. Render the Mermaid stakeholder map
+## Experiment 6. The agent drafts the stakeholder map; you fix and render it
 
-**Goal:** a stakeholder map that GitHub and VS Code draw from text.
+**Goal:** the local agent drafts a Mermaid map. You make it correct and explain every arrow.
 
-1. Open [examples/stakeholder-map.md](examples/stakeholder-map.md) in VS Code and press the preview shortcut (**⇧⌘V** on macOS, **Ctrl+Shift+V** on Windows/Linux).
-2. In your team repo, create `docs/stakeholder-map.md` with a small map:
-
-   ````markdown
-   ```mermaid
-   flowchart LR
-       C[Citizen] -- "submits application" --> O[Front desk]
-       O -- "forwards file" --> A[Approving officer]
-       A -- "decision" --> C
-   ```
-   ````
-
-3. Add your real stakeholders and the flows between them. Save and watch the preview.
-4. Commit and push. Open the file on GitHub.
-
-**Expected result:** VS Code preview and GitHub both show boxes and arrows, not code.
-
-**If it fails**
-
-- The preview shows code: update VS Code to 1.121 or later (see the setup guide, step 5).
-- GitHub shows an error box instead of the diagram: a label with brackets, quotes or `#` may need to be inside double quotes. Paste the block into [mermaid.live](https://mermaid.live) to find the line.
-- The fence must be exactly three backticks followed by `mermaid`, on its own line.
-
----
-
-## Experiment 6. Run `affinity.py`
-
-**Goal:** see how tagged notes become themes with evidence counts.
-
-1. Go to the examples folder and run the script on the sample notes:
+1. In your team repo, create a branch: `git switch -c week2-agent-drafts`.
+2. Make sure your notes are in `research/notes.csv` and your verified themes are in `research/themes.md` (from Experiment 3).
+3. **Ask.** Start Aider with the local model. The notes are read-only; only the map file can change:
 
    macOS / Linux:
 
    ```bash
-   cd weeks/week-02/stream-b/examples
-   python3 affinity.py interview-notes.csv
+   export OLLAMA_API_BASE=http://127.0.0.1:11434
+   aider --model ollama_chat/qwen2.5-coder:3b --no-auto-commits --read research/notes.csv --read research/themes.md docs/stakeholder-map.md
    ```
 
-   Windows:
+   Windows (run `setx` once, then open a new terminal):
 
    ```powershell
-   cd weeks\week-02\stream-b\examples
-   py affinity.py interview-notes.csv
+   setx OLLAMA_API_BASE http://127.0.0.1:11434
+   aider --model ollama_chat/qwen2.5-coder:3b --no-auto-commits --read research/notes.csv --read research/themes.md docs/stakeholder-map.md
    ```
 
-2. Try the options:
+   Paste the text of [prompt 04](examples/prompts/04-stakeholder-map.txt). Leave Aider with `/exit`.
 
-   ```bash
-   python3 affinity.py interview-notes.csv --quotes 3
-   python3 affinity.py interview-notes.csv --format markdown
-   ```
+4. **Inspect.** Run `git diff`. Open the file in the VS Code preview (**⇧⌘V** on macOS, **Ctrl+Shift+V** on Windows/Linux). Does it render? Is every arrow backed by a note ID? Is any role missing?
+5. **Challenge and improve.** Fix the errors yourselves, or tell Aider exactly what is wrong. Compare with the real 3B draft in [agent-run/](examples/agent-run/README.md#run-4-stakeholder-map-draft-llama323b) and the reviewed sample [stakeholder-map.md](examples/stakeholder-map.md).
+6. **Explain.** Each member explains two arrows: who passes what to whom, and which note shows it.
+7. Commit, push the branch, and open a pull request. Merge after one teammate reviews it.
+8. **Log:** one row.
 
-3. Make your own CSV with the same five columns from your team's notes, and run the script on it.
-
-**Expected result:** the first line is `20 notes, 10 themes`. The first theme is `manual-handoffs  (5 notes, 3 interviews)`. The last two themes are marked `WEAK: check with more interviews`. The full expected output is in [examples/affinity-output.txt](examples/affinity-output.txt).
+**Expected result:** GitHub shows a diagram, not code or an error box. Every arrow has a note ID in the table under it.
 
 **If it fails**
 
-- `error: ... missing column(s)`: the first line of your CSV must be exactly `note_id,interview,stakeholder,tags,quote`.
-- `warning: line N ... has no tags; skipped`: add at least one tag to that row.
-- Strange characters: save the CSV as **CSV UTF-8**. In Excel use **File > Save As > CSV UTF-8**.
-- `python3: command not found` on Windows: use `py` instead.
-- `SyntaxError`: your Python is too old. Run `python3 --version`; you need 3.10 or newer (see Week 1 setup).
+- `aider: command not found`: finish the Week 1 Track 2 setup.
+- Aider cannot reach the model: check that `OLLAMA_API_BASE` is set in **this** terminal, and that `ollama list` shows the model.
+- The preview shows code, not a diagram: the Mermaid is invalid or VS Code is too old (see the setup guide, step 5). Node IDs must not contain spaces: write `SO[Shop owner]`, not `shop owner[Shop owner]`.
+- GitHub shows an error box: paste the block into [mermaid.live](https://mermaid.live) to find the bad line.
 
 ---
 
-## Experiment 7. Write one AI usage log entry
+## Experiment 7. The agent drafts problem canvas v1; you challenge it
 
-**Goal:** practise using an AI assistant responsibly on interview notes, and record it.
+**Goal:** a problem canvas v1 where every claim traces to a note.
 
-1. If your team repo has no `AI_USAGE_LOG.md` yet, copy it from [templates/ai-usage-log.md](../../../templates/ai-usage-log.md).
-2. Take five to ten **anonymised** notes (codes only; no names, numbers or office names). Use the sample notes if your interviews have not happened yet.
-3. Ask an AI assistant to suggest themes. Use the safe prompt from the [lab plan](README.md#block-6-from-notes-to-themes-with-ai-used-responsibly-9-min).
-4. For each suggested theme, find at least two note IDs that really support it. Cross out any theme you cannot support.
-5. Add one row to the log:
+1. Copy the template: `cp PATH-TO-COURSE-REPO/templates/problem-canvas.md docs/problem-canvas.md` (Windows PowerShell: `Copy-Item`).
+2. **Ask.** On the same branch, start Aider as in Experiment 6, but with `docs/problem-canvas.md` as the editable file. Paste [prompt 05](examples/prompts/05-problem-canvas.txt).
+3. **Inspect.** Run `git diff`. For every pain point, open the cited notes. Delete or mark every claim without a real note.
+4. **Challenge and improve.** Use a challenge prompt from [prompt 06](examples/prompts/06-explain-back.md). For example: "Which of your statements are guesses rather than facts?" Then check the 5 Whys: no blame, no technology as a cause, F and G marked correctly.
+5. **Explain.** Each member presents one section of the canvas to the team and the mentor, without reading it.
+6. Compare with the reviewed sample [problem-canvas.md](examples/problem-canvas.md). Commit, open a pull request, and ask a teammate to review it.
+7. **Log:** one row.
 
-   | Date | Who | Tool | Purpose | What we accepted | What we changed | How we checked it |
-   |---|---|---|---|---|---|---|
-   | 2027-01-14 | Your name | (tool name) | Suggest themes for 10 anonymised interview notes | 3 of 5 themes | Merged "queues" into "peak load"; dropped "staff attitude" (no quote) | Matched every kept theme to 2+ note IDs in `research/notes.csv` |
-
-6. Commit and push the log.
-
-**Expected result:** `AI_USAGE_LOG.md` has a new row that says what was accepted, what was changed and **how it was checked**.
+**Expected result:** all nine sections filled, every pain point with note IDs, unknowns written as "Unknown - ask the mentor" rather than invented.
 
 **If it fails**
 
-- The AI returns quotes you cannot find in your notes: do not use them. Note this in "What we changed".
-- You are not sure whether a note is anonymous: ask your mentor before pasting it anywhere.
+- Aider rewrites the whole template badly: run `git checkout -- docs/problem-canvas.md` and ask for one section at a time.
+- The model invents numbers (for example "70% of files"): delete them. Use only numbers from notes, or write "baseline unknown".
+
+---
+
+## Experiment 8. Write the AI usage log rows and the explain-back note
+
+**Goal:** a record of what the agents did, what you changed, and how you checked it.
+
+1. Open `AI_USAGE_LOG.md` in your team repo (from Week 1, or copy [templates/ai-usage-log.md](../../../templates/ai-usage-log.md)).
+2. Add one row per experiment where an AI was used. Example rows:
+
+   | Date | Who | Tool | Purpose | What we accepted | What we changed | How we checked it |
+   |---|---|---|---|---|---|---|
+   | 2027-01-14 | Rahim | Ollama qwen2.5-coder:3b (local) | Group 20 anonymised notes into themes (prompt 01) | 3 of 7 themes | Split one mixed theme; dropped 2 themes grouped by speaker; fixed 1 wrong citation | `affinity.py --compare`; read every cited quote |
+   | 2027-01-14 | Nadia | Copilot CLI | Create 10 labels and 8 issues from findings.md (prompt 03) | All commands, approved one by one | Asked it to use `gh` instead of MCP | Compared with `bootstrap_issues.sh --dry-run`; `gh issue list` |
+   | 2027-01-15 | Tanvir | Aider + qwen2.5-coder:3b | Draft stakeholder map (prompt 04) | Node list | Rewrote invalid Mermaid; replaced theme labels with flows; added 3 missing roles | Rendered on GitHub; every arrow matched to a note ID |
+
+3. Write a short explain-back note in `research/week-02-explain-back.md`: for each experiment, two or three sentences on what the agent did wrong and what the team learned.
+4. Save the prompts you really used in `research/prompts/`.
+5. Commit and push.
+
+**Expected result:** at least one log row per AI-assisted experiment. The "How we checked it" column names a concrete check, not "looked fine".
+
+**If it fails**
+
+- You cannot remember what changed: compare the agent's output file with your final file (`git diff`), then write the row.
 - See the [AI tools policy](../../../policies/ai-tools-policy.md) for the full rules.

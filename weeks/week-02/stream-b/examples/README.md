@@ -12,29 +12,39 @@
 | [interviews/interview-01-shop-owner.md](interviews/interview-01-shop-owner.md) | Anonymised notes from a shop owner |
 | [interviews/interview-02-licence-officer.md](interviews/interview-02-licence-officer.md) | Anonymised notes from a licence officer |
 | [interviews/interview-03-accounts-clerk.md](interviews/interview-03-accounts-clerk.md) | Anonymised notes from a bank booth clerk |
-| [interview-notes.csv](interview-notes.csv) | The same quotes, one per row, with theme tags |
-| [affinity.py](affinity.py) | Groups the tagged notes into themes, with counts and quotes |
+| [interview-quotes.csv](interview-quotes.csv) | The same quotes, one per row, **without** tags: the input for the local model |
+| [prompts/](prompts/README.md) | Saved prompts for every agent step this week |
+| [agent-run/](agent-run/README.md) | Real, unedited local-model output on these notes, with what was wrong |
+| [interview-notes.csv](interview-notes.csv) | The quotes with the team's **verified** theme tags |
+| [affinity.py](affinity.py) | Counts verified themes, and cross-checks an agent's themes (`--compare`) |
 | [affinity-output.txt](affinity-output.txt) | The real output of `affinity.py` on the sample CSV |
 | [problem-canvas.md](problem-canvas.md) | A filled problem canvas v1, built from the notes |
 | [stakeholder-map.md](stakeholder-map.md) | A Mermaid stakeholder map and a power/interest chart |
 | [.github/ISSUE_TEMPLATE/finding.md](.github/ISSUE_TEMPLATE/finding.md) | Issue template for a finding |
 | [.github/ISSUE_TEMPLATE/question.md](.github/ISSUE_TEMPLATE/question.md) | Issue template for an open question |
+| [findings.md](findings.md) | Finding titles, labels and note IDs, no quotes: the only research file a cloud agent may see |
 | [labels.tsv](labels.tsv) | The label set: name, colour, description |
 | [sample-issues.tsv](sample-issues.tsv) | Eight sample issues (five findings, three questions) |
-| [bootstrap_issues.sh](bootstrap_issues.sh) | Creates the labels and sample issues in a repo with `gh` |
+| [bootstrap_issues.sh](bootstrap_issues.sh) | A fixed script that creates the same labels and issues; used to check what the agent did |
 
 ## How the pieces fit
 
 ```mermaid
 flowchart LR
-    G[Interview guide] --> I[Interview notes<br/>3 files]
-    I --> C[interview-notes.csv<br/>one quote per row, tagged]
-    C --> A[affinity.py<br/>themes + counts]
-    A --> F[Findings and questions<br/>GitHub Issues]
-    A --> P[Problem canvas v1]
-    I --> M[Stakeholder map<br/>Mermaid]
-    F --> B[Project board]
+    G[Interview guide<br/>AI draft, team checks] --> I[Interview notes<br/>human interviews]
+    I --> Q[interview-quotes.csv]
+    Q --> L[Local model<br/>proposes themes]
+    L --> X[affinity.py --compare<br/>cross-check]
+    X --> V[Team verifies<br/>interview-notes.csv]
+    V --> F[findings.md]
+    F --> C[Copilot CLI + gh<br/>issues and board]
+    V --> M[Aider + local model<br/>stakeholder map draft]
+    V --> P[Aider + local model<br/>problem canvas draft]
+    M --> R[Team fixes and explains]
+    P --> R
 ```
+
+Every arrow into a box marked "AI" or "model" is followed by **Inspect, Explain, Challenge and improve, Log**.
 
 ## 1. Read the interview guide and notes
 
@@ -46,9 +56,16 @@ Notice three things:
 - **Quotes** (their words), **observations** (what we saw) and **guesses** (marked `[G]`) are kept apart.
 - Each file ends with follow-up questions. Those become `question` issues.
 
-## 2. Tag the notes
+## 2. Let the local model group the notes, then verify
 
-Each useful quote becomes one row in [interview-notes.csv](interview-notes.csv):
+Raw quotes go in [interview-quotes.csv](interview-quotes.csv): one quote per row, with a `note_id`.
+The local model proposes themes with [prompt 01](prompts/01-group-notes.txt):
+
+```bash
+cat prompts/01-group-notes.txt interview-quotes.csv | ollama run qwen2.5-coder:3b > agent-themes.csv
+```
+
+Then the team checks every theme against the quotes and writes the **verified** tags into [interview-notes.csv](interview-notes.csv):
 
 ```text
 note_id,interview,stakeholder,tags,quote
@@ -57,10 +74,10 @@ S1-03,01,shop owner,payment-limits,"The bank booth closes at 1 o'clock. If you r
 
 - `note_id` lets anyone trace a theme back to the exact quote.
 - `tags` holds one or more short theme names, separated by `;`.
-- Agree on tag names as a team. Keep them short and lower-case.
 - Put quotes inside double quotes, because they often contain commas.
+- Notes go **only** to the local model, never to a cloud tool.
 
-You can edit the CSV in VS Code, Excel, LibreOffice or Google Sheets. Save as CSV (UTF-8).
+Read the [real agent runs](agent-run/README.md) first: they show the mistakes to look for.
 
 ## 3. Turn findings into issues
 
@@ -70,7 +87,11 @@ Use the two templates in [.github/ISSUE_TEMPLATE/](.github/ISSUE_TEMPLATE/).
 Copy that folder into the root of your team repository (so the path is `.github/ISSUE_TEMPLATE/finding.md`).
 GitHub then offers "Finding" and "Open question" when anyone clicks **New issue**.
 
-To create the sample labels and issues in a **practice** repository, first see what the script would do:
+In the lab, **Copilot CLI** creates the labels and issues from [findings.md](findings.md), one approved command at a time ([prompt 03](prompts/03-gh-issues-copilot.md)).
+Copilot sees only titles, labels and note IDs, never quotes.
+
+The fixed script below does the same job. Use its dry run to check the agent's commands.
+To see what the script would do in a **practice** repository:
 
 ```bash
 ./bootstrap_issues.sh --repo YOUR-USERNAME/week2-practice --dry-run
@@ -97,9 +118,20 @@ The start of the dry-run output looks like this (real output, shortened):
 
 The backslashes (`\ `) are only how the dry run shows spaces safely. The real command sends normal text.
 
-## 4. Group notes with affinity.py
+## 4. Count and cross-check with affinity.py
 
-[affinity.py](affinity.py) is a tiny "affinity map" helper.
+[affinity.py](affinity.py) is a tiny "affinity map" helper. It uses no AI, so it gives the same answer every time.
+It does two jobs:
+
+1. **Cross-check an agent** (`--compare`): finds invented note IDs, weak themes, unused notes and team themes the agent missed.
+
+   ```bash
+   python3 affinity.py interview-notes.csv --compare agent-themes.csv
+   ```
+
+   Real reports: [small model](agent-run/compare-llama3.2-3b.txt) · [larger model](agent-run/compare-qwen2.5-14b.txt).
+
+2. **Count the verified themes** (below).
 It counts how often each tag appears, in how many different interviews, and shows example quotes.
 It needs only Python 3.10+ (no extra packages).
 
@@ -116,6 +148,7 @@ Options:
 | `--quotes 3` | Show 3 example quotes per theme (default 2) |
 | `--min-interviews 2` | Mark a theme `WEAK` if it comes from fewer interviews (default 2) |
 | `--format markdown` | Print a Markdown table you can paste into an issue or the canvas |
+| `--compare FILE` | Check an agent's `theme,note_ids,why` CSV against the notes |
 
 This is the real output on the sample CSV (also saved in [affinity-output.txt](affinity-output.txt)):
 
@@ -176,8 +209,14 @@ This is the real output on the sample CSV (also saved in [affinity-output.txt](a
 - `manual-handoffs` and `payment-limits` appear in all three interviews. They are strong findings.
 - `approval-wait` has one source. It becomes a `question` issue with the `needs-evidence` label, not a finding.
 - The script only counts tags **you** chose. It does not understand the quotes. The thinking is still your team's job.
+- Compare this with the agent's grouping. Every difference is a question for the team: who is right, and which quote proves it?
 
-## 5. Draw the stakeholder map
+## 5. Stakeholder map and problem canvas: agent drafts, team fixes
+
+The local agent (Aider) drafts both from the verified notes with [prompt 04](prompts/04-stakeholder-map.txt) and [prompt 05](prompts/05-problem-canvas.txt).
+The team then fixes them.
+[stakeholder-map.md](stakeholder-map.md) and [problem-canvas.md](problem-canvas.md) are the reviewed results.
+Compare them with the real 3B draft in [agent-run/](agent-run/README.md#run-4-stakeholder-map-draft-llama323b) to see how much the team changed.
 
 Open [stakeholder-map.md](stakeholder-map.md) on GitHub or in the VS Code preview.
 Change one arrow, save, and watch the diagram update.

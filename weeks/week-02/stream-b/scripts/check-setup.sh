@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 # Week 2 setup check for macOS and Linux.
-# Checks Git (from Week 1), the GitHub CLI (gh), gh login, and the "project" scope.
-# It only reads; it changes nothing.
+# Checks Git (from Week 1), the GitHub CLI (gh), gh login, the "project" scope,
+# and that the Track 2 local model (Ollama + qwen2.5-coder) answers.
+# It only reads; it changes nothing and downloads nothing.
+#
+# To test a different local model, set W2_MODEL, for example:
+#   W2_MODEL=qwen2.5-coder:7b bash weeks/week-02/stream-b/scripts/check-setup.sh
+# If Ollama runs on another address, set OLLAMA_HOST_URL (default http://127.0.0.1:11434).
 #
 # Run from the repository root:
 #   bash weeks/week-02/stream-b/scripts/check-setup.sh
@@ -86,6 +91,34 @@ if command -v code >/dev/null 2>&1; then
   ok "VS Code 'code' command found"
 else
   warn "VS Code 'code' command not on PATH (optional)" "in VS Code: Command Palette > Shell Command: Install 'code' command in PATH"
+fi
+
+# 7. Track 2 local model (from Week 1). Problems here are warnings, not failures.
+OLLAMA_URL="${OLLAMA_HOST_URL:-http://127.0.0.1:11434}"
+if ! command -v ollama >/dev/null 2>&1; then
+  warn "Ollama not found (Track 2, Week 1)" "finish the Week 1 Track 2 setup (docs/agentic-toolchain.md)"
+elif ! command -v curl >/dev/null 2>&1; then
+  warn "curl not found, so the local model was not tested" "install curl (Ubuntu/Debian: sudo apt install curl)"
+elif ! curl -s -m 5 "$OLLAMA_URL/api/version" >/dev/null 2>&1; then
+  warn "Ollama is not running at $OLLAMA_URL" "start the Ollama app, or run: ollama serve"
+else
+  TAGS="$(curl -s -m 10 "$OLLAMA_URL/api/tags")"
+  MODEL="${W2_MODEL:-$(printf '%s' "$TAGS" | grep -o '"name":"qwen2\.5-coder[^"]*"' | head -n1 | sed 's/"name":"//; s/"$//')}"
+  if [ -z "$MODEL" ]; then
+    warn "No qwen2.5-coder model in Ollama" "finish Week 1 Track 2: ollama pull qwen2.5-coder:3b (1.9 GB, use Wi-Fi)"
+  elif ! printf '%s' "$TAGS" | grep -q "\"name\":\"$MODEL\""; then
+    warn "Model $MODEL is not in Ollama" "run: ollama list   and pick a model you have"
+  else
+    echo "  ....    asking $MODEL for a one-word answer (the first load can take a minute)"
+    REPLY="$(curl -s -m 180 "$OLLAMA_URL/api/generate" \
+      -d "{\"model\":\"$MODEL\",\"prompt\":\"Reply with the single word OK.\",\"stream\":false,\"options\":{\"num_predict\":5}}" 2>/dev/null)"
+    ANSWER="$(printf '%s' "$REPLY" | sed -n 's/.*"response":"\([^"]*\)".*/\1/p' | tr -d '\n' | cut -c1-40)"
+    if [ -n "$ANSWER" ]; then
+      ok "Local model $MODEL answered: $ANSWER"
+    else
+      warn "Local model $MODEL did not answer" "run: ollama run $MODEL \"Say OK\"   and read the error"
+    fi
+  fi
 fi
 
 echo

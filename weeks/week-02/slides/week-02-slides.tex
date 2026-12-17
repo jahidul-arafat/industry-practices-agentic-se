@@ -37,12 +37,34 @@
         \item Problem canvas v1
         \item GitHub Issues and Projects
         \item Stakeholder map in Mermaid
-        \item AI to group notes, responsibly
+        \item Agents draft; you verify, explain
       \end{itemize}
     \end{column}
   \end{columns}
-  \vspace{1em}
+  \vspace{0.8em}
+  \alert{How we work:} the AI does, you explain. No whiteboards, no paper.\\
   \alert{Output by Week 3:} 3+ interviews, canvas v1, 8+ issues on a board.
+\end{frame}
+
+\begin{frame}{The learning method: the AI does, students explain}
+  \centering
+  \begin{tikzpicture}[node distance=0.35cm, every node/.style={font=\small,draw,rounded corners,fill=orange!12,align=center,minimum height=1.0cm,text width=2.0cm}, >=Stealth]
+    \node (a) {\textbf{Ask}\\[-2pt]{\scriptsize goal, context}};
+    \node (b) [right=of a] {\textbf{Inspect}\\[-2pt]{\scriptsize read every line}};
+    \node (c) [right=of b] {\textbf{Explain}\\[-2pt]{\scriptsize in your words}};
+    \node (d) [right=of c] {\textbf{Challenge}\\[-2pt]{\scriptsize find a flaw, fix it}};
+    \node (e) [right=of d] {\textbf{Log}\\[-2pt]{\scriptsize usage log row}};
+    \foreach \x/\y in {a/b,b/c,c/d,d/e} \draw[->,thick] (\x) -- (\y);
+  \end{tikzpicture}
+  \vspace{0.8em}
+
+  \raggedright\small
+  \begin{itemize}
+    \item Every task, both streams, from today. The AI drafts; your team judges.
+    \item Marks go to understanding and judgement, not typing.
+    \item Anyone may be asked to explain any part, without notes.
+    \item Interview notes go \textbf{only} to the local model.
+  \end{itemize}
 \end{frame}
 
 \section{Stream A: Thinking before building}
@@ -140,7 +162,8 @@
     \item Why? Nobody owns joining them. \alert{$\leftarrow$ act here}
   \end{enumerate}
   \vspace{0.3em}
-  \textbf{Rules:} no blame (``the officer is lazy''); no technology as a cause (``there is no app''); mark each answer as fact or guess.
+  \textbf{Rules:} no blame; no technology as a cause; mark each answer fact or guess.\\
+  \textbf{With AI:} it drafts a chain in seconds. Only you can judge which step is a guess.
 \end{frame}
 
 \begin{frame}{Open, not leading, questions}
@@ -185,144 +208,132 @@
   \end{columns}
   \vspace{0.8em}
   \small\case{what an interview taught us that no document showed}\\[0.4em]
-  \textbf{Exercise (30 min):} 5 Whys + iceberg on a drainage complaint, then interview role-play in threes.
+  \textbf{Exercise (30 min):} the AI drafts the 5 Whys, iceberg and questions; teams critique and fix them; then a \emph{human} role-play, and the AI critiques the questions asked.
 \end{frame}
 
 \section{Stream B: From interviews to a tracked problem}
 
-\begin{frame}{From notes to evidence}
-  \centering
-  \begin{tikzpicture}[node distance=0.35cm and 0.45cm, every node/.style={font=\footnotesize,draw,rounded corners,fill=blue!8,align=center,minimum height=0.9cm,text width=2.0cm}, >=Stealth]
-    \node (g) {Interview guide};
-    \node (n) [right=of g] {Notes\\(anonymised)};
-    \node (c) [right=of n] {notes.csv\\(tagged)};
-    \node (t) [right=of c] {Themes\\(affinity.py)};
-    \node (i) [right=of t] {Issues on\\the board};
-    \node (p) [below=0.7cm of t] {Problem\\canvas v1};
-    \foreach \x/\y in {g/n,n/c,c/t,t/i} \draw[->,thick] (\x) -- (\y);
-    \draw[->,thick] (t) -- (p);
-  \end{tikzpicture}
-  \vspace{0.6em}
-
-  \raggedright\small
+\begin{frame}{Which agent for which data}
+  \small
+  \begin{tabular}{@{}p{0.34\textwidth}p{0.3\textwidth}p{0.28\textwidth}@{}}
+    \toprule
+    Job & Tool & Sees \\
+    \midrule
+    Group notes into themes & Local model (Ollama) & Anonymised quotes \\
+    Cross-check the grouping & \texttt{affinity.py} (no AI) & Notes + agent CSV \\
+    Labels, issues, board & Copilot CLI + \texttt{gh} & Titles, labels, note IDs \\
+    Stakeholder map, canvas & Aider + local model & Notes + verified themes \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.8em}
   \begin{itemize}
-    \item Codes (S1, O1, A1), never names or phone numbers.
-    \item Keep quotes, observations and guesses apart.
-    \item Every finding cites note IDs. One source $\Rightarrow$ \texttt{needs-evidence}.
+    \item \alert{Privacy rule:} notes never go to a cloud tool, even anonymised.
+    \item Agents work on a branch. Approve commands \emph{one at a time}.
+    \item Interviews are human. No AI in the room.
   \end{itemize}
 \end{frame}
 
-\begin{frame}[fragile]{Set up: GitHub CLI and Projects}
-  \small
-  \begin{verbatim}
-brew install gh                                  # macOS
-winget install --id GitHub.cli --source winget   # Windows
-# Ubuntu/Debian/Fedora: official repo, see setup/linux.md
-
-gh auth login
-gh auth refresh -s project      # needed for Projects
-gh auth status                  # look for 'project' in scopes
-
-bash weeks/week-02/stream-b/scripts/check-setup.sh
-  \end{verbatim}
-  Windows: \texttt{check-setup.ps1}. Full steps and troubleshooting in \texttt{stream-b/setup/}.
-\end{frame}
-
-\begin{frame}[fragile]{Issues and the board}
-  \footnotesize
-  \begin{verbatim}
-gh label create finding  --repo OWNER/REPO --color 0E8A16
-gh label create question --repo OWNER/REPO --color 1D76DB
-gh issue create --repo OWNER/REPO --label question \
-  --title "Question: who approves the final step?" --body "..."
-gh project create --owner OWNER --title "Team NN research board"
-gh project link 3 --owner OWNER --repo REPO
-gh project item-add 3 --owner OWNER --url ISSUE-URL
-  \end{verbatim}
-  \small
-  \textbf{Status columns:} Inbox $\rightarrow$ To verify $\rightarrow$ Confirmed / Answered.
-  Templates: \texttt{.github/ISSUE\_TEMPLATE/finding.md}, \texttt{question.md}.
-\end{frame}
-
-\begin{frame}[fragile]{Stakeholder map in Mermaid}
-  \begin{columns}[c]
-    \begin{column}{0.56\textwidth}
-      \footnotesize
-\begin{verbatim}
-```mermaid
-flowchart LR
-  C[Citizen] -- "applies" --> O[Front desk]
-  O -- "forwards file" --> A[Officer]
-  A -- "decision" --> C
-```
-\end{verbatim}
-    \end{column}
-    \begin{column}{0.4\textwidth}
-      \centering
-      \begin{tikzpicture}[node distance=0.9cm, every node/.style={font=\scriptsize,draw,fill=blue!8,minimum height=0.7cm}, >=Stealth]
-        \node (c) {Citizen};
-        \node (o) [right=of c] {Front desk};
-        \node (a) [below=of o] {Officer};
-        \draw[->] (c) -- node[above,draw=none,fill=none,font=\tiny]{applies} (o);
-        \draw[->] (o) -- node[right,draw=none,fill=none,font=\tiny]{forwards} (a);
-        \draw[->] (a) -- node[below left,draw=none,fill=none,font=\tiny]{decision} (c);
-      \end{tikzpicture}
-    \end{column}
-  \end{columns}
-  \vspace{0.6em}
-  \small GitHub draws it automatically. VS Code preview: \texttt{Ctrl+Shift+V} (macOS \texttt{Shift+Cmd+V}).
-\end{frame}
-
-\begin{frame}[fragile]{Themes with affinity.py, and AI used responsibly}
+\begin{frame}[fragile]{Notes to themes: agent drafts, script checks}
   \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
+    \begin{column}{0.55\textwidth}
       \scriptsize
 \begin{verbatim}
-$ python3 affinity.py interview-notes.csv
-20 notes, 10 themes
+$ cat prompts/01-group-notes.txt \
+    interview-quotes.csv \
+  | ollama run qwen2.5-coder:3b \
+  > agent-themes.csv
 
-## manual-handoffs  (5 notes, 3 interviews)
-## payment-limits  (4 notes, 3 interviews)
-...
-## approval-wait  (1 note, 1 interview)
-   WEAK: check with more interviews
+$ python3 affinity.py interview-notes.csv \
+    --compare agent-themes.csv
+## shop-payers (4 notes, 1 interview) WEAK
+Notes the agent did not use: S1-02, O1-06
+Invented note IDs in total: 0
 \end{verbatim}
     \end{column}
-    \begin{column}{0.46\textwidth}
+    \begin{column}{0.43\textwidth}
       \small
-      \textbf{Using an AI assistant}
-      \begin{enumerate}
-        \item Anonymise first
-        \item Ask for themes \emph{with note IDs}
-        \item Check every theme against 2+ quotes
-        \item Never use an invented quote
-        \item Log it in \texttt{AI\_USAGE\_LOG.md}
-      \end{enumerate}
+      \textbf{Real runs on the sample}
+      \begin{itemize}
+        \item 3B model: 5 of 7 themes from one interview. Grouped by \emph{speaker}.
+        \item Challenged: it got worse (3 invented IDs).
+        \item 14B model: better, but missed the strongest theme.
+      \end{itemize}
+      \alert{Read every cited quote.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Issues and the board, by agent}
+  \footnotesize
+  \textbf{Ask} (\texttt{copilot}, in a practice repo; it sees only \texttt{findings.md}):
+\begin{verbatim}
+Read @labels.tsv and @findings.md. Using gh, create every label,
+then one issue per finding. Show each command and wait for my approval.
+\end{verbatim}
+  \textbf{Inspect} each command before \textbf{Yes} (once). Never \texttt{-{}-allow-all-tools} or \texttt{-{}-yolo}.
+\begin{verbatim}
+gh label create finding --repo OWNER/REPO --color 0E8A16 --force
+gh issue create --repo OWNER/REPO --label finding --title "..." --body "..."
+gh project create --owner OWNER --title "Team NN research board"
+\end{verbatim}
+  \textbf{Challenge:} compare with \texttt{bootstrap\_issues.sh -{}-dry-run}. What if it runs twice?\\
+  \textbf{Board:} Inbox $\rightarrow$ To verify $\rightarrow$ Confirmed / Answered.
+\end{frame}
+
+\begin{frame}[fragile]{Stakeholder map: agent drafts, you fix}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \scriptsize
+      \textbf{Real 3B draft (invalid):}
+\begin{verbatim}
+shop owner[Shop Owner] -->|many-visits|>
+    accounts clerk[Accounts Clerk]
+\end{verbatim}
+      \small
+      \begin{itemize}
+        \item Spaces in node IDs; bad arrow syntax
+        \item Themes as arrows, not flows
+        \item Cites \texttt{O2-01}: does not exist
+        \item Ward office, bank, signing officer missing
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \scriptsize
+      \textbf{Team's fixed version (part):}
+\begin{verbatim}
+flowchart LR
+  SO[Shop owner] -- "pays cash" --> BB[Bank]
+  BB -- "daily list" --> LS[Licence sec.]
+  LS -- "demand note" --> SO
+  SO -.-> AG[Agent]
+\end{verbatim}
+      \small
+      Render it on GitHub. Explain every arrow with a note ID.
     \end{column}
   \end{columns}
 \end{frame}
 
 \begin{frame}{Homework (due before Week 3)}
   \begin{columns}[T]
-    \begin{column}{0.55\textwidth}
+    \begin{column}{0.58\textwidth}
       \small
-      \textbf{Team}
+      \textbf{Team} (agent drafts, team verifies)
       \begin{itemize}
-        \item Interview 3+ stakeholders (2+ roles)
-        \item Tagged notes in \texttt{research/notes.csv}
-        \item Problem canvas v1 committed
-        \item 8+ finding/question issues on the board
-        \item Stakeholder map in Mermaid
-        \item First AI usage log entry
+        \item Interview 3+ stakeholders (2+ roles), human
+        \item Local model themes + \texttt{-{}-compare} report
+        \item 8+ issues on the board via Copilot CLI
+        \item Stakeholder map and problem canvas v1
+        \item Explain-back note, saved prompts
+        \item AI usage log: a row per AI task
       \end{itemize}
     \end{column}
-    \begin{column}{0.42\textwidth}
+    \begin{column}{0.4\textwidth}
       \small
       \textbf{Individual}
       \begin{itemize}
-        \item Weekly reflection (200 words)
-        \item Take part in an interview
-        \item Open or update an issue
+        \item Reflection (200 words)
+        \item Run one agent task + log it
+        \item Explain any part, no notes
       \end{itemize}
       \vspace{0.6em}
       \alert{Feeds Gate 1 (Week 5, 15\%)}

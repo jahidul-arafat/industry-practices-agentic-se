@@ -1,0 +1,13 @@
+Your themes had these problems, found by our cross-check and by reading the quotes:
+- (paste the problems here, for example: "shop-payers" only uses notes from interview 01; it groups by who spoke, not by what the problem is)
+- (for example: "citizen-information" cites A1-05, which is about the daily bank list, not about agents)
+- (for example: you did not use notes S1-02 and O1-06)
+
+Redo the grouping with these rules:
+- Group by the problem described, not by who said it.
+- Every cited note must really say what the theme name says.
+- Use every note at least once, or say which notes fit no theme.
+
+Output: ONLY a CSV with the header theme,note_ids,why and nothing else.
+
+Notes:

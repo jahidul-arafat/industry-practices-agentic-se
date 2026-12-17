@@ -1,0 +1,18 @@
+You are helping a student team analyse anonymised interview notes about a public service.
+The notes are below, as CSV with the columns note_id, interview, stakeholder, quote.
+
+Task: group the notes into 5 to 8 themes.
+
+Rules:
+- Use only the notes below. Do not invent notes, quotes or note IDs.
+- A note may belong to more than one theme.
+- Name each theme with 1 to 3 lower-case words joined by hyphens, for example payment-limits.
+- Describe problems, not solutions. Do not suggest an app or a system.
+- If a theme is supported by only one interview, still list it. The team will check it.
+
+Output: ONLY a CSV with this exact header and nothing else (no code fences, no explanation):
+theme,note_ids,why
+- note_ids: the supporting note IDs separated by semicolons, for example S1-03;A1-01
+- why: one short sentence, in double quotes
+
+Notes:

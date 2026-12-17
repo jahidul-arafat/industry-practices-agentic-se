@@ -2,100 +2,127 @@
 
 **Lead:** Orangebd subject-matter expert (SME), with each team's mentor
 **Length:** 1 hour lab + mentor check-in (about 20 minutes per team, same week)
-**Format:** hands-on, in teams, laptops open
+**Format:** hands-on, in teams, laptops open. The agent does the heavy lifting; students direct, check and explain.
 
-[← Week 2 overview](../README.md) · [Experiments](experiments.md) · [Examples](examples/README.md)
+[← Week 2 overview](../README.md) · [Experiments](experiments.md) · [Examples](examples/README.md) · [Saved prompts](examples/prompts/README.md)
 
 ## Why this lab matters
 
 In Stream A students learned to ask good questions and look for root causes.
-This lab turns that thinking into evidence the whole team can see and track.
-By the end of the week every team has real interview notes, a problem canvas v1, and a GitHub board of findings and open questions.
+This lab turns interviews into evidence the whole team can see and track.
+AI agents do most of the work: a local model groups the notes, Copilot CLI creates the GitHub issues, and an agent drafts the stakeholder map and the problem canvas.
+The students' job is the part an agent cannot do: check every claim against what stakeholders really said, and explain it.
 This is the start of the evidence for **Gate 1** in Week 5.
+
+## The learning method
+
+Every task follows the five steps of the [learning method](../../../docs/agentic-toolchain.md):
+
+| Step | In this lab |
+|---|---|
+| **Ask** | Use a saved prompt from [examples/prompts/](examples/prompts/README.md) |
+| **Inspect** | Read every theme, command, arrow and canvas cell; run the cross-check script |
+| **Explain** | Each member explains one part, with the note that proves it |
+| **Challenge and improve** | Find what the agent got wrong; fix it or make the agent fix it |
+| **Log** | One row in `AI_USAGE_LOG.md` per AI-assisted task |
+
+## Which tool for which data
+
+| Task | Tool | Why |
+|---|---|---|
+| Group interview notes into themes | Local model: Ollama + `qwen2.5-coder` (Track 2) | Notes never leave the laptop |
+| Cross-check the grouping | [`affinity.py`](examples/affinity.py) (no AI) | Deterministic; same answer every time |
+| Labels, issues, project board | Copilot CLI with `gh` (Track 1) | Sees only finding titles, labels and note IDs |
+| Stakeholder map, problem canvas | Aider + local model (Track 2) | Drafts from notes, so it stays local |
+| Stream A exercise (fictional case) | Any AI chat assistant | No real data involved |
+
+**Privacy rule (AI tools policy, rule 7):** interview notes never go to a cloud tool, even when anonymised.
+
+**Optional Track 4.** Teams that want to compare agents may try Claude Code pointed at free OpenRouter models or local Ollama. Anthropic does not support routing Claude Code to non-Claude models, and the free OpenRouter quota is small. Use it only for comparison, never for work the team depends on, and never with interview notes through OpenRouter. See the [toolchain guide](../../../docs/agentic-toolchain.md#track-4-optional-claude-code-with-free-models).
 
 ## Learning goals
 
 By the end of the lab students can:
 
 1. Plan a stakeholder interview with the mentor, using an interview guide.
-2. Turn raw notes into anonymised, tagged findings.
-3. Fill the [problem canvas](../../../templates/problem-canvas.md) v1 from evidence.
-4. Track findings and open questions as GitHub Issues with labels, from the web and with `gh`.
-5. Organise those issues on a GitHub Projects board with Status columns.
-6. Draw a stakeholder map as a Mermaid diagram in Markdown.
-7. Use an AI assistant to help group notes, following the [AI tools policy](../../../policies/ai-tools-policy.md), and log it.
+2. Use a local model to group anonymised notes into themes, and check every theme against real quotes.
+3. Use a deterministic script to cross-check an AI's grouping, and explain the differences.
+4. Direct Copilot CLI to create labels and issues with `gh`, approving each command.
+5. Organise issues on a GitHub Projects board with Status columns.
+6. Get an agent to draft a Mermaid stakeholder map and a problem canvas v1, then correct them.
+7. Explain any part of the result and log the AI use.
 
 ## Before the lab
 
 **SME**
 
 - Check that every team has a GitHub repo from Week 1 and that the SME and mentor are collaborators.
+- Check that Week 1 Tracks 1 and 2 work for most students: `copilot`, `ollama list`, `aider --version`.
 - Run [`scripts/check-setup.sh`](scripts/check-setup.sh) on your own laptop.
+- Read the real agent runs in [examples/agent-run/](examples/agent-run/README.md). Use them to show what goes wrong.
 - Agree with mentors which stakeholders each team can interview this week, and how contact is arranged.
 
 **Students** (sent with the Week 1 homework)
 
-- Install and log in to `gh` with the `project` scope: [macOS](setup/macos.md), [Windows](setup/windows.md), [Linux](setup/linux.md).
+- Add the `project` scope to `gh` and check Mermaid preview: [macOS](setup/macos.md), [Windows](setup/windows.md), [Linux](setup/linux.md).
 - Run the setup check: `bash weeks/week-02/stream-b/scripts/check-setup.sh` (macOS/Linux) or the [PowerShell version](scripts/check-setup.ps1) on Windows.
 
 ## Lab plan (60 minutes)
 
 | Time | Minutes | Block | Experiments |
 |---|---|---|---|
-| 0:00 | 5 | Setup check: everyone runs the check script; helpers fix FAILs | [1](experiments.md#experiment-1-install-and-authenticate-gh) |
-| 0:05 | 10 | Plan the interviews: adapt the sample guide to your problem | — |
-| 0:15 | 15 | Labels, issue templates and first issues | [2](experiments.md#experiment-2-create-labels), [3](experiments.md#experiment-3-create-issues-from-findings) |
-| 0:30 | 10 | Build the Projects board | [4](experiments.md#experiment-4-build-a-projects-board-with-status-columns) |
-| 0:40 | 8 | Stakeholder map in Mermaid | [5](experiments.md#experiment-5-render-the-mermaid-stakeholder-map) |
-| 0:48 | 9 | From notes to themes: `affinity.py` and responsible AI use | [6](experiments.md#experiment-6-run-affinitypy), [7](experiments.md#experiment-7-write-one-ai-usage-log-entry) |
+| 0:00 | 5 | Setup check; helpers fix FAILs | [1](experiments.md#experiment-1-install-and-authenticate-gh) |
+| 0:05 | 7 | Plan the interviews with the AI; mentor reviews | — |
+| 0:12 | 15 | Local model groups the sample notes; cross-check with `affinity.py`; explain the differences | [2](experiments.md#experiment-2-local-model-groups-the-notes-into-themes), [3](experiments.md#experiment-3-cross-check-the-agent-with-affinitypy) |
+| 0:27 | 13 | Copilot CLI creates labels and issues; project board | [4](experiments.md#experiment-4-the-agent-creates-labels-and-issues-with-gh), [5](experiments.md#experiment-5-build-a-projects-board-with-status-columns) |
+| 0:40 | 12 | Agent drafts the stakeholder map; teams fix and render it | [6](experiments.md#experiment-6-the-agent-drafts-the-stakeholder-map-you-fix-and-render-it) |
+| 0:52 | 5 | Log and explain-back | [8](experiments.md#experiment-8-write-the-ai-usage-log-rows-and-the-explain-back-note) |
 | 0:57 | 3 | Wrap-up and homework | [homework](../homework.md) |
+
+Experiment 7 (problem canvas) is done after the real interviews, as homework.
 
 ### Block 1. Setup check (5 min)
 
 Everyone runs the check script.
 Pair a student whose check passes with one whose check fails.
-Most failures are "open a new terminal" or "run `gh auth refresh -s project`".
+Most failures are "open a new terminal", "run `gh auth refresh -s project`" or "start Ollama".
 
-### Block 2. Plan the interviews (10 min)
+### Block 2. Plan the interviews with the AI (7 min)
 
 Show the sample [interview guide](examples/interview-guide.md).
-Each team copies it into `research/interview-guide.md` in its repo and changes:
+Each team asks an AI assistant to adapt it to their problem.
+The problem pack is a client document, so use the **local model** for this.
 
-- the problem area and goal;
-- the list of stakeholders (at least three different roles);
-- six to eight open questions about **their** process.
+> "Here is our interview guide template and a short description of our problem. Adapt the goal and write 8 open questions about how the process works today. Do not suggest a solution. Mark any question that could be leading."
 
+Then the team **inspects**: removes leading and future-tense questions, and checks the consent script is unchanged.
 The mentor reviews the guide before any interview.
-Remind teams of the Stream A rules: consent first, no selling, no promises, ask about real past events.
 
 **Interview rules for this course**
 
 - The mentor arranges every contact with a client organisation. Students do not contact officials on their own.
-- Ask for consent and write "consent: yes" in the notes. No audio recording unless the person agrees and the mentor approves.
+- Interviews are human: no AI in the room. Ask for consent and write "consent: yes" in the notes. No audio recording unless the person agrees and the mentor approves.
 - Remove names, phone numbers, NID numbers, addresses and shop or office names before notes go into the repo.
 - Keep the repo **private**.
 
-### Block 3. Labels, templates and issues (15 min)
+### Block 3. From notes to themes (15 min)
 
-Explain the two kinds of issue:
+1. Teams send the sample quotes to the local model with [prompt 01](examples/prompts/01-group-notes.txt) (Experiment 2).
+2. They run the cross-check: `python3 affinity.py interview-notes.csv --compare agent-themes.csv` (Experiment 3).
+3. Show the real runs in [agent-run/](examples/agent-run/README.md): the 3B model grouped notes by speaker, the challenge made it worse, and the 14B model still missed the strongest theme.
+4. Ask each team: "Which agent theme would you keep? Show me the quote."
 
-| Type | Label | Example |
-|---|---|---|
-| Finding | `finding` | "Payment is cash only and the booth closes at 1 PM" (evidence: S1-03, A1-01) |
-| Question | `question` | "Who sets the 30 June renewal date?" |
+Key message: the agent is fast at a first draft. The script is exact at counting. Only people can judge meaning.
 
-Every finding names its evidence (note IDs or quotes).
-A finding with only one source also gets `needs-evidence`.
+### Block 4. Issues and the board, by agent (13 min)
 
-Demo, then students repeat:
+Demo on the projector, then teams repeat in a **practice repo**:
 
-1. Copy the issue templates from [`examples/.github/ISSUE_TEMPLATE/`](examples/.github/ISSUE_TEMPLATE/) into the team repo.
-2. Create labels with `gh label create` (Experiment 2).
-3. Create one finding on the web using the template, and one question with `gh issue create` (Experiment 3).
+1. Start `copilot` in the practice repo folder with `findings.md` and `labels.tsv` (Experiment 4, [prompt 03](examples/prompts/03-gh-issues-copilot.md)).
+2. Approve each `gh` command one at a time. Read it aloud before approving.
+3. Compare with `bootstrap_issues.sh --dry-run`. Ask: "What does `--force` do? What happens if we run this twice?"
+4. Ask Copilot to create the project and add the issues (Experiment 5). Set up the Status columns on the web.
 
-### Block 4. Projects board (10 min)
-
-Demo: create a project, link it to the team repo, and add issues (Experiment 4).
 Suggested Status columns for the research phase:
 
 | Column | Meaning |
@@ -105,53 +132,41 @@ Suggested Status columns for the research phase:
 | Confirmed | Finding with at least two sources |
 | Answered | Question with an answer recorded in the issue |
 
-From Week 9 the same board is used for sprints with different columns.
+### Block 5. Stakeholder map (12 min)
 
-### Block 5. Stakeholder map (8 min)
+1. Teams create a branch and start Aider with the local model and [prompt 04](examples/prompts/04-stakeholder-map.txt) (Experiment 6).
+2. They render the draft in VS Code and fix it.
+3. Show the real 3B draft in [agent-run/](examples/agent-run/README.md#run-4-stakeholder-map-draft-llama323b): invalid Mermaid, theme names as arrows, an invented note ID.
+4. Each student explains two arrows of their fixed map.
 
-Show [examples/stakeholder-map.md](examples/stakeholder-map.md) on GitHub and in VS Code.
-Teams create `docs/stakeholder-map.md` with at least their known stakeholders and the main flows between them.
-Mark stakeholders not yet interviewed with a dashed style.
+### Block 6. Log and explain-back (5 min)
 
-### Block 6. From notes to themes, with AI used responsibly (9 min)
-
-1. Show the sample [interview-notes.csv](examples/interview-notes.csv) and run `affinity.py` (Experiment 6).
-2. Explain that the script only counts tags people chose. A theme from one interview is a question, not a finding.
-3. Show how an AI assistant can help suggest tags or group notes, **with these rules** from the [AI tools policy](../../../policies/ai-tools-policy.md):
-   - **Anonymise first.** Only paste notes that already use codes like S1, O1. No names, phone numbers, NID numbers or office names.
-   - **Verify every theme.** For each theme the AI suggests, find at least two quotes in your notes that support it. Drop or mark any theme you cannot support.
-   - **Do not let the AI invent quotes.** Every quote in an issue or the canvas must exist in your notes file.
-   - **Log it.** Add a row to `AI_USAGE_LOG.md` (Experiment 7).
-
-A safe prompt to show:
-
-> "Here are anonymised interview notes, one per line with an ID. Suggest up to 6 themes. For each theme, list the note IDs that support it. Do not invent notes. Say if a theme has only one supporting note."
-
-Ask: "What would you check before you trust this answer?"
+Each team adds one log row per AI-assisted task (Experiment 8).
+Pick one student per team at random to explain one theme, one issue and one arrow to the SME.
 
 ### Block 7. Wrap-up (3 min)
 
 Walk through the [homework](../homework.md).
-Interviews happen this week with the mentor; findings and questions go on the board as soon as they are typed up.
+Interviews happen this week with the mentor. After the interviews, teams repeat the same agent workflow on their real notes.
 
 ## Mentor check-in (about 20 minutes per team)
 
-Use this checklist in the team's check-in this week:
-
-- [ ] Interview guide reviewed and approved
+- [ ] Interview guide reviewed and approved (AI draft checked by the team)
 - [ ] Three or more stakeholders agreed, with at least two different roles, and dates set
 - [ ] Consent script ready; team knows the anonymisation rules
+- [ ] Team knows that notes go only to the local model
 - [ ] Repo is private; mentor and SME are collaborators
-- [ ] Labels and issue templates in the repo
-- [ ] Project board exists and is linked to the repo
-- [ ] Team knows how to log AI use
+- [ ] Labels and issue templates in the repo; project board linked
+- [ ] Agents work on branches; commands approved one by one
+- [ ] AI usage log has this week's rows
 
-After the interviews, the mentor spends five minutes on the board: is every finding backed by a quote?
+After the interviews, the mentor spends five minutes on the board: is every finding backed by a quote? Ask one student to explain one agent-drafted part without notes.
 
 ## Files for this lab
 
 - Setup: [macOS](setup/macos.md) · [Windows](setup/windows.md) · [Linux](setup/linux.md)
 - Scripts: [check-setup.sh](scripts/check-setup.sh) · [check-setup.ps1](scripts/check-setup.ps1)
-- [Examples](examples/README.md) (fictional trade licence renewal)
+- [Examples](examples/README.md) (fictional trade licence renewal) and [saved prompts](examples/prompts/README.md)
+- [Real agent runs](examples/agent-run/README.md)
 - [Experiments](experiments.md)
 - [Homework](../homework.md)

@@ -40,3 +40,11 @@ A good answer uses an example from your own team's problem.
 18. Why is it a problem if only the friendliest stakeholder is interviewed?
 19. How would you make a shy citizen, or a senior officer, comfortable enough to speak honestly?
 20. What is one thing you will do differently in your first real interview this week?
+
+## Thinking with an AI assistant
+
+21. The AI gave a confident 5 Whys chain in ten seconds. How do you decide which steps to trust?
+22. An AI can draft good interview questions. Why must a human still run the interview?
+23. Your interview notes are anonymised. Why do they still go only to the local model, never to a cloud tool?
+24. Name one thing your team saw in the exercise that the AI missed. Why did it miss it?
+25. If the AI's answer and a stakeholder's words disagree, which one wins? Why?
