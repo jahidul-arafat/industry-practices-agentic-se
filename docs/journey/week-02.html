@@ -1,0 +1,378 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 2 journey</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><style>/* Weekly journey: spiral roadmap + one card at a time. Shared by every week (docs/journey-format.md). */
+main:has(#journey){max-width:1180px}
+.jy-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:6px 0 10px}
+.jy-bar{flex:1 1 180px;height:10px;background:#DDE1E6;border-radius:5px;overflow:hidden;min-width:140px}
+.jy-bar span{display:block;height:100%;width:0;background:#1F3A5F;transition:width .5s ease}
+.jy-count{font-size:15px;color:var(--fg);font-weight:600}
+.jy-reset{font-size:14px;color:var(--muted);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+.jy-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:820px){.jy-grid{grid-template-columns:1fr}}
+.jy-map{background:#F2F3F5;border:1px solid var(--line);padding:6px}
+.jy-map > svg{display:block;width:100%;height:auto}
+.jy-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding:2px 8px 4px}
+.jy-legend svg{width:16px;height:16px;vertical-align:-3px;margin-right:4px}
+.jy-m{cursor:pointer}
+.jy-m:focus{outline:none}
+.jy-m:focus-visible .jy-focus{stroke:#1A1A1A;stroke-width:3;stroke-dasharray:5 4}
+.jy-m .jy-focus{fill:none;stroke:none}
+.jy-m:hover .jy-shape{filter:brightness(1.06)}
+.jy-label{font:600 22px -apple-system,"Segoe UI",Arial,sans-serif;fill:#1A1A1A;paint-order:stroke;stroke:#F2F3F5;stroke-width:6px;stroke-linejoin:round;pointer-events:none}
+.jy-m.up .jy-label{fill:#4A5058}
+.jy-m.open .jy-label{text-decoration:underline}
+.jy-num{font:700 22px -apple-system,"Segoe UI",Arial,sans-serif;pointer-events:none}
+.jy-ring{fill:none;stroke-width:4;transform-box:fill-box;transform-origin:center;animation:jy-pulse 1.8s ease-in-out infinite}
+@keyframes jy-pulse{0%,100%{opacity:.9;transform:scale(1)}50%{opacity:.25;transform:scale(1.18)}}
+.jy-card{background:#FFFFFF;border:1px solid var(--line);border-top:6px solid var(--jy-c,#1F3A5F);padding:14px 18px 16px;font-size:15.5px;line-height:1.5;
+  opacity:0;transform:translateY(14px);transition:opacity .28s ease,transform .28s ease}
+.jy-card.show{opacity:1;transform:none}
+.jy-card h2{margin:2px 0 6px;font-size:22px;outline:none}
+.jy-meta{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:13.5px;color:var(--muted)}
+.jy-chip{display:inline-block;border:1px solid var(--line);padding:0 8px;background:#F8F9FA;color:var(--fg)}
+.jy-chip.sub{border-color:#1F3A5F;color:#1F3A5F;font-weight:600}
+.jy-card h3{font:600 14px -apple-system,"Segoe UI",Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:12px 0 4px}
+.jy-card ol,.jy-card ul{margin:0;padding-left:22px} .jy-card li{margin:2px 0}
+.jy-card ul.jy-dont{list-style:none;padding-left:0} .jy-dont li::before{content:"\2715";color:#8B2A2A;font-weight:700;margin-right:8px}
+.jy-why{margin:8px 0 0}
+.jy-submit{border:1px dashed #1F3A5F;background:#F4F6F9;padding:8px 12px;margin-top:12px}
+.jy-donewhen{margin-top:12px;padding:6px 10px;border-left:3px solid #2F6B3A;background:#F1F6F2}
+.jy-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.jy-links a{font-size:15px}
+.jy-tabs{margin-top:12px} .jy-tabs [role=tablist]{display:flex;gap:4px;flex-wrap:wrap}
+.jy-tabs button{border:1px solid var(--line);background:#F8F9FA;padding:5px 12px;font-size:14.5px;cursor:pointer;color:var(--fg)}
+.jy-tabs button[aria-selected=true]{background:#1F3A5F;color:#fff;border-color:#1F3A5F}
+.jy-tabs [role=tabpanel]{border:1px solid var(--line);border-top:0;padding:8px 12px}
+.jy-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.jy-actions .btn{font-size:16px;padding:10px 18px}
+.jy-state{font-weight:600}
+.jy-finish{text-align:center;padding:10px 4px}
+.jy-sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.jy-more{font-size:14.5px;margin-top:14px}
+@media (max-width:700px){.jy-card{padding:12px 14px;font-size:15px}.jy-card h2{font-size:20px}}
+@media (prefers-reduced-motion:reduce){.jy-ring{animation:none}.jy-card,.jy-bar span{transition:none}}
+.jy-still .jy-ring{animation:none}.jy-still .jy-card,.jy-still .jy-bar span{transition:none}
+</style><h1>Week 2 journey</h1><p class="lead">Ten small steps from a vague request to a real problem. Click the glowing step, do it, then press Mark done.</p><div id="journey"><noscript><p class="note">This page needs JavaScript. Use the <a href="/industry-practices-agentic-se/view/weeks/week-02/README.html">week page</a> instead.</p></noscript></div><p class="jy-more muted">Want everything on one page? <a href="/industry-practices-agentic-se/view/weeks/week-02/README.html">More detail</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/details.html">week details</a></p><script>window.JOURNEY = {"format": 1, "week": 2, "title": "Week 2 journey", "intro": "Ten small steps from a vague request to a real problem. Click the glowing step, do it, then press Mark done.", "more_detail": "README.md", "milestones": [{"id": "setup", "label": "Get ready", "title": "Get your tools ready for Week 2", "kind": "step", "minutes": 20, "why": "This week the agents also make GitHub issues and boards. gh needs one extra permission (scope).", "do": ["Start Ollama (it runs the local AI) on your laptop. Then start the course image (guide step 2).", "Run course-check. If gh is not logged in, run gh auth login. Then run gh auth refresh -s project.", "Copy the examples (guide step 4). In that folder, run python3 ask_local.py --list."], "dont": ["Don't ignore a FAIL line. Ask your mentor."], "done_when": "course-check has no FAIL line, and ask_local.py --list shows a qwen2.5-coder model.", "tabs": [{"text": "macOS", "href": "stream-b/setup/macos.md#easiest-path-use-the-course-image-recommended", "url": "/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/macos.html#easiest-path-use-the-course-image-recommended"}, {"text": "Windows", "href": "stream-b/setup/windows.md#easiest-path-use-the-course-image-recommended", "url": "/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/windows.html#easiest-path-use-the-course-image-recommended"}, {"text": "Linux", "href": "stream-b/setup/linux.md#easiest-path-use-the-course-image-recommended", "url": "/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/linux.html#easiest-path-use-the-course-image-recommended"}], "links": []}, {"id": "think", "label": "Find the problem", "title": "Find the real problem (class)", "kind": "step", "minutes": 30, "why": "People ask for an app. Your job is to find the problem behind the request.", "do": ["Use any AI chat on the drain complaint case. Ask for a 5 Whys chain (asking why five times).", "Mark each link OK, WRONG or GUESS against the case. Drop AI interview questions that push an answer.", "Save prompts, answers and fixes in research/week-02-class-exercise.md in your team repo."], "dont": ["Don't accept a cause that is really a solution, like \"there is no app\"."], "done_when": "Your team can say the root cause in one sentence, with evidence.", "links": [{"text": "Class exercise", "href": "stream-a/exercise.md", "url": "/industry-practices-agentic-se/view/weeks/week-02/stream-a/exercise.html"}], "tabs": []}, {"id": "lab", "label": "Lab", "title": "Practise on the sample case (lab)", "kind": "step", "minutes": 60, "why": "In the lab you try every tool on made-up notes first. Later you repeat it on your own notes.", "do": ["Go to /workspace/week2-examples. With your team, do Experiments 1 to 5 on the sample files.", "Read each command the agent wants to run. Approve it only if you understand it.", "Do Experiments 6 to 8 later, after your interviews, with your own notes."], "dont": ["Don't use an approve-all option. Approve commands one at a time."], "done_when": "Your practice repo has labels, issues and a board (a GitHub page with to-do columns).", "links": [{"text": "Lab experiments", "href": "stream-b/experiments.md", "url": "/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html"}, {"text": "Sample files", "href": "stream-b/examples/README.md", "url": "/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/README.html"}], "tabs": []}, {"id": "interview", "label": "Interviews", "title": "Interview three real people", "kind": "step", "minutes": 120, "why": "Real problems come from real people. No AI is in the room when you interview.", "do": ["Copy the sample interview guide to research/interview-guide.md. Adapt it. Your mentor approves it.", "Interview at least 3 people in at least 2 roles. Ask for consent first.", "Type each interview into research/interviews/interview-01-<role>.md. Use codes like S1, not names."], "dont": ["Don't promise anyone a system, a date or a fix.", "Don't send interview notes to Copilot or any online AI. Only the local model may see them."], "done_when": "Three notes files exist, each with date, consent, quotes and no names.", "links": [{"text": "Interview guide", "href": "stream-b/examples/interview-guide.md", "url": "/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/interview-guide.html"}, {"text": "Homework task 1", "href": "homework.md#team-tasks", "url": "/industry-practices-agentic-se/view/weeks/week-02/homework.html#team-tasks"}], "tabs": []}, {"id": "themes", "label": "Group quotes", "title": "Let the local model group your quotes", "kind": "step", "minutes": 40, "why": "The local model groups quotes fast. It runs on your laptop, so your notes stay private.", "do": ["Make research/quotes.csv (a table file): note_id,interview,stakeholder,quote. IDs like S1-01.", "In the terminal, go to the examples: cd /workspace/week2-examples", "python3 ask_local.py prompts/01-group-notes.txt ../research/quotes.csv >../research/agent-themes.csv"], "dont": ["Don't send quotes to Copilot or any online AI. Only the local model may see them."], "done_when": "research/agent-themes.csv lists themes with note IDs like S1-01.", "links": [{"text": "Experiment 2", "href": "stream-b/experiments.md#experiment-2-local-model-groups-the-notes-into-themes", "url": "/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-2-local-model-groups-the-notes-into-themes"}, {"text": "Sample quotes file", "href": "stream-b/examples/interview-quotes.csv", "url": "/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/interview-quotes.csv"}], "tabs": []}, {"id": "check", "label": "Check themes", "title": "Check the model's themes yourselves", "kind": "step", "minutes": 40, "why": "The model can invent note IDs or lean on one person. A small script without AI checks it.", "do": ["Read every quote the model cited. Write your own tags in research/notes.csv (add a tags column).", "python3 affinity.py ../research/notes.csv --compare ../research/agent-themes.csv", "python3 affinity.py ../research/notes.csv --format markdown > ../research/themes.md"], "dont": ["Don't keep a theme with invented note IDs or notes from only one interview."], "done_when": "Every theme in research/themes.md cites real notes from 2+ interviews.", "links": [{"text": "Experiment 3", "href": "stream-b/experiments.md#experiment-3-cross-check-the-agent-with-affinitypy", "url": "/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-3-cross-check-the-agent-with-affinitypy"}, {"text": "Sample tagged notes", "href": "stream-b/examples/interview-notes.csv", "url": "/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/interview-notes.csv"}], "tabs": []}, {"id": "issues", "label": "Track findings", "title": "Turn findings into GitHub issues", "kind": "step", "minutes": 40, "why": "An issue is a to-do card on GitHub. A board shows the cards in Status columns.", "do": ["Write research/findings.md: one line per finding with title, label and note IDs. No quotes.", "Copy labels.tsv from the examples to research/. Start copilot (the cloud AI) in your team repo.", "Give it prompt 03 with your team repo name. Approve each gh command. Then make the board (Exp. 5)."], "dont": ["Don't give Copilot any file with quotes. It sees findings.md and labels.tsv only."], "done_when": "Your team board shows at least 8 issues labelled finding or question.", "links": [{"text": "Experiment 4", "href": "stream-b/experiments.md#experiment-4-the-agent-creates-labels-and-issues-with-gh", "url": "/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-4-the-agent-creates-labels-and-issues-with-gh"}, {"text": "Experiment 5", "href": "stream-b/experiments.md#experiment-5-build-a-projects-board-with-status-columns", "url": "/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-5-build-a-projects-board-with-status-columns"}], "tabs": []}, {"id": "map-canvas", "label": "Map and canvas", "title": "Draw the map and fill the problem canvas", "kind": "submission", "minutes": 90, "why": "The map (a Mermaid diagram, drawn from text) shows who is involved. The canvas states the problem.", "do": ["In your team repo, make a branch (your own copy for one change): git switch -c week2-agent-drafts", "Use Aider (an AI that edits files) with prompt 04 to draft docs/stakeholder-map.md (Experiment 6).", "cp /course/templates/problem-canvas.md docs/ then use prompt 05 (Experiment 7). Open a pull request."], "dont": ["Don't let the agent invent arrows for people you have not interviewed. Mark them as gaps."], "done_when": "Every arrow and canvas pain point cites a note ID, and the pull request is merged.", "submit": {"what": "Team task: docs/stakeholder-map.md and docs/problem-canvas.md", "where": "Team repo pull request. One member pastes its link in the LMS Week 2 home task."}, "links": [{"text": "Experiment 6", "href": "stream-b/experiments.md#experiment-6-the-agent-drafts-the-stakeholder-map-you-fix-and-render-it", "url": "/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-6-the-agent-drafts-the-stakeholder-map-you-fix-and-render-it"}, {"text": "Experiment 7", "href": "stream-b/experiments.md#experiment-7-the-agent-drafts-problem-canvas-v1-you-challenge-it", "url": "/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html#experiment-7-the-agent-drafts-problem-canvas-v1-you-challenge-it"}], "tabs": []}, {"id": "quiz", "label": "Quiz", "title": "Practise, then take the quiz", "kind": "submission", "minutes": 40, "why": "The quiz checks that you can judge agent output, not that you memorise facts.", "do": ["Do practice set 1 (link below, or course-portal in the course image). Read every explanation.", "Log in to the LMS and do practice sets 2 and 3.", "Take the graded Week 2 quiz in the LMS when your teacher opens it."], "dont": ["Don't start the graded quiz in a hurry. You get one attempt."], "done_when": "The LMS shows your Week 2 quiz as submitted.", "submit": {"what": "The graded Week 2 quiz (30 minutes, one attempt)", "where": "The course LMS"}, "links": [{"text": "Practice set 1", "href": "practice:1", "url": "/industry-practices-agentic-se/quiz/week-02-set-1.html"}, {"text": "Course LMS", "href": "lms:", "url": "https://agentic-se.62-171-148-12.sslip.io"}], "tabs": []}, {"id": "hand-in", "label": "Hand in", "title": "Explain, log and reflect", "kind": "submission", "minutes": 40, "why": "Writing down what the agent got wrong shows that your team, not the agent, did the thinking.", "do": ["As a team, write research/week-02-explain-back.md: what each agent got wrong.", "Add an AI_USAGE_LOG.md row for every agent task, with how you checked it.", "Write your reflection (about 200 words) in reflections/<your-github-username>/week-02.md."], "dont": ["Don't use AI to write the explain-back note or the reflection."], "done_when": "The LMS shows your Week 2 home task as handed in.", "submit": {"what": "Explain-back note, AI log rows and your reflection", "where": "One team pull request. Each student pastes its link in the same LMS Week 2 home task."}, "links": [{"text": "Reflection template", "href": "../../templates/weekly-reflection.md", "url": "/industry-practices-agentic-se/view/templates/weekly-reflection.html"}, {"text": "Homework", "href": "homework.md", "url": "/industry-practices-agentic-se/view/weeks/week-02/homework.html"}], "tabs": []}], "more_url": "/industry-practices-agentic-se/view/weeks/week-02/README.html"};</script><script>/* Weekly journey: a spiral roadmap with one card at a time. Shared by every week.
+   Data: window.JOURNEY (from weeks/week-NN/journey.json, links already resolved by portal/server.py).
+   Progress is kept in this browser only (localStorage). Plain JS, no libraries. */
+(function () {
+  'use strict';
+  var J = window.JOURNEY, M = J.milestones, N = M.length;
+  var root = document.getElementById('journey');
+  if (!root || !N) return;
+  var KEY = 'agentic-se-journey-week-' + J.week;
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  // Paul Tol "muted" palette: colour-blind safe, no orange. [fill, text on fill]
+  var COLORS = [['#332288', '#FFFFFF'], ['#88CCEE', '#1A1A1A'], ['#44AA99', '#1A1A1A'], ['#117733', '#FFFFFF'],
+                ['#999933', '#1A1A1A'], ['#DDCC77', '#1A1A1A'], ['#CC6677', '#1A1A1A'], ['#882255', '#FFFFFF'],
+                ['#AA4499', '#FFFFFF'], ['#6699CC', '#1A1A1A']];
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  function still() { return reduced && reduced.matches; }
+
+  // ---------- progress ----------
+  var done = {};
+  try { (JSON.parse(localStorage.getItem(KEY) || '[]') || []).forEach(function (id) { done[id] = true; }); } catch (e) { done = {}; }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(M.filter(function (m) { return done[m.id]; }).map(function (m) { return m.id; }))); } catch (e) { /* private mode: progress lasts this visit only */ }
+  }
+  function current() { for (var i = 0; i < N; i++) if (!done[M[i].id]) return i; return N; }
+  function doneCount() { return M.filter(function (m) { return done[m.id]; }).length; }
+  function state(i) { return done[M[i].id] ? 'done' : (i === current() ? 'now' : 'up'); }
+  var STATE_TEXT = {done: 'done', now: 'do this now', up: 'coming up'};
+
+  // ---------- elements ----------
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    for (var k in attrs || {}) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function svg(tag, attrs) { var e = document.createElementNS(SVGNS, tag); for (var k in attrs || {}) e.setAttribute(k, attrs[k]); return e; }
+
+  var top = el('div', {'class': 'jy-top'});
+  var count = el('span', {'class': 'jy-count', 'aria-live': 'polite'});
+  var bar = el('div', {'class': 'jy-bar', 'aria-hidden': 'true'}); var fill = el('span'); bar.appendChild(fill);
+  var reset = el('button', {'class': 'jy-reset', type: 'button'}, 'Reset my progress');
+  top.appendChild(count); top.appendChild(bar); top.appendChild(reset);
+  var grid = el('div', {'class': 'jy-grid'});
+  var map = el('div', {'class': 'jy-map'});
+  var card = el('section', {'class': 'jy-card', 'aria-label': 'Step card'});
+  grid.appendChild(map); grid.appendChild(card);
+  root.appendChild(top); root.appendChild(grid);
+
+  // ---------- spiral ----------
+  var S = 640, C = S / 2, R0 = 250, R1 = 78, TURNS = 1.2, A0 = Math.PI;   // outside in, starting on the left
+  function at(t) { var r = R0 - (R0 - R1) * t, a = A0 + TURNS * 2 * Math.PI * t; return [C + r * Math.cos(a), C + r * Math.sin(a), a]; }
+  var pts = [], lens = [0], STEPS = 480;
+  for (var s = 0; s <= STEPS; s++) pts.push(at(s / STEPS));
+  for (s = 1; s <= STEPS; s++) lens.push(lens[s - 1] + Math.hypot(pts[s][0] - pts[s - 1][0], pts[s][1] - pts[s - 1][1]));
+  var TOTAL = lens[STEPS];
+  function pointAtLen(L) {   // point on the spiral at arc length L
+    var lo = 0, hi = STEPS;
+    while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (lens[mid] < L) lo = mid; else hi = mid; }
+    var f = (L - lens[lo]) / ((lens[hi] - lens[lo]) || 1);
+    return [pts[lo][0] + f * (pts[hi][0] - pts[lo][0]), pts[lo][1] + f * (pts[hi][1] - pts[lo][1]), pts[lo][2]];
+  }
+  var d = 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L');
+  // milestone i sits at arc length posLen[i]; the finish star sits at the centre end
+  var posLen = M.map(function (_, i) { return TOTAL * (0.02 + 0.98 * i / N); });
+  var FINISH = TOTAL;
+
+  var g = svg('svg', {viewBox: '0 0 ' + S + ' ' + S, role: 'group', 'aria-label': J.title + ': ' + N + ' steps on a spiral path, from the outside in'});
+  g.appendChild(svg('path', {d: d, fill: 'none', stroke: '#D3D8DE', 'stroke-width': 16, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}));
+  var prog = svg('path', {d: d, fill: 'none', stroke: '#1F3A5F', 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': '0 ' + (TOTAL + 10)});
+  g.appendChild(prog);
+  // finish star in the centre
+  var fin = svg('g', {transform: 'translate(' + pointAtLen(FINISH)[0].toFixed(1) + ' ' + pointAtLen(FINISH)[1].toFixed(1) + ')', 'aria-hidden': 'true'});
+  var star = []; for (var k = 0; k < 10; k++) { var rr = k % 2 ? 11 : 26, aa = -Math.PI / 2 + k * Math.PI / 5; star.push((rr * Math.cos(aa)).toFixed(1) + ',' + (rr * Math.sin(aa)).toFixed(1)); }
+  var finStar = svg('polygon', {points: star.join(' '), fill: '#FFFFFF', stroke: '#1F3A5F', 'stroke-width': 2.5});
+  fin.appendChild(finStar);
+  g.appendChild(fin);
+  var mover = svg('circle', {r: 9, fill: '#1F3A5F', stroke: '#FFFFFF', 'stroke-width': 3, opacity: 0, 'aria-hidden': 'true'});
+
+  var nodes = M.map(function (m, i) {
+    var p = pointAtLen(posLen[i]), col = COLORS[i % COLORS.length];
+    var node = svg('g', {'class': 'jy-m', transform: 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')', tabindex: 0, role: 'button'});
+    var shape;
+    if (m.kind === 'submission') {   // a badge (rotated square) with a small flag: something you hand in
+      shape = svg('rect', {'class': 'jy-shape', x: -24, y: -24, width: 48, height: 48, rx: 6, transform: 'rotate(45)', 'stroke-width': 3});
+    } else {
+      shape = svg('circle', {'class': 'jy-shape', r: 27, 'stroke-width': 3});
+    }
+    var ring = svg('circle', {'class': 'jy-ring', r: 36, stroke: col[0]});
+    var focus = svg('circle', {'class': 'jy-focus', r: 42});
+    var num = svg('text', {'class': 'jy-num', 'text-anchor': 'middle', y: 7});
+    node.appendChild(ring); node.appendChild(shape); node.appendChild(num); node.appendChild(focus);
+    if (m.kind === 'submission') {
+      var flag = svg('g', {transform: 'translate(20 -40)', 'aria-hidden': 'true'});
+      flag.appendChild(svg('line', {x1: 0, y1: 0, x2: 0, y2: 24, stroke: '#1A1A1A', 'stroke-width': 2.5}));
+      flag.appendChild(svg('path', {d: 'M1 1 L19 6 L1 12 Z', fill: col[0], stroke: '#1A1A1A', 'stroke-width': 1.5}));
+      node.appendChild(flag);
+    }
+    // label toward the centre, in the gap between the rings
+    // label on the outer side of the marker; offset so its box clears the marker
+    var dx = p[0] - C, dy = p[1] - C, dist = Math.hypot(dx, dy) || 1, ux = dx / dist, uy = dy / dist;
+    var w = m.label.length * 12.2, off = 38 + Math.abs(ux) * w / 2 + Math.abs(uy) * 12;
+    var lx = ux * off, ly = uy * off + 7;
+    var label = svg('text', {'class': 'jy-label', 'text-anchor': 'middle', x: lx.toFixed(1), y: ly.toFixed(1)});
+    label.textContent = m.label;
+    node.appendChild(label);
+    node.addEventListener('click', function () { open(i, true); });
+    node.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i, true); }
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); nodes[Math.min(N - 1, i + 1)].g.focus(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); nodes[Math.max(0, i - 1)].g.focus(); }
+    });
+    g.appendChild(node);
+    return {g: node, shape: shape, ring: ring, num: num, col: col};
+  });
+  g.appendChild(mover);
+  map.appendChild(g);
+  try {   // fit the picture to its content (labels stick out of the outer ring)
+    var bb = g.getBBox(), pad = 12;
+    g.setAttribute('viewBox', [bb.x - pad, bb.y - pad, bb.width + 2 * pad, bb.height + 2 * pad].map(function (v) { return v.toFixed(0); }).join(' '));
+  } catch (e) { /* keep the default box */ }
+  var legend = el('div', {'class': 'jy-legend', 'aria-hidden': 'true'});
+  legend.innerHTML = '<span><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="#fff" stroke="#1F3A5F" stroke-width="2"/></svg>Step</span>' +
+    '<span><svg viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" transform="rotate(45 8 8)" fill="#fff" stroke="#1F3A5F" stroke-width="2"/></svg>Hand in (submission)</span>' +
+    '<span>&#10003; done</span><span>Glowing ring: do this now</span>';
+  map.appendChild(legend);
+
+  var openIdx = -1;
+  function paint() {
+    var cur = current(), n = doneCount();
+    nodes.forEach(function (nd, i) {
+      var st = state(i), m = M[i];
+      nd.g.setAttribute('class', 'jy-m ' + st + (i === openIdx ? ' open' : ''));
+      nd.shape.setAttribute('fill', st === 'up' ? '#FFFFFF' : nd.col[0]);
+      nd.shape.setAttribute('stroke', st === 'up' ? nd.col[0] : '#1A1A1A');
+      nd.num.setAttribute('fill', st === 'up' ? '#1A1A1A' : nd.col[1]);
+      nd.num.textContent = st === 'done' ? '✓' : String(i + 1);
+      nd.ring.style.display = st === 'now' ? '' : 'none';
+      nd.g.setAttribute('aria-label', 'Step ' + (i + 1) + ' of ' + N + ': ' + m.title + (m.kind === 'submission' ? ' (hand in)' : '') + ', ' + STATE_TEXT[st]);
+      if (i === openIdx) nd.g.setAttribute('aria-current', 'step'); else nd.g.removeAttribute('aria-current');
+    });
+    var upto = cur >= N ? FINISH : posLen[cur];
+    prog.setAttribute('stroke-dasharray', upto.toFixed(1) + ' ' + (TOTAL + 10));
+    finStar.setAttribute('fill', cur >= N ? '#DDCC77' : '#FFFFFF');
+    count.textContent = n + ' of ' + N + ' steps done';
+    fill.style.width = (100 * n / N) + '%';
+  }
+
+  // ---------- card ----------
+  function section(title, child) { var f = document.createDocumentFragment(); f.appendChild(el('h3', {}, title)); f.appendChild(child); return f; }
+  function list(tag, items, cls) { var l = el(tag, cls ? {'class': cls} : {}); items.forEach(function (t) { l.appendChild(el('li', {}, t)); }); return l; }
+  function link(ln) { var a = el('a', {href: ln.url}, ln.text); if (/^https?:/.test(ln.url) && ln.url.indexOf(location.host) < 0) a.setAttribute('rel', 'noopener'); return a; }
+
+  function osGuess(tabs) {
+    var ua = navigator.userAgent || '', want = /Win/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : 'linux';
+    for (var i = 0; i < tabs.length; i++) if (tabs[i].text.toLowerCase().indexOf(want) >= 0) return i;
+    return 0;
+  }
+  function tabsBox(tabs, m) {
+    var box = el('div', {'class': 'jy-tabs'}), bar = el('div', {role: 'tablist', 'aria-label': 'Choose your computer'});
+    var panel = el('div', {role: 'tabpanel', id: 'jy-tabpanel-' + m.id});
+    var buttons = tabs.map(function (t, i) {
+      var b = el('button', {type: 'button', role: 'tab', id: 'jy-tab-' + m.id + '-' + i, 'aria-controls': panel.id}, t.text);
+      b.addEventListener('click', function () { pick(i); });
+      b.addEventListener('keydown', function (e) {
+        var j = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i + tabs.length - 1) % tabs.length : -1;
+        if (j >= 0) { e.preventDefault(); pick(j); buttons[j].focus(); }
+      });
+      bar.appendChild(b); return b;
+    });
+    function pick(i) {
+      buttons.forEach(function (b, j) { b.setAttribute('aria-selected', String(i === j)); b.tabIndex = i === j ? 0 : -1; });
+      panel.setAttribute('aria-labelledby', buttons[i].id);
+      panel.textContent = '';
+      panel.appendChild(document.createTextNode('Open the '));
+      panel.appendChild(link({url: tabs[i].url, text: tabs[i].text + ' setup guide'}));
+      panel.appendChild(document.createTextNode(' and follow it step by step.'));
+    }
+    pick(osGuess(tabs));
+    box.appendChild(bar); box.appendChild(panel);
+    return box;
+  }
+
+  function fillCard(i) {
+    card.textContent = '';
+    if (i >= N) {   // finish
+      card.style.setProperty('--jy-c', '#DDCC77');
+      var f = el('div', {'class': 'jy-finish'});
+      var h = el('h2', {tabindex: -1}, J.week_done || ('Week ' + J.week + ' done. Well done!'));
+      f.appendChild(h);
+      f.appendChild(el('p', {}, 'You finished every step. Check the LMS shows your hand-ins, then rest before the next class.'));
+      if (J.next) { var p = el('p'); p.appendChild(link(J.next)); f.appendChild(p); }
+      card.appendChild(f);
+      return h;
+    }
+    var m = M[i], col = COLORS[i % COLORS.length], st = state(i);
+    card.style.setProperty('--jy-c', col[0]);
+    card.setAttribute('aria-label', 'Step ' + (i + 1) + ': ' + m.title);
+    var meta = el('div', {'class': 'jy-meta'});
+    meta.appendChild(el('span', {}, 'Step ' + (i + 1) + ' of ' + N));
+    meta.appendChild(el('span', {'class': 'jy-chip'}, 'about ' + m.minutes + ' min'));
+    if (m.kind === 'submission') meta.appendChild(el('span', {'class': 'jy-chip sub'}, '⚑ Hand in'));
+    meta.appendChild(el('span', {'class': 'jy-chip'}, st === 'done' ? '✓ Done' : st === 'now' ? 'Do this now' : 'Coming up'));
+    card.appendChild(meta);
+    var h2 = el('h2', {tabindex: -1}, m.title);
+    card.appendChild(h2);
+    var why = el('p', {'class': 'jy-why'}); why.appendChild(el('b', {}, 'Why? ')); why.appendChild(document.createTextNode(m.why));
+    card.appendChild(why);
+    card.appendChild(section('Do this', list('ol', m['do'])));
+    if (m.dont && m.dont.length) card.appendChild(section("Don't", list('ul', m.dont, 'jy-dont')));
+    if (m.submit) {
+      var sb = el('div', {'class': 'jy-submit'});
+      sb.appendChild(el('b', {}, 'Hand in: ')); sb.appendChild(document.createTextNode(m.submit.what));
+      sb.appendChild(el('br'));
+      sb.appendChild(el('b', {}, 'Where: ')); sb.appendChild(document.createTextNode(m.submit.where));
+      card.appendChild(sb);
+    }
+    var dw = el('div', {'class': 'jy-donewhen'}); dw.appendChild(el('b', {}, "You're done when: ")); dw.appendChild(document.createTextNode(m.done_when));
+    card.appendChild(dw);
+    if (m.tabs && m.tabs.length) card.appendChild(tabsBox(m.tabs, m));
+    if (m.links && m.links.length) {
+      var ls = el('div', {'class': 'jy-links'}); ls.appendChild(el('span', {'class': 'muted'}, 'Help:'));
+      m.links.forEach(function (ln, k) { if (k) ls.appendChild(document.createTextNode('·')); ls.appendChild(link(ln)); });
+      card.appendChild(ls);
+    }
+    var act = el('div', {'class': 'jy-actions'});
+    if (st === 'now') {
+      var b = el('button', {'class': 'btn', type: 'button'}, i === N - 1 ? 'Mark done → Finish' : 'Mark done → Next');
+      b.addEventListener('click', function () { markDone(i); });
+      act.appendChild(b);
+    } else if (st === 'done') {
+      act.appendChild(el('span', {'class': 'jy-state'}, '✓ You did this step.'));
+      var u = el('button', {'class': 'btn secondary', type: 'button'}, 'Mark not done');
+      u.addEventListener('click', function () { delete done[m.id]; save(); paint(); open(i, false); });
+      act.appendChild(u);
+      var cur = current();
+      if (cur !== i) {
+        var go = el('button', {'class': 'btn secondary', type: 'button'}, cur >= N ? 'See the finish' : 'Go to step ' + (cur + 1));
+        go.addEventListener('click', function () { open(cur, true); });
+        act.appendChild(go);
+      }
+    } else {
+      var c2 = current();
+      act.appendChild(el('span', {}, 'Finish step ' + (c2 + 1) + ' first.'));
+      var g2 = el('button', {'class': 'btn secondary', type: 'button'}, 'Go to step ' + (c2 + 1));
+      g2.addEventListener('click', function () { open(c2, true); });
+      act.appendChild(g2);
+    }
+    card.appendChild(act);
+    return h2;
+  }
+
+  function open(i, moveFocus) {
+    openIdx = i;
+    root.classList.toggle('jy-still', !!still());   // no fades, slides or pulsing
+    paint();
+    var show = function () {
+      var h = fillCard(i);
+      if (still()) { card.classList.add('show'); }
+      else { card.classList.remove('show'); void card.offsetWidth; card.classList.add('show'); }
+      if (moveFocus) {
+        h.focus({preventScroll: true});
+        var r = card.getBoundingClientRect();
+        if (r.top < 0 || r.top > window.innerHeight * 0.6) card.scrollIntoView({behavior: still() ? 'auto' : 'smooth', block: 'start'});
+      }
+    };
+    if (still() || !card.classList.contains('show')) show();
+    else { card.classList.remove('show'); setTimeout(show, 160); }
+  }
+
+  function markDone(i) {
+    done[M[i].id] = true; save();
+    var from = posLen[i], to = i + 1 < N ? posLen[i + 1] : FINISH;
+    if (still()) { paint(); open(i + 1, true); return; }
+    var t0 = null, dur = 750;
+    mover.setAttribute('opacity', 1);
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var k = Math.min(1, (ts - t0) / dur), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, L = from + (to - from) * e, p = pointAtLen(L);
+      mover.setAttribute('cx', p[0].toFixed(1)); mover.setAttribute('cy', p[1].toFixed(1));
+      prog.setAttribute('stroke-dasharray', L.toFixed(1) + ' ' + (TOTAL + 10));
+      if (k < 1) requestAnimationFrame(step);
+      else { mover.setAttribute('opacity', 0); open(i + 1, true); }
+    }
+    requestAnimationFrame(step);
+  }
+
+  reset.addEventListener('click', function () {
+    if (!window.confirm('Start Week ' + J.week + ' again? This clears your ticks in this browser only.')) return;
+    done = {}; save(); open(0, true);
+  });
+
+  open(current(), false);
+})();
+</script></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>
