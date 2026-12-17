@@ -1,0 +1,17 @@
+.git
+.claude
+**/.DS_Store
+**/__pycache__
+**/node_modules
+**/*.aux
+**/*.log
+**/*.nav
+**/*.out
+**/*.snm
+**/*.toc
+**/*.fls
+**/*.fdb_latexmk
+**/*.synctex.gz
+**/*.vrb
+work
+quiz-results

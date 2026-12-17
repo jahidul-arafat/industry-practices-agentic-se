@@ -20,17 +20,28 @@ They have not worked on real problems, in real teams, to professional standards.
 They are also unsure how to use AI tools well.
 
 AI is changing how software is built.
-The hardest part of the job is still understanding the problem, the process and the people, and delivering as a team.
-This course closes that gap.
-Students leave thinking like product engineers, working to industry standards, managing their work like professional teams, and using AI tools responsibly.
+This course is designed for students who graduate in **2028 and later**, when AI agents do most of the hands-on labour of software work.
+The skills that matter then are understanding the problem, the process and the people, judging what the agents produce, deciding, and delivering as a team.
+This course teaches exactly that.
+Students leave thinking like product engineers, working to industry standards, managing their work like professional teams, and directing AI agents responsibly.
 
-## How students learn: the AI does, students explain
+## How students learn: agents do the labour, students think
 
-This course is agentic from the first class.
-There are no whiteboards, sticky notes or paper exercises.
-Brainstorming, maps, diagrams, documents and code are all produced with an AI assistant or coding agent.
+This course is fully agentic from the first class.
+It does not teach the traditional way of doing software engineering by hand.
+There are no whiteboards, sticky notes, paper exercises or hand-typed boilerplate.
+Brainstorming, maps, diagrams, documents, tests and code are all produced by AI assistants and coding agents.
 
-The students' job is to **direct the AI, check what it produced, and explain it**.
+Agents do most of the labour. Students do four things:
+
+| Students… | What it means |
+|---|---|
+| **Brainstorm** | Explore ideas and options together with the agent |
+| **Understand** | Read and make sense of everything the agent produced |
+| **Explain** | Say in their own words what was done, why, and what could be wrong |
+| **Decide** | Choose, reject or redirect the agent's work, and own the decision |
+
+The students' job is to **direct the AI, check what it produced, explain it, and decide**.
 Every task follows five steps: **Ask → Inspect → Explain → Challenge and improve → Log.**
 Marks go to understanding and judgement, not typing.
 In every review and viva, students must explain any part of their work.

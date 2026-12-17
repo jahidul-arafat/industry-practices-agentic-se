@@ -7,7 +7,7 @@ Prices and free limits change often. The facts here were checked against the off
 
 ## The learning method: the AI does, students explain
 
-No whiteboards, sticky notes or paper. Brainstorming, mapping, diagrams, documents and code are all produced with an AI assistant or agent. The students' job is to direct it, check it and explain it.
+The course is fully agentic and aimed at graduates of 2028 and later. It does not teach the traditional, by-hand way of software engineering. No whiteboards, sticky notes, paper or hand-typed boilerplate. Brainstorming, mapping, diagrams, documents, tests and code are all produced with an AI assistant or agent. Agents do most of the labour; students **brainstorm** with them, **understand** and **explain** what was produced, and **decide** what to keep.
 
 Every task in both streams follows the same five steps:
 
@@ -16,7 +16,7 @@ Every task in both streams follows the same five steps:
 | 1. **Ask** | Give the AI a clear goal, context and constraints. | The prompt, saved in the repo or the usage log |
 | 2. **Inspect** | Read everything it produced: every idea, diagram, diff and test. | Review comments |
 | 3. **Explain** | In the team, each member explains one part in their own words: what it does, why, and what could be wrong. | Short explanation note or discussion summary |
-| 4. **Challenge and improve** | Find at least one weakness (wrong fact, missing case, bad design) and get the AI to fix it, or fix it yourself. | The before/after change |
+| 4. **Challenge and improve** | Find at least one weakness (wrong fact, missing case, bad design), get the AI to fix it, and **decide** what to keep, reject or redirect. | The before/after change and the decision |
 | 5. **Log** | Record it in the AI usage log. | Log row |
 
 Marks go to **understanding and judgement**, not to typing. In vivas, gate reviews and code reviews, students must explain any part of their work. Work nobody can explain counts against the team.

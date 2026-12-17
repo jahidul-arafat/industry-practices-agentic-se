@@ -1,0 +1,7 @@
+
+  Industry Practices in Agentic Software Engineering — course container
+  Run `course-check` to see your tools.  Your work lives in /workspace.
+  Course materials, datasets and quizzes: /course   ·   Portal: `course-portal`, then open http://localhost:8080
+  Agents: `copilot` (GitHub Copilot CLI), `aider --model ollama_chat/qwen2.5-coder:3b`, `claude` (optional).
+  Rules: work on a branch, read every diff, approve commands one by one.
+
