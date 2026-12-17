@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Course LMS: student and teacher portals</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+<title>Orangebd LMS: many courses, one login</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
 :root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
 *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
 .brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
@@ -29,19 +29,20 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 </style></head><body>
 <div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
 <nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
-<main><p class="muted">lms/README.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/lms/README.md">source</a></p><h1 id="course-lms-student-and-teacher-portals">Course LMS: student and teacher portals</h1>
-<p>Graded quizzes, practice sets, home tasks, feedback, grades and progress figures for the course, with one login per person and a local AI assistant for teachers.
+<main><p class="muted">lms/README.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/lms/README.md">source</a></p><h1 id="orangebd-lms-many-courses-one-login">Orangebd LMS: many courses, one login</h1>
+<p>Courses in terms, each with its own faculty, TAs and students; graded quizzes, practice sets, home tasks, feedback, grades and progress
+figures; a local AI assistant for teachers. One account per person, a role in each course. This course is course 1.
 It runs at <strong>https://agentic-se.62-171-148-12.sslip.io</strong> and keeps everything in a central database.</p>
 <h2 id="do-this">Do this</h2>
 <ol>
-<li><strong>Students:</strong> sign up with your gmail, orangebd or mbstu email, or log in with the first password from your teacher.</li>
-<li><strong>Students:</strong> open your dashboard to see each week's quiz, practice sets, home tasks and feedback.</li>
-<li><strong>Teachers:</strong> add students on the Students page (one at a time or a CSV file).</li>
-<li><strong>Teachers:</strong> unlock a week's quiz on the Quizzes page when the class is ready.</li>
-<li><strong>Quiz authors:</strong> practice sets go in this repo, graded quizzes in the private repo: see <a href="/industry-practices-agentic-se/view/docs/assessments.html">assessments</a>.</li>
+<li><strong>Students:</strong> sign up with your gmail, orangebd or mbstu email (add your course's join code), then pick a course on <em>My courses</em>.</li>
+<li><strong>Students:</strong> open a course's dashboard for its quizzes, practice sets, home tasks and feedback; <em>My record</em> shows every term.</li>
+<li><strong>Admins:</strong> add courses one by one or all at once from the <a href="/industry-practices-agentic-se/files/lms/samples/bulk-setup-template.xlsx">bulk setup template</a> (Admin → Bulk setup, with a dry run).</li>
+<li><strong>Teachers:</strong> set up your course on <em>Course setup</em>, write or import quizzes on <em>Quizzes</em>, and add students (or give them the join code).</li>
+<li><strong>Course 1 quiz authors:</strong> practice sets go in this repo, graded quizzes in the private repo: see <a href="/industry-practices-agentic-se/view/docs/assessments.html">assessments</a>.</li>
 <li><strong>Operators:</strong> run, test and deploy it with the <a href="/industry-practices-agentic-se/view/lms/details.html">operations guide</a>.</li>
 </ol>
-<p>More: <a href="/industry-practices-agentic-se/view/lms/details.html#features">Features</a> · <a href="/industry-practices-agentic-se/view/lms/details.html#local-run-and-tests">Local run and tests</a> · <a href="/industry-practices-agentic-se/view/lms/details.html#content-updates">Publish quizzes</a> · <a href="/industry-practices-agentic-se/view/lms/details.html#the-server">Server and backups</a> · <a href="/industry-practices-agentic-se/view/lms/details.html#email-gmail-app-password">Turn on email</a></p>
+<p>More: <a href="/industry-practices-agentic-se/view/lms/details.html#20-courses-terms-and-one-account">2.0: courses and terms</a> · <a href="/industry-practices-agentic-se/view/lms/details.html#features">Features</a> · <a href="/industry-practices-agentic-se/view/lms/details.html#local-run-and-tests">Local run and tests</a> · <a href="/industry-practices-agentic-se/view/lms/details.html#content-updates">Publish quizzes</a> · <a href="/industry-practices-agentic-se/view/lms/details.html#the-server">Server and backups</a> · <a href="/industry-practices-agentic-se/view/lms/details.html#email-gmail-app-password">Turn on email</a></p>
 <h2 id="releases">Releases</h2>
 <p>Image <code>jahidularafat/agentic-se-lms</code> on Docker Hub (amd64 + arm64); the server runs exactly the newest tag below. <a href="/industry-practices-agentic-se/view/lms/details.html#release">How to release</a> · <a href="/industry-practices-agentic-se/view/lms/details.html#release-history">older releases</a>.</p>
 <table>
@@ -53,6 +54,11 @@ It runs at <strong>https://agentic-se.62-171-148-12.sslip.io</strong> and keeps 
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>2.0.0</td>
+<td>2026-12-17</td>
+<td>Many courses and terms, one account with a role per course, bulk setup from a spreadsheet with a dry run, faculty course setup, quiz authoring and import, record across terms, marker model setting</td>
+</tr>
 <tr>
 <td>1.3.4</td>
 <td>2026-12-17</td>
@@ -72,11 +78,6 @@ It runs at <strong>https://agentic-se.62-171-148-12.sslip.io</strong> and keeps 
 <td>1.3.1</td>
 <td>2026-12-17</td>
 <td>Graded results only after the teacher releases them; one-click AI Assessment with review before release; worker without forking</td>
-</tr>
-<tr>
-<td>1.3.0</td>
-<td>2026-12-17</td>
-<td>Admin portal: course setup, people, access, email, content, AI and system pages; semester rollover</td>
 </tr>
 </tbody>
 </table>

@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Course LMS: details and operations</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+<title>Orangebd LMS: details and operations</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
 :root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
 *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
 .brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
@@ -29,10 +29,48 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 </style></head><body>
 <div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
 <nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
-<main><p class="muted">lms/details.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/lms/details.md">source</a></p><h1 id="course-lms-details-and-operations">Course LMS: details and operations</h1>
+<main><p class="muted">lms/details.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/lms/details.md">source</a></p><h1 id="orangebd-lms-details-and-operations">Orangebd LMS: details and operations</h1>
 <p>The LMS is a small Python web app (FastAPI, server-rendered pages, no JavaScript) with a PostgreSQL 17 database.
 Practice sets live in this repo; graded quizzes live in the private repo <code>agentic-se-assessments</code> (<a href="/industry-practices-agentic-se/view/docs/assessments.html">assessments</a>).
 The <strong>database</strong> keeps people, lock state, attempts, grades, tasks, files and the audit log.</p>
+<h2 id="20-courses-terms-and-one-account">2.0: courses, terms and one account</h2>
+<ul>
+<li><strong>Courses and terms.</strong> A <em>term</em> (Admin → Terms: name, dates, order) holds course <em>offerings</em> (code, title, department, institution,
+  status draft/active/archived, join code, logos). Everything else belongs to one course: quizzes, tasks, grades, announcements, feedback,
+  weighting, calendar, teams, digest, AI jobs and the audit trail. A past or archived term makes its courses read-only: pages open, nothing
+  changes, nothing is deleted. Admins browse every term on Admin → Courses; clone a course into a new term (structure, settings, quizzes
+  and teachers; no students or results); reassign faculty; archive with password and typed confirmation.</li>
+<li><strong>One account, a role per course.</strong> Membership is its own table (person, course, role faculty/TA/student, with the student ID, team and
+  section of that course). The same person can be a student in one course and faculty in another; adding someone by email (one at a time,
+  CSV or spreadsheet) links the existing account and never makes a second one. Admin is the only global role. Everyone lands on
+  <em>My courses</em> (current, then past newest first, then upcoming), with work waiting to be marked per course for teachers. A person in one
+  course goes straight into it, as before. Any URL of another course answers 403.</li>
+<li><strong>Bulk setup</strong> (Admin → Bulk setup): the template <a href="/industry-practices-agentic-se/files/lms/samples/bulk-setup-template.xlsx">samples/bulk-setup-template.xlsx</a> (also downloadable
+  on the page) has a README sheet and the sheets Courses, Faculty and Students, each with an example row; CSV files named courses.csv,
+  faculty.csv and students.csv work too. Upload gives a <strong>dry run</strong> that checks every row and shows create / update / link / unchanged /
+  error; nothing is written until <em>Apply</em>. New terms are created from the term names. New faculty get an invitation email. Courses match
+  by code + term and people by email, so uploading the same file twice changes nothing. Every run is audited and has a CSV report.
+  <a href="/industry-practices-agentic-se/files/lms/samples/bulk-setup-sample-3-courses.xlsx">samples/bulk-setup-sample-3-courses.xlsx</a> is a worked example (three courses with faculty).</li>
+<li><strong>Faculty course setup</strong> (Teacher → Course setup): weeks or modules, how many, titles, dates, visibility and release per unit, streams,
+  sections, teams; insights students read on their <em>Course</em> page (description, outcomes, CO–PO map, syllabus, schedule, reading,
+  policies); default attempts and late penalty; AI on/off per feature within the admin's switches; the daily digest (each course has its
+  own; course 1 keeps Shamim as the only recipient).</li>
+<li><strong>Quiz authoring and import</strong> (Teacher → Quizzes): write quizzes and practice sets in the portal with all eight question types and
+  figures, edit as JSON, or import a format-2 JSON file (with its figures) or the .xlsx question bank (template on the import page). A
+  quiz written here unlocks only when it passes the same checks as a repo file. Course 1 keeps its private-repo sync; repo quizzes are
+  read-only in the portal (make an editable copy).</li>
+<li><strong>Record across terms</strong> (<em>My record</em>): every course a student took, by term, with released results only (unreleased stay "awaiting
+  release"), and an <em>unofficial</em> PDF.</li>
+<li><strong>Branding:</strong> a neutral "Orangebd LMS" header (Admin → Site: name and logo); course logos only inside a course.</li>
+<li><strong>Marker model</strong> (Admin → AI, admin only): pick a model file that is on the server; the host swaps it within a minute
+  (<code>deploy/model.sh</code>, cron every minute, writes <code>LLM_MODEL_FILE</code> / <code>LLM_MODEL_ALIAS</code> into <code>.env</code> and recreates only <code>llm</code>). The default stays
+  Qwen2.5-1.5B-Instruct Q4_K_M (see <a href="#marking-speed-and-quality-local-ai">Marking speed and quality</a>).</li>
+<li><strong>The move to 2.0</strong> (migration 0005) makes the existing course <em>course 1</em> in term 2026-27: every row is kept and tagged with course 1,
+  every faculty, TA and student role becomes a course-1 membership (student ID and team copied), and course 1 keeps the repo sync, the
+  sign-up default and its digest recipients. Tested on a copy of the live database before the release.</li>
+<li><strong>Rollover</strong> (Admin → New term) now archives the offering as a ZIP, starts the course again in the new term as a new offering, and keeps
+  the old one read-only; it no longer deletes anything.</li>
+</ul>
 <h2 id="features">Features</h2>
 <p><strong>Student portal</strong></p>
 <ul>
@@ -252,6 +290,11 @@ Third-party images (Postgres, Redis, llama.cpp) are official images pinned by ve
 </thead>
 <tbody>
 <tr>
+<td>1.3.0</td>
+<td>2026-12-17</td>
+<td>Admin portal: course setup, people, access, email, content, AI and system pages; semester rollover</td>
+</tr>
+<tr>
 <td>1.2.0</td>
 <td>2026-12-17</td>
 <td>Sign-up by email, several roles, weighting and .xlsx grades, announcements, daily digest, figures, local AI</td>
@@ -304,7 +347,11 @@ Third-party images (Postgres, Redis, llama.cpp) are official images pinned by ve
 </tr>
 <tr>
 <td><code>status.sh</code>, <code>status/</code></td>
-<td>every 5 minutes, writes the LMS containers' state for Admin → System (read-only)</td>
+<td>every 5 minutes, writes the LMS containers' state and the model files for Admin → System and AI (read-only)</td>
+</tr>
+<tr>
+<td><code>model.sh</code>, <code>model.log</code></td>
+<td>every minute: if an admin switched the marker model on Admin → AI, sets it in <code>.env</code> and recreates only <code>llm</code></td>
 </tr>
 <tr>
 <td><code>archives/</code></td>
