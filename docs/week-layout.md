@@ -24,6 +24,23 @@ weeks/week-NN/
     week-NN-slides.pdf      compiled slides for the class
 ```
 
+## README rules (every README.md)
+
+READMEs are front pages. They must be simple, calm and quick to use for anyone.
+
+- **One screen.** About 30–45 lines of text, not counting the figure block.
+- **Same order every time:**
+  1. Title
+  2. Figure block (generated; leave it alone)
+  3. What this is: 1–2 plain sentences
+  4. **Do this:** 3–6 numbered steps, each one short line with a link
+  5. One small link table (at most 6 rows), only if it helps
+  6. Back / next links
+- **No inventories.** No file-by-file lists, goal lists, timetables or checklists in a README. Put them in a linked page (for a week: `details.md`) and link it once.
+- **Do not repeat course-wide text.** Link to [the learning method](agentic-toolchain.md) instead of explaining it again.
+- **Short sentences, little bold.** No paragraph longer than 2 sentences. Bold at most one phrase per section.
+- **Move, don't delete.** Anything taken out of a README goes into a linked page, so no content is lost.
+
 ## Writing rules
 
 - Plain English for second-language readers. One idea per sentence. Split sentences over 30 words.
