@@ -33,7 +33,22 @@ Every student sets up **Track 1 and Track 2** in Week 1. Track 3 is optional.
 | **2. Local agent (offline)** | **Ollama** running a small coding model (**Qwen2.5-Coder**) on the laptop, driven by the **Aider** terminal agent | No limits, works without internet, and data never leaves the laptop. Use it for anything sensitive. | Free and open source |
 | **3. Optional extras** | Google **Antigravity** (agent IDE and CLI), OpenAI **Codex CLI** | Compare agents; keep working if Copilot's monthly allowance runs out | Free plans exist; their limits are not published in detail |
 
-**Claude Code** is not free: it needs a paid Claude plan. It is used only if Orangebd sponsors seats for a team. All labs must work with Tracks 1 and 2.
+**Claude Code** needs a paid Claude plan when used with Claude models. Orangebd may sponsor seats for some teams. All labs must work with Tracks 1 and 2.
+
+### Track 4 (optional): Claude Code with free models
+
+The Claude Code CLI can also be pointed at another provider's Anthropic-compatible endpoint. Then no Claude plan is needed, and the provider's free models are used. Two free routes were confirmed:
+
+| Route | Free amount | Setup | Notes |
+|---|---|---|---|
+| **OpenRouter free models** (e.g. `z-ai/glm-5.3:free`) | 50 requests/day; 1,000/day after a one-time purchase of 10 credits | `ANTHROPIC_BASE_URL=https://openrouter.ai/api`, `ANTHROPIC_AUTH_TOKEN=<OpenRouter key>`, `ANTHROPIC_API_KEY=""`, `ANTHROPIC_MODEL=<free model id>` | One agent task uses several requests, so 50/day runs out fast |
+| **Ollama on the laptop** | Unlimited | `ollama launch claude` (or `ANTHROPIC_BASE_URL=http://localhost:11434`, `ANTHROPIC_AUTH_TOKEN=ollama`, `ANTHROPIC_API_KEY=""`) | Needs a 64k+ context window; too heavy for most 8 GB laptops |
+
+Put keys in `~/.claude/settings.json` (under `env`) or shell variables, never in a project file that is committed.
+
+**Caveats, from the official docs:** Anthropic states that it does not support routing Claude Code to non-Claude models through a gateway. OpenRouter warns that Claude Code is optimised for Anthropic models and may not work correctly with other providers. So Track 4 is for exploring and comparing agent tools, not for work a team depends on. Paid providers with Anthropic-compatible endpoints (DeepSeek, Z.ai GLM Coding Plan, Kimi) are out of scope because they are not free.
+
+Sources: https://code.claude.com/docs/en/llm-gateway , https://code.claude.com/docs/en/llm-gateway-connect , https://openrouter.ai/docs/guides/claude-code , https://openrouter.ai/docs/api-reference/limits , https://docs.ollama.com/integrations/claude-code
 
 ## Which model on which laptop (Track 2)
 

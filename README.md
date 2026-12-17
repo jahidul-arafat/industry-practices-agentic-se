@@ -141,7 +141,7 @@ All required tools are free. Facts checked against official pages on 17 December
 | BPMN modeller (bpmn.io or Camunda Modeler) | Week 4 | Process models, drafted with the agent | Free |
 | Lovable | Week 7 | Clickable prototypes from prompts | Free plan (5 build credits a day) |
 | Google Antigravity, OpenAI Codex CLI | Optional | Compare agents | Free plans |
-| Claude Code | Optional | Only if Orangebd sponsors seats; not required | Paid |
+| Claude Code | Optional | With free OpenRouter or local Ollama models (unsupported by Anthropic; see toolchain doc), or sponsored seats | Free with limits, or paid |
 
 Students can also use the [GitHub Student Developer Pack](https://education.github.com/pack) for free GitHub Pro and other tools.
 
