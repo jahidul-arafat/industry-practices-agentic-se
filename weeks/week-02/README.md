@@ -15,7 +15,7 @@ Agents group your interview notes and draft the issues, map and canvas; your tea
 2. Stream A class: [the exercise](stream-a/exercise.md) (AI drafts, your team critiques).
 3. Stream B lab: work through the [experiments](stream-b/experiments.md).
 4. Interview three stakeholders and finish the [homework](homework.md).
-5. Take the [quiz](quiz.json): run `course-portal`, open http://localhost:8080/quiz/week-02.
+5. Practise with [practice set 1](practice/set-1.json), then take the graded quiz in the [course LMS](https://agentic-se.62-171-148-12.sslip.io).
 
 | Page | What it is |
 |---|---|

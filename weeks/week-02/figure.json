@@ -112,9 +112,9 @@
       "lane": 3,
       "col": 2,
       "kind": "evidence",
-      "label": "Quiz: judge agent output",
-      "detail": "15 MCQs in the course portal: course-portal, then localhost:8080/quiz/week-02.",
-      "link": "quiz.json"
+      "label": "Practice and graded quiz",
+      "detail": "Practice set 1 is public; the graded quiz and practice sets 2–3 are in the course LMS.",
+      "link": "practice/set-1.json"
     },
     {
       "id": "e1",

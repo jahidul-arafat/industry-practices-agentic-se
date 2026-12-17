@@ -43,7 +43,7 @@ Already set up in Week 1? Skip to step 3.
    ```
 
 5. The local model runs in Ollama on your own computer, not in the container. The container reaches it at `host.docker.internal:11434`. Test it with `python3 ask_local.py --list`.
-6. The weekly quiz: run `course-portal` in the container, then open http://localhost:8080/quiz/week-02 in your browser.
+6. Practice set 1: run `course-portal` in the container, then open http://localhost:8080/quiz/week-02 in your browser. The graded quiz is in the [course LMS](https://agentic-se.62-171-148-12.sslip.io).
 
 **Expected result:** `course-check` and `check-setup.sh` show no `[FAIL]` lines, and the local model line says `[ OK ]`.
 

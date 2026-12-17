@@ -60,7 +60,7 @@ By the end of the lab students can:
 
 - Check that every team has a GitHub repo from Week 1 and that the SME and mentor are collaborators.
 - Check that most students can start the course image and that `course-check` passes. Ollama runs on each laptop, outside the container.
-- Run `course-portal` in the image on the projector laptop to show this week's quiz at http://localhost:8080/quiz/week-02.
+- Run `course-portal` in the image on the projector laptop to show this week's practice set 1 at http://localhost:8080/quiz/week-02.
 - Run [`scripts/check-setup.sh`](scripts/check-setup.sh) on your own laptop.
 - Read the real agent runs in [examples/agent-run/](examples/agent-run/README.md). Use them to show what goes wrong.
 - Agree with mentors which stakeholders each team can interview this week, and how contact is arranged.

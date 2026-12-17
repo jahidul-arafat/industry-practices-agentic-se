@@ -40,7 +40,7 @@ Read the [real agent runs](stream-b/examples/agent-run/README.md) to see what to
 | # | Task | Where it goes |
 |---|---|---|
 | 9 | Weekly reflection (about 200 words) using [templates/weekly-reflection.md](../../templates/weekly-reflection.md). Suggested focus: one thing the agent got wrong about your problem, and how you found out. | `reflections/<your-github-username>/week-02.md` |
-| 10 | Week 2 quiz: 15 MCQs on judging agent output. In the course image run `course-portal`, open http://localhost:8080/quiz/week-02, answer, and read every explanation. Your instructor may run it in class. | Results are stored by the portal |
+| 10 | Week 2 graded quiz in the [course LMS](https://agentic-se.62-171-148-12.sslip.io), once your teacher unlocks it. Practise first with practice set 1 (`course-portal`, then http://localhost:8080/quiz/week-02) and sets 2–3 in the LMS. Read every explanation. | Results are stored by the LMS |
 
 Every team member should also:
 

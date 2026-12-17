@@ -26,7 +26,7 @@ The easiest way to do this week is the course Docker image. It has `gh`, Copilot
 1. Start the image ([how](stream-b/setup/macos.md#easiest-path-use-the-course-image-recommended); Windows and Linux guides have the same section).
 2. Run `course-check`, then `gh auth refresh -s project` (new this week).
 3. Copy the examples somewhere you can write: `cp -r /course/weeks/week-02/stream-b/examples /workspace/week2-examples`.
-4. Take the quiz: run `course-portal`, then open http://localhost:8080/quiz/week-02.
+4. Try practice set 1: run `course-portal`, then open http://localhost:8080/quiz/week-02.
 
 Ollama (the local model) runs on your own computer; the container reaches it at `host.docker.internal:11434`.
 No Docker? Each setup guide also has a native install.
@@ -80,7 +80,8 @@ By the end of the week you can:
 **Both streams**
 
 - [Homework](homework.md) (due before Week 3; feeds Gate 1)
-- [Quiz](quiz.json): 15 MCQs on judging agent output. In the image: `course-portal`, then http://localhost:8080/quiz/week-02
+- [Practice set 1](practice/set-1.json): 15 questions on judging agent output. In the image: `course-portal`, then http://localhost:8080/quiz/week-02
+- Graded quiz and practice sets 2–3: in the [course LMS](https://agentic-se.62-171-148-12.sslip.io) (log in)
 - Slides: [PDF](slides/week-02-slides.pdf) · [LaTeX source](slides/week-02-slides.tex)
 
 **Course files used this week**
@@ -112,7 +113,7 @@ The portal lists every dataset at http://localhost:8080/datasets.
 | [stream-b/examples/bootstrap_issues.sh](stream-b/examples/bootstrap_issues.sh) | Script | Fixed script that creates the labels and issues; --dry-run to compare with the agent |
 | [stream-b/scripts/check-setup.sh](stream-b/scripts/check-setup.sh) | Script | Week 2 check: gh, project scope, local model (PowerShell version next to it) |
 | [stream-b/examples/.github/ISSUE_TEMPLATE/finding.md](stream-b/examples/.github/ISSUE_TEMPLATE/finding.md) | Template | Issue templates: finding and question |
-| [quiz.json](quiz.json) | Quiz | 15 MCQs, served by course-portal at /quiz/week-02 |
+| [practice/set-1.json](practice/set-1.json) | Practice set 1 | 15 questions, served by course-portal at /quiz/week-02 and in the LMS |
 
 ## Student checklist
 
@@ -140,7 +141,7 @@ The portal lists every dataset at http://localhost:8080/datasets.
 - [ ] Took part in at least one interview
 - [ ] Ran at least one agent task and wrote its log row
 - [ ] Can explain any one theme, issue, arrow or canvas cell without notes
-- [ ] Took the [Week 2 quiz](quiz.json) in the course portal and read every explanation
+- [ ] Took the graded Week 2 quiz in the [course LMS](https://agentic-se.62-171-148-12.sslip.io) and read every explanation
 - [ ] Reflection committed in `reflections/<github-username>/week-02.md`
 
 ## Where this leads
