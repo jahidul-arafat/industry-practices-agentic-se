@@ -55,7 +55,7 @@ Open Docker Desktop once and wait until it says it is running. Check in Terminal
 
 1. **GitHub Codespaces (nothing to install).** Copy [`.devcontainer/devcontainer.json`](../../../../.devcontainer/devcontainer.json) into your team repository's `.devcontainer/` folder and commit it. On GitHub, click **Code → Codespaces → Create codespace on main**. The local model is not available in Codespaces, so use Copilot there.
 2. **VS Code + Dev Containers (recommended on a laptop).** Install VS Code ([Step 6](#step-6-install-vs-code)) and the **Dev Containers** extension (`ms-vscode-remote.remote-containers`). Put the same `devcontainer.json` in your team repository, open the folder, and choose **Reopen in Container**. Copilot is preinstalled there.
-3. **Plain Docker in a terminal.** From your team repository folder:
+3. **Plain Docker in a terminal.** From your team repository folder. No team repository yet? Any empty folder works for now:
 
 ```bash
 docker run -it --rm \

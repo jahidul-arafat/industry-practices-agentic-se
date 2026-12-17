@@ -7,15 +7,14 @@
 <!-- figure:end -->
 
 Meet the industry view of software, form your team, and start working with two free AI agents.
-Agents do the labour; you brainstorm, understand, explain and decide ([how](../../docs/agentic-toolchain.md)).
+The journey shows one small step at a time; agents do the labour, and you understand, explain and decide.
 
 ## Do this
 
-1. Set up at home with the course image: [macOS](stream-b/setup/macos.md), [Windows](stream-b/setup/windows.md) or [Linux](stream-b/setup/linux.md).
-2. Join the Stream A session and its [AI-assisted exercise](stream-a/exercise.md).
-3. In the Stream B lab, do the [experiments](stream-b/experiments.md) with your team.
-4. Practise with [set 1](practice/set-1.json), then take the graded [quiz](details.md#quiz) in the [LMS](https://agentic-se.62-171-148-12.sslip.io).
-5. Finish the [homework](homework.md) before the Week 2 class.
+1. **Start here → [Week 1 journey](https://thinking-automata.github.io/industry-practices-agentic-se/journey/week-01.html)**: nine small steps on a spiral, one card at a time.
+2. Come to the Stream A session and the Stream B lab; the journey tells you what to do before and after.
+3. Hand in through the [LMS](https://agentic-se.62-171-148-12.sslip.io) when a journey step says so.
+4. Need everything on one page? Open the [details](details.md) or the [homework](homework.md).
 
 | Page | What it is |
 |---|---|

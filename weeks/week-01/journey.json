@@ -1,0 +1,252 @@
+{
+  "format": 1,
+  "week": 1,
+  "title": "Week 1 journey",
+  "intro": "Nine small steps. Click the glowing step, do it, then press Mark done. Your progress stays in this browser.",
+  "more_detail": "README.md",
+  "milestones": [
+    {
+      "id": "setup",
+      "label": "Set up",
+      "title": "Set up your laptop",
+      "kind": "step",
+      "minutes": 60,
+      "why": "The free AI agents must run on your laptop. Downloads can take 1 to 3 hours.",
+      "do": [
+        "Make a GitHub account (guide step A1).",
+        "Install Docker Desktop and Ollama, then start the course image (steps A2 to A5).",
+        "In the terminal (the window where you type commands), run the setup check (step A6)."
+      ],
+      "dont": [
+        "Don't use mobile data. Start at home on good Wi-Fi.",
+        "Don't ignore a FAIL line. Ask your mentor."
+      ],
+      "done_when": "The last line of the setup check says RESULT: PASS. Save that output.",
+      "tabs": [
+        {
+          "text": "macOS",
+          "href": "stream-b/setup/macos.md"
+        },
+        {
+          "text": "Windows",
+          "href": "stream-b/setup/windows.md"
+        },
+        {
+          "text": "Linux",
+          "href": "stream-b/setup/linux.md"
+        }
+      ]
+    },
+    {
+      "id": "meet-agent",
+      "label": "Meet your agent",
+      "title": "Meet your AI agent",
+      "kind": "step",
+      "minutes": 15,
+      "why": "An agent is an AI helper that reads and writes code for you. You stay the boss.",
+      "do": [
+        "In VS Code, open /course/weeks/week-01/stream-b/scripts/check-setup.sh.",
+        "Ask Copilot Chat: \"Explain this file line by line.\"",
+        "Write down one thing it got right and one you doubt. Keep it for your AI log."
+      ],
+      "dont": [
+        "Don't paste passwords or keys into any AI chat."
+      ],
+      "done_when": "You can say in your own words what the setup check does.",
+      "links": [
+        {
+          "text": "Experiment 1",
+          "href": "stream-b/experiments.md#experiment-1-check-your-setup-and-let-the-agent-explain-it-individual-10-min"
+        }
+      ]
+    },
+    {
+      "id": "team",
+      "label": "Join your team",
+      "title": "Join your team repository",
+      "kind": "step",
+      "minutes": 30,
+      "why": "Your team keeps all its work in one shared GitHub repository (repo).",
+      "do": [
+        "Your quality and release lead creates the repo and invites you. Accept the email invite.",
+        "Clone it (copy it to your laptop). Make a branch: your own copy for one change.",
+        "Ask the agent to add your table row and docs/setup-checks/<username>.txt. Open a pull request."
+      ],
+      "dont": [
+        "Don't change the main branch directly.",
+        "Don't skip the AI log: one row in AI_USAGE_LOG.md per agent session."
+      ],
+      "done_when": "A teammate reviewed and merged your pull request (a change for review).",
+      "links": [
+        {
+          "text": "Experiments 2 and 3",
+          "href": "stream-b/experiments.md#experiment-2-create-the-team-repository-and-let-the-agent-explain-it-team-15-min"
+        }
+      ]
+    },
+    {
+      "id": "agent-code",
+      "label": "Agent writes code",
+      "title": "Let the agent write code",
+      "kind": "step",
+      "minutes": 20,
+      "why": "In industry, agents write much of the code. People check it.",
+      "do": [
+        "Make a branch. Give Copilot the prompt from Experiment 4.",
+        "Type python3 -m unittest discover -s hello -v and read the result.",
+        "Read every line and ask about anything unclear. Then open a pull request."
+      ],
+      "dont": [
+        "Don't keep code you cannot explain.",
+        "Don't skip the AI log: one row in AI_USAGE_LOG.md per agent session."
+      ],
+      "done_when": "The tests pass and a teammate merged your pull request.",
+      "links": [
+        {
+          "text": "Experiment 4",
+          "href": "stream-b/experiments.md#experiment-4-the-agent-writes-the-hello-checks-and-a-test-pairs-20-min"
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "label": "Check its work",
+      "title": "Check the agent's work",
+      "kind": "step",
+      "minutes": 20,
+      "why": "Agents make mistakes that look correct. Checking is your main job.",
+      "do": [
+        "Make a branch. Ask the local agent (Aider) to fix the bug in fees/fee.py.",
+        "Type git diff. It shows the lines the agent changed. Only one line should change.",
+        "Type python3 -m unittest discover -s fees -v. Then open a pull request."
+      ],
+      "dont": [
+        "Don't accept a fix that changes the tests to make them pass.",
+        "Don't skip the AI log: one row in AI_USAGE_LOG.md per agent session."
+      ],
+      "done_when": "All fee tests pass, only fee.py changed, and the pull request is merged.",
+      "links": [
+        {
+          "text": "Experiment 5",
+          "href": "stream-b/experiments.md#experiment-5-fix-a-planted-bug-with-the-local-agent-pairs-15-min"
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "label": "Explain it",
+      "title": "Explain one change in your own words",
+      "kind": "submission",
+      "minutes": 20,
+      "why": "If you can explain a change, you own it. If you can't, it does not count.",
+      "do": [
+        "Pick one agent change you accepted this week.",
+        "Write about 150 words: what changed, why it works, what you checked.",
+        "Add it to the team repo through a pull request."
+      ],
+      "dont": [
+        "Don't use AI to write this note."
+      ],
+      "done_when": "Your note is merged. You can explain it to a teammate without reading it.",
+      "submit": {
+        "what": "Your note: docs/explain-back/<your-username>-week-01.md",
+        "where": "Team repo pull request. Paste its link in the LMS Week 1 home task."
+      },
+      "links": [
+        {
+          "text": "Note template (task I2)",
+          "href": "homework.md#i2-explain-back-note-on-one-agent-change"
+        }
+      ]
+    },
+    {
+      "id": "charter",
+      "label": "Team charter",
+      "title": "Agree your team charter and problem",
+      "kind": "submission",
+      "minutes": 60,
+      "why": "A charter says who does what and how your team decides. It prevents fights later.",
+      "do": [
+        "Let the agent draft CHARTER.md from your notes. Fix anything wrong or generic.",
+        "Your SME (Orangebd expert) gives a list of problems. Rank your top three, with reasons.",
+        "One member opens a pull request. Each member adds their name and date under Signatures."
+      ],
+      "dont": [
+        "Don't accept a rule your team does not really agree with."
+      ],
+      "done_when": "The charter and ranking are on main with every signature.",
+      "submit": {
+        "what": "Team task: CHARTER.md and docs/problem-ranking.md",
+        "where": "Team repo. One member pastes the pull request link in the LMS home task."
+      },
+      "links": [
+        {
+          "text": "Team tasks T1 and T2",
+          "href": "homework.md#t1-team-charter-merged-by-pull-request"
+        }
+      ]
+    },
+    {
+      "id": "quiz",
+      "label": "Quiz",
+      "title": "Practise, then take the quiz",
+      "kind": "submission",
+      "minutes": 40,
+      "why": "The quiz checks that you can judge agent work, not that you memorise facts.",
+      "do": [
+        "Do practice set 1. Read every explanation, even for right answers.",
+        "Log in to the LMS (your teacher gives you the login) and do practice sets 2 and 3.",
+        "Take the graded Week 1 quiz in the LMS when your teacher opens it."
+      ],
+      "dont": [
+        "Don't start the graded quiz in a hurry. You get one attempt."
+      ],
+      "done_when": "The LMS shows your Week 1 quiz as submitted.",
+      "submit": {
+        "what": "The graded Week 1 quiz (25 minutes, one attempt)",
+        "where": "The course LMS"
+      },
+      "links": [
+        {
+          "text": "Practice set 1",
+          "href": "practice:1"
+        },
+        {
+          "text": "Course LMS",
+          "href": "lms:"
+        }
+      ]
+    },
+    {
+      "id": "hand-in",
+      "label": "Hand in",
+      "title": "Reflect and hand in",
+      "kind": "submission",
+      "minutes": 30,
+      "why": "A short reflection and an honest AI log show what you learned and how.",
+      "do": [
+        "Write about 200 words with the reflection template.",
+        "Check AI_USAGE_LOG.md has a row for every agent session this week.",
+        "Merge both through pull requests. Paste the links in the LMS home task."
+      ],
+      "dont": [
+        "Don't leave out an AI session. Using AI is fine; hiding it is not."
+      ],
+      "done_when": "The LMS shows your Week 1 home task as handed in.",
+      "submit": {
+        "what": "reflections/<your-username>/week-01.md and your AI_USAGE_LOG.md rows",
+        "where": "Team repo pull requests. Links in the LMS home task, before the Week 2 class."
+      },
+      "links": [
+        {
+          "text": "Reflection template",
+          "href": "../../templates/weekly-reflection.md"
+        },
+        {
+          "text": "Course LMS",
+          "href": "lms:"
+        }
+      ]
+    }
+  ]
+}

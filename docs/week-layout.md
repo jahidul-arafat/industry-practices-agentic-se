@@ -18,6 +18,7 @@ weeks/week-NN/
     scripts/                setup checks or helpers (bash for macOS/Linux, PowerShell for Windows)
     examples/               small worked examples students can run
     experiments.md          numbered hands-on experiments, each with expected result
+  journey.json              students' step-by-step journey: spiral roadmap, one card at a time (docs/journey-format.md)
   homework.md               team and individual tasks, due date, how it is assessed
   practice/set-1.json       practice sets 1-3 (docs/quiz-format.md); the graded quiz is private (docs/assessments.md)
   slides/
