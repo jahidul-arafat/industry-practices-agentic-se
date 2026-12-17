@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% set title = 'Content' %}
+{% from '_macros.html' import badge %}
+{% block content %}
+<h1>Content</h1>
+<p class="muted">Last sync {{ sync.at|isodt or 'never' }}{% if sync.private_commit %} · private repo commit <code>{{ sync.private_commit[:12] }}</code>{% endif %} · {{ sync.quizzes or 0 }} quiz files{% if sync.private_folder is defined and not sync.private_folder %} · <b>private folder missing</b>{% endif %}.
+New graded quizzes arrive through <code>tools/sync_assessments.sh</code>; practice set 1 comes with each LMS release.</p>
+<form class="inline" method="post" action="/admin/content/sync"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Sync now</button></form>
+<h2>Quizzes by week</h2>
+<div class="matrix"><table class="wgrid"><tr><th>Week</th><th>Students see the week</th><th>Graded quiz</th><th>Practice 1</th><th>Practice 2</th><th>Practice 3</th></tr>
+{% for w, row in grid.items() %}<tr><td>{{ w }}</td><td>{{ 'yes' if week_open[w] else 'no' }}</td>
+{% for k in ('graded', 1, 2, 3) %}{% set c = row[k] %}<td>{% if c %}<a href="/teacher/quiz/{{ c.q.id }}">{{ badge(c.state) }}</a><br><span class="muted">{{ c.n }} done · {{ c.q.max_attempts }} att.{% if c.q.closes_at %} · until {{ c.q.closes_at|dt }}{% endif %}</span>{% else %}<span class="muted">–</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</table></div>
+<form method="post" action="/admin/content/bulk" class="card row"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label class="plain">Week <select name="week"><option value="all">all</option>{% for w in range(1, 15) %}<option>{{ w }}</option>{% endfor %}</select></label>
+<label class="plain">Kind <select name="kind"><option value="all">all</option><option value="graded">graded</option><option value="practice">practice</option></select></label>
+<button class="btn small" name="action" value="unlock">Unlock</button> <button class="btn small secondary" name="action" value="lock">Lock</button></form>
+<div class="danger-zone"><h3>Void every attempt on one quiz</h3>
+<form method="post" action="/admin/content/void"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="vq">Quiz</label><select id="vq" name="quiz_id">{% for w, row in grid.items() %}{% for k in ('graded', 1, 2, 3) %}{% if row[k] %}<option value="{{ row[k].q.id }}">{{ row[k].q.key }} ({{ row[k].n }})</option>{% endif %}{% endfor %}{% endfor %}</select>
+<label for="vr">Reason</label><input type="text" id="vr" name="reason" required minlength="5">
+{% with id='vo', phrase='VOID <quiz key, e.g. week-01/graded>' %}{% include 'admin/_danger.html' %}{% endwith %}
+<p><button class="btn small danger">Void attempts</button></p></form></div>
+<h2>Home tasks</h2>
+<table><tr><th>Task</th><th>Week</th><th>For</th><th>Due</th><th>Submitted</th><th>Active</th></tr>
+{% for t in tasks %}<tr><td><a href="/teacher/task/{{ t.id }}">{{ t.title }}</a></td><td>{{ t.week or '–' }}</td><td>{{ t.target }}{% if t.target_team %} {{ t.target_team }}{% endif %}</td><td>{{ t.due_at|dt }}</td><td>{{ tcounts.get(t.id, 0) }}</td><td>{{ 'yes' if t.active else 'no' }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No tasks.</td></tr>{% endfor %}</table>
+{% endblock %}

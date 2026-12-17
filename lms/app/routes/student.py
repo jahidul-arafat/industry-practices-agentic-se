@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import config, logic, quizfmt
+from .. import policy
 from ..db import get_db
 from ..models import Attempt, Feedback, Quiz, Submission, now
 from ..security import audit, csrf_protect, flash, require_student
@@ -19,7 +20,11 @@ def week_quizzes(db, week=None):
     q = select(Quiz).where(Quiz.present.is_(True))
     if week:
         q = q.where(Quiz.week == week)
-    return list(db.scalars(q.order_by(Quiz.week, Quiz.kind, Quiz.set_no)))
+    return [x for x in db.scalars(q.order_by(Quiz.week, Quiz.kind, Quiz.set_no)) if policy.week_open(x.week)]
+
+
+def visible_tasks(db, user):
+    return [t for t in logic.tasks_for(db, user) if not t.week or policy.week_open(t.week)]
 
 
 @router.get('')
@@ -29,7 +34,7 @@ def dashboard(request: Request, user=Depends(require_student), db: Session = Dep
     open_quizzes = [q for q in quizzes if logic.quiz_state(q) == 'open']
     weeks_with_content = sorted({q.week for q in quizzes} | {w for w, c in prog.items() if c['tasks']})
     t = now()
-    tasks = logic.tasks_for(db, user)
+    tasks = visible_tasks(db, user)
     subs = {s.task_id: s for s in db.scalars(select(Submission).where(Submission.user_id == user.id))}
     upcoming = [x for x in tasks if x.due_at and x.due_at > t and x.id not in subs][:8]
     closing = [q for q in open_quizzes if q.closes_at]
@@ -42,7 +47,7 @@ def dashboard(request: Request, user=Depends(require_student), db: Session = Dep
 
 @router.get('/week/{week}')
 def week_page(week: int, request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
-    if not 1 <= week <= 14:
+    if not 1 <= week <= 14 or not policy.week_open(week):
         raise HTTPException(404)
     quizzes = week_quizzes(db, week)
     rows = []
@@ -50,7 +55,7 @@ def week_page(week: int, request: Request, user=Depends(require_student), db: Se
         atts = logic.attempts_of(db, q, user)
         rows.append({'quiz': q, 'state': logic.quiz_state(q), 'used': len(atts), 'allowed': logic.attempts_allowed(db, q, user),
                      'best': logic.best_attempt(atts), 'attempts': atts, 'visible': logic.results_visible(q)})
-    tasks = [t for t in logic.tasks_for(db, user) if t.week == week]
+    tasks = [t for t in visible_tasks(db, user) if t.week == week]
     subs = {s.task_id: s for s in db.scalars(select(Submission).where(Submission.user_id == user.id))}
     feedback = list(db.scalars(select(Feedback).where(Feedback.student_id == user.id, Feedback.week == week).order_by(Feedback.created_at.desc())))
     return render(request, 'student/week.html', user=user, week=week, graded=[r for r in rows if r['quiz'].kind == 'graded'],
@@ -59,7 +64,7 @@ def week_page(week: int, request: Request, user=Depends(require_student), db: Se
 
 def get_quiz(db, quiz_id):
     quiz = db.get(Quiz, quiz_id)
-    if not quiz or not quiz.present:
+    if not quiz or not quiz.present or not policy.week_open(quiz.week):
         raise HTTPException(404)
     return quiz
 
@@ -116,7 +121,7 @@ def attempt_page(attempt_id: int, request: Request, user=Depends(require_student
             if j:
                 explains[x.question_id] = j
     from .. import config as _c
-    return render(request, 'student/result.html', user=user, quiz=quiz, attempt=a, visible=visible, qs=qs, explains=explains, ai_ok=_c.ai_configured(),
+    return render(request, 'student/result.html', user=user, quiz=quiz, attempt=a, visible=visible, qs=qs, explains=explains, ai_ok=policy.ai_on("explain"),
                   public={q['id']: quizfmt.public_question(q, a.seed) for q in a.snapshot['questions']})
 
 
@@ -147,7 +152,7 @@ async def practice(quiz_id: int, request: Request, user=Depends(require_student)
 
 @router.get('/tasks')
 def tasks_page(request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
-    tasks = logic.tasks_for(db, user)
+    tasks = visible_tasks(db, user)
     subs = {s.task_id: s for s in db.scalars(select(Submission).where(Submission.user_id == user.id))}
     return render(request, 'student/tasks.html', user=user, tasks=tasks, subs=subs, now=now(), effective_grade=logic.effective_grade)
 
@@ -155,7 +160,7 @@ def tasks_page(request: Request, user=Depends(require_student), db: Session = De
 def visible_task(db, task_id, user):
     from ..models import Task
     t = db.get(Task, task_id)
-    if not t or not logic.task_visible(t, user):
+    if not t or not logic.task_visible(t, user) or (t.week and not policy.week_open(t.week)):
         raise HTTPException(404)
     return t
 
@@ -210,10 +215,11 @@ def feedback_page(request: Request, user=Depends(require_student), db: Session =
     atts = [a for a in db.scalars(select(Attempt).where(Attempt.user_id == user.id, Attempt.feedback.is_not(None)))
             if logic.results_visible(a.quiz) and a.status == 'submitted']
     page = render(request, 'student/feedback.html', user=user, items=items, subs=subs, atts=atts, effective_grade=logic.effective_grade)
-    for f in items:
-        if not f.read_at:
-            f.read_at = now()
-    db.commit()
+    if not request.session.get('view_as'):          # an admin viewing as the student changes nothing
+        for f in items:
+            if not f.read_at:
+                f.read_at = now()
+        db.commit()
     return page
 
 
@@ -266,7 +272,7 @@ def progress_page(request: Request, user=Depends(require_student), db: Session =
 @router.post('/attempt/{attempt_id}/explain/{qid}')
 def explain(attempt_id: int, qid: str, request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
     a = own_attempt(db, attempt_id, user)
-    if a.quiz.kind != 'practice' or a.status != 'submitted' or not config.ai_configured():
+    if a.quiz.kind != 'practice' or a.status != 'submitted' or not policy.ai_on('explain'):
         raise HTTPException(400, 'Explanations are available for practice attempts only.')
     ans = next((x for x in a.answers if x.question_id == qid), None)
     if not ans or ans.status not in ('wrong', 'partial'):

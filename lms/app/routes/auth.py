@@ -13,7 +13,7 @@ router = APIRouter(dependencies=[Depends(csrf_protect)])
 
 
 def home_for(user):
-    return '/teacher' if user.is_staff else '/student'
+    return '/teacher' if user.is_grader else '/student'
 
 
 def safe_next(nxt):
@@ -115,7 +115,15 @@ def send_link(user, purpose, raw, pending=False):
 
 @router.get('/signup')
 def signup_page(request: Request):
-    return render(request, 'signup.html', email_ok=config.email_configured())
+    from .. import policy
+    return render(request, 'signup.html', email_ok=config.email_configured(), closed=not policy.get('access')['signup_open'],
+                  domains=_domains_text())
+
+
+def _domains_text():
+    from .. import policy
+    a = policy.get('access')
+    return ', '.join(a['domains']) + (' (and subdomains of ' + ', '.join(a['subdomains']) + ')' if a.get('subdomains') else '')
 
 
 @router.post('/signup')
@@ -123,13 +131,16 @@ def signup(request: Request, email: str = Form(''), full_name: str = Form(''), s
            confirm: str = Form(''), db: Session = Depends(get_db)):
     email, full_name, student_id = email.strip().lower()[:200], full_name.strip()[:200], student_id.strip()[:40]
     form = dict(email=email, full_name=full_name, student_id=student_id)
+    from .. import policy
+    if not policy.get('access')['signup_open']:
+        return render(request, 'signup.html', status_code=403, email_ok=config.email_configured(), closed=True, **form)
     if not config.email_configured():
         return render(request, 'signup.html', status_code=503, email_ok=False, **form)
 
     def fail(msg):
-        return render(request, 'signup.html', status_code=400, email_ok=True, error=msg, **form)
+        return render(request, 'signup.html', status_code=400, email_ok=True, error=msg, domains=_domains_text(), **form)
     if not email_allowed(email):
-        return fail('Use your gmail.com, orangebd.com or mbstu.ac.bd email address.')
+        return fail(f'Use an email address at {_domains_text()}.')
     if not full_name:
         return fail('Write your full name.')
     if password != confirm:
@@ -140,7 +151,14 @@ def signup(request: Request, email: str = Form(''), full_name: str = Form(''), s
     existing = db.scalar(select(User).where(or_(func.lower(User.email) == email, func.lower(User.username) == email)))
     if existing:
         roster = existing.is_student and not existing.email_verified and existing.last_login_at is None
-        if roster and existing.approval == 'approved':
+        if roster and existing.approval == 'approved' and not policy.get('access')['auto_link_roster']:
+            # the admin turned off automatic linking: confirm the email, then a teacher approves
+            existing.approval, existing.active = 'pending', False
+            raw = new_token(db, existing, 'verify', config.VERIFY_HOURS * 60, {'password_hash': hash_password(password)})
+            audit(db, request, None, 'signup_roster_pending', f'user:{existing.id}')
+            db.commit()
+            send_link(existing, 'verify', raw, pending=True)
+        elif roster and existing.approval == 'approved':
             # a teacher already added this student: verifying the email links the sign-up to that record
             prob = password_problem(password, existing)
             if prob:

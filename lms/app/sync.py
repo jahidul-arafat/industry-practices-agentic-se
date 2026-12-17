@@ -37,6 +37,11 @@ def find_files(content_dir, assessments_dir):
     return out
 
 
+def _graded_default(db):
+    from . import policy
+    return int(policy.get('policies', db).get('graded_attempts') or 1)
+
+
 def is_private(kind, set_no):
     return kind == 'graded' or set_no > 1
 
@@ -73,7 +78,7 @@ def sync(db: Session, content_dir=None, assessments_dir=None, log=print):
         seen.add(key)
         if quiz is None:
             quiz = Quiz(key=key, week=week, kind=kind, set_no=set_no, locked=True,
-                        max_attempts=1 if kind == 'graded' else config.PRACTICE_ATTEMPTS,
+                        max_attempts=_graded_default(db) if kind == 'graded' else config.PRACTICE_ATTEMPTS,
                         show_results='immediate')
             db.add(quiz)
             log(f'NEW  {key} ({rel}), locked')
@@ -86,6 +91,14 @@ def sync(db: Session, content_dir=None, assessments_dir=None, log=print):
         quiz.is_sample = bool(content.get('sample'))
         quiz.present = True
         quiz.synced_at = now()
+    from . import settings as _settings
+    commit = ''
+    try:
+        commit = open(os.path.join(assessments_dir, 'COMMIT'), encoding='utf-8').read().strip()[:80]
+    except OSError:
+        pass
+    _settings.put(db, 'sync_status', {'at': now().isoformat(), 'private_commit': commit, 'private_folder': have['graded'],
+                                      'quizzes': len(seen), 'problems': problems})
     for quiz in db.scalars(select(Quiz).where(Quiz.present.is_(True))):
         if quiz.key not in seen and have['graded' if is_private(quiz.kind, quiz.set_no) else 'practice']:
             quiz.present = False

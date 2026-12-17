@@ -1,0 +1,34 @@
+{% extends 'base.html' %}{% set title = u.full_name %}
+{% block content %}
+<h1>{{ u.full_name }}{% if owner %} <span class="badge">owner admin</span>{% endif %}</h1>
+<p class="muted">{{ u.username }}{% if u.email and u.email != u.username %} · {{ u.email }}{% endif %} · roles {{ u.roles|join(', ') }}{% if u.is_preview %} · staff preview{% endif %}
+ · {{ 'active' if u.active else ('sign-up waiting' if u.approval == 'pending' else 'inactive') }} · email {{ 'confirmed' if u.email_verified else 'not confirmed' }} · last login {{ u.last_login_at|dt or 'never' }}{% if fails %} · {{ fails }} recent failed logins{% endif %}</p>
+<p><a href="/admin/people">← People</a>{% if u.is_student %} · <a href="/teacher/student/{{ u.id }}">teacher's view of this student</a>{% endif %}</p>
+<div class="grid">
+<form method="post" action="/admin/people/{{ u.id }}/edit" class="card"><input type="hidden" name="csrf" value="{{ csrf }}"><h3>Details</h3>
+<label for="pn">Full name</label><input type="text" id="pn" name="full_name" value="{{ u.full_name }}" required>
+<label for="pe">Email</label><input type="email" id="pe" name="email" value="{{ u.email or '' }}" {{ 'readonly' if owner }}>
+<label for="ps">Student ID</label><input type="text" id="ps" name="student_id" value="{{ u.student_id or '' }}">
+<p class="muted small">Changes are kept in the audit log. A new email must be confirmed again.</p>
+<p><button class="btn small">Save</button></p></form>
+<form method="post" action="/admin/people/{{ u.id }}/roles" class="card"><input type="hidden" name="csrf" value="{{ csrf }}"><h3>Roles</h3>
+{% for r in roles %}<label class="plain"><input type="checkbox" name="role_{{ r }}" value="1" {{ 'checked' if u.has(r) }} {{ 'disabled' if owner and r == 'admin' }}> {{ r }}{% if r == 'ta' %} (read and mark only){% endif %}</label><br>{% endfor %}
+{% if owner %}<input type="hidden" name="role_admin" value="1"><p class="muted small">The owner always keeps the admin role.</p>{% endif %}
+<p class="small muted">Granting or removing <b>admin</b> also needs:</p>
+{% with id='rl', phrase='CHANGE ADMIN ' ~ u.username %}{% include 'admin/_danger.html' %}{% endwith %}
+<p><button class="btn small">Save roles</button></p></form>
+<div class="card"><h3>Access</h3>
+<form method="post" action="/admin/people/{{ u.id }}/reset" class="row"><input type="hidden" name="csrf" value="{{ csrf }}">
+<select name="mode" aria-label="How"><option value="otp">one-time password shown once</option>{% if email_ok and u.email %}<option value="email">reset link by email</option>{% endif %}</select><button class="btn small">Reset password</button></form>
+<form method="post" action="/admin/people/{{ u.id }}/unlock"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Unlock login (clear failed tries)</button></form>
+{% if not u.email_verified and email_ok and u.email %}<form method="post" action="/admin/people/{{ u.id }}/resend"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Send the verification email again</button></form>{% endif %}
+{% if u.approval == 'pending' %}<form class="inline" method="post" action="/admin/people/{{ u.id }}/approve"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">Approve sign-up</button></form>
+<form class="inline" method="post" action="/admin/people/{{ u.id }}/reject"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small danger">Reject</button></form>{% endif %}
+{% if not owner %}<form method="post" action="/admin/people/{{ u.id }}/active"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small {{ 'danger' if u.active else '' }}">{{ 'Deactivate' if u.active else 'Activate' }}</button></form>{% endif %}
+{% if u.is_student %}<form method="post" action="/admin/view-as/{{ u.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">View as this student (read-only)</button></form>{% endif %}
+</div></div>
+{% if not owner and u.id != user.id %}<div class="danger-zone"><h3>Delete account</h3><p class="small">Only for accounts that never took a quiz or submitted work; otherwise deactivate.</p>
+<form method="post" action="/admin/people/{{ u.id }}/delete"><input type="hidden" name="csrf" value="{{ csrf }}">{% with id='dl', phrase='DELETE ' ~ u.username %}{% include 'admin/_danger.html' %}{% endwith %}<p><button class="btn small danger">Delete</button></p></form></div>{% endif %}
+<h2>Recent audit entries</h2>
+<table><tr><th>When</th><th>Who</th><th>Action</th><th>Details</th></tr>{% for r in logs %}<tr><td class="small">{{ r.at|dt }}</td><td>{{ r.actor.username if r.actor else 'system' }}</td><td>{{ r.action }}</td><td class="small">{{ r.detail|tojson if r.detail else '' }}</td></tr>{% else %}<tr><td colspan="4" class="muted">None.</td></tr>{% endfor %}</table>
+{% endblock %}

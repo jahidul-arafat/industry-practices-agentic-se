@@ -5,26 +5,31 @@
 <div class="brandbar"><span class="mbstu"><img src="/static/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/static/orangebd-logo.png" alt="Orangebd logo"></div>
 <nav>
 {% set path = request.url.path %}
-{% set portal = 'admin' if path.startswith('/teacher/staff') or path.startswith('/teacher/settings') else ('teacher' if path.startswith('/teacher') else ('student' if path.startswith('/student') else ('teacher' if user and user.is_staff else 'student'))) %}
+{% set portal = 'admin' if path.startswith('/admin') else ('teacher' if path.startswith('/teacher') else ('student' if path.startswith('/student') else ('admin' if user and user.has('admin') and not user.is_student and not user.is_grader else ('teacher' if user and user.is_grader else 'student')))) %}
 {% if user and not user.must_change_password %}
-  {% if portal in ('teacher', 'admin') and user.is_staff %}
+  {% if portal == 'admin' and user.has('admin') %}
+  <a href="/admin">Admin home</a><a href="/admin/course">Course</a><a href="/admin/policies">Policies</a><a href="/admin/teams">Teams</a><a href="/admin/grading">Grading</a><a href="/admin/people">People</a><a href="/admin/access">Access</a><a href="/admin/email">Email</a><a href="/admin/content">Content</a><a href="/admin/ai">AI</a><a href="/admin/system">System</a><a href="/admin/audit">Audit</a>
+  {% elif portal in ('teacher', 'admin') and user.is_grader %}
   <a href="/teacher">Dashboard</a><a href="/teacher/students">Students</a><a href="/teacher/quizzes">Quizzes</a><a href="/teacher/grading">Grading</a><a href="/teacher/tasks">Tasks</a><a href="/teacher/announcements">Announcements</a><a href="/teacher/analysis">Analysis</a><a href="/teacher/weights">Weighting</a><a href="/teacher/audit">Audit log</a>
-  {% elif user.is_student %}
+  {% elif user.is_student or view_as %}
   <a href="/student">My dashboard</a><a href="/student/tasks">Home tasks</a><a href="/student/feedback">Feedback</a><a href="/student/progress">My progress</a>
   {% endif %}
 {% endif %}
   <a href="{{ course_site }}">Course website</a>
 {% if user %}
   <span class="who">
-  {% if not user.must_change_password and (user.roles|length > 1) %}<span class="switcher" aria-label="Switch portal">
-    {% if user.has('admin') %}<a href="/teacher/staff" class="{{ 'current' if portal == 'admin' }}">Admin</a>{% endif %}
-    {% if user.is_staff %}<a href="/teacher" class="{{ 'current' if portal == 'teacher' }}">Teacher</a>{% endif %}
-    {% if user.is_student %}<a href="/student" class="{{ 'current' if portal == 'student' }}">Student</a>{% endif %}
-  </span>{% elif user.has('admin') and not user.must_change_password %}<a href="/teacher/staff">Admin</a>{% endif %}
-  {{ user.full_name }} <a href="/account/password">Password</a>
+  {% set n_portals = (1 if user.has('admin') else 0) + (1 if user.is_grader else 0) + (1 if user.is_student else 0) %}
+  {% if not user.must_change_password and n_portals > 1 %}<span class="switcher" aria-label="Switch portal">
+    {% if user.has('admin') %}<a href="/admin" class="{{ 'current' if portal == 'admin' }}">Admin</a>{% endif %}
+    {% if user.is_grader %}<a href="/teacher" class="{{ 'current' if portal == 'teacher' }}">Teacher</a>{% endif %}
+    {% if user.is_student %}<a href="/student" class="{{ 'current' if portal == 'student' and not view_as }}">Student</a>{% endif %}
+  </span>{% endif %}
+  {{ request.state.real_user.full_name if request.state.real_user is defined else user.full_name }} <a href="/account/password">Password</a>
   <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkbtn">Log out</button></form></span>
 {% endif %}
 </nav>
+{% if view_as %}<div class="viewas">Read-only view as <b>{{ user.full_name if path.startswith('/student') else 'a student' }}</b>: you see exactly what this student sees; nothing can be submitted or changed.
+<form class="inline" method="post" action="/admin/view-as-stop"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">Stop viewing</button></form></div>{% endif %}
 <main class="{% block mainclass %}{% endblock %}">
 {% for kind, text in flashes %}<div class="flash {{ kind }}">{{ text }}</div>{% endfor %}
 {% block content %}{% endblock %}

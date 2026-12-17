@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import config, digest, grades, jobs, logic, quizfmt, settings, tasks
+from .. import policy
 from ..db import get_db
 from ..models import AIJob, Announcement, Answer, Attempt, Quiz, Submission, Task, User, now
 from ..security import audit, csrf_protect, flash, require_admin, require_staff
@@ -29,12 +30,15 @@ def back(url, request, msg=None, kind='ok'):
 @router.get('/weights')
 def weights_page(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
     w = settings.get(db, 'weights')
-    return render(request, 'teacher/weights.html', user=user, weights=w, total=sum(x['weight'] for x in w))
+    return render(request, 'teacher/weights.html', user=user, weights=w, total=sum(x['weight'] for x in w), locked=policy.get('weights_locked'))
 
 
 @router.post('/weights')
 async def weights_save(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    if policy.get('weights_locked') and not user.has('admin'):
+        return back('/teacher/weights', request, 'The admin has locked the course weighting.', 'error')
     form = await request.form()
+    target = '/admin/grading' if (form.get('from') == 'admin' and user.has('admin')) else '/teacher/weights'
     rows, seen = [], set()
     for i in range(30):
         key = (form.get(f'key_{i}') or '').strip().lower()
@@ -45,24 +49,24 @@ async def weights_save(request: Request, user=Depends(require_staff), db: Sessio
         if form.get(f'remove_{i}'):
             continue
         if not re.fullmatch(r'[a-z][a-z0-9_]{1,29}', key) or key in seen or key == 'other':
-            return back('/teacher/weights', request, f'Row {i + 1}: the key must be short lower-case letters/digits/_ and unique ("other" is reserved).', 'error')
+            return back(target, request, f'Row {i + 1}: the key must be short lower-case letters/digits/_ and unique ("other" is reserved).', 'error')
         try:
             weight = float(raw)
         except ValueError:
-            return back('/teacher/weights', request, f'Row {i + 1}: the weight must be a number.', 'error')
+            return back(target, request, f'Row {i + 1}: the weight must be a number.', 'error')
         if not 0 <= weight <= 100 or not label:
-            return back('/teacher/weights', request, f'Row {i + 1}: give a name and a weight from 0 to 100.', 'error')
+            return back(target, request, f'Row {i + 1}: give a name and a weight from 0 to 100.', 'error')
         seen.add(key)
         rows.append({'key': key, 'label': label[:120], 'weight': weight})
     total = round(sum(r['weight'] for r in rows), 6)
     if total != 100:
-        return back('/teacher/weights', request, f'The weights add up to {total:g}%, not 100%. Nothing was saved.', 'error')
+        return back(target, request, f'The weights add up to {total:g}%, not 100%. Nothing was saved.', 'error')
     before = settings.get(db, 'weights')
     settings.put(db, 'weights', rows, user)
     audit(db, request, user, 'weights_change', 'weights', before=before, after=rows)
     db.commit()
     jobs.cache_clear('analysis')
-    return back('/teacher/weights', request, 'Weighting saved. Overall grades now use it.')
+    return back(target, request, 'Weighting saved. Overall grades now use it.')
 
 
 @router.get('/grades.xlsx')
@@ -213,7 +217,7 @@ def analysis(request: Request, user=Depends(require_staff), db: Session = Depend
     risk = logic.at_risk(db, studs)
     explains = {r['user'].id: tasks.latest_job(db, 'at_risk', f'user:{r["user"].id}') for r in risk}
     return render(request, 'teacher/analysis.html', user=user, data=analysis_data(db), risk=risk, explains=explains,
-                  rules=logic.AT_RISK_RULES, ai_ok=config.ai_configured())
+                  rules=logic.AT_RISK_RULES, ai_ok=policy.ai_on())
 
 
 @router.post('/at-risk/{uid}/explain')
@@ -326,7 +330,7 @@ def similarity(tid: int, request: Request, user=Depends(require_staff), db: Sess
 @router.get('/ai/questions')
 def questions_page(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
     recent = list(db.scalars(select(AIJob).where(AIJob.kind == 'questions').order_by(AIJob.id.desc()).limit(10)))
-    return render(request, 'teacher/questions.html', user=user, recent=recent, types=quizfmt.AUTO_TYPES, ai_ok=config.ai_configured())
+    return render(request, 'teacher/questions.html', user=user, recent=recent, types=quizfmt.AUTO_TYPES, ai_ok=policy.ai_on())
 
 
 @router.post('/ai/questions')
@@ -363,10 +367,14 @@ def questions_download(jid: int, user=Depends(require_staff), db: Session = Depe
 # ---------------- admin settings ----------------
 
 @router.get('/settings')
-def settings_page(request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
+def settings_page(request: Request, user=Depends(require_admin)):
+    return RedirectResponse('/admin/email', status_code=303)
+
+
+def _old_settings_page(request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
     preview = digest.build(db, use_ai=False) if request.query_params.get('preview') else None
     return render(request, 'teacher/settings.html', user=user, sem=settings.get(db, 'semester'), dg=settings.get(db, 'digest'),
-                  email_ok=config.email_configured(), ai_ok=config.ai_configured(), queue_ok=bool(config.REDIS_URL),
+                  email_ok=config.email_configured(), ai_ok=policy.ai_on(), queue_ok=bool(config.REDIS_URL),
                   smtp_user=config.SMTP_USER, preview=preview, in_semester=digest.in_semester(db), allowlist=config.MAIL_ALLOWLIST)
 
 

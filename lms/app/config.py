@@ -59,3 +59,9 @@ def email_configured():
 
 def ai_configured():
     return bool(LLM_URL)
+
+# ---- admin portal (1.3) ----
+OWNER_ADMIN_EMAIL = os.environ.get('OWNER_ADMIN_EMAIL', 'jahidapon@gmail.com').strip().lower()   # can never be demoted, deactivated or deleted
+HOST_BACKUPS_DIR = os.environ.get('HOST_BACKUPS_DIR', '/host/backups')    # the server's backup folder, mounted into the app
+HOST_STATUS_FILE = os.environ.get('HOST_STATUS_FILE', '/host/status/status.json')   # container stats written by the host every few minutes
+ARCHIVE_DIR = os.environ.get('ARCHIVE_DIR', '/data/archives')            # semester archives (read-only ZIPs)

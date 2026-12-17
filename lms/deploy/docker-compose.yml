@@ -13,6 +13,7 @@ x-app-env: &appenv
   SMTP_USER: ${SMTP_USER:-}
   SMTP_PASSWORD: ${SMTP_PASSWORD:-}
   MAIL_ALLOWLIST: ${MAIL_ALLOWLIST:-}
+  OWNER_ADMIN_EMAIL: ${OWNER_ADMIN_EMAIL:-jahidapon@gmail.com}
   LLM_URL: http://llm:8080
   EMBED_URL: http://embed:8080
 services:
@@ -40,7 +41,9 @@ services:
     environment: *appenv
     ports: ["127.0.0.1:8110:8000"]
     # /opt/agentic-se/assessments: the PRIVATE graded quizzes, copied there by tools/sync_assessments.sh
-    volumes: [/opt/agentic-se/uploads:/data/uploads, /opt/agentic-se/assessments:/assessments:ro]
+    # backups: listed, downloaded and requested from Admin → System; status: written by status.sh; archives: semester rollovers
+    volumes: [/opt/agentic-se/uploads:/data/uploads, /opt/agentic-se/assessments:/assessments:ro, /opt/agentic-se/backups:/host/backups,
+              /opt/agentic-se/status:/host/status:ro, /opt/agentic-se/archives:/data/archives]
     mem_limit: 384m
   worker:
     image: jahidularafat/agentic-se-lms:${LMS_VERSION:?set LMS_VERSION in .env to a published tag}

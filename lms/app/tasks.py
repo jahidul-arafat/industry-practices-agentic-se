@@ -10,7 +10,7 @@ from . import ai, config, digest, logic, mailer, quizfmt, settings
 from .db import SessionLocal
 from .models import AIJob, Announcement, Answer, Attempt, Submission, User, now
 from .security import audit
-from .web import TZ, fmt_dt
+from .web import fmt_dt, tz
 
 log = logging.getLogger('lms.tasks')
 TEXT_EXT = ('txt', 'md', 'py', 'js', 'ts', 'java')
@@ -61,7 +61,7 @@ def send_digest(force=False, to=None):
             if mailer.send(r, f'Agentic SE daily digest · {data["day"]}', 'digest', name=(u.full_name.split()[-1] if u else 'colleague'), **data) == 'sent':
                 sent += 1
         if not to:
-            cfg['last_sent'] = now().astimezone(TZ).date().isoformat()
+            cfg['last_sent'] = now().astimezone(tz()).date().isoformat()
             settings.put(db, 'digest', cfg)
         audit(db, None, None, 'digest_sent', None, recipients=recipients, test=bool(to))
         db.commit()
@@ -106,13 +106,18 @@ def _actor(db, job):
     return db.get(User, job.requested_by) if job.requested_by else None
 
 
+def _draft_only():
+    from . import policy
+    return bool(policy.get('ai').get('draft_only'))
+
+
 def _assess_answer(db, job):
     ans = db.get(Answer, job.params['answer_id'])
     att = ans.attempt
     q = next(x for x in att.snapshot['questions'] if x['id'] == ans.question_id)
     res = ai.assess(q['question'], q.get('rubric'), q.get('sample_answer'), str(ans.response or ''), ans.max_points)
     ans.ai_points, ans.ai_feedback, ans.ai_model, ans.ai_at = res['score'], res['feedback'], res['model'], now()
-    final = att.quiz.ai_mode == 'final'
+    final = att.quiz.ai_mode == 'final' and not _draft_only()
     if final:
         ans.manual_points = res['score']
         ans.feedback = ans.feedback or res['feedback']
@@ -142,7 +147,7 @@ def _assess_submission(db, job):
     t = sub.task
     res = ai.assess(f'{t.title}\n{t.description}', t.rubric, None, submission_text(sub), t.max_points)
     sub.ai_score, sub.ai_feedback, sub.ai_model, sub.ai_at = res['score'], res['feedback'], res['model'], now()
-    final = t.ai_mode == 'final'
+    final = t.ai_mode == 'final' and not _draft_only()
     if final:
         sub.grade = res['score']
         sub.feedback = sub.feedback or res['feedback']
@@ -231,7 +236,11 @@ KINDS = {'assess_answer': _assess_answer, 'assess_submission': _assess_submissio
 
 
 def start_ai(db, kind, target, user, **params):
-    """Create the job row and queue it. Returns the job."""
+    """Create the job row and queue it. Returns the job. Refused when the admin turned the feature off."""
+    from fastapi import HTTPException
+    from . import policy
+    if not policy.ai_on(policy.KIND_FEATURE.get(kind)):
+        raise HTTPException(403, 'This AI feature is turned off on this portal (Admin → AI).')
     job = AIJob(kind=kind, target=target, requested_by=user.id if user else None, params=params)
     db.add(job)
     db.commit()

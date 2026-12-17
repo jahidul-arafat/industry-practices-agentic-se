@@ -1,0 +1,8 @@
+Hello {{ name }},
+
+An account was made for you on the course portal of Industry Practices in Agentic Software Engineering (roles: {{ roles }}).
+Your username is {{ username }}. Choose your password here (valid 7 days, once):
+
+{{ link }}
+
+-- Department of CSE, MBSTU, with Orangebd · {{ site_url }}

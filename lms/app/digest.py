@@ -7,14 +7,14 @@ from sqlalchemy.orm import Session
 
 from . import ai, logic, settings
 from .models import Attempt, AuditLog, Quiz, Submission, User, now
-from .web import TZ, fmt_dt
+from .web import fmt_dt, tz
 
 
 def semester_week(db, day=None):
     sem = settings.get(db, 'semester')
     if not sem.get('start'):
         return None
-    day = day or now().astimezone(TZ).date()
+    day = day or now().astimezone(tz()).date()
     start = date.fromisoformat(sem['start'])
     return (day - start).days // 7 + 1 if day >= start else None
 
@@ -23,7 +23,7 @@ def in_semester(db, day=None):
     sem = settings.get(db, 'semester')
     if not sem.get('start') or not sem.get('end'):
         return False
-    day = day or now().astimezone(TZ).date()
+    day = day or now().astimezone(tz()).date()
     return date.fromisoformat(sem['start']) <= day <= date.fromisoformat(sem['end'])
 
 
@@ -51,14 +51,15 @@ def build(db: Session, use_ai=True):
     facts = '\n'.join(f'{k}: {v}' for k, v in headline) + '\nAt risk: ' + '; '.join(f'{r["name"]}: {", ".join(r["reasons"])}' for r in risk[:10]) \
         + '\nQuizzes: ' + '; '.join(f'{q["title"]} {q["state"]}, {q["n"]} submitted, median {q["median"]}' for q in quizzes)
     summary, source = plain_summary(headline, risk), 'written by the portal'
-    if use_ai:
+    from . import policy
+    if use_ai and policy.ai_on('digest'):
         try:
             summary, model = ai.summarise('You write a 3-4 sentence morning summary for a course coordinator. Use only the facts given. '
                                           'Lead with what needs action today. Plain English, no lists, no greetings.', facts)
             source = f'AI draft by {model}; check the tables below'
         except Exception:
             pass
-    return {'day': t.astimezone(TZ).strftime('%A %d %B %Y'), 'week': semester_week(db), 'headline': headline, 'pending': pending[:30],
+    return {'day': t.astimezone(tz()).strftime('%A %d %B %Y'), 'week': semester_week(db), 'headline': headline, 'pending': pending[:30],
             'at_risk': risk[:30], 'quizzes': quizzes, 'summary': summary, 'summary_source': source}
 
 
@@ -77,7 +78,7 @@ def due(db: Session, t: datetime = None):
     cfg = settings.get(db, 'digest')
     if not cfg.get('enabled') or not cfg.get('recipients'):
         return False
-    local = (t or now()).astimezone(TZ)
+    local = (t or now()).astimezone(tz())
     if not in_semester(db, local.date()):
         return False
     hh, mm = (int(x) for x in (cfg.get('time') or '08:00').split(':'))

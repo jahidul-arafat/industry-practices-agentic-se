@@ -8,6 +8,9 @@ from sqlalchemy import create_engine, text
 
 os.environ.setdefault('COOKIE_SECURE', '0')
 os.environ.setdefault('UPLOAD_DIR', '/tmp/uploads')
+os.environ.setdefault('HOST_BACKUPS_DIR', '/tmp/host-backups')
+os.environ.setdefault('ARCHIVE_DIR', '/tmp/archives')
+os.environ.setdefault('HOST_STATUS_FILE', '/tmp/host-status.json')
 FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures')
 os.environ['CONTENT_DIR'] = os.path.join(FIXTURES, 'content')          # stands in for the public course files
 os.environ['ASSESSMENTS_DIR'] = os.path.join(FIXTURES, 'assessments')  # stands in for the private graded quizzes
@@ -46,7 +49,10 @@ def clean():
     with engine.begin() as c:
         c.execute(text('TRUNCATE ' + ', '.join(t.name for t in Base.metadata.sorted_tables) + ' RESTART IDENTITY CASCADE'))
     shutil.rmtree(config.UPLOAD_DIR, ignore_errors=True)
+    from app import policy
+    policy.clear()
     yield
+    policy.clear()
 
 
 @pytest.fixture

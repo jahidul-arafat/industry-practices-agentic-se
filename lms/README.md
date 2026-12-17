@@ -20,6 +20,7 @@ Image `jahidularafat/agentic-se-lms` on Docker Hub (amd64 + arm64); the server r
 
 | Tag | Date | What changed |
 |---|---|---|
+| 1.3.0 | 2026-12-17 | Admin portal: course setup, people, access, email, content, AI and system pages; semester rollover |
 | 1.2.0 | 2026-12-17 | Sign-up by email, several roles, weighting and .xlsx grades, announcements, daily digest, figures, local AI |
 | 1.1.1 | 2026-12-17 | Practice sets 2–3 private, like graded quizzes |
 | 1.1.0 | 2026-12-17 | Graded quizzes read only from the private assessments folder |

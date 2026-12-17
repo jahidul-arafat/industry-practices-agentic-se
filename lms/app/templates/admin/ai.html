@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% set title = 'AI' %}
+{% block content %}
+<h1>AI settings</h1>
+<table class="kv"><tr><td>Local model</td><td>{{ llm.state }}{% if llm.model %} · {{ llm.model }}{% endif %}</td></tr>
+<tr><td>Embedding model</td><td>{{ embed.state }}{% if embed.model %} · {{ embed.model }}{% endif %}</td></tr>
+<tr><td>Queue</td><td>{% if queue.ok %}{{ queue.queued }} waiting · {{ queue.running }} running · {{ queue.failed }} failed (<a href="/admin/jobs">jobs</a>){% else %}off{% endif %}</td></tr></table>
+{% if not configured %}<p class="note">No local model is configured on this server.</p>{% endif %}
+<form method="post" action="/admin/ai" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label class="plain"><input type="checkbox" name="enabled" value="1" {{ 'checked' if a.enabled }}> AI features on</label><br>
+<label class="plain"><input type="checkbox" name="draft_only" value="1" {{ 'checked' if a.draft_only }}> Draft only: an AI score never becomes final without a teacher (overrides "AI score is final")</label>
+<fieldset><legend>Features</legend>{% for k, label in features.items() %}<label class="plain"><input type="checkbox" name="f_{{ k }}" value="1" {{ 'checked' if a.features.get(k, True) }}> {{ label }}</label><br>{% endfor %}</fieldset>
+<p><button class="btn">Save</button></p></form>
+<h2>Last 30 days</h2>
+<table><tr><th>Kind</th><th>Jobs</th><th>Average time (s)</th><th>Failed</th></tr>{% for s in stats %}<tr><td>{{ s.kind }}</td><td>{{ s.n }}</td><td>{{ s.avg }}</td><td>{{ s.failed }}</td></tr>{% else %}<tr><td colspan="4" class="muted">No AI jobs yet.</td></tr>{% endfor %}</table>
+{% endblock %}

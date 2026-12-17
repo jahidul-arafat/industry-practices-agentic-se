@@ -13,7 +13,7 @@ def now():
     return datetime.now(timezone.utc)
 
 
-ROLES = ('admin', 'faculty', 'student')
+ROLES = ('admin', 'faculty', 'ta', 'student')
 
 
 class User(Base):
@@ -29,6 +29,7 @@ class User(Base):
     email_verified: Mapped[bool] = mapped_column(Boolean, default=False)
     approval: Mapped[str] = mapped_column(String(10), default='approved')   # approved | pending (self sign-up waiting for a teacher)
     team: Mapped[str | None] = mapped_column(String(60))
+    section: Mapped[str | None] = mapped_column(String(60))
     password_hash: Mapped[str] = mapped_column(String(200))
     must_change_password: Mapped[bool] = mapped_column(Boolean, default=True)
     session_version: Mapped[int] = mapped_column(Integer, default=1)
@@ -42,6 +43,11 @@ class User(Base):
     @property
     def is_staff(self):
         return self.has('admin') or self.has('faculty')
+
+    @property
+    def is_grader(self):
+        """Can open the teacher portal: faculty, admins and TAs (TAs read and mark only)."""
+        return self.is_staff or self.has('ta')
 
     @property
     def is_student(self):
@@ -298,3 +304,27 @@ class AIJob(Base):
     params: Mapped[dict | None] = mapped_column(JSON)
     result: Mapped[dict | None] = mapped_column(JSON)
     error: Mapped[str | None] = mapped_column(Text)
+
+
+class EmailLog(Base):
+    """Every email the portal tried to send: who, what, result. Never the body (it may hold links)."""
+    __tablename__ = 'email_log'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+    to: Mapped[str] = mapped_column(String(200))
+    subject: Mapped[str] = mapped_column(String(300))
+    template: Mapped[str] = mapped_column(String(40))
+    status: Mapped[str] = mapped_column(String(10))           # sent | skipped | failed
+    error: Mapped[str | None] = mapped_column(String(500))
+
+
+class Archive(Base):
+    """A finished semester: a read-only ZIP of every grade, script and submission, made by the rollover."""
+    __tablename__ = 'archives'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    label: Mapped[str] = mapped_column(String(60))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    created_by: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    path: Mapped[str] = mapped_column(String(300))
+    size: Mapped[int] = mapped_column(BigInteger, default=0)
+    counts: Mapped[dict | None] = mapped_column(JSON)

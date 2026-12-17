@@ -9,6 +9,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from .. import config, exports, logic, quizfmt, settings, tasks as ai_tasks
+from .. import policy
 from ..db import get_db
 from ..models import AuditLog, Attempt, AttemptGrant, Feedback, Quiz, Submission, Task, User, now
 from ..security import audit, csrf_protect, email_allowed, flash, hash_password, random_password, require_admin, require_staff
@@ -258,7 +259,7 @@ def quiz_page(qid: int, request: Request, user=Depends(require_staff), db: Sessi
     atts = list(db.scalars(select(Attempt).where(Attempt.quiz_id == q.id).order_by(Attempt.user_id, Attempt.number)))
     grants = list(db.execute(select(AttemptGrant, User).join(User, User.id == AttemptGrant.user_id).where(AttemptGrant.quiz_id == q.id)).all())
     return render(request, 'teacher/quiz.html', user=user, q=q, state=logic.quiz_state(q), stats=logic.quiz_stats(db, q), atts=atts,
-                  grants=grants, questions=q.content['questions'], qtype=quizfmt.qtype, points=quizfmt.points, ai_ok=config.ai_configured(),
+                  grants=grants, questions=q.content['questions'], qtype=quizfmt.qtype, points=quizfmt.points, ai_ok=policy.ai_on(),
                   has_open=any(quizfmt.qtype(x) == 'open' for x in q.content['questions']))
 
 
@@ -392,7 +393,7 @@ def get_attempt(db, aid):
 @router.get('/attempt/{aid}')
 def attempt_page(aid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
     a = get_attempt(db, aid)
-    return render(request, 'teacher/attempt.html', user=user, a=a, items=exports.script_items(a), ai_ok=config.ai_configured(),
+    return render(request, 'teacher/attempt.html', user=user, a=a, items=exports.script_items(a), ai_ok=policy.ai_on(),
                   ai_jobs={x.id: ai_tasks.latest_job(db, 'assess_answer', f'answer:{x.id}') for x in a.answers})
 
 
@@ -462,7 +463,7 @@ def tasks_page(request: Request, user=Depends(require_staff), db: Session = Depe
     tasks = list(db.scalars(select(Task).order_by(Task.active.desc(), Task.week, Task.due_at, Task.id)))
     counts = dict(db.execute(select(Submission.task_id, func.count()).group_by(Submission.task_id)).all())
     teams = sorted({s.team for s in students(db) if s.team})
-    return render(request, 'teacher/tasks.html', user=user, tasks=tasks, counts=counts, teams=teams, categories=settings.categories(db), ai_ok=config.ai_configured(),
+    return render(request, 'teacher/tasks.html', user=user, tasks=tasks, counts=counts, teams=teams, late_default=policy.get('policies')['late_penalty'], categories=settings.categories(db), ai_ok=policy.ai_on(),
                   expected={t.id: len(logic.students_for_task(db, t)) for t in tasks})
 
 
@@ -512,7 +513,7 @@ def task_page(tid: int, request: Request, user=Depends(require_staff), db: Sessi
     t = get_task(db, tid)
     subs = {s.user_id: s for s in db.scalars(select(Submission).where(Submission.task_id == t.id))}
     return render(request, 'teacher/task.html', user=user, t=t, subs=subs, studs=logic.students_for_task(db, t, include_preview=True),
-                  effective_grade=logic.effective_grade, sim=ai_tasks.latest_job(db, 'similarity', f'task:{t.id}'), ai_ok=config.ai_configured(),
+                  effective_grade=logic.effective_grade, sim=ai_tasks.latest_job(db, 'similarity', f'task:{t.id}'), ai_ok=policy.ai_on(),
                   categories=dict(settings.categories(db)))
 
 
@@ -539,7 +540,7 @@ def submission_page(sid: int, request: Request, user=Depends(require_staff), db:
     s = db.get(Submission, sid)
     if not s:
         raise HTTPException(404)
-    return render(request, 'teacher/submission.html', user=user, s=s, effective_grade=logic.effective_grade, ai_ok=config.ai_configured(),
+    return render(request, 'teacher/submission.html', user=user, s=s, effective_grade=logic.effective_grade, ai_ok=policy.ai_on(),
                   ai_job=ai_tasks.latest_job(db, 'assess_submission', f'submission:{s.id}'), fb_job=ai_tasks.latest_job(db, 'draft_feedback', f'submission:{s.id}'))
 
 
@@ -578,7 +579,11 @@ def audit_page(request: Request, user=Depends(require_staff), db: Session = Depe
 
 
 @router.get('/staff')
-def staff_page(request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
+def staff_page(request: Request, user=Depends(require_admin)):
+    return RedirectResponse('/admin/people?role=faculty', status_code=303)
+
+
+def _old_staff_page(request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
     staff = list(db.scalars(select(User).where(User.staff_expr()).order_by(User.role, User.username)))
     quizzes = list(db.scalars(select(Quiz).order_by(Quiz.key)))
     return render(request, 'teacher/staff.html', user=user, staff=staff, quizzes=quizzes)

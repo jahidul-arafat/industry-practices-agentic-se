@@ -72,6 +72,16 @@ The <strong>database</strong> keeps people, lock state, attempts, grades, tasks,
   drafts for review, a submission similarity check (embeddings), an AI summary in the digest and an at-risk explanation. Every AI result
   stores the model name and every AI score is overridable and audited.</li>
 </ul>
+<p><strong>Admin portal (1.3, <code>/admin</code>)</strong>: its own dashboard and navigation for admins (the owner admin is <code>OWNER_ADMIN_EMAIL</code>, by default
+jahidapon@gmail.com: it can never be demoted, deactivated or deleted, and the last admin can never be removed).
+Course name and calendar (weeks, dates, holidays, which weeks students see and when); policies (default attempts, late penalty, upload
+size, count and types within the server's 35 MB upload limit, time zone); teams and sections (CSV too); the weighting and its lock;
+people (search and filters, roles admin/faculty/TA/student, invitations, activate, password reset by link or one-time password, unlock,
+resend verification, sign-up approval, edit, CSV export, read-only "view as student"); sign-up and domains, session timeout, log everyone
+out; email status, digest recipients, template previews and a log of sent email; all quizzes by week with bulk lock/unlock and void; AI
+switches, draft-only and model status; health, memory, disk, backups (run now, download), audit log with filters and CSV, the job queue
+and retries; and the new-semester rollover (a checked, read-only ZIP of the semester, then a clean start). Changing who is an admin, the
+rollover, voiding a quiz's attempts and downloading a backup also need the admin's password and a typed confirmation.</p>
 <p><strong>Security:</strong> argon2 password hashes, random first passwords and a forced change at first login, signed httpOnly cookies
 (secure in production), CSRF tokens on every form, login rate limit (5 failures per username, 30 per address, per 15 minutes),
 strict security headers, and an audit log. Answer keys never reach a student's browser before they submit.</p>
@@ -140,6 +150,14 @@ Third-party images (Postgres, Redis, llama.cpp) are official images pinned by ve
 <tr>
 <td><code>backups/</code></td>
 <td>nightly <code>pg_dump</code> at 02:30, kept 7 days; <code>backup.log</code> records sizes and disk use</td>
+</tr>
+<tr>
+<td><code>status.sh</code>, <code>status/</code></td>
+<td>every 5 minutes, writes the LMS containers' state for Admin → System (read-only)</td>
+</tr>
+<tr>
+<td><code>archives/</code></td>
+<td>semester archives made by the rollover (read-only ZIPs)</td>
 </tr>
 <tr>
 <td><code>initial-credentials.txt</code></td>

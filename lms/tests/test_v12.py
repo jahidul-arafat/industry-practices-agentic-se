@@ -333,7 +333,7 @@ def test_admin_settings_page(db, login):
     b.post('/teacher/settings', {'start': '2027-01-10', 'end': '2027-05-30', 'time': '07:30', 'recipients': 'shamim@orangebd.com', 'enabled': '1'})
     db.expire_all()
     assert settings.get(db, 'semester') == {'start': '2027-01-10', 'end': '2027-05-30'} and settings.get(db, 'digest')['time'] == '07:30'
-    assert 'Digest preview' in b.get('/teacher/settings?preview=1').text
+    assert 'Daily course digest' in b.get('/admin/email/preview/digest').text
     assert not mailer.OUTBOX                                         # previewing sends nothing
 
 

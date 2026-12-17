@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% set title = 'Email' %}
+{% block content %}
+<h1>Communication</h1>
+<table class="kv"><tr><td>Email</td><td class="{{ 'ok-t' if email_ok else 'bad-t' }}">{{ ('configured, from ' ~ smtp_user) if email_ok else 'not configured: add the Gmail App Password on the server (operations guide)' }}</td></tr>
+{% if allowlist %}<tr><td>Test mode</td><td>only {{ allowlist|join(', ') }} receive email</td></tr>{% endif %}
+<tr><td>In the semester today</td><td>{{ 'yes' if in_semester else 'no (set the dates on the Course page)' }}</td></tr></table>
+{% if email_ok %}<div class="row"><form class="inline" method="post" action="/admin/email/test"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Send a test email to me ({{ user.email }})</button></form>
+<form class="inline" method="post" action="/admin/email/digest-to-me"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Send today's digest to me only</button></form></div>{% endif %}
+<h2>Daily digest</h2>
+<form method="post" action="/admin/email/digest" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label class="plain"><input type="checkbox" name="enabled" value="1" {{ 'checked' if dg.enabled }}> Send the daily digest during the semester</label>
+<label for="dt">Send time</label><input type="text" id="dt" name="time" value="{{ dg.time }}" pattern="[0-2][0-9]:[0-5][0-9]">
+<label for="dr">Recipients (comma separated)</label><input type="text" id="dr" name="recipients" value="{{ dg.recipients|join(', ') }}">
+<p class="muted small">Default: Shamim only. Only {{ owner_email }} can add {{ owner_email }}. Last sent: {{ dg.last_sent or 'never' }}.</p>
+<p><button class="btn small">Save digest settings</button></p></form>
+<h2>Email templates</h2>
+<p>{% for t in templates_ %}<a href="/admin/email/preview/{{ t }}">{{ t }}</a>{{ ' · ' if not loop.last }}{% endfor %} <span class="muted small">(sample data; nothing is sent)</span></p>
+<h2>Sent email</h2>
+<table><tr><th>When</th><th>To</th><th>Subject</th><th>Result</th></tr>
+{% for m in log %}<tr><td class="small">{{ m.at|dt }}</td><td>{{ m.to }}</td><td>{{ m.subject }}</td><td class="{{ 'ok-t' if m.status == 'sent' else 'bad-t' }}">{{ m.status }}{% if m.error %} <span class="small">{{ m.error }}</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">Nothing sent yet.</td></tr>{% endfor %}</table>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}{% set title = 'Admin' %}
+{% block content %}
+<h1>Admin</h1>
+<p class="muted">{{ course.name }} · {{ course.code }} · semester {{ course.semester_label }}{% if sem.start %} ({{ sem.start }} to {{ sem.end or '?' }}){% endif %}</p>
+<div class="stats">
+<div class="stat"><b>{{ counts.student }}</b><a href="/admin/people?role=student">active students</a></div>
+<div class="stat"><b>{{ counts.faculty }} · {{ counts.ta }}</b><a href="/admin/people?role=faculty">faculty · TAs</a></div>
+<div class="stat"><b>{{ counts.admin }}</b><a href="/admin/people?role=admin">admins</a></div>
+<div class="stat"><b>{{ pending }}</b><a href="/admin/people?status=pending">sign-ups to approve</a></div>
+<div class="stat"><b>{{ 'On' if email_ok else 'Off' }}</b><a href="/admin/email">email</a></div>
+<div class="stat"><b>{{ 'On' if ai_ok else 'Off' }}</b><a href="/admin/ai">local AI</a></div>
+</div>
+<h2>System</h2>
+<table class="kv">{% for k, v in health.items() %}<tr><td>{{ k }}</td><td class="{{ 'ok-t' if v.startswith('ok') or v.startswith('loaded') or v.startswith('asleep') else 'bad-t' }}">{{ v }}</td></tr>{% endfor %}
+<tr><td>queue</td><td>{% if queue.ok %}{{ queue.queued }} waiting · {{ queue.running }} running · {{ queue.failed }} failed{% else %}off{% endif %}</td></tr>
+<tr><td>last backup</td><td>{% if backups %}{{ backups[0].name }}{% else %}none found{% endif %}</td></tr>
+<tr><td>last content sync</td><td>{{ sync.at|isodt or 'never' }}{% if sync.private_commit %} · private commit {{ sync.private_commit[:10] }}{% endif %}</td></tr>
+<tr><td>weighting</td><td>{{ 'locked by admin' if weights_locked else 'teachers may edit' }}</td></tr>
+<tr><td>archived semesters</td><td>{{ archives }}</td></tr></table>
+<h2>Set up</h2>
+<div class="grid">
+<div class="card"><h3><a href="/admin/course">Course and calendar</a></h3>Name, semester dates, weeks, holidays, which weeks students see.</div>
+<div class="card"><h3><a href="/admin/policies">Policies</a></h3>Default attempts, late penalty, uploads, time zone.</div>
+<div class="card"><h3><a href="/admin/teams">Teams and sections</a></h3>Create, rename, assign, import from CSV.</div>
+<div class="card"><h3><a href="/admin/grading">Grading</a></h3>Course weighting and its lock.</div>
+<div class="card"><h3><a href="/admin/people">People</a></h3>Everyone: roles, access, passwords, sign-ups.</div>
+<div class="card"><h3><a href="/admin/access">Access and sign-up</a></h3>Sign-up, domains, session timeout.</div>
+<div class="card"><h3><a href="/admin/email">Communication</a></h3>Email status, digest, templates, email log.</div>
+<div class="card"><h3><a href="/admin/content">Content</a></h3>All quizzes by week, bulk lock, sync, tasks.</div>
+<div class="card"><h3><a href="/admin/ai">AI</a></h3>Features on or off, draft-only, model status.</div>
+<div class="card"><h3><a href="/admin/system">System</a></h3>Health, memory, disk, backups.</div>
+<div class="card"><h3><a href="/admin/audit">Audit log</a></h3>Every sensitive action; filters and CSV.</div>
+<div class="card"><h3><a href="/admin/rollover">New semester</a></h3>Archive this semester and start a clean one.</div>
+</div>
+{% endblock %}

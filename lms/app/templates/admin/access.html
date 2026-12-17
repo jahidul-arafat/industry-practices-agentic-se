@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% set title = 'Access' %}
+{% block content %}
+<h1>Access and sign-up</h1>
+<form method="post" action="/admin/access" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label class="plain"><input type="checkbox" name="signup_open" value="1" {{ 'checked' if a.signup_open }}> Sign-up is open{% if not email_ok %} (it also needs email, which is off){% endif %}</label>
+<label for="ad">Allowed email domains (usernames)</label><input type="text" id="ad" name="domains" value="{{ a.domains|join(', ') }}">
+<label for="as">Domains whose subdomains are also allowed</label><input type="text" id="as" name="subdomains" value="{{ a.subdomains|join(', ') }}">
+<label class="plain"><input type="checkbox" name="auto_link_roster" value="1" {{ 'checked' if a.auto_link_roster }}> A sign-up whose email matches a student a teacher added links to that record without approval</label>
+<label for="sm">Session timeout (minutes without activity)</label><input type="number" id="sm" name="session_minutes" min="15" max="20160" value="{{ a.session_minutes }}">
+<p><button class="btn">Save</button></p></form>
+<form method="post" action="/admin/access/logout-all" class="danger-zone"><input type="hidden" name="csrf" value="{{ csrf }}"><h3>Log everyone out</h3>
+<p class="small">Ends every session, yours too. Everyone logs in again.</p>
+<label class="plain"><input type="checkbox" name="confirm" value="yes" required> Yes, log everyone out</label> <button class="btn small danger">Log everyone out</button></form>
+{% endblock %}

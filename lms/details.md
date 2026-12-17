@@ -44,6 +44,17 @@ The **database** keeps people, lock state, attempts, grades, tasks, files and th
   drafts for review, a submission similarity check (embeddings), an AI summary in the digest and an at-risk explanation. Every AI result
   stores the model name and every AI score is overridable and audited.
 
+**Admin portal (1.3, `/admin`)**: its own dashboard and navigation for admins (the owner admin is `OWNER_ADMIN_EMAIL`, by default
+jahidapon@gmail.com: it can never be demoted, deactivated or deleted, and the last admin can never be removed).
+Course name and calendar (weeks, dates, holidays, which weeks students see and when); policies (default attempts, late penalty, upload
+size, count and types within the server's 35 MB upload limit, time zone); teams and sections (CSV too); the weighting and its lock;
+people (search and filters, roles admin/faculty/TA/student, invitations, activate, password reset by link or one-time password, unlock,
+resend verification, sign-up approval, edit, CSV export, read-only "view as student"); sign-up and domains, session timeout, log everyone
+out; email status, digest recipients, template previews and a log of sent email; all quizzes by week with bulk lock/unlock and void; AI
+switches, draft-only and model status; health, memory, disk, backups (run now, download), audit log with filters and CSV, the job queue
+and retries; and the new-semester rollover (a checked, read-only ZIP of the semester, then a clean start). Changing who is an admin, the
+rollover, voiding a quiz's attempts and downloading a backup also need the admin's password and a typed confirmation.
+
 **Security:** argon2 password hashes, random first passwords and a forced change at first login, signed httpOnly cookies
 (secure in production), CSRF tokens on every form, login rate limit (5 failures per username, 30 per address, per 15 minutes),
 strict security headers, and an audit log. Answer keys never reach a student's browser before they submit.
@@ -116,6 +127,8 @@ OrangeAIServer (62.171.148.12), folder `/opt/agentic-se/` (root only):
 | `pgdata/`, `uploads/` | database files and submitted files |
 | `assessments/` | the private graded quizzes (mode 700, owned by the app user), filled by `tools/sync_assessments.sh` |
 | `backups/` | nightly `pg_dump` at 02:30, kept 7 days; `backup.log` records sizes and disk use |
+| `status.sh`, `status/` | every 5 minutes, writes the LMS containers' state for Admin → System (read-only) |
+| `archives/` | semester archives made by the rollover (read-only ZIPs) |
 | `initial-credentials.txt` | the first teacher passwords (chmod 600); delete it once both teachers have logged in |
 
 Containers (all with memory caps): `app` (384 MB), `worker` (256 MB; runs jobs one at a time and the digest schedule), `db` (256 MB),

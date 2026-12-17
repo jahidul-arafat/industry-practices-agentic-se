@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% set title = 'Course' %}
+{% block content %}
+<h1>Course and calendar</h1>
+<form method="post" action="/admin/course" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="grid"><div>
+<label for="cn">Course name</label><input type="text" id="cn" name="name" value="{{ c.name }}" required>
+<label for="cc">Course code</label><input type="text" id="cc" name="code" value="{{ c.code }}">
+<label for="cd">Department</label><input type="text" id="cd" name="department" value="{{ c.department }}">
+<label for="cp">Partner (logo text)</label><input type="text" id="cp" name="partner" value="{{ c.partner }}">
+</div><div>
+<label for="sl">Semester name</label><input type="text" id="sl" name="semester_label" value="{{ c.semester_label }}">
+<label for="ss">Semester starts</label><input type="date" id="ss" name="start" value="{{ sem.start or '' }}">
+<label for="se">Semester ends</label><input type="date" id="se" name="end" value="{{ sem.end or '' }}">
+<label for="nw">Number of weeks</label><input type="number" id="nw" name="weeks" min="1" max="20" value="{{ cal.weeks }}">
+</div></div>
+<label for="ho">Holidays (one per line: date, then a name)</label><textarea id="ho" name="holidays" placeholder="2027-02-21 International Mother Language Day">{{ holidays }}</textarea>
+<p><button class="btn">Save course settings</button></p></form>
+<h2 id="weeks">Weeks students see</h2>
+<p class="muted small">A hidden week, or one before its release date, is invisible to students: its page, quizzes, practice sets and home tasks. Teachers see everything. Quiz locks still apply.</p>
+<form method="post" action="/admin/weeks"><input type="hidden" name="csrf" value="{{ csrf }}">
+<table><tr><th>Week</th><th>Dates</th><th>Visible</th><th>Release date (optional)</th><th>Students see it now</th></tr>
+{% for r in rows %}<tr><td>{{ r.week }}</td><td class="small">{{ r.dates }}</td><td><label class="plain"><input type="checkbox" name="visible_{{ r.week }}" value="1" {{ 'checked' if r.visible }}> visible</label></td>
+<td><input type="date" name="release_{{ r.week }}" value="{{ r.release }}" aria-label="Release date of week {{ r.week }}"></td><td>{{ 'yes' if r.open else 'no' }}</td></tr>{% endfor %}</table>
+<p><button class="btn">Save weeks</button></p></form>
+{% endblock %}

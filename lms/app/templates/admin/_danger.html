@@ -1,0 +1,3 @@
+{# password + typed confirmation fields for dangerous actions; `phrase` is what must be typed #}
+<label for="pw_{{ id }}">Your password</label><input type="password" id="pw_{{ id }}" name="password" autocomplete="current-password" required>
+<label for="ty_{{ id }}">Type <code>{{ phrase }}</code> to confirm</label><input type="text" id="ty_{{ id }}" name="typed" autocomplete="off" required>

@@ -42,7 +42,7 @@ services:
       <<: *appenv
       # graded quizzes: made-up test ones by default; ASSESSMENTS_DIR=~/agentic-se-assessments for the real (private) ones
     ports: ["127.0.0.1:8110:8000"]
-    volumes: [uploads:/data/uploads, "${ASSESSMENTS_DIR:-./tests/fixtures/assessments}:/assessments:ro"]
+    volumes: [uploads:/data/uploads, "${ASSESSMENTS_DIR:-./tests/fixtures/assessments}:/assessments:ro", hostbackups:/host/backups, archives:/data/archives]
   worker:
     image: agentic-se-lms:local
     command: ["worker"]
@@ -78,4 +78,4 @@ services:
       JOBS_INLINE: "1"
       MAIL_BACKEND: memory
       SITE_URL: http://testserver
-volumes: {dbdata: {}, uploads: {}}
+volumes: {dbdata: {}, uploads: {}, hostbackups: {}, archives: {}}

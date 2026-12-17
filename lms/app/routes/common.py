@@ -27,10 +27,10 @@ def figure(quiz_id: int, qid: str, attempt: int = 0, user=Depends(require_user),
     content = quiz.content
     if attempt:
         a = db.get(Attempt, attempt)
-        if not a or a.quiz_id != quiz.id or (a.user_id != user.id and not user.is_staff):
+        if not a or a.quiz_id != quiz.id or (a.user_id != user.id and not user.is_grader):
             raise HTTPException(404)
         content = a.snapshot
-    elif not user.is_staff and logic.quiz_state(quiz) != 'open':
+    elif not user.is_grader and logic.quiz_state(quiz) != 'open':
         raise HTTPException(404)
     q = find_question(content, qid)
     path = figure_file(quiz, q) if q else None
@@ -49,6 +49,6 @@ def download(f: SubmissionFile):
 @router.get('/file/{file_id}')
 def get_file(file_id: int, user=Depends(require_user), db: Session = Depends(get_db)):
     f = db.get(SubmissionFile, file_id)
-    if not f or (f.submission.user_id != user.id and not user.is_staff):
+    if not f or (f.submission.user_id != user.id and not user.is_grader):
         raise HTTPException(404)
     return download(f)

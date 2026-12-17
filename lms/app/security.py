@@ -1,5 +1,6 @@
 """Passwords, sessions, CSRF, roles, login rate limits and the audit log."""
 import hmac
+import re
 import secrets
 import string
 from datetime import timedelta
@@ -53,7 +54,8 @@ def password_problem(pw, user=None):
 
 def login_session(request: Request, user: User):
     request.session.clear()
-    request.session.update({'uid': user.id, 'sv': user.session_version, 'csrf': secrets.token_urlsafe(32)})
+    import time as _t
+    request.session.update({'uid': user.id, 'sv': user.session_version, 'csrf': secrets.token_urlsafe(32), 'seen': int(_t.time())})
 
 
 def logout_session(request: Request):
@@ -104,6 +106,15 @@ def current_user(request: Request, db: Session = Depends(get_db)):
     if not user or not user.active or user.session_version != request.session.get('sv'):
         request.session.clear()
         return None
+    import time as _t
+    from . import policy
+    idle = int(policy.get('access').get('session_minutes') or 720) * 60
+    seen = request.session.get('seen') or 0
+    if _t.time() - seen > idle:               # session timeout (admin setting): idle longer than this logs you out
+        request.session.clear()
+        return None
+    if _t.time() - seen > 60:
+        request.session['seen'] = int(_t.time())
     return user
 
 
@@ -116,16 +127,43 @@ def require_user(request: Request, user: User | None = Depends(current_user)):
     return user
 
 
-def require_student(user: User = Depends(require_user)):
+def require_student(request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """A student, or an admin viewing as a student: then the page shows that student, read-only."""
+    va = request.session.get('view_as')
+    if va and user.has('admin'):
+        if request.method not in ('GET', 'HEAD'):
+            raise HTTPException(403, 'You are viewing as a student: this view is read-only. Stop viewing as the student first.')
+        target = db.get(User, va)
+        if not target or not target.is_student:
+            request.session.pop('view_as', None)
+            raise HTTPException(404)
+        request.state.real_user = user
+        request.state.user = target
+        return target
     if not user.is_student:
         raise HTTPException(403, 'This page is for students.')
     return user
 
 
-def require_staff(user: User = Depends(require_user)):
-    if not user.is_staff:
-        raise HTTPException(403, 'This page is for teachers.')
-    return user
+GRADING_POSTS = re.compile(r'^/teacher/(attempt/\d+/grade|submission/\d+/grade|answer/\d+/ai|submission/\d+/ai(-feedback)?)$')
+
+
+def require_staff(request: Request, user: User = Depends(require_user)):
+    """Faculty and admins. A TA (read-only grader) may read teacher pages and enter marks, nothing else."""
+    if user.is_staff:
+        return user
+    if user.has('ta') and (request.method in ('GET', 'HEAD') or GRADING_POSTS.match(request.url.path)):
+        return user
+    raise HTTPException(403, 'This page is for teachers.')
+
+
+def check_danger(user: User, password: str, typed: str, expected: str):
+    """Dangerous admin actions need the admin's password again and a typed confirmation. Returns an error text or None."""
+    if not verify_password(password or '', user.password_hash):
+        return 'Your password is not right.'
+    if (typed or '').strip() != expected:
+        return f'Type exactly: {expected}'
+    return None
 
 
 def require_admin(user: User = Depends(require_user)):
@@ -168,7 +206,12 @@ def audit(db: Session, request: Request | None, actor: User | None, action: str,
 # ---------------- email addresses and one-time links ----------------
 
 def email_allowed(email):
-    """Usernames are email addresses at gmail.com, orangebd.com or mbstu.ac.bd (and its subdomains)."""
+    """Usernames are email addresses at the allowed domains (admin setting; default gmail.com, orangebd.com, mbstu.ac.bd and subdomains)."""
+    from . import policy
+    return policy.email_allowed(email)
+
+
+def _old_email_allowed(email):
     import re as _re
     from . import config as _c
     email = (email or '').strip().lower()

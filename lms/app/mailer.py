@@ -41,13 +41,40 @@ def build(to, subject, template, **ctx):
     return msg
 
 
+def record(to, subject, template, status, error=None):
+    """Email log for the admin: address, subject, result. Never the body."""
+    try:
+        from .db import SessionLocal
+        from .models import EmailLog
+        db = SessionLocal()
+        try:
+            db.add(EmailLog(to=to[:200], subject=subject[:300], template=template[:40], status=status, error=(error or '')[:500] or None))
+            db.commit()
+        finally:
+            db.close()
+    except Exception:
+        log.exception('could not write the email log')
+
+
 def send(to, subject, template, **ctx):
     """Send now (called from the worker). Returns 'sent', 'skipped' or raises."""
     if not config.email_configured():
+        record(to, subject, template, 'failed', 'email not configured')
         raise EmailNotConfigured()
     if not allowed(to):
         log.warning('mail to %s skipped: not in MAIL_ALLOWLIST', to)
+        record(to, subject, template, 'skipped', 'not in MAIL_ALLOWLIST')
         return 'skipped'
+    try:
+        result = _send(to, subject, template, **ctx)
+    except Exception as e:
+        record(to, subject, template, 'failed', f'{type(e).__name__}: {e}')
+        raise
+    record(to, subject, template, 'sent')
+    return result
+
+
+def _send(to, subject, template, **ctx):
     msg = build(to, subject, template, **ctx)
     if config.MAIL_BACKEND == 'memory':
         OUTBOX.append(msg)

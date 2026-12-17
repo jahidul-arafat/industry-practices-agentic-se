@@ -189,10 +189,11 @@ def clean_filename(name):
 
 def check_upload(name, size):
     ext = name.rsplit('.', 1)[-1].lower() if '.' in name else ''
-    if ext not in config.ALLOWED_EXT:
-        return f'{name}: this file type is not allowed. Allowed: {", ".join(config.ALLOWED_EXT)}.'
-    if size > config.MAX_FILE_BYTES:
-        return f'{name}: the file is larger than {config.MAX_FILE_BYTES // (1024 * 1024)} MB.'
+    from . import policy
+    if ext not in policy.allowed_ext():
+        return f'{name}: this file type is not allowed. Allowed: {", ".join(policy.allowed_ext())}.'
+    if size > policy.max_file_bytes():
+        return f'{name}: the file is larger than {policy.max_file_bytes() // (1024 * 1024)} MB.'
     if size == 0:
         return f'{name}: the file is empty.'
     return None
@@ -202,11 +203,12 @@ async def read_uploads(files):
     """Read uploaded files with size and type checks. Returns ([(name, bytes)], [errors])."""
     out, errors = [], []
     files = [f for f in files if getattr(f, 'filename', None)]
-    if len(files) > config.MAX_FILES:
-        return [], [f'You can attach at most {config.MAX_FILES} files.']
+    from . import policy
+    if len(files) > policy.max_files():
+        return [], [f'You can attach at most {policy.max_files()} files.']
     for f in files:
         name = clean_filename(f.filename)
-        data = await f.read(config.MAX_FILE_BYTES + 1)
+        data = await f.read(policy.max_file_bytes() + 1)
         err = check_upload(name, len(data))
         if err:
             errors.append(err)

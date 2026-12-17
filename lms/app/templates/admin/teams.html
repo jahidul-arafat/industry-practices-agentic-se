@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% set title = 'Teams and sections' %}
+{% block content %}
+<h1>Teams and sections</h1>
+<div class="grid">
+<form method="post" action="/admin/teams" class="card"><input type="hidden" name="csrf" value="{{ csrf }}"><h3>New team</h3>
+<label for="tn">Name</label><input type="text" id="tn" name="name" required><p><button class="btn small">Create</button></p></form>
+<form method="post" action="/admin/teams/rename" class="card"><input type="hidden" name="csrf" value="{{ csrf }}"><h3>Rename a team</h3>
+<label for="to">Team</label><select id="to" name="old">{% for t in teams %}<option>{{ t }}</option>{% endfor %}</select>
+<label for="tw">New name</label><input type="text" id="tw" name="new" required><p><button class="btn small">Rename</button></p></form>
+<form method="post" action="/admin/teams/import" enctype="multipart/form-data" class="card"><input type="hidden" name="csrf" value="{{ csrf }}"><h3>Assign from CSV</h3>
+<p class="small">Columns: <code>email</code> or <code>student_id</code>, <code>team</code>, optional <code>section</code>.</p>
+<input type="file" name="file" accept=".csv" required aria-label="CSV file"><p><button class="btn small">Import</button></p></form>
+</div>
+<p class="muted">Teams: {% for t in teams %}{{ t }} ({{ sizes[t] }}){{ ', ' if not loop.last }}{% else %}none yet{% endfor %} · Sections: {{ sections|join(', ') or 'none yet' }}</p>
+<form method="post" action="/admin/teams/assign"><input type="hidden" name="csrf" value="{{ csrf }}">
+<datalist id="teamlist">{% for t in teams %}<option value="{{ t }}">{% endfor %}</datalist>
+<table><tr><th>Student</th><th>Team</th><th>Section</th></tr>
+{% for s in students %}<tr><td>{{ s.full_name }} <span class="muted small">{{ s.student_id or s.username }}{% if s.is_preview %} · staff preview{% endif %}{% if not s.active %} · inactive{% endif %}</span></td>
+<td><input type="text" name="team_{{ s.id }}" value="{{ s.team or '' }}" list="teamlist" aria-label="Team of {{ s.full_name }}"></td>
+<td><input type="text" name="section_{{ s.id }}" value="{{ s.section or '' }}" aria-label="Section of {{ s.full_name }}"></td></tr>
+{% else %}<tr><td colspan="3" class="muted">No students yet.</td></tr>{% endfor %}</table>
+<p><button class="btn">Save assignments</button></p></form>
+{% endblock %}

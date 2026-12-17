@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% set title = 'System' %}
+{% block content %}
+<h1>System</h1>
+<h2>Health</h2>
+<table class="kv">{% for k, v in health.items() %}<tr><td>{{ k }}</td><td class="{{ 'ok-t' if v.startswith('ok') or v.startswith('loaded') or v.startswith('asleep') else 'bad-t' }}">{{ v }}</td></tr>{% endfor %}</table>
+{% if host %}<p class="muted small">Containers on the server at {{ host.at }}:</p><table><tr><th>Container</th><th>State</th><th>Memory</th><th>CPU</th></tr>
+{% for c in host.containers %}<tr><td>{{ c.name }}</td><td>{{ c.state }}</td><td>{{ c.mem }}</td><td>{{ c.cpu }}</td></tr>{% endfor %}</table>{% endif %}
+<h2>Resources</h2>
+<table class="kv">{% if mem %}<tr><td>Server memory available</td><td>{{ mem.available|size }} of {{ mem.total|size }} · swap used {{ mem.swap_used|size }}</td></tr>{% endif %}
+<tr><td>Disk free</td><td>{{ disk.free|size }} of {{ disk.total|size }} ({{ (100 * disk.used / disk.total)|round|int }}% used)</td></tr>
+<tr><td>Uploaded files</td><td>{{ uploads|size }}</td></tr><tr><td>Semester archives</td><td>{{ archives|size }}</td></tr>
+<tr><td>Database</td><td>{{ dbsize|size if dbsize else '?' }}</td></tr></table>
+<h2>Backups</h2>
+<p class="muted small">Nightly at 02:30, kept 7 days.{% if requested %} <b>A backup is requested and runs within a minute.</b>{% endif %}</p>
+<table><tr><th>File</th><th>Size</th></tr>{% for b in backups %}<tr><td>{{ b.name }}</td><td>{{ b.size|size }}</td></tr>{% else %}<tr><td colspan="2" class="muted">No backups visible.</td></tr>{% endfor %}</table>
+<form class="inline" method="post" action="/admin/system/backup"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Run a backup now</button></form>
+{% if backups %}<div class="danger-zone"><h3>Download the latest backup</h3><p class="small">The whole database: every grade and every account. Keep it safe; the download is in the audit log.</p>
+<form method="post" action="/admin/system/backup/download"><input type="hidden" name="csrf" value="{{ csrf }}">{% with id='bk', phrase='DOWNLOAD BACKUP' %}{% include 'admin/_danger.html' %}{% endwith %}<p><button class="btn small danger">Download {{ backups[0].name }}</button></p></form></div>{% endif %}
+<p><a href="/admin/jobs">Job queue</a> · <a href="/admin/audit">Audit log</a></p>
+{% endblock %}

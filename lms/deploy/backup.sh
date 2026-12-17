@@ -11,6 +11,8 @@ cd "$DIR"
 docker compose exec -T db pg_dump -U lms -d lms --format=custom > "$OUT/lms-$STAMP.dump.tmp"
 mv "$OUT/lms-$STAMP.dump.tmp" "$OUT/lms-$STAMP.dump"
 chmod 600 "$OUT/lms-$STAMP.dump"
+# the app (uid 10001) lists backups and lets an admin download the latest (password + typed confirmation, audited)
+chown 10001:10001 "$OUT" "$OUT/lms-$STAMP.dump"
 find "$OUT" -name 'lms-*.dump' -mtime +6 -delete
 UPLOADS=$(du -sh "$DIR/uploads" | cut -f1)
 DUMP=$(du -sh "$OUT/lms-$STAMP.dump" | cut -f1)

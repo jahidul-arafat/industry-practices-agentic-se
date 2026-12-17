@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import __version__, config
-from .routes import auth, common, manage, student, teacher
+from .routes import admin, auth, common, manage, student, teacher
 from .security import LoginRequired, PasswordChangeRequired
 from .web import render
 
@@ -15,7 +15,7 @@ if not config.SECRET_KEY or len(config.SECRET_KEY) < 32:
     raise RuntimeError('Set SECRET_KEY (at least 32 random characters) in the environment.')
 
 app = FastAPI(title='Course LMS', version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
-MAX_BODY = config.MAX_FILES * config.MAX_FILE_BYTES + 2 * 1024 * 1024
+MAX_BODY = 34 * 1024 * 1024   # just under nginx's client_max_body_size (35 MB); the admin's upload policy must fit inside it
 
 
 @app.middleware('http')
@@ -38,9 +38,10 @@ async def guard(request: Request, call_next):
 
 # added last = runs first, so the session is ready for everything above
 app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, session_cookie='lms_session',
-                   max_age=config.SESSION_HOURS * 3600, same_site='lax', https_only=config.COOKIE_SECURE)
+                   max_age=14 * 24 * 3600,   # the admin's session timeout is checked on every request (security.current_user)
+                   same_site='lax', https_only=config.COOKIE_SECURE)
 app.mount('/static', StaticFiles(directory=os.path.join(os.path.dirname(__file__), 'static')), name='static')
-for r in (auth.router, common.router, student.router, teacher.router, manage.router):
+for r in (auth.router, common.router, student.router, teacher.router, manage.router, admin.router):
     app.include_router(r)
 
 
