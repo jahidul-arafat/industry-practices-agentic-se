@@ -123,6 +123,11 @@ def record_pdf(request: Request, user=Depends(require_user), db: Session = Depen
                     headers={'Content-Disposition': 'attachment; filename="unofficial-record.pdf"', 'Cache-Control': 'no-store'})
 
 
+@router.get('/favicon.ico', include_in_schema=False)
+def favicon():
+    return FileResponse(os.path.join(STATIC, 'orangebd-logo.png'), media_type='image/png', headers={'Cache-Control': 'public, max-age=86400'})
+
+
 @router.get('/brand/course/{cid}/{name}')
 def course_logo(cid: int, name: str, db: Session = Depends(get_db)):
     """A course logo: one of the built-in logos, or one uploaded for the course."""

@@ -4,5 +4,5 @@
 <label for="mw">{{ unit(1, false).split()[0] }}</label><select id="mw" name="week">{% for w in units() %}<option value="{{ w }}" {{ 'selected' if c.get('week') == w }}>{{ unit(w) }}</option>{% endfor %}</select>
 <label for="mk">Kind</label><select id="mk" name="kind"><option value="practice" {{ 'selected' if c.get('kind') == 'practice' }}>practice set (5 attempts, results at once)</option><option value="graded" {{ 'selected' if c.get('kind') == 'graded' }}>graded quiz (results after you release them)</option></select>
 <label for="ms">Practice set number</label><select id="ms" name="set">{% for s in (1, 2, 3) %}<option {{ 'selected' if c.get('set') == s }}>{{ s }}</option>{% endfor %}</select>
-<label for="ml">Time limit (minutes, optional)</label><input type="number" id="ml" name="time_limit_minutes" min="0" class="narrow" value="{{ c.get('time_limit_minutes', '') }}">
-<label for="mp">Pass mark % (optional)</label><input type="number" id="mp" name="pass_mark" min="0" max="100" class="narrow" value="{{ c.get('pass_mark', '') }}"></div>
+<label for="ml">Time limit (minutes, optional)</label><input type="number" id="ml" name="time_limit_minutes" min="0" class="input-narrow" value="{{ c.get('time_limit_minutes', '') }}">
+<label for="mp">Pass mark % (optional)</label><input type="number" id="mp" name="pass_mark" min="0" max="100" class="input-narrow" value="{{ c.get('pass_mark', '') }}"></div>

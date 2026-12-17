@@ -195,6 +195,7 @@ The five newest releases are in [README.md](README.md#releases). Older ones:
 
 | Tag | Date | What changed |
 |---|---|---|
+| 1.3.2 | 2026-12-17 | AI feedback no longer cut short on long quizzes; "Quick" AI Assessment (written answers only) |
 | 1.3.1 | 2026-12-17 | Graded results only after the teacher releases them; one-click AI Assessment with review before release; worker without forking |
 | 1.3.0 | 2026-12-17 | Admin portal: course setup, people, access, email, content, AI and system pages; semester rollover |
 | 1.2.0 | 2026-12-17 | Sign-up by email, several roles, weighting and .xlsx grades, announcements, daily digest, figures, local AI |

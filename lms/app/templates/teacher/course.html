@@ -7,7 +7,7 @@ Weighting is on <a href="/teacher/weights">Weighting</a>; quizzes on <a href="/t
 <form method="post" action="/teacher/course/structure" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
 <div class="row-form">
 <label for="un">The course is divided into</label><select id="un" name="unit">{% for u in ('Week', 'Module', 'Unit', 'Topic') %}<option {{ 'selected' if st.unit == u }}>{{ u }}</option>{% endfor %}</select>
-<label for="nn">How many</label><input type="number" id="nn" name="n" min="1" max="52" value="{{ cal.weeks }}" class="narrow">
+<label for="nn">How many</label><input type="number" id="nn" name="n" min="1" max="52" value="{{ cal.weeks }}" class="input-narrow">
 <label for="ss">Starts</label><input type="date" id="ss" name="start" value="{{ sem.start or '' }}">
 <label for="se">Ends</label><input type="date" id="se" name="end" value="{{ sem.end or '' }}"></div>
 <table><tr><th>{{ st.unit or 'Week' }}</th><th>Title</th><th>Students see it</th><th>Release date (optional)</th></tr>
@@ -28,7 +28,7 @@ Weighting is on <a href="/teacher/weights">Weighting</a>; quizzes on <a href="/t
 <h2 id="defaults">Defaults and AI</h2>
 <form method="post" action="/teacher/course/defaults" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
 <label for="ga">Graded quiz attempts for new quizzes</label><select id="ga" name="graded_attempts"><option {{ 'selected' if d.graded_attempts == 1 }}>1</option><option {{ 'selected' if d.graded_attempts == 2 }}>2</option></select>
-<label for="lp">Default late penalty for new tasks (%)</label><input type="number" id="lp" name="late_penalty" min="0" max="100" value="{{ d.late_penalty }}" class="narrow">
+<label for="lp">Default late penalty for new tasks (%)</label><input type="number" id="lp" name="late_penalty" min="0" max="100" value="{{ d.late_penalty }}" class="input-narrow">
 <fieldset><legend>AI in this course (within the admin's limits)</legend>
 {% if not admin_ai.enabled %}<p class="muted small">The admin has turned AI off for the whole site.</p>{% endif %}
 <label class="plain"><input type="checkbox" name="ai_enabled" value="1" {{ 'checked' if ca.enabled }}> AI features on in this course</label><br>

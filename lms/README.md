@@ -21,10 +21,10 @@ Image `jahidularafat/agentic-se-lms` on Docker Hub (amd64 + arm64); the server r
 
 | Tag | Date | What changed |
 |---|---|---|
+| 2.0.2 | 2026-12-17 | Login, sign-up and password pages full width again (a small-input style no longer hits the page); Orangebd logo and favicon in the header; phones: wide tables scroll inside the page; layout test |
 | 2.0.1 | 2026-12-17 | AI marker is now Qwen3-1.7B with the compact prompt: 60 students × 2 written answers in 21 min (was about 40), mean error 0.41 points; the prompt follows the admin's model setting |
 | 2.0.0 | 2026-12-17 | Many courses and terms, one account with a role per course, bulk setup from a spreadsheet with a dry run, faculty course setup, quiz authoring and import, record across terms, marker model setting |
 | 1.3.4 | 2026-12-17 | Faster AI Assessment: feedback once per distinct wrong answer, summaries from the marks; marker benchmark |
 | 1.3.3 | 2026-12-17 | Release waits until written answers are marked; mark fields accept any decimal; plain-text email fixed |
-| 1.3.2 | 2026-12-17 | AI feedback no longer cut short on long quizzes; "Quick" AI Assessment (written answers only) |
 
 [← Course home](../README.md)

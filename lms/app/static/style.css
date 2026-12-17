@@ -81,9 +81,13 @@ footer{max-width:1100px;margin:0 auto 30px;padding:0 36px;color:var(--muted);fon
 .brandbar .site{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:18px;color:var(--fg);text-decoration:none}
 .brandbar select{font-size:14px}
 h3.term{margin-top:10px}
-.logo-thumb{height:36px;width:auto;vertical-align:middle;margin-right:6px} .narrow{width:5em}
+.logo-thumb{height:36px;width:auto;vertical-align:middle;margin-right:6px} input.input-narrow,select.input-narrow{width:5em}
 .row-form{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0} .row-form input{margin:0}
 table.bulk tr.act-error td{background:#fdecec} table.bulk tr.act-create td:nth-child(4) .badge{background:#e6f4ea}
 table.bulk tr.act-link td:nth-child(4) .badge,table.bulk tr.act-update td:nth-child(4) .badge{background:#e8eef5}
 .pre{white-space:pre-wrap}
 .mono{font-family:ui-monospace,Menlo,monospace;font-size:13px} .qhead{margin:14px 0 4px} .qform{margin-top:4px}
+/* 2.0.2: phones. Wide tables scroll inside the page; the header and the account links wrap instead of pushing the page wider. */
+@media (max-width:700px){main table{display:block;overflow-x:auto;max-width:100%}
+nav .who{margin-left:0;flex-wrap:wrap;gap:8px}.brandbar{padding:8px 16px;flex-wrap:wrap}.brandbar .site{font-size:16px;white-space:nowrap}
+.coursebar{padding:6px 16px}.matrix{overflow-x:auto;max-width:100%}}
