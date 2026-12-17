@@ -1,0 +1,22 @@
+Agent themes: 3. Team themes: 10. Notes: 20.
+
+## shop-payers  (0 notes, 0 interviews)  WEAK
+   agent says: licence-office-workload
+   INVENTED note IDs (not in the notes): PAYMENT-ISSUES
+   closest team theme: none
+
+## daily bank list  (0 notes, 0 interviews)  WEAK
+   agent says: booth hours
+   INVENTED note IDs (not in the notes): MISSING DOCUMENTS
+   closest team theme: none
+
+## fee-change notification  (0 notes, 0 interviews)  WEAK
+   agent says: licence office filing issues
+   INVENTED note IDs (not in the notes): FEE INCREASE
+   closest team theme: none
+
+Notes the agent did not use: S1-01, S1-02, S1-03, S1-04, S1-05, S1-06, S1-07, O1-01, O1-02, O1-03, O1-04, O1-05, O1-06, O1-07, A1-01, A1-02, A1-03, A1-04, A1-05, A1-06
+Team themes the agent missed (no agent theme covers half their notes): manual-handoffs, payment-limits, agents, unclear-requirements, many-visits, missing-documents, peak-load, unclear-fees, approval-wait, lost-time
+Invented note IDs in total: 3
+
+Next: for every agent theme, read the quotes above. Keep it, rename it, merge it or drop it. Then explain your decision to the team.

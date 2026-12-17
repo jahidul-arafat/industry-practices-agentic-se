@@ -1,0 +1,49 @@
+Agent themes: 6. Team themes: 10. Notes: 20.
+
+## annual-processing-bulk  (6 notes, 2 interviews)
+   agent says: The high volume of applications at specific times causes delays.
+   closest team theme: manual-handoffs (2 of 6 cited notes are tagged manual-handoffs)
+   - [S1-01] "Every July I lose two working days to this. I close the shop or my nephew sits here."
+   - [S1-02] "First you go to the ward office for a paper. Then to the city office. Then to the bank booth. Then back to the city office."
+   - [S1-04] "Last year they said my holding tax receipt was missing. It was in the file, but they could not find it."
+   - [O1-01] "In June and July we get three times the normal files. Everyone's licence ends on 30 June."
+   - [O1-03] "Half the files are incomplete. People don't know they need the holding tax receipt."
+   - [O1-04] "Files come from the ward office by peon, in a bundle, twice a week."
+
+## paperwork-missing  (3 notes, 3 interviews)
+   agent says: Incomplete paperwork leads to unnecessary trips and delays for citizens.
+   closest team theme: unclear-requirements (2 of 3 cited notes are tagged unclear-requirements)
+   - [S1-04] "Last year they said my holding tax receipt was missing. It was in the file, but they could not find it."
+   - [O1-03] "Half the files are incomplete. People don't know they need the holding tax receipt."
+   - [A1-03] "People come without the demand note, so I cannot take payment. They go back upstairs."
+
+## payment-closure  (2 notes, 2 interviews)
+   agent says: Early closure of payment booths due to cash handling constraints disrupts service availability.
+   closest team theme: payment-limits (2 of 2 cited notes are tagged payment-limits)
+   - [A1-02] "Our booth closes at 1 PM because we have to send the cash to the branch."
+   - [S1-03] "The bank booth closes at 1 o'clock. If you reach after that, you come again tomorrow."
+
+## fee-uncertainty  (2 notes, 2 interviews)
+   agent says: Citizens are unaware of fee changes until they reach the counter, leading to inconvenience.
+   closest team theme: unclear-fees (2 of 2 cited notes are tagged unclear-fees)
+   - [S1-06] "Nobody tells you the fee before you reach the counter. One year it went up and I did not have enough cash."
+   - [O1-06] "If the fee changes, we get a circular. We put it on the notice board inside."
+
+## agent-intermediaries  (2 notes, 2 interviews)
+   agent says: Third-party agents exploit citizen confusion about processes for profit.
+   closest team theme: agents (2 of 2 cited notes are tagged agents)
+   - [S1-05] "Some people pay a man outside, five hundred taka, and he does everything. I did that once when I was sick."
+   - [O1-05] "The agents outside know the process better than the citizens. Sometimes their files are more complete."
+
+## procedure-complexity  (3 notes, 2 interviews)
+   agent says: Complex multi-step procedures with different locations create barriers for citizens.
+   closest team theme: payment-limits (1 of 3 cited notes are tagged payment-limits)
+   - [S1-02] "First you go to the ward office for a paper. Then to the city office. Then to the bank booth. Then back to the city office."
+   - [S1-03] "The bank booth closes at 1 o'clock. If you reach after that, you come again tomorrow."
+   - [A1-06] "In July the line goes outside the building. Some days I see the same agent ten times."
+
+Notes the agent did not use: S1-07, O1-02, O1-07, A1-01, A1-04, A1-05
+Team themes the agent missed (no agent theme covers half their notes): manual-handoffs, approval-wait
+Invented note IDs in total: 0
+
+Next: for every agent theme, read the quotes above. Keep it, rename it, merge it or drop it. Then explain your decision to the team.

@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# course-check: confirm the course toolchain inside the container.
+# Exit code 0 when every required tool is present; 1 otherwise.
+
+pass=0; warn=0; fail=0
+ok()   { printf '  [ OK ]  %s\n' "$1"; pass=$((pass+1)); }
+wa()   { printf '  [WARN]  %s\n' "$1"; [ -n "$2" ] && printf '          Fix: %s\n' "$2"; warn=$((warn+1)); }
+bad()  { printf '  [FAIL]  %s\n' "$1"; [ -n "$2" ] && printf '          Fix: %s\n' "$2"; fail=$((fail+1)); }
+ver()  { "$@" 2>/dev/null | head -n1; }
+
+echo "Course image: ${COURSE_WEEK:-unknown}"
+echo
+echo "Tools"
+for t in git gh python3 node npm copilot claude aider; do
+  if command -v "$t" >/dev/null 2>&1; then
+    case "$t" in
+      copilot|claude) v=$(ver "$t" --version) ;;
+      aider) v=$(ver aider --version) ;;
+      *) v=$(ver "$t" --version) ;;
+    esac
+    ok "$t ${v}"
+  else
+    bad "$t not found" "pull the latest image: docker pull jahidularafat/agentic-se-course:latest"
+  fi
+done
+
+echo
+echo "Git identity"
+if [ -n "$(git config --global user.name)" ] && [ -n "$(git config --global user.email)" ]; then
+  ok "user.name and user.email are set"
+else
+  wa "Git name or email not set" "git config --global user.name \"Your Name\"; git config --global user.email \"you@example.com\""
+fi
+
+echo
+echo "GitHub login"
+if gh auth status >/dev/null 2>&1; then
+  ok "gh is logged in"
+  if gh auth status 2>&1 | grep -q "'project'"; then ok "gh token has the project scope"; else wa "gh token has no project scope (needed from Week 2)" "gh auth refresh -s project"; fi
+else
+  wa "gh is not logged in" "gh auth login"
+fi
+
+echo
+echo "Local model (Track 2: Ollama on your computer)"
+base="${OLLAMA_API_BASE:-http://host.docker.internal:11434}"
+if v=$(curl -fsS -m 4 "$base/api/version" 2>/dev/null); then
+  ok "Ollama reachable at $base ($v)"
+  if curl -fsS -m 4 "$base/api/tags" 2>/dev/null | grep -q 'qwen2.5-coder'; then
+    ok "a qwen2.5-coder model is available"
+  else
+    wa "no qwen2.5-coder model found" "on your computer: ollama pull qwen2.5-coder:3b  (8 GB RAM) or :7b (16 GB)"
+  fi
+else
+  wa "Ollama not reachable at $base" "start Ollama on your computer, or run: docker compose --profile local-model up -d"
+fi
+
+echo
+echo "Result: $pass OK, $warn warning(s), $fail failed"
+[ "$fail" -eq 0 ]

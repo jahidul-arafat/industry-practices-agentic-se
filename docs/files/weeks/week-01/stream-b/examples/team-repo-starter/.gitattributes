@@ -1,0 +1,6 @@
+# Let Git normalise line endings so Windows and macOS/Linux users do not clash.
+* text=auto
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.pdf binary

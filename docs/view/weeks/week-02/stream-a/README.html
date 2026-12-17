@@ -1,0 +1,318 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 2, Stream A: Thinking before building</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/README.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">weeks/week-02/stream-a/README.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-02/stream-a/README.md">source</a></p><h1 id="week-2-stream-a-thinking-before-building">Week 2, Stream A: Thinking before building</h1>
+<p><strong>Lead:</strong> Md. Shamim Hossain (Orangebd)
+<strong>Length:</strong> 2 hours (120 minutes)
+<strong>Format:</strong> talk, discussion, AI-assisted team exercise, role-play. The lead's teaching is non-technical: no code and no tool training.</p>
+<p><strong>How students learn (whole course):</strong> the AI does, students explain.
+No whiteboards, sticky notes or paper.
+In the exercise, teams brainstorm with an AI chat assistant, then discuss, critique and explain what it produced.
+Every activity follows five steps: <strong>Ask → Inspect → Explain → Challenge and improve → Log.</strong>
+See the <a href="/industry-practices-agentic-se/view/docs/agentic-toolchain.html">learning method</a>.</p>
+<p><a href="/industry-practices-agentic-se/view/weeks/week-02/README.html">← Week 2 overview</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-a/discussion-questions.html">Discussion questions</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-a/exercise.html">In-class exercise</a></p>
+<h2 id="why-this-session-matters">Why this session matters</h2>
+<p>In Week 1 teams received a real (anonymised) Orangebd problem.
+Most students will now want to start designing screens or choosing a database.
+This session slows them down on purpose.
+Good engineers first make sure they are solving the right problem.
+A perfect solution to the wrong problem is still a failure.</p>
+<h2 id="learning-goals">Learning goals</h2>
+<p>By the end of the session students can:</p>
+<ol>
+<li>Explain why a client request is not the same as the client's problem.</li>
+<li>Break a problem down to its basic facts (first principles).</li>
+<li>Use the iceberg model to look past events to patterns, structures and beliefs.</li>
+<li>Spot a feedback loop and an unintended consequence in a real service.</li>
+<li>Use the 5 Whys to move from a symptom to a likely root cause.</li>
+<li>Tell an open question from a leading question, and rewrite a leading one.</li>
+<li>Run a short stakeholder interview with consent, good listening and no selling.</li>
+</ol>
+<p>These goals support course outcome CO2 (frame the right problem) and prepare teams for their own interviews in Stream B this week.</p>
+<h2 id="before-the-session">Before the session</h2>
+<ul>
+<li>Bring two or three real Orangebd stories for the case slots below.</li>
+<li>Share the <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-a/exercise.html">exercise</a> link with every team before class.</li>
+<li>Arrange the room so teams of 4–5 can sit together, with at least one laptop per team.</li>
+<li>Each team needs an AI chat assistant set up in Week 1: Copilot Chat in VS Code, the local model (<code>ollama run qwen2.5-coder:3b</code>), or a free cloud assistant. The exercise case is fictional, so any of these may be used.</li>
+<li>Ask a Stream B SME or teaching assistant to drive the projector laptop for the two live AI demos. You lead the discussion; you do not need to operate the tool.</li>
+<li>Make sure the Week 1 problem packs are with each team.</li>
+</ul>
+<h2 id="timed-agenda">Timed agenda</h2>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Minutes</th>
+<th>Block</th>
+<th>Method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0:00</td>
+<td>10</td>
+<td>1. Opening: "What did your client ask for?"</td>
+<td>Whole class; answers typed into a shared document</td>
+</tr>
+<tr>
+<td>0:10</td>
+<td>15</td>
+<td>2. Problem before solution</td>
+<td>Talk + <strong>[Orangebd case 1]</strong></td>
+</tr>
+<tr>
+<td>0:25</td>
+<td>10</td>
+<td>3. First principles</td>
+<td>Talk + quick pair task</td>
+</tr>
+<tr>
+<td>0:35</td>
+<td>20</td>
+<td>4. Systems thinking: iceberg, loops, side effects</td>
+<td>Talk + <strong>[Orangebd case 2]</strong></td>
+</tr>
+<tr>
+<td>0:55</td>
+<td>5</td>
+<td>Break</td>
+<td></td>
+</tr>
+<tr>
+<td>1:00</td>
+<td>15</td>
+<td>5. Asking the right questions: 5 Whys; open vs leading</td>
+<td>Talk + live AI demo, class critiques</td>
+</tr>
+<tr>
+<td>1:15</td>
+<td>30</td>
+<td>6. Exercise: AI drafts 5 Whys, iceberg and interview questions; teams critique and explain; human role-play</td>
+<td>Teams (<a href="/industry-practices-agentic-se/view/weeks/week-02/stream-a/exercise.html">exercise.md</a>)</td>
+</tr>
+<tr>
+<td>1:45</td>
+<td>10</td>
+<td>7. Running a stakeholder interview well</td>
+<td>Talk + <strong>[Orangebd case 3]</strong></td>
+</tr>
+<tr>
+<td>1:55</td>
+<td>5</td>
+<td>8. Close and link to Stream B</td>
+<td>Whole class</td>
+</tr>
+</tbody>
+</table>
+<h2 id="block-1-opening-10-min">Block 1. Opening (10 min)</h2>
+<p>Ask each team: "In one sentence, what did your client ask for?"
+Each team types its sentence into a shared document shown on the projector (for example a Markdown file in the course repo, or a shared online document).
+Then ask: "Is that the problem, or is that a solution someone already picked?"
+Leave the question open. You come back to it at the end.</p>
+<h2 id="block-2-problem-before-solution-15-min">Block 2. Problem before solution (15 min)</h2>
+<p><strong>Key points</strong></p>
+<ul>
+<li>A client request often arrives as a solution: "We need an app", "We need a dashboard".</li>
+<li>Behind every request is a problem the client feels. Our first job is to find it.</li>
+<li>The cost of a wrong problem grows over time. A wrong idea is cheap to change in Week 2. It is very expensive to change in Week 12.</li>
+<li>A good problem statement names who is affected, what hurts, and why it matters. It does not name a technology.</li>
+<li>Example: "Build a mobile app for trade licences" is a solution. "Shop owners lose two working days renewing a licence because they must visit the office three times" is a problem.</li>
+</ul>
+<p><strong>[Orangebd case 1: a client asked for one thing, but the real problem was different. For example, a request for a new software system where the real cause was an approval step or a missing form. Say what the client asked for, what the team found, and what was finally built.]</strong></p>
+<p>Ask the class: "What would have happened if the team had built exactly what was asked?"</p>
+<h2 id="block-3-first-principles-10-min">Block 3. First principles (10 min)</h2>
+<p><strong>Key points</strong></p>
+<ul>
+<li>First-principles thinking means breaking a problem into basic facts that you know are true.</li>
+<li>Then you build up again from those facts, instead of copying how it was done before.</li>
+<li>Useful questions: "What must be true here?", "What is only a habit?", "Why does this step exist?"</li>
+<li>Many steps in government services exist because of an old rule, an old form or an old technology. Some are still needed. Some are not.</li>
+<li>First principles do not mean "ignore the rules". Laws and policies are real constraints. Write them down.</li>
+</ul>
+<p><strong>Pair task (3 min):</strong> Take one step in your team's problem, for example "the applicant must bring a printed copy". Ask: what is the basic need behind this step? Is there another way to meet that need?</p>
+<h2 id="block-4-systems-thinking-20-min">Block 4. Systems thinking (20 min)</h2>
+<p><strong>Key points: the iceberg model</strong></p>
+<p>A visible problem is only the tip of an iceberg.</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Question</th>
+<th>Example (a citizen complaint service)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Event (what we see)</td>
+<td>What happened?</td>
+<td>A citizen's complaint was not answered for 30 days.</td>
+</tr>
+<tr>
+<td>Pattern</td>
+<td>What keeps happening?</td>
+<td>Complaints about drainage are always the slowest.</td>
+</tr>
+<tr>
+<td>Structure</td>
+<td>What causes the pattern?</td>
+<td>Drainage complaints go to a department with no named owner. Paper files move by hand.</td>
+</tr>
+<tr>
+<td>Mental model</td>
+<td>What beliefs keep the structure in place?</td>
+<td>"Complaints are a nuisance, not a service." "Nobody checks response times."</td>
+</tr>
+</tbody>
+</table>
+<p>Fixing only the event ("answer this one complaint") does not stop the next one.
+Lasting change usually needs a change in structure or in beliefs.</p>
+<p><strong>Key points: feedback loops</strong></p>
+<ul>
+<li>A reinforcing loop makes something grow. Example: slow replies → citizens complain again and again → more complaints in the queue → even slower replies.</li>
+<li>A balancing loop pulls things back to a level. Example: a supervisor sees a long queue → adds staff for a week → queue goes down → staff go back to other work.</li>
+<li>Ask: "Where is the loop? What would break it?"</li>
+</ul>
+<p><strong>Key points: unintended consequences</strong></p>
+<ul>
+<li>Every change to a system has side effects. Some are bad.</li>
+<li>Example: a rule says "close every complaint within 7 days". Staff start closing complaints without solving them, to meet the target. The number looks good. Citizens are angrier.</li>
+<li>A good engineer asks: "If we do this, who might behave differently? What could get worse?"</li>
+</ul>
+<p><strong>[Orangebd case 2: a change in a real system that had a side effect nobody expected. For example, an online form that moved the queue from the office counter to a phone helpline, or a target that changed staff behaviour. What was the loop? How was it found?]</strong></p>
+<h2 id="break-5-min">Break (5 min)</h2>
+<h2 id="block-5-asking-the-right-questions-15-min">Block 5. Asking the right questions (15 min)</h2>
+<p><strong>Key points: the 5 Whys</strong></p>
+<ul>
+<li>Start from the problem you see. Ask "Why?" Then ask "Why?" about the answer. Repeat about five times.</li>
+<li>Stop when you reach a cause you can act on, or when the answer leaves your system.</li>
+<li>Each answer should be a fact or a reasonable guess you can check, not a person to blame.</li>
+<li>"Because Karim is lazy" is not a root cause. "Because nobody is told when a file reaches their desk" is.</li>
+<li>A real problem often has more than one chain. That is fine. Draw two chains.</li>
+</ul>
+<p><strong>Live AI demo (5 min).</strong> The SME on the projector laptop asks an AI chat assistant:</p>
+<blockquote>
+<p>"Do a 5 Whys analysis for this symptom: shop owners queue for three hours to renew a trade licence. Mark each answer as fact or guess."</p>
+</blockquote>
+<p>The class does the thinking. Ask:</p>
+<ul>
+<li>"Which step is a guess dressed up as a fact?"</li>
+<li>"Did it blame a person, or name a technology as the cause?"</li>
+<li>"Where would you stop, and why?"</li>
+</ul>
+<p>Ask the SME to type one correction from the class and let the AI redo the chain.
+Then compare it with this chain:</p>
+<ol>
+<li>They come in person.</li>
+<li>Payment can only be made at the counter.</li>
+<li>The office has no online payment link.</li>
+<li>The payment system and the licence system are separate.</li>
+<li>Nobody owns joining them.</li>
+</ol>
+<p>Show that the root cause (no owner for joining two systems) is very different from the symptom (long queue).
+Make the point of the method: the AI produced a chain in seconds, but only the people in the room could judge it.</p>
+<p><strong>Key points: open vs leading questions</strong></p>
+<table>
+<thead>
+<tr>
+<th>Leading (avoid)</th>
+<th>Open (use)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Wouldn't an app make this easier?"</td>
+<td>"Tell me about the last time you renewed your licence."</td>
+</tr>
+<tr>
+<td>"Is the waiting time your biggest problem?"</td>
+<td>"What is the hardest part of this process for you?"</td>
+</tr>
+<tr>
+<td>"You use the online form, right?"</td>
+<td>"How did you submit your application?"</td>
+</tr>
+<tr>
+<td>"Don't you think the officers are slow?"</td>
+<td>"What happens after you hand in your file?"</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A leading question puts the answer in the person's mouth. You learn your own idea back.</li>
+<li>Ask about real past events ("the last time…"), not opinions about the future ("would you use…?").</li>
+<li>Follow up with "Why?", "Can you show me?", "What happened next?"</li>
+<li>Silence is a tool. Wait three seconds after an answer. People often add the most useful detail then.</li>
+</ul>
+<h2 id="block-6-exercise-30-min">Block 6. Exercise (30 min)</h2>
+<p>Teams run the in-class <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-a/exercise.html">exercise</a>:</p>
+<ul>
+<li>Part 1 (10 min): the AI drafts a 5 Whys chain for a citizen-service complaint; the team inspects, explains and corrects it.</li>
+<li>Part 2 (8 min): the AI drafts an iceberg and a feedback loop; the team challenges it.</li>
+<li>Part 3 (12 min): the AI drafts interview questions and a persona brief; students run a <strong>human</strong> role-play in threes; the AI then critiques the questions that were asked.</li>
+</ul>
+<p>Walk between teams. Ask any student to explain one line of the AI's answer in their own words.
+Stop any team that accepts the AI's first answer without a change.
+Stop any team that keeps a technology as a root cause.</p>
+<h2 id="block-7-running-a-stakeholder-interview-well-10-min">Block 7. Running a stakeholder interview well (10 min)</h2>
+<p><strong>Key points</strong></p>
+<ol>
+<li><strong>Prepare.</strong> Know who you are meeting and why. Bring 6–8 open questions. Your mentor arranges the contact.</li>
+<li><strong>Ask for consent.</strong> Say who you are, why you are asking, how notes will be used, and that names will not appear. Ask: "Is it all right if I take notes?" Do not record audio without clear permission.</li>
+<li><strong>Listen more than you talk.</strong> Aim for the stakeholder talking 80% of the time.</li>
+<li><strong>Do not sell.</strong> You are there to learn, not to pitch an idea. Do not promise a system, a date or a fix.</li>
+<li><strong>Ask for stories and examples.</strong> "Show me the form you use." "Walk me through yesterday."</li>
+<li><strong>Write down their words.</strong> Quote exactly where you can. Mark your own guesses separately.</li>
+<li><strong>Close well.</strong> Thank them. Ask: "Is there anything I should have asked?" and "Who else should we talk to?"</li>
+<li><strong>Respect people.</strong> Government officers and citizens may worry about blame. Protect their identity. Never share raw notes outside the team and mentor.</li>
+</ol>
+<p><strong>[Orangebd case 3: an interview at a government office that went well or badly. What did the team learn that no document showed? What mistake did a junior engineer make, and how was it fixed?]</strong></p>
+<h2 id="block-8-close-5-min">Block 8. Close (5 min)</h2>
+<p>Go back to the shared document from Block 1.
+Ask each team to rewrite their sentence as a problem, not a solution, under the original.
+Tell them:</p>
+<ul>
+<li>This week in Stream B they will plan and run real interviews with their mentor.</li>
+<li>They will record findings and questions as GitHub Issues and fill problem canvas v1.</li>
+<li>Their individual reflection is due before Week 3 (template: <a href="/industry-practices-agentic-se/view/templates/weekly-reflection.html">weekly reflection</a>).</li>
+</ul>
+<h2 id="individual-reflection">Individual reflection</h2>
+<p>Every student writes a short reflection (about 200 words) using the <a href="/industry-practices-agentic-se/view/templates/weekly-reflection.html">weekly reflection template</a>.
+Suggested focus for this week: "One thing I believed about our problem on Monday that I now doubt."
+Save it in the team repo as <code>reflections/&lt;github-username&gt;/week-02.md</code>.
+See <a href="/industry-practices-agentic-se/view/weeks/week-02/homework.html">homework</a>.</p>
+<h2 id="further-reading-optional">Further reading (optional)</h2>
+<ul>
+<li>Donella Meadows, <em>Thinking in Systems: A Primer</em>, Chelsea Green, 2008.</li>
+<li>Rob Fitzpatrick, <em>The Mom Test</em>, 2013 (how to ask questions people cannot lie to you about).</li>
+<li>Tim Brown, <em>Change by Design</em>, revised ed., Harper Business, 2019 (course reading list).</li>
+</ul></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

@@ -1,0 +1,8 @@
+shop-payers, S1-01;S1-04;S1-05;S1-06, "fee for services not clearly explained"
+stakeholder-experience, S1-03;O1-01;A1-02;A1-04, "incomplete or missing documents cause issues"
+licence-process, O1-02;O1-03;O1-05;O1-07, "files are often incomplete or inconsistent"
+payment-issues, A1-01;A1-03;A1-06, "cash handling and payment problems"
+shop-owner-solution, S1-04;S1-07, "need for clear guidance on required documents"
+licence-office-workload, O1-02;O1-04, "overwhelming number of files to process"
+citizen-information, S1-05;A1-05, "agents outside have better knowledge than citizens"
+

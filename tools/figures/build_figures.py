@@ -400,16 +400,16 @@ def main():
         open(os.path.join(ROOT, 'docs/figures', spec['slug'] + '.svg'), 'w', encoding='utf-8').write(static_svg(spec))
         embed_readme(spec)
         print('built', spec['slug'], '->', spec['readme'])
-    # index page for GitHub Pages
-    items = '\n'.join(f'<li><a href="interactive/{s["slug"]}.html">{html.escape(s["title"])}</a></li>' for s in specs)
-    open(os.path.join(ROOT, 'docs/index.html'), 'w', encoding='utf-8').write(
+    # list of all figures (docs/index.html is the course website home, written by portal/server.py --export)
+    items = '\n'.join(f'<li><a href="{s["slug"]}.html">{html.escape(s["title"])}</a></li>' for s in specs)
+    open(os.path.join(ROOT, 'docs/interactive/index.html'), 'w', encoding='utf-8').write(
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         '<title>Industry Practices in Agentic SE: interactive figures</title>'
         '<style>body{font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;color:#22262B;background:#EEF0F2}'
         'h1{font-family:Georgia,"Times New Roman",serif;font-weight:normal;border-bottom:1px solid #C5CAD0;padding-bottom:8px}a{color:#1F3A5F}'
         '.brand{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid #C5CAD0;padding-bottom:12px;margin-bottom:20px}.brand img{height:42px}'
-        '</style></head><body><div class="brand"><img src="assets/mbstu-logo.png" alt="MBSTU logo"><img src="assets/orangebd-logo.png" alt="Orangebd logo"></div>'
-        f'<h1>Industry Practices in Agentic Software Engineering</h1><p>Interactive figures for the course. The course itself lives in the <a href="{REPO_URL}">GitHub repository</a>.</p>'
+        '</style></head><body><div class="brand"><img src="../assets/mbstu-logo.png" alt="MBSTU logo"><img src="../assets/orangebd-logo.png" alt="Orangebd logo"></div>'
+        f'<h1>Industry Practices in Agentic Software Engineering</h1><p>Interactive figures for the course. <a href="../">Back to the course website</a>.</p>'
         f'<ul>{items}</ul></body></html>')
 
 

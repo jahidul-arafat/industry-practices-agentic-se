@@ -1,0 +1,270 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code with free models (Track 4, optional)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/README.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/claude-code-free-models.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/claude-code-free-models.md">source</a></p><h1 id="claude-code-with-free-models-track-4-optional">Claude Code with free models (Track 4, optional)</h1>
+<p>The <strong>Claude Code</strong> agent can run without a paid Claude plan. You point it at a provider that offers an Anthropic-compatible endpoint, and use that provider's free models.</p>
+<p>This guide gives two free routes:</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Free amount</th>
+<th>Needs</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. OpenRouter free models</strong></td>
+<td>50 requests a day, 20 a minute. (1,000 a day after a one-time purchase of 10 credits, which is optional and not free.)</td>
+<td>Internet and a free OpenRouter account</td>
+<td>Trying Claude Code on short tasks</td>
+</tr>
+<tr>
+<td><strong>B. Ollama on your laptop</strong></td>
+<td>Unlimited</td>
+<td>Ollama <strong>0.32.3 or later</strong>, about 16 GB RAM, a 64k context window</td>
+<td>Private work, no internet</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Read first.</strong> Anthropic's documentation says it does not support routing Claude Code to non-Claude models. OpenRouter also warns that Claude Code is optimised for Anthropic models and may not work correctly with others. So this track is for exploring and comparing agents. Your team's required tools are still Track 1 (GitHub Copilot) and Track 2 (Ollama + Aider). See <a href="/industry-practices-agentic-se/view/docs/agentic-toolchain.html">agentic-toolchain.md</a>.</p>
+</blockquote>
+<p>Facts and commands were checked against the official pages on 17 December 2026. Sources are at the end.</p>
+<hr />
+<h2 id="step-1-install-claude-code">Step 1. Install Claude Code</h2>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>macOS, Linux, WSL</td>
+<td><code>curl -fsSL https://claude.ai/install.sh \| bash</code></td>
+</tr>
+<tr>
+<td>Windows (PowerShell)</td>
+<td><code>irm https://claude.ai/install.ps1 \| iex</code></td>
+</tr>
+<tr>
+<td>Windows (winget)</td>
+<td><code>winget install Anthropic.ClaudeCode</code></td>
+</tr>
+<tr>
+<td>macOS (Homebrew)</td>
+<td><code>brew install --cask claude-code</code></td>
+</tr>
+</tbody>
+</table>
+<p>Check it: <code>claude --version</code>.</p>
+<p>If you ever signed in to Claude Code with a Claude account, start <code>claude</code> once and type <code>/logout</code>. Otherwise it may keep using that account.</p>
+<hr />
+<h2 id="route-a-openrouter-free-models">Route A. OpenRouter free models</h2>
+<h3 id="a1-get-a-free-key">A1. Get a free key</h3>
+<ol>
+<li>Create a free account at https://openrouter.ai (no card needed for free models).</li>
+<li>Open <strong>Keys</strong> and create a key. It starts with <code>sk-or-</code>.</li>
+<li>Do <strong>not</strong> buy credits. With a zero balance you can only use free models, so nothing can be charged.</li>
+</ol>
+<h3 id="a2-pick-a-free-model">A2. Pick a free model</h3>
+<p>Open https://openrouter.ai/models?q=free and pick a model whose id ends in <code>:free</code> and that supports <strong>tools</strong> (Claude Code needs tool calling). On 17 Dec 2026 these were listed:</p>
+<ul>
+<li><code>z-ai/glm-5.3:free</code></li>
+<li><code>google/gemma-4-31b-it:free</code></li>
+<li><code>google/gemma-4-26b-a4b-it:free</code></li>
+</ul>
+<p>Free models change often. Check the list each semester.</p>
+<h3 id="a3-configure-claude-code-same-on-every-system">A3. Configure Claude Code (same on every system)</h3>
+<p>Put the settings in your <strong>user</strong> settings file. Never put your key in a project file that is committed to Git.</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>macOS, Linux</td>
+<td><code>~/.claude/settings.json</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>%USERPROFILE%\.claude\settings.json</code></td>
+</tr>
+</tbody>
+</table>
+<p>If the file already exists, add only the <code>env</code> block. Replace the key and model:</p>
+<pre><code class="language-json">{
+  &quot;env&quot;: {
+    &quot;ANTHROPIC_BASE_URL&quot;: &quot;https://openrouter.ai/api&quot;,
+    &quot;ANTHROPIC_AUTH_TOKEN&quot;: &quot;sk-or-REPLACE-WITH-YOUR-KEY&quot;,
+    &quot;ANTHROPIC_API_KEY&quot;: &quot;&quot;,
+    &quot;ANTHROPIC_MODEL&quot;: &quot;z-ai/glm-5.3:free&quot;,
+    &quot;ANTHROPIC_DEFAULT_OPUS_MODEL&quot;: &quot;z-ai/glm-5.3:free&quot;,
+    &quot;ANTHROPIC_DEFAULT_SONNET_MODEL&quot;: &quot;z-ai/glm-5.3:free&quot;,
+    &quot;ANTHROPIC_DEFAULT_HAIKU_MODEL&quot;: &quot;z-ai/glm-5.3:free&quot;,
+    &quot;CLAUDE_CODE_SUBAGENT_MODEL&quot;: &quot;z-ai/glm-5.3:free&quot;,
+    &quot;CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC&quot;: &quot;1&quot;
+  }
+}
+</code></pre>
+<p>Why every model line points to the same free model: Claude Code switches between "opus", "sonnet" and "haiku" models for different jobs. Mapping all of them to a <code>:free</code> model makes sure nothing is ever sent to a paid model.</p>
+<p>The base URL is <code>https://openrouter.ai/api</code>, <strong>not</strong> <code>.../api/v1</code>.</p>
+<h3 id="a4-test-the-key-before-starting-claude-code">A4. Test the key before starting Claude Code</h3>
+<p>macOS / Linux:</p>
+<pre><code class="language-bash">curl https://openrouter.ai/api/v1/messages \
+  -H &quot;Authorization: Bearer sk-or-REPLACE-WITH-YOUR-KEY&quot; \
+  -H &quot;content-type: application/json&quot; \
+  -H &quot;anthropic-version: 2023-06-01&quot; \
+  -d '{&quot;model&quot;:&quot;z-ai/glm-5.3:free&quot;,&quot;max_tokens&quot;:20,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Reply with OK&quot;}]}'
+</code></pre>
+<p>Windows (PowerShell):</p>
+<pre><code class="language-powershell">$headers = @{ &quot;Authorization&quot; = &quot;Bearer sk-or-REPLACE-WITH-YOUR-KEY&quot;; &quot;anthropic-version&quot; = &quot;2023-06-01&quot; }
+$body = '{&quot;model&quot;:&quot;z-ai/glm-5.3:free&quot;,&quot;max_tokens&quot;:20,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Reply with OK&quot;}]}'
+Invoke-RestMethod -Uri &quot;https://openrouter.ai/api/v1/messages&quot; -Method Post -Headers $headers -ContentType &quot;application/json&quot; -Body $body
+</code></pre>
+<p><strong>Expected:</strong> a JSON reply containing the model's text. Each test uses one of your 50 daily requests.</p>
+<h3 id="a5-run-it">A5. Run it</h3>
+<pre><code class="language-bash">cd your-team-repo
+git switch -c agent/try-claude-code
+claude
+</code></pre>
+<p>Inside Claude Code, type <code>/status</code>. It should show the OpenRouter base URL and your free model. Then give it a small task, for example: "Explain what this repository contains."</p>
+<hr />
+<h2 id="route-b-ollama-on-your-laptop">Route B. Ollama on your laptop</h2>
+<h3 id="b1-update-ollama">B1. Update Ollama</h3>
+<p>You need <strong>Ollama 0.32.3 or later</strong>. Older versions (for example 0.13.x) do not have the Claude-compatible endpoint or the <code>ollama launch</code> command.</p>
+<ul>
+<li>macOS / Linux: <code>curl -fsSL https://ollama.com/install.sh | sh</code></li>
+<li>Windows (PowerShell): <code>irm https://ollama.com/install.ps1 | iex</code></li>
+</ul>
+<p>Check: <code>ollama --version</code>.</p>
+<h3 id="b2-give-it-a-large-enough-context">B2. Give it a large enough context</h3>
+<p>Claude Code needs a context window of <strong>at least 64,000 tokens</strong>. Ollama's default is much smaller, and it silently drops anything longer. A large context uses a lot of memory, so this route suits laptops with 16 GB or more.</p>
+<ul>
+<li>macOS / Linux: quit the Ollama app, then run <code>OLLAMA_CONTEXT_LENGTH=64000 ollama serve</code></li>
+<li>Windows (PowerShell): quit Ollama from the system tray, then run <code>$env:OLLAMA_CONTEXT_LENGTH="64000"; ollama serve</code></li>
+<li>Or use the context slider in the Ollama app settings.</li>
+</ul>
+<h3 id="b3-start-claude-code-through-ollama">B3. Start Claude Code through Ollama</h3>
+<p>The simplest way:</p>
+<pre><code class="language-bash">ollama launch claude
+</code></pre>
+<p>It asks you to pick a local model and starts Claude Code connected to it.</p>
+<p>The manual way (macOS / Linux):</p>
+<pre><code class="language-bash">export ANTHROPIC_BASE_URL=http://localhost:11434
+export ANTHROPIC_AUTH_TOKEN=ollama
+export ANTHROPIC_API_KEY=&quot;&quot;
+claude --model qwen3.5
+</code></pre>
+<p>Windows (PowerShell):</p>
+<pre><code class="language-powershell">$env:ANTHROPIC_BASE_URL = &quot;http://localhost:11434&quot;
+$env:ANTHROPIC_AUTH_TOKEN = &quot;ollama&quot;
+$env:ANTHROPIC_API_KEY = &quot;&quot;
+claude --model qwen3.5
+</code></pre>
+<p>Use a model that supports tools. Pull it first, for example <code>ollama pull qwen3.5</code>. Ollama's library shows a <strong>tools</strong> tag on suitable models. Small models are slower and make more mistakes in multi-step agent work; compare them with Track 1 as part of the lab.</p>
+<p>Do not use Ollama's <strong>cloud</strong> models for course work. They need an Ollama account and their free limits are not published.</p>
+<hr />
+<h2 id="safety-rules-same-as-every-agent">Safety rules (same as every agent)</h2>
+<ol>
+<li>Work on a branch, never on <code>main</code>.</li>
+<li>Read every diff before you accept it.</li>
+<li>Approve commands one by one. Do not use auto-approve or "dangerously skip permissions" modes.</li>
+<li>Keep keys in your user settings file only.</li>
+<li>Interview notes and client documents go only to Route B (local), never to OpenRouter.</li>
+<li>Log every session in the team's AI usage log.</li>
+</ol>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>402</code> error from OpenRouter</td>
+<td>Negative balance, or a paid model was requested</td>
+<td>Use only <code>:free</code> model ids; map all model variables as in A3</td>
+</tr>
+<tr>
+<td><code>429</code> error</td>
+<td>Daily (50) or per-minute (20) limit reached</td>
+<td>Wait, or switch to Route B or Track 1</td>
+</tr>
+<tr>
+<td>Claude Code asks you to log in</td>
+<td>Base URL or token not loaded</td>
+<td>Check the <code>env</code> block in your user settings file; restart <code>claude</code>; run <code>/status</code></td>
+</tr>
+<tr>
+<td>Claude Code still uses your Claude account</td>
+<td>Old login</td>
+<td>Type <code>/logout</code> in Claude Code</td>
+</tr>
+<tr>
+<td><code>404</code> from <code>localhost:11434/v1/messages</code></td>
+<td>Ollama is older than 0.32.3</td>
+<td>Update Ollama (B1)</td>
+</tr>
+<tr>
+<td>Answers cut off or the agent forgets files</td>
+<td>Context too small</td>
+<td>Start Ollama with <code>OLLAMA_CONTEXT_LENGTH=64000</code> (B2)</td>
+</tr>
+<tr>
+<td>Very slow on a laptop</td>
+<td>Model too big for the memory</td>
+<td>Use a smaller tools-capable model, or Route A / Track 1</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sources-checked-17-december-2026">Sources (checked 17 December 2026)</h2>
+<ul>
+<li>Claude Code setup: https://code.claude.com/docs/en/setup</li>
+<li>Claude Code LLM gateways: https://code.claude.com/docs/en/llm-gateway and https://code.claude.com/docs/en/llm-gateway-connect</li>
+<li>OpenRouter with Claude Code: https://openrouter.ai/docs/guides/claude-code</li>
+<li>OpenRouter free-model limits: https://openrouter.ai/docs/api-reference/limits</li>
+<li>OpenRouter free models: https://openrouter.ai/models?q=free</li>
+<li>Ollama with Claude Code: https://docs.ollama.com/integrations/claude-code</li>
+<li>Ollama Anthropic compatibility: https://docs.ollama.com/api/anthropic-compatibility</li>
+<li>Ollama context length: https://docs.ollama.com/context-length.md</li>
+<li>Ollama releases (0.32.3 notes mention both features): https://github.com/ollama/ollama/releases</li>
+</ul></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

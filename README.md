@@ -1,5 +1,9 @@
 # Industry Practices in Agentic Software Engineering
 
+> **Start here → [Course website](https://thinking-automata.github.io/industry-practices-agentic-se/)**  
+> Students and instructors should use the course website, not this repository. It has every week, quiz, dataset, slide deck and figure.
+> The same website runs offline inside the course Docker image: `docker run -p 8080:8080 jahidularafat/agentic-se-course course-portal`, then open http://localhost:8080.
+
 <!-- figure:start -->
 <a href="https://thinking-automata.github.io/industry-practices-agentic-se/interactive/course-map.html"><img src="docs/figures/course-map.svg" alt="Course map: 14 weeks, two streams. Click to open the interactive version." width="100%"></a>
 

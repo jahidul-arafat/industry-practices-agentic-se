@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interactive figures in every README</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/README.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/figures.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/figures.md">source</a></p><h1 id="interactive-figures-in-every-readme">Interactive figures in every README</h1>
+<p>Every <code>README.md</code> in the course starts with a figure. The figure is a static image in the README. Clicking it opens an <strong>interactive</strong> version on GitHub Pages, where each box can be clicked to show details and a link to the right file.</p>
+<p>GitHub does not run scripts inside a README, so the interactive version lives on GitHub Pages:
+https://thinking-automata.github.io/industry-practices-agentic-se/</p>
+<h2 id="how-it-works">How it works</h2>
+<p><code>tools/figures/build_figures.py</code> (Python standard library only) builds every figure:</p>
+<table>
+<thead>
+<tr>
+<th>Output</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docs/interactive/&lt;slug&gt;.html</code></td>
+<td>Interactive page: clickable boxes, detail panel, keyboard support, light and dark mode</td>
+</tr>
+<tr>
+<td><code>docs/figures/&lt;slug&gt;.svg</code></td>
+<td>Static preview shown in the README</td>
+</tr>
+<tr>
+<td>The README itself</td>
+<td>A clickable preview between <code>&lt;!-- figure:start --&gt;</code> and <code>&lt;!-- figure:end --&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p>The course map and the outline weeks (3–14) are built from data inside the script.</p>
+<h2 id="adding-a-figure-to-a-readme">Adding a figure to a README</h2>
+<p>Put a <code>figure.json</code> file next to the <code>README.md</code>, then run:</p>
+<pre><code class="language-bash">python3 tools/figures/build_figures.py
+</code></pre>
+<p><code>figure.json</code> format:</p>
+<pre><code class="language-json">{
+  &quot;title&quot;: &quot;Week 1 · Stream B: team formation and agent setup&quot;,
+  &quot;subtitle&quot;: &quot;Click any step.&quot;,
+  &quot;lanes&quot;: [&quot;Setup&quot;, &quot;Agent work&quot;, &quot;Evidence&quot;],
+  &quot;nodes&quot;: [
+    {&quot;id&quot;: &quot;s1&quot;, &quot;lane&quot;: 0, &quot;col&quot;: 0, &quot;kind&quot;: &quot;b&quot;, &quot;label&quot;: &quot;Install Track 1&quot;,
+     &quot;detail&quot;: &quot;GitHub Copilot in VS Code and Copilot CLI.&quot;, &quot;link&quot;: &quot;setup/macos.md&quot;}
+  ],
+  &quot;edges&quot;: [[&quot;s1&quot;, &quot;s2&quot;], [&quot;s2&quot;, &quot;s3&quot;, &quot;optional label&quot;]]
+}
+</code></pre>
+<ul>
+<li><code>lane</code> is the row (0 = top); <code>col</code> is the column (0 = left).</li>
+<li><code>kind</code> sets the colour: <code>a</code> Stream A, <code>b</code> Stream B, <code>ai</code> AI does the work, <code>gate</code>, <code>evidence</code>.</li>
+<li><code>label</code> is short (about 45 characters at most). Put the explanation in <code>detail</code>.</li>
+<li><code>link</code> is relative to the README; the interactive page turns it into a GitHub link.</li>
+<li>Keep figures to 3–4 lanes and up to 6 columns so the README image stays readable.</li>
+</ul>
+<p>Commit <code>figure.json</code>, the README, and the generated files in <code>docs/interactive/</code> and <code>docs/figures/</code> together.</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

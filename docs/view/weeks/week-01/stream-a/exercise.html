@@ -1,0 +1,126 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Group exercise: who does what when a citizen service goes online</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/README.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">weeks/week-01/stream-a/exercise.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-01/stream-a/exercise.md">source</a></p><h1 id="group-exercise-who-does-what-when-a-citizen-service-goes-online">Group exercise: who does what when a citizen service goes online</h1>
+<p><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-a/README.html">← Stream A session plan</a></p>
+<p><strong>Time:</strong> 35 minutes (Block 4 of the session)
+<strong>Groups:</strong> 4 or 5 students
+<strong>Tools:</strong> one laptop per group with an AI chat assistant, plus the projector for sharing
+<strong>No paper, no whiteboard.</strong> The AI produces the map. Your group's job is to check it, explain it and improve it.</p>
+<h2 id="which-ai-assistant-to-use">Which AI assistant to use</h2>
+<p>Any one of these works. All are free.</p>
+<ul>
+<li><strong>GitHub Copilot Chat</strong> in VS Code, or at <a href="https://github.com/copilot">https://github.com/copilot</a> in the browser (sign in with your GitHub account).</li>
+<li><strong>The local model</strong> (<code>qwen2.5-coder</code> with Ollama), if someone in the group has already set up Track 2.</li>
+<li>Another free AI chat assistant, if the first two are not ready yet.</li>
+</ul>
+<p>Do not paste any real personal data. The scenario below is invented.</p>
+<h2 id="the-scenario">The scenario</h2>
+<p>A city corporation wants citizens to apply for a <strong>trade licence renewal online</strong>, instead of visiting the office.
+A software company has won the contract. The system must go live in six months.</p>
+<p>Today, a shop owner fills in a paper form, a clerk checks it, an inspector visits the shop, an officer approves it, and the shop owner pays at a bank.</p>
+<p>Your group must produce a map of <strong>who does what</strong> to deliver this project, from the contract to the first month after go-live.</p>
+<h2 id="the-five-steps">The five steps</h2>
+<p>Every exercise in this course follows the same five steps: <strong>Ask → Inspect → Explain → Challenge and improve → Log.</strong></p>
+<h3 id="step-1-ask-5-minutes">Step 1. Ask (5 minutes)</h3>
+<p>One person types. Everyone agrees the prompt first. Start from this prompt and improve it:</p>
+<pre><code class="language-text">A city corporation in Bangladesh is moving trade licence renewal online.
+A software company has six months to deliver it.
+List every role involved, on the client side, the company side, the users, and others.
+Then make a table: roles as rows, and these stages as columns:
+Contract, Requirements, Design, Build and test, Acceptance, Go-live and training, First month of support.
+In each cell write R (responsible), C (consulted) or leave it empty.
+Finally, list the three biggest risks to the project, with one reason each.
+</code></pre>
+<p>Save the prompt. You will put it in the AI usage log.</p>
+<h3 id="step-2-inspect-8-minutes">Step 2. Inspect (8 minutes)</h3>
+<p>Read the whole answer together. Do not accept it yet. Check:</p>
+<ul>
+<li><strong>Missing roles.</strong> Are front-desk clerks, field inspectors, the bank, trainers, the help desk and the client's IT team there?</li>
+<li><strong>Users vs client.</strong> Are citizens and front-line officers separate from the officer who signs the contract?</li>
+<li><strong>Wrong marks.</strong> Is any R or C clearly wrong? For example, developers "responsible" for user acceptance.</li>
+<li><strong>Vague risks.</strong> "Technical issues" is vague. "The inspector may resist because the system tracks visits" is specific.</li>
+<li><strong>Local fit.</strong> Does it fit a Bangladeshi city corporation, or is it a generic Western answer?</li>
+</ul>
+<p>Mark every problem you find. Each member must find at least one.</p>
+<h3 id="step-3-explain-7-minutes">Step 3. Explain (7 minutes)</h3>
+<p>Each member takes <strong>one</strong> part of the map and explains it to the group in their own words:</p>
+<ul>
+<li>what that role does in the project;</li>
+<li>why it is marked R or C at each stage;</li>
+<li>what would go wrong if that role were missing.</li>
+</ul>
+<p>If nobody can explain a part, it is a sign the part is weak or wrong.</p>
+<h3 id="step-4-challenge-and-improve-7-minutes">Step 4. Challenge and improve (7 minutes)</h3>
+<p>Pick the two most important problems from Step 2. Ask the AI to fix them. For example:</p>
+<pre><code class="language-text">You missed the field inspector and the bank. Add them.
+Also, risk 2 is too vague. Rewrite it for the inspector role, with a concrete reason.
+</code></pre>
+<p>Read the new answer. Did it really improve? Did it break anything else?
+Then answer these three questions <strong>yourselves</strong>, without the AI:</p>
+<ol>
+<li>Which <strong>one</strong> role, if unavailable or unhappy, could stop the whole project?</li>
+<li>Where is the <strong>biggest handover</strong> between two people, where information could be lost?</li>
+<li>Which stage will the company most likely <strong>underestimate</strong>? Why?</li>
+</ol>
+<h3 id="step-5-log-and-share-8-minutes">Step 5. Log and share (8 minutes)</h3>
+<ol>
+<li>Save the final map and your three answers as one document (for example a shared Google Doc or a Markdown file).
+   Once your team repository exists (Stream B, this week), add it as <code>docs/week-01-who-does-what.md</code>.</li>
+<li>Add one row to the AI usage log: tool, prompt, what you accepted, what you changed, how you checked it.
+   Until the repository exists, keep the row in the same document.</li>
+<li>Two or three groups show their map on the projector and present in <strong>two minutes</strong>:
+   - one thing the AI got <strong>wrong</strong> and how you found it;
+   - your answer to question 1.</li>
+</ol>
+<p>Other groups add one role or risk that the presenting group missed.</p>
+<h2 id="debrief-guide-for-the-stream-a-lead">Debrief guide (for the Stream A lead)</h2>
+<p>Points to draw out:</p>
+<ul>
+<li>What did the AI get wrong, and who noticed? Praise the groups that found mistakes, not the groups with the longest tables.</li>
+<li>AI assistants usually list developers and managers well, but forget <strong>inspectors, front-desk clerks, the bank, trainers, help-desk staff, and the client's own IT team</strong>. These people decide whether the system is used.</li>
+<li>The <strong>client is not the user</strong>. The officer who signs the contract may never use the system. The clerk who uses it every day was perhaps never asked.</li>
+<li>Big <strong>handovers</strong> (business analyst to developer, company to client IT, old paper process to new system) are where projects fail.</li>
+<li>The stages usually underestimated are <strong>requirements</strong>, <strong>acceptance</strong>, and <strong>go-live and training</strong>.</li>
+<li>The lesson of the method: the AI produced a map in seconds. The value came from the group checking it, explaining it and fixing it. That is the job of an engineer in the age of AI.</li>
+<li>Connect to the next weeks: Week 2 (thinking before building), Week 3 (understanding users), and Week 4 (as-is process).</li>
+</ul>
+<p><strong>[Orangebd case: in a real citizen-service project, which role did the team forget to involve at first, and what happened?]</strong></p>
+<h2 id="what-a-good-result-shows">What a good result shows</h2>
+<ul>
+<li>At least 10 roles, from both the client side and the company side.</li>
+<li>Citizens and front-line officers as separate roles.</li>
+<li>Support and training after go-live, not only building.</li>
+<li>At least two mistakes found in the AI's first answer, and fixed.</li>
+<li>Three clear, specific risk answers written by the group.</li>
+<li>One AI usage log row with the prompt.</li>
+</ul></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

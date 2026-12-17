@@ -1,0 +1,12 @@
+Read the anonymised interview notes in research/notes.csv and our verified themes in research/themes.md.
+
+Draft docs/stakeholder-map.md for our team.
+It must contain:
+1. A Mermaid flowchart (flowchart LR) inside a ```mermaid code block.
+   - One node per stakeholder ROLE mentioned in the notes. Use role names only, never personal names.
+   - Group nodes into subgraphs by organisation.
+   - One arrow per hand-off or flow that a note describes. Label each arrow in 2 to 5 words.
+   - Show informal paths (for example agents or middlemen) with dotted arrows: -.->
+   - Mark any role that is mentioned but was not interviewed with the class "gap" and a dashed border.
+2. Under the diagram, a table: arrow | note ID that supports it.
+Do not add any stakeholder or flow that no note mentions.

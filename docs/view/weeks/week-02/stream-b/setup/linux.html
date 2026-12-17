@@ -1,0 +1,271 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 2 setup: Linux (Ubuntu/Debian first, Fedora notes)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/README.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">weeks/week-02/stream-b/setup/linux.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-02/stream-b/setup/linux.md">source</a></p><h1 id="week-2-setup-linux-ubuntudebian-first-fedora-notes">Week 2 setup: Linux (Ubuntu/Debian first, Fedora notes)</h1>
+<p><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/README.html">← Stream B lab</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/macos.html">macOS</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/windows.html">Windows</a></p>
+<p>You set up Git, GitHub, VS Code and Python in Week 1.
+This week you add the <strong>GitHub CLI</strong> (<code>gh</code>) and give it access to <strong>GitHub Projects</strong>.
+You also check that VS Code shows <strong>Mermaid</strong> diagrams, and point your Week 1 agents at this week's tasks.
+Time needed: about 15 minutes.</p>
+<p><strong>Already done in Week 1:</strong> Track 1 (GitHub Copilot in VS Code and Copilot CLI) and Track 2 (Ollama with <code>qwen2.5-coder</code>, and Aider).
+This guide does not repeat those steps. If they are missing, see the <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/README.html">Week 1 lab</a> and the <a href="/industry-practices-agentic-se/view/docs/agentic-toolchain.html">toolchain guide</a>.</p>
+<p>Commands were checked against the official documentation in December 2026.
+Each section links to its source.</p>
+<h2 id="1-install-the-github-cli">1. Install the GitHub CLI</h2>
+<p>Source: <a href="https://github.com/cli/cli/blob/trunk/docs/install_linux.md">GitHub CLI: install on Linux</a></p>
+<h3 id="ubuntu-and-debian-official-repository">Ubuntu and Debian (official repository)</h3>
+<p>Copy the whole block into a terminal. It adds GitHub's package repository and installs <code>gh</code>.</p>
+<pre><code class="language-bash">(type -p wget &gt;/dev/null || (sudo apt update &amp;&amp; sudo apt install wget -y)) \
+    &amp;&amp; sudo mkdir -p -m 755 /etc/apt/keyrings \
+    &amp;&amp; out=$(mktemp) &amp;&amp; wget -nv -O$out https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+    &amp;&amp; cat $out | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg &gt; /dev/null \
+    &amp;&amp; sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
+    &amp;&amp; sudo mkdir -p -m 755 /etc/apt/sources.list.d \
+    &amp;&amp; echo &quot;deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main&quot; | sudo tee /etc/apt/sources.list.d/github-cli.list &gt; /dev/null \
+    &amp;&amp; sudo apt update \
+    &amp;&amp; sudo apt install gh -y
+</code></pre>
+<p>To upgrade later:</p>
+<pre><code class="language-bash">sudo apt update
+sudo apt install gh
+</code></pre>
+<p><strong>Do not</strong> use <code>sudo apt install gh</code> <em>without</em> adding the repository first.
+The Ubuntu and Debian community packages can be old; the GitHub CLI team reports that versions 2.45 and 2.46 from those packages are broken.
+<strong>Do not</strong> install <code>gh</code> as a snap; the GitHub CLI team advises against it.</p>
+<h3 id="fedora-and-other-dnf-systems">Fedora (and other dnf systems)</h3>
+<p>Check which dnf you have:</p>
+<pre><code class="language-bash">dnf --version
+</code></pre>
+<p>If the first line says <code>dnf5</code> (Fedora 41 and newer), run:</p>
+<pre><code class="language-bash">sudo dnf install dnf5-plugins
+sudo dnf config-manager addrepo --from-repofile=https://cli.github.com/packages/rpm/gh-cli.repo
+sudo dnf install gh
+</code></pre>
+<p>If you have the older dnf 4, run:</p>
+<pre><code class="language-bash">sudo dnf install 'dnf-command(config-manager)'
+sudo dnf config-manager --add-repo https://cli.github.com/packages/rpm/gh-cli.repo
+sudo dnf install gh
+</code></pre>
+<p>To upgrade later: <code>sudo dnf update gh</code>.</p>
+<h3 id="check-the-install">Check the install</h3>
+<pre><code class="language-bash">gh --version
+</code></pre>
+<p>You should see a line such as <code>gh version 2.x.x (...)</code>.
+Any version 2.40 or newer is fine.</p>
+<h2 id="2-log-in-to-github">2. Log in to GitHub</h2>
+<p>Source: <a href="https://cli.github.com/manual/gh_auth_login">gh auth login manual</a></p>
+<pre><code class="language-bash">gh auth login
+</code></pre>
+<p>Answer the questions like this:</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where do you use GitHub?</td>
+<td><strong>GitHub.com</strong></td>
+</tr>
+<tr>
+<td>Preferred protocol for Git operations?</td>
+<td><strong>HTTPS</strong> (the same as Week 1)</td>
+</tr>
+<tr>
+<td>Authenticate Git with your GitHub credentials?</td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td>How would you like to authenticate?</td>
+<td><strong>Login with a web browser</strong></td>
+</tr>
+</tbody>
+</table>
+<p><code>gh</code> shows a one-time code, such as <code>ABCD-1234</code>.
+Press Enter, paste the code in the browser page, and approve.
+The token is saved in your desktop keyring.
+If there is no keyring (for example on a server), <code>gh</code> saves it in a plain-text file in your home folder and tells you so.</p>
+<p>Newer versions of <code>gh</code> use tokens that expire and renew themselves. You do not need to do anything about this.</p>
+<h2 id="3-add-the-project-scope">3. Add the <code>project</code> scope</h2>
+<p>Source: <a href="https://cli.github.com/manual/gh_project">gh project manual</a> and <a href="https://cli.github.com/manual/gh_auth_refresh">gh auth refresh manual</a></p>
+<p>By default, <code>gh</code> cannot use GitHub Projects.
+The <code>gh project</code> commands, and <code>gh issue create --project</code>, need the <code>project</code> scope.
+Add it once:</p>
+<pre><code class="language-bash">gh auth refresh -s project
+</code></pre>
+<p>A browser page opens again. Approve it.</p>
+<h2 id="4-check-your-login-and-scopes">4. Check your login and scopes</h2>
+<p>Source: <a href="https://cli.github.com/manual/gh_auth_status">gh auth status manual</a></p>
+<pre><code class="language-bash">gh auth status
+</code></pre>
+<p>You should see something like:</p>
+<pre><code class="language-text">github.com
+  ✓ Logged in to github.com account your-username (keyring)
+  - Active account: true
+  - Git operations protocol: https
+  - Token: gho_************************************
+  - Token scopes: 'gist', 'project', 'read:org', 'repo', 'workflow'
+</code></pre>
+<p>The important parts are <strong>Logged in</strong> and <strong>'project'</strong> in the scopes list.
+Never share or screenshot the full token.</p>
+<h2 id="5-preview-markdown-and-mermaid-in-vs-code">5. Preview Markdown and Mermaid in VS Code</h2>
+<p>Source: <a href="https://code.visualstudio.com/docs/languages/markdown">VS Code: Markdown</a> and <a href="https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams">GitHub: creating diagrams</a></p>
+<ol>
+<li>Open any <code>.md</code> file in VS Code.</li>
+<li>Press <strong>Ctrl+Shift+V</strong> to open the preview.</li>
+<li>Press <strong>Ctrl+K</strong> then <strong>V</strong> to open the preview next to the editor.</li>
+<li>Open <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/stakeholder-map.html"><code>stakeholder-map.md</code></a> from the examples. You should see a drawn diagram, not code.</li>
+</ol>
+<p>Recent VS Code versions (1.121 and later) draw Mermaid diagrams in the built-in preview.
+Check your version in <strong>Help &gt; About</strong>.
+If your version is older, update VS Code with your package manager (for example <code>sudo apt update &amp;&amp; sudo apt install code</code>).
+If you cannot update, install the older <strong>Markdown Preview Mermaid Support</strong> extension (ID <code>bierner.markdown-mermaid</code>) from the Extensions view (Ctrl+Shift+X).
+It is deprecated in new VS Code versions, so do not install it if your preview already shows diagrams.</p>
+<p>GitHub draws Mermaid blocks automatically in Markdown files, issues and pull requests.
+The VS Code preview does not support every GitHub feature, so always check the final view on GitHub.</p>
+<h2 id="6-run-the-setup-check">6. Run the setup check</h2>
+<p>From your copy of the course repository:</p>
+<pre><code class="language-bash">bash weeks/week-02/stream-b/scripts/check-setup.sh
+</code></pre>
+<p>The last line should be <code>You are ready for the Week 2 lab.</code>
+The check also asks your local model for a one-word answer. If Ollama is not running, or the model is missing, you get a <code>[WARN]</code>, not a <code>[FAIL]</code>.
+A <code>[WARN]</code> line is advice. A <code>[FAIL]</code> line must be fixed.</p>
+<h2 id="7-agent-prompts-for-this-week">7. Agent prompts for this week</h2>
+<p>Week 2 uses the agents from Week 1 in three ways.
+The saved prompts are in <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/README.html">examples/prompts/</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Tool</th>
+<th>How you start it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Group interview notes into themes</td>
+<td>Local model (Track 2)</td>
+<td>Pipe a prompt file and the notes into <code>ollama run</code></td>
+</tr>
+<tr>
+<td>Labels, issues, project board</td>
+<td>Copilot CLI (Track 1)</td>
+<td><code>copilot</code> in your practice repo folder</td>
+</tr>
+<tr>
+<td>Draft the stakeholder map and problem canvas</td>
+<td>Aider + local model (Track 2)</td>
+<td><code>aider --model ollama_chat/qwen2.5-coder:3b --no-auto-commits ...</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Local model, one-shot</strong> (from the <code>examples</code> folder):</p>
+<pre><code class="language-bash">cat prompts/01-group-notes.txt interview-quotes.csv | ollama run qwen2.5-coder:3b &gt; agent-themes.csv
+</code></pre>
+<p><strong>Aider needs to know where Ollama is</strong> (<a href="https://aider.chat/docs/llms/ollama.html">Aider docs: Ollama</a>):</p>
+<pre><code class="language-bash">export OLLAMA_API_BASE=http://127.0.0.1:11434
+</code></pre>
+<p>Add this line to your shell profile (<code>~/.zshrc</code> or <code>~/.bashrc</code>) so every new terminal has it.</p>
+<p><strong>Copilot CLI</strong> asks before it runs each command (<a href="https://docs.github.com/en/copilot/concepts/agents/about-copilot-cli">GitHub docs: about Copilot CLI</a>).
+Choose <strong>Yes</strong> once per command. In this course, never approve a tool "for the rest of the session", and never start it with <code>--allow-all-tools</code>, <code>--allow-all</code> or <code>--yolo</code>.</p>
+<p><strong>Bigger laptop?</strong> With 16 GB of memory or more, use <code>qwen2.5-coder:7b</code> instead of <code>:3b</code>.
+<strong>Long notes?</strong> Ollama's default context is 4,096 tokens and it silently drops longer input (<a href="https://docs.ollama.com/faq">Ollama FAQ</a>). Send at most about 40 notes at a time.</p>
+<p><strong>Optional Track 4:</strong> Claude Code pointed at free OpenRouter models or local Ollama. Anthropic does not support this, and the free quota is small. Use it only to compare agents, never with interview notes through OpenRouter. See the <a href="/industry-practices-agentic-se/view/docs/agentic-toolchain.html#track-4-optional-claude-code-with-free-models">toolchain guide</a>.</p>
+<h2 id="troubleshooting-linux">Troubleshooting (Linux)</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E: Unable to locate package gh</code></td>
+<td>The repository was not added. Run the whole Ubuntu/Debian block again and read any error it prints.</td>
+</tr>
+<tr>
+<td><code>NO_PUBKEY</code> or <code>The following signatures couldn't be verified</code></td>
+<td>The keyring download failed. Run the block again; check that <code>/etc/apt/keyrings/githubcli-archive-keyring.gpg</code> exists and is not empty.</td>
+</tr>
+<tr>
+<td><code>gh --version</code> shows 2.45 or 2.46</td>
+<td>You have the broken community package. Run <code>sudo apt remove gh</code>, then the official block in step 1.</td>
+</tr>
+<tr>
+<td><code>snap</code> version of <code>gh</code> cannot open the browser or keyring</td>
+<td>Remove it with <code>sudo snap remove gh</code> and use the official package.</td>
+</tr>
+<tr>
+<td><code>dnf config-manager: command not found</code> or unknown option</td>
+<td>You used the dnf 4 commands on dnf 5, or the other way round. Check <code>dnf --version</code> and use the matching block.</td>
+</tr>
+<tr>
+<td><code>gh auth login</code> does not open a browser</td>
+<td>Copy the URL <code>gh</code> prints (<code>https://github.com/login/device</code>) into your browser and enter the code by hand.</td>
+</tr>
+<tr>
+<td><code>Token scopes</code> does not list <code>project</code></td>
+<td>Run <code>gh auth refresh -s project</code> and approve in the browser.</td>
+</tr>
+<tr>
+<td>A <code>gh project</code> command fails with an error about missing scopes</td>
+<td>Same fix: <code>gh auth refresh -s project</code>.</td>
+</tr>
+<tr>
+<td>Organisation repo: "Resource protected by SAML enforcement" or access denied</td>
+<td>Ask your mentor to approve the GitHub CLI app for the organisation.</td>
+</tr>
+<tr>
+<td><code>[WARN] Ollama is not running</code> in the check</td>
+<td>Start the Ollama app, or run <code>ollama serve</code> in another terminal. Then run the check again.</td>
+</tr>
+<tr>
+<td><code>[WARN] No qwen2.5-coder model</code> in the check</td>
+<td>Finish the Week 1 Track 2 setup. Do not download models on mobile data: the 3B model is 1.9 GB.</td>
+</tr>
+<tr>
+<td>Aider cannot reach the model</td>
+<td>Check <code>OLLAMA_API_BASE</code> in this terminal (step 7) and that <code>ollama list</code> shows the model.</td>
+</tr>
+<tr>
+<td>Mermaid shows as plain code in VS Code</td>
+<td>Update VS Code (see step 5). Make sure the block starts with three backticks and the word <code>mermaid</code>.</td>
+</tr>
+<tr>
+<td>Mermaid shows an error on GitHub</td>
+<td>Check the syntax in the <a href="https://mermaid.live">Mermaid live editor</a>. A missing quote or bracket is the usual cause.</td>
+</tr>
+</tbody>
+</table></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

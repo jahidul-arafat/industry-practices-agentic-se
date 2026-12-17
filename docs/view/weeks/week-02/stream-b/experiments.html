@@ -1,0 +1,311 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 2, Stream B: Experiments</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/README.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">weeks/week-02/stream-b/experiments.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-02/stream-b/experiments.md">source</a></p><h1 id="week-2-stream-b-experiments">Week 2, Stream B: Experiments</h1>
+<p><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/README.html">← Stream B lab</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/README.html">Examples</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/README.html">Saved prompts</a></p>
+<p>The agent does the heavy lifting. Your job is to direct it, check it and explain it.
+Every experiment follows the five steps of the <a href="/industry-practices-agentic-se/view/docs/agentic-toolchain.html">learning method</a>:</p>
+<p><strong>Ask → Inspect → Explain → Challenge and improve → Log</strong></p>
+<p>Every experiment ends with an <strong>explain-back</strong> (people explain, not the AI) and <strong>one row in <code>AI_USAGE_LOG.md</code></strong>.</p>
+<p><strong>Rules for every experiment</strong></p>
+<ul>
+<li><strong>Interview notes go only to the local model</strong> (Track 2: Ollama). Never paste notes into Copilot or any cloud tool, even when anonymised.</li>
+<li><strong>Agents work on a branch</strong>, never on <code>main</code>: <code>git switch -c week2-agent-drafts</code>.</li>
+<li><strong>Approve commands one at a time.</strong> Never use <code>--allow-all-tools</code>, <code>--allow-all</code>, <code>--yolo</code> or "approve for the session".</li>
+<li><strong>GitHub write commands go to a practice repo first</strong> (for example <code>YOUR-USERNAME/week2-practice</code>), then to your team repo once you trust them.</li>
+</ul>
+<p>Replace <code>OWNER/REPO</code> with the repo you are using.
+Replace <code>qwen2.5-coder:3b</code> with <code>qwen2.5-coder:7b</code> if your laptop has 16 GB of memory or more.
+Commands work on macOS, Linux and Windows unless a note says otherwise. On Windows, use PowerShell or Git Bash as shown.</p>
+<hr />
+<h2 id="experiment-1-install-and-authenticate-gh">Experiment 1. Install and authenticate <code>gh</code></h2>
+<p><strong>Goal:</strong> <code>gh</code> is installed, logged in and has the <code>project</code> scope. Your local model answers.</p>
+<ol>
+<li>Follow the setup guide for your system: <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/macos.html">macOS</a>, <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/windows.html">Windows</a>, <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/linux.html">Linux</a>.</li>
+<li>Run the check from the root of the course repo:</li>
+</ol>
+<p>macOS / Linux:</p>
+<p><code>bash
+   bash weeks/week-02/stream-b/scripts/check-setup.sh</code></p>
+<p>Windows (PowerShell):</p>
+<p><code>powershell
+   powershell -ExecutionPolicy Bypass -File weeks\week-02\stream-b\scripts\check-setup.ps1</code></p>
+<ol start="3">
+<li><strong>Explain-back:</strong> each member says, in one sentence, why <code>gh</code> needs the <code>project</code> scope and why the notes must go to the local model.</li>
+<li><strong>Log:</strong> no AI was used yet, so no log row is needed for this experiment.</li>
+</ol>
+<p><strong>Expected result:</strong> <code>[ OK ]</code> for Git, GitHub CLI, login and the <code>project</code> scope. The local model line is <code>[ OK ]</code> or a <code>[WARN]</code>. The last line is <code>You are ready for the Week 2 lab.</code></p>
+<p><strong>If it fails</strong></p>
+<ul>
+<li><code>GitHub CLI (gh) not found</code>: open a new terminal window. If it still fails, repeat step 1 of the setup guide.</li>
+<li><code>gh is not logged in</code>: run <code>gh auth login</code>.</li>
+<li><code>Token is missing the 'project' scope</code>: run <code>gh auth refresh -s project</code>.</li>
+<li><code>[WARN] Ollama is not running</code>: start the Ollama app, or run <code>ollama serve</code> in another terminal.</li>
+<li><code>[WARN] No qwen2.5-coder model</code>: the Week 1 setup was not finished. See the <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/README.html">Week 1 lab</a> and the <a href="/industry-practices-agentic-se/view/docs/agentic-toolchain.html#which-model-on-which-laptop-track-2">toolchain guide</a>.</li>
+</ul>
+<hr />
+<h2 id="experiment-2-local-model-groups-the-notes-into-themes">Experiment 2. Local model groups the notes into themes</h2>
+<p><strong>Goal:</strong> the local agent proposes themes from the anonymised quotes. You find what it got wrong.</p>
+<p>Work in <code>weeks/week-02/stream-b/examples</code> first. Then repeat with your team's own notes.</p>
+<ol>
+<li><strong>Ask.</strong> Send the saved prompt and the quotes to the local model:</li>
+</ol>
+<p>macOS / Linux / Git Bash:</p>
+<p><code>bash
+   cd weeks/week-02/stream-b/examples
+   cat prompts/01-group-notes.txt interview-quotes.csv | ollama run qwen2.5-coder:3b &gt; agent-themes.csv</code></p>
+<p>Windows PowerShell:</p>
+<p><code>powershell
+   cd weeks\week-02\stream-b\examples
+   Get-Content prompts\01-group-notes.txt, interview-quotes.csv | ollama run qwen2.5-coder:3b | Out-File -Encoding utf8 agent-themes.csv</code></p>
+<ol start="2">
+<li>Open <code>agent-themes.csv</code>. It should be a CSV with the header <code>theme,note_ids,why</code>.</li>
+<li><strong>Inspect.</strong> For every theme, read every cited quote in <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/interview-quotes.csv">interview-quotes.csv</a>. Does each quote really say what the theme name says? Mark each theme <strong>keep</strong>, <strong>rename</strong>, <strong>merge</strong> or <strong>drop</strong>.</li>
+<li><strong>Explain.</strong> Each member explains one theme to the team: what it means and which quote proves it.</li>
+<li><strong>Challenge and improve.</strong> Copy <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/02-challenge-themes.txt">prompt 02</a>, replace the example problems with the ones you found, and send it the same way. Compare the new answer with the old one.</li>
+<li><strong>Log:</strong> add a row (see Experiment 8 for the format).</li>
+</ol>
+<p><strong>Expected result:</strong> a CSV of five to eight themes with note IDs. Some themes will be weak or wrong. Compare with the real runs in <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/README.html">examples/agent-run/</a>: a 3B model often groups notes by <em>who spoke</em> instead of <em>what the problem is</em>.</p>
+<p><strong>If it fails</strong></p>
+<ul>
+<li>It starts downloading a model: the model is not on your laptop, so <code>ollama run</code> fetches it (1.9 GB for the 3B model). Press Ctrl+C if you are on mobile data. Run <code>ollama list</code> to see which models you have, and use that name.</li>
+<li><code>could not connect to ollama</code>: start the Ollama app, or run <code>ollama serve</code> in another terminal.</li>
+<li>The answer has extra text or a code fence around the CSV: delete the extra lines by hand, or move on. The cross-check in Experiment 3 accepts code fences.</li>
+<li>Very long notes: Ollama's default context is 4,096 tokens and longer input is silently cut. Send at most about 40 notes at a time, or start Ollama with <code>OLLAMA_CONTEXT_LENGTH=8192 ollama serve</code>.</li>
+<li>The challenge makes it worse: this happens with small models (see agent-run, run 2). Make the task smaller, use the 7B model, or group the notes yourselves and use the model only to challenge your grouping.</li>
+</ul>
+<hr />
+<h2 id="experiment-3-cross-check-the-agent-with-affinitypy">Experiment 3. Cross-check the agent with <code>affinity.py</code></h2>
+<p><strong>Goal:</strong> a deterministic script checks the agent's evidence. You compare the two groupings.</p>
+<p><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/affinity.py">affinity.py</a> does not use AI. It only counts and looks things up, so it gives the same answer every time.</p>
+<ol>
+<li><strong>Ask (the script).</strong> Check the agent's themes against the notes:</li>
+</ol>
+<p><code>bash
+   python3 affinity.py interview-notes.csv --compare agent-themes.csv</code></p>
+<p>On Windows use <code>py</code> instead of <code>python3</code>.</p>
+<ol start="2">
+<li><strong>Inspect.</strong> Read the report. Look for these lines:
+   - <code>INVENTED note IDs</code>: the agent cited a note that does not exist.
+   - <code>WEAK</code>: the theme comes from only one interview.
+   - <code>closest team theme</code>: how the agent's theme matches the team's own tags.
+   - <code>Notes the agent did not use</code> and <code>Team themes the agent missed</code>.</li>
+<li><strong>Improve.</strong> Write your team's final, checked tags in the <code>tags</code> column of your notes CSV (the sample's final version is <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/interview-notes.csv">interview-notes.csv</a>). Then count the verified themes:</li>
+</ol>
+<p><code>bash
+   python3 affinity.py interview-notes.csv
+   python3 affinity.py interview-notes.csv --format markdown &gt; themes.md</code></p>
+<ol start="4">
+<li><strong>Explain.</strong> Each member explains one difference between the agent's grouping and the team's grouping, and who was right.</li>
+<li><strong>Log:</strong> one row.</li>
+</ol>
+<p><strong>Expected result:</strong> on the sample, <code>python3 affinity.py interview-notes.csv</code> starts with <code>20 notes, 10 themes</code> and lists <code>manual-handoffs  (5 notes, 3 interviews)</code> first. The full output is in <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/affinity-output.txt">affinity-output.txt</a>. Compare reports for real agent runs are in <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/README.html">agent-run/</a>.</p>
+<p><strong>If it fails</strong></p>
+<ul>
+<li><code>error: ... missing column(s)</code>: the first line of the notes CSV must be <code>note_id,interview,stakeholder,tags,quote</code>.</li>
+<li><code>error: ... no themes found</code>: the agent's file has no usable rows. Open it and check that it has lines like <code>theme,S1-01;O1-02,why</code>.</li>
+<li><code>warning: line N ... has no tags; skipped</code>: add at least one tag to that row.</li>
+<li><code>SyntaxError</code> or <code>python3: command not found</code>: you need Python 3.10+ (Week 1). On Windows use <code>py</code>.</li>
+</ul>
+<hr />
+<h2 id="experiment-4-the-agent-creates-labels-and-issues-with-gh">Experiment 4. The agent creates labels and issues with <code>gh</code></h2>
+<p><strong>Goal:</strong> Copilot CLI turns your findings into labels and issues. You approve every command.</p>
+<p>Copilot is a cloud tool. It sees only <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/findings.html">findings.md</a> and <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/labels.tsv">labels.tsv</a>: titles, labels and note IDs. <strong>No quotes. No notes.</strong></p>
+<ol>
+<li>Create a practice repo and clone it:</li>
+</ol>
+<p><code>bash
+   gh repo create week2-practice --private --clone
+   cd week2-practice</code></p>
+<ol start="2">
+<li>Copy <code>findings.md</code> and <code>labels.tsv</code> from the course examples into this folder.</li>
+<li><strong>Ask.</strong> Start <code>copilot</code> in the folder. Trust the folder for this session only. Paste the prompt from <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/03-gh-issues-copilot.html">prompt 03</a>.</li>
+<li><strong>Inspect.</strong> Before you approve each command, read it. Is the repo right? Is the label right? Choose <strong>Yes</strong> once per command. Choose <strong>No</strong> and tell Copilot what is wrong if anything looks odd.</li>
+<li><strong>Explain.</strong> After the run, ask the explain-back prompt in prompt 03. Then each member explains one command in their own words without reading Copilot's answer.</li>
+<li><strong>Challenge and improve.</strong> Compare with the course script's dry run:</li>
+</ol>
+<p><code>bash
+   bash PATH-TO-COURSE-REPO/weeks/week-02/stream-b/examples/bootstrap_issues.sh --repo OWNER/week2-practice --dry-run</code></p>
+<p>Which flags differ? What happens if each version runs twice (look for <code>--force</code>)?</p>
+<ol start="7">
+<li>Check the result:</li>
+</ol>
+<p><code>bash
+   gh label list --repo OWNER/week2-practice
+   gh issue list --repo OWNER/week2-practice --label finding</code></p>
+<ol start="8">
+<li><strong>Log:</strong> one row. Once you trust the process, repeat it for your <strong>team</strong> repo with your <strong>own</strong> findings.</li>
+</ol>
+<p><strong>Expected result:</strong> about 10 labels and 8 issues in the practice repo. Each issue body names its evidence (note IDs).</p>
+<p><strong>If it fails</strong></p>
+<ul>
+<li><code>copilot: command not found</code>: finish the Week 1 Track 1 setup (<a href="/industry-practices-agentic-se/view/docs/agentic-toolchain.html#the-three-tracks">toolchain guide</a>).</li>
+<li>Copilot wants to use the GitHub MCP server instead of <code>gh</code>: choose <strong>No</strong> and say "use the gh command so I can see it".</li>
+<li>An error says the label already exists: add <code>--force</code>, or skip it.</li>
+<li>An error says the label was not found: create the labels before the issues.</li>
+<li><code>HTTP 404</code> or <code>Could not resolve to a Repository</code>: check <code>OWNER/REPO</code> with <code>gh repo view OWNER/REPO</code>.</li>
+<li>Your Copilot allowance has run out: run the dry-run commands from <code>bootstrap_issues.sh</code> yourself, one at a time.</li>
+</ul>
+<hr />
+<h2 id="experiment-5-build-a-projects-board-with-status-columns">Experiment 5. Build a Projects board with Status columns</h2>
+<p><strong>Goal:</strong> every finding and question sits in a Status column on a team board.</p>
+<ol>
+<li><strong>Ask.</strong> In <code>copilot</code> (Track 1), ask:</li>
+</ol>
+<p><code>text
+   Using gh, create a project called "Team NN research board" owned by OWNER, link it to the repo REPO,
+   and add every open issue in OWNER/REPO to it. Show me each command and wait for my approval.</code></p>
+<ol start="2">
+<li><strong>Inspect.</strong> Check each command before approving it. You should see <code>gh project create</code>, <code>gh project link</code> and <code>gh project item-add</code>. Note the project number (for example <code>.../projects/3</code> means 3).</li>
+<li>On the web, open the project, choose the <strong>Board</strong> layout, and set up the Status columns: <strong>Inbox</strong>, <strong>To verify</strong>, <strong>Confirmed</strong>, <strong>Answered</strong> (rename or add options in the Status field).</li>
+<li>Move each issue into the right column. A finding with one source goes to <strong>To verify</strong>.</li>
+<li><strong>Explain.</strong> Each member explains why one card is in its column.</li>
+<li>Check from the terminal: <code>gh project item-list 3 --owner OWNER</code>.</li>
+<li><strong>Log:</strong> one row.</li>
+</ol>
+<p><strong>Expected result:</strong> a board with four columns and all your issues as cards.</p>
+<p><strong>If it fails</strong></p>
+<ul>
+<li>An error about missing scopes: run <code>gh auth refresh -s project</code>.</li>
+<li>The owner or project is not found: <code>OWNER</code> must be the account or organisation that owns the project. Ask your mentor about organisation permissions.</li>
+<li><code>gh project link</code> fails: <code>--repo</code> takes the repo <strong>name</strong> only (for example <code>--repo week2-practice</code>), not <code>OWNER/REPO</code>.</li>
+</ul>
+<hr />
+<h2 id="experiment-6-the-agent-drafts-the-stakeholder-map-you-fix-and-render-it">Experiment 6. The agent drafts the stakeholder map; you fix and render it</h2>
+<p><strong>Goal:</strong> the local agent drafts a Mermaid map. You make it correct and explain every arrow.</p>
+<ol>
+<li>In your team repo, create a branch: <code>git switch -c week2-agent-drafts</code>.</li>
+<li>Make sure your notes are in <code>research/notes.csv</code> and your verified themes are in <code>research/themes.md</code> (from Experiment 3).</li>
+<li><strong>Ask.</strong> Start Aider with the local model. The notes are read-only; only the map file can change:</li>
+</ol>
+<p>macOS / Linux:</p>
+<p><code>bash
+   export OLLAMA_API_BASE=http://127.0.0.1:11434
+   aider --model ollama_chat/qwen2.5-coder:3b --no-auto-commits --read research/notes.csv --read research/themes.md docs/stakeholder-map.md</code></p>
+<p>Windows (run <code>setx</code> once, then open a new terminal):</p>
+<p><code>powershell
+   setx OLLAMA_API_BASE http://127.0.0.1:11434
+   aider --model ollama_chat/qwen2.5-coder:3b --no-auto-commits --read research/notes.csv --read research/themes.md docs/stakeholder-map.md</code></p>
+<p>Paste the text of <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/04-stakeholder-map.txt">prompt 04</a>. Leave Aider with <code>/exit</code>.</p>
+<ol start="4">
+<li><strong>Inspect.</strong> Run <code>git diff</code>. Open the file in the VS Code preview (<strong>⇧⌘V</strong> on macOS, <strong>Ctrl+Shift+V</strong> on Windows/Linux). Does it render? Is every arrow backed by a note ID? Is any role missing?</li>
+<li><strong>Challenge and improve.</strong> Fix the errors yourselves, or tell Aider exactly what is wrong. Compare with the real 3B draft in <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/README.html#run-4-stakeholder-map-draft-llama323b">agent-run/</a> and the reviewed sample <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/stakeholder-map.html">stakeholder-map.md</a>.</li>
+<li><strong>Explain.</strong> Each member explains two arrows: who passes what to whom, and which note shows it.</li>
+<li>Commit, push the branch, and open a pull request. Merge after one teammate reviews it.</li>
+<li><strong>Log:</strong> one row.</li>
+</ol>
+<p><strong>Expected result:</strong> GitHub shows a diagram, not code or an error box. Every arrow has a note ID in the table under it.</p>
+<p><strong>If it fails</strong></p>
+<ul>
+<li><code>aider: command not found</code>: finish the Week 1 Track 2 setup.</li>
+<li>Aider cannot reach the model: check that <code>OLLAMA_API_BASE</code> is set in <strong>this</strong> terminal, and that <code>ollama list</code> shows the model.</li>
+<li>The preview shows code, not a diagram: the Mermaid is invalid or VS Code is too old (see the setup guide, step 5). Node IDs must not contain spaces: write <code>SO[Shop owner]</code>, not <code>shop owner[Shop owner]</code>.</li>
+<li>GitHub shows an error box: paste the block into <a href="https://mermaid.live">mermaid.live</a> to find the bad line.</li>
+</ul>
+<hr />
+<h2 id="experiment-7-the-agent-drafts-problem-canvas-v1-you-challenge-it">Experiment 7. The agent drafts problem canvas v1; you challenge it</h2>
+<p><strong>Goal:</strong> a problem canvas v1 where every claim traces to a note.</p>
+<ol>
+<li>Copy the template: <code>cp PATH-TO-COURSE-REPO/templates/problem-canvas.md docs/problem-canvas.md</code> (Windows PowerShell: <code>Copy-Item</code>).</li>
+<li><strong>Ask.</strong> On the same branch, start Aider as in Experiment 6, but with <code>docs/problem-canvas.md</code> as the editable file. Paste <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/05-problem-canvas.txt">prompt 05</a>.</li>
+<li><strong>Inspect.</strong> Run <code>git diff</code>. For every pain point, open the cited notes. Delete or mark every claim without a real note.</li>
+<li><strong>Challenge and improve.</strong> Use a challenge prompt from <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/06-explain-back.html">prompt 06</a>. For example: "Which of your statements are guesses rather than facts?" Then check the 5 Whys: no blame, no technology as a cause, F and G marked correctly.</li>
+<li><strong>Explain.</strong> Each member presents one section of the canvas to the team and the mentor, without reading it.</li>
+<li>Compare with the reviewed sample <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/problem-canvas.html">problem-canvas.md</a>. Commit, open a pull request, and ask a teammate to review it.</li>
+<li><strong>Log:</strong> one row.</li>
+</ol>
+<p><strong>Expected result:</strong> all nine sections filled, every pain point with note IDs, unknowns written as "Unknown - ask the mentor" rather than invented.</p>
+<p><strong>If it fails</strong></p>
+<ul>
+<li>Aider rewrites the whole template badly: run <code>git checkout -- docs/problem-canvas.md</code> and ask for one section at a time.</li>
+<li>The model invents numbers (for example "70% of files"): delete them. Use only numbers from notes, or write "baseline unknown".</li>
+</ul>
+<hr />
+<h2 id="experiment-8-write-the-ai-usage-log-rows-and-the-explain-back-note">Experiment 8. Write the AI usage log rows and the explain-back note</h2>
+<p><strong>Goal:</strong> a record of what the agents did, what you changed, and how you checked it.</p>
+<ol>
+<li>Open <code>AI_USAGE_LOG.md</code> in your team repo (from Week 1, or copy <a href="/industry-practices-agentic-se/view/templates/ai-usage-log.html">templates/ai-usage-log.md</a>).</li>
+<li>Add one row per experiment where an AI was used. Example rows:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Who</th>
+<th>Tool</th>
+<th>Purpose</th>
+<th>What we accepted</th>
+<th>What we changed</th>
+<th>How we checked it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2027-01-14</td>
+<td>Rahim</td>
+<td>Ollama qwen2.5-coder:3b (local)</td>
+<td>Group 20 anonymised notes into themes (prompt 01)</td>
+<td>3 of 7 themes</td>
+<td>Split one mixed theme; dropped 2 themes grouped by speaker; fixed 1 wrong citation</td>
+<td><code>affinity.py --compare</code>; read every cited quote</td>
+</tr>
+<tr>
+<td>2027-01-14</td>
+<td>Nadia</td>
+<td>Copilot CLI</td>
+<td>Create 10 labels and 8 issues from findings.md (prompt 03)</td>
+<td>All commands, approved one by one</td>
+<td>Asked it to use <code>gh</code> instead of MCP</td>
+<td>Compared with <code>bootstrap_issues.sh --dry-run</code>; <code>gh issue list</code></td>
+</tr>
+<tr>
+<td>2027-01-15</td>
+<td>Tanvir</td>
+<td>Aider + qwen2.5-coder:3b</td>
+<td>Draft stakeholder map (prompt 04)</td>
+<td>Node list</td>
+<td>Rewrote invalid Mermaid; replaced theme labels with flows; added 3 missing roles</td>
+<td>Rendered on GitHub; every arrow matched to a note ID</td>
+</tr>
+</tbody>
+</table>
+<ol start="3">
+<li>Write a short explain-back note in <code>research/week-02-explain-back.md</code>: for each experiment, two or three sentences on what the agent did wrong and what the team learned.</li>
+<li>Save the prompts you really used in <code>research/prompts/</code>.</li>
+<li>Commit and push.</li>
+</ol>
+<p><strong>Expected result:</strong> at least one log row per AI-assisted experiment. The "How we checked it" column names a concrete check, not "looked fine".</p>
+<p><strong>If it fails</strong></p>
+<ul>
+<li>You cannot remember what changed: compare the agent's output file with your final file (<code>git diff</code>), then write the row.</li>
+<li>See the <a href="/industry-practices-agentic-se/view/policies/ai-tools-policy.html">AI tools policy</a> for the full rules.</li>
+</ul></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

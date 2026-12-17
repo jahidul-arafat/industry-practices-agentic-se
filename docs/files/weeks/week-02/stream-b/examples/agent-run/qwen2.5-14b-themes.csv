@@ -1,0 +1,8 @@
+theme,note_ids,why
+annual-processing-bulk,S1-01;S1-02;S1-04;O1-01;O1-03;O1-04,"The high volume of applications at specific times causes delays."
+paperwork-missing,S1-04;O1-03;A1-03,"Incomplete paperwork leads to unnecessary trips and delays for citizens."
+payment-closure,A1-02;S1-03,"Early closure of payment booths due to cash handling constraints disrupts service availability."
+fee-uncertainty,S1-06;O1-06,"Citizens are unaware of fee changes until they reach the counter, leading to inconvenience."
+agent-intermediaries,S1-05;O1-05,"Third-party agents exploit citizen confusion about processes for profit."
+procedure-complexity,S1-02;S1-03;A1-06,"Complex multi-step procedures with different locations create barriers for citizens."
+

@@ -1,0 +1,23 @@
+{
+  "name": "Agentic SE course",
+  "image": "jahidularafat/agentic-se-course:latest",
+  "remoteUser": "student",
+  "runArgs": ["--add-host=host.docker.internal:host-gateway"],
+  "containerEnv": {
+    "OLLAMA_API_BASE": "http://host.docker.internal:11434"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "GitHub.copilot",
+        "GitHub.copilot-chat",
+        "ms-python.python",
+        "bierner.markdown-mermaid",
+        "eamodio.gitlens"
+      ]
+    }
+  },
+  "forwardPorts": [8080],
+  "portsAttributes": { "8080": { "label": "Course portal (run: course-portal)" } },
+  "postCreateCommand": "course-check || true"
+}

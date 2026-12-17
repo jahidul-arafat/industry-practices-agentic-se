@@ -1,0 +1,183 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 1 homework</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/README.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">weeks/week-01/homework.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-01/homework.md">source</a></p><h1 id="week-1-homework">Week 1 homework</h1>
+<p><a href="/industry-practices-agentic-se/view/weeks/week-01/README.html">← Week 1 overview</a></p>
+<p><strong>Due:</strong> before the start of the Week 2 class.
+<strong>Where:</strong> everything goes into your team repository on GitHub, through pull requests.
+<strong>Feeds:</strong> <a href="/industry-practices-agentic-se/view/weeks/week-05/README.html">Gate 1: Problem and as-is (Week 5, 15%)</a>, plus the AI usage log (5%) and participation (5%).</p>
+<p>There are four team tasks and three individual tasks.
+Use the AI agents for the work, and follow the five steps: <strong>Ask → Inspect → Explain → Challenge and improve → Log</strong>.
+You are marked on what you understand and can explain, not on how much you typed.</p>
+<hr />
+<h2 id="team-tasks">Team tasks</h2>
+<h3 id="t1-team-charter-merged-by-pull-request">T1. Team charter, merged by pull request</h3>
+<ol>
+<li>Fill in <code>CHARTER.md</code> in your team repository. It came from the <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/team-repo-starter/README.html">starter files</a>. The original template is <a href="/industry-practices-agentic-se/view/templates/team-charter.html">templates/team-charter.md</a>.</li>
+<li>Ask an agent (Copilot, or the local model) to draft each section from your team's discussion notes. Then inspect the draft together. Every agreement must be one the team really accepts. Change anything that is generic or wrong.</li>
+<li>Agree every section as a team: goal, roles, working agreements, how you decide, how you handle disagreement and non-contribution. Add one working agreement about AI agents (for example: "we read every diff before we merge").</li>
+<li>One member opens a pull request. <strong>Every</strong> member reviews it and approves.</li>
+<li>Each member then signs the charter in their own small commit (name and date under <strong>Signatures</strong>), through a second pull request or directly on that branch before merging.</li>
+</ol>
+<p><strong>Done when:</strong> <code>CHARTER.md</code> on <code>main</code> is complete, has every member's signature, and came in through a reviewed pull request.</p>
+<h3 id="t2-problem-choice-ranked-with-reasons">T2. Problem choice, ranked with reasons</h3>
+<p>Read the problem pack (the <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/problem-pack.html">sample pack</a> shows the format; your SME gives you the real one).
+Create <code>docs/problem-ranking.md</code> with this structure:</p>
+<pre><code class="language-markdown"># Problem ranking
+
+| Rank | Problem | Why we want it (2-3 sentences) | What worries us about it |
+|---|---|---|---|
+| 1 |  |  |  |
+| 2 |  |  |  |
+| 3 |  |  |  |
+
+**How we decided:** (one or two sentences: discussion, vote, ...)
+</code></pre>
+<p>You may ask an agent to summarise each problem or list its risks. Then challenge it: is the summary faithful to the pack? The ranking and the reasons must be the team's own.
+Good reasons mention the users, the size of the pain, and what your team can learn. "It looks easy" is not a good reason.
+The SME assigns problems before Week 2. You may not get your first choice.</p>
+<p><strong>Done when:</strong> <code>docs/problem-ranking.md</code> is on <code>main</code>, merged by pull request.</p>
+<h3 id="t3-every-members-setup-check-committed">T3. Every member's setup check, committed</h3>
+<p>Each member:</p>
+<ol>
+<li>runs the setup check (<a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/experiments.html#experiment-1-check-your-setup-and-let-the-agent-explain-it-individual-10-min">Experiment 1</a>) and saves the output, for example:</li>
+</ol>
+<p><code>bash
+   bash weeks/week-01/stream-b/scripts/check-setup.sh &gt; my-setup-check.txt</code></p>
+<p>On Windows:</p>
+<p><code>powershell
+   powershell -ExecutionPolicy Bypass -File .\weeks\week-01\stream-b\scripts\check-setup.ps1 &gt; my-setup-check.txt</code></p>
+<ol start="2">
+<li>copies the file into the team repository as <code>docs/setup-checks/&lt;your-github-username&gt;.txt</code>;</li>
+<li>commits it on a branch and opens a pull request. A teammate reviews and merges it.</li>
+</ol>
+<p>The file must end with <code>RESULT: PASS</code>. That means Git, Python, Node.js, <strong>Track 1</strong> (Copilot CLI) and <strong>Track 2</strong> (Ollama running, a <code>qwen2.5-coder</code> model, Aider) all work.
+If you cannot get a <code>PASS</code>, commit what you have, and write in the pull request what fails and what you have tried. Your mentor will help.</p>
+<p>The output shows the name and email in your Git settings. If you do not want your email in the team repository, use your GitHub <code>noreply</code> email in Git (see the setup guide).</p>
+<p><strong>Done when:</strong> one file per member in <code>docs/setup-checks/</code>, each added through a pull request by that member.</p>
+<h3 id="t4-agent-setup-proof-and-lab-evidence-both-tracks">T4. Agent setup proof and lab evidence (both tracks)</h3>
+<p>The setup check proves the tools are installed. This task proves they <strong>work</strong> for you.
+In the same setup-check pull request, each member adds two short lines to the end of their <code>docs/setup-checks/&lt;username&gt;.txt</code>:</p>
+<pre><code class="language-text">Track 1: &lt;one-line summary of what Copilot did for you in Experiment 1, 3 or 4&gt;
+Track 2: &lt;one-line summary of what Aider + qwen2.5-coder did for you in Experiment 5 or 6&gt;
+</code></pre>
+<p>As a team, also make sure these are on <code>main</code>, each merged by a reviewed pull request:</p>
+<ul>
+<li><code>hello/</code> with the hello checks and their tests (Experiment 4);</li>
+<li>the fixed <code>fees/fee.py</code> (Experiment 5);</li>
+<li><code>docs/agent-comparison.md</code> (Experiment 6);</li>
+<li><code>docs/week-01-who-does-what.md</code> from the Stream A exercise.</li>
+</ul>
+<p><strong>Done when:</strong> every member's two lines are in, and all four items are merged.</p>
+<hr />
+<h2 id="individual-tasks">Individual tasks</h2>
+<h3 id="i1-weekly-reflection">I1. Weekly reflection</h3>
+<p>Write about 200 words using the <a href="/industry-practices-agentic-se/view/templates/weekly-reflection.html">weekly reflection template</a>.
+Save it as <code>reflections/&lt;your-github-username&gt;/week-01.md</code> in your team repository, and add it through a pull request.</p>
+<p>For this week:</p>
+<ul>
+<li>In question 1, explain <strong>one</strong> idea from the Stream A session in your own words: the four boxes, the project life cycle, why projects fail, or ownership.</li>
+<li>In question 2, you may link to your charter or setup-check pull request.</li>
+<li>In question 5, write one question you would ask a working software engineer.</li>
+</ul>
+<p>Write in your own words. If you use an AI tool to help with English, log it (task I3) and make sure the ideas are yours.</p>
+<h3 id="i2-explain-back-note-on-one-agent-change">I2. Explain-back note on one agent change</h3>
+<p>Choose <strong>one</strong> change an agent made this week that you accepted (from Experiments 3 to 7).
+Write <code>docs/explain-back/&lt;your-github-username&gt;-week-01.md</code>, about 150 words, <strong>without</strong> AI help:</p>
+<pre><code class="language-markdown"># Explain-back: &lt;short title&gt;
+
+**Pull request:** &lt;link&gt;
+**Agent and model:** &lt;for example Copilot agent mode, or Aider + qwen2.5-coder:3b&gt;
+**What I asked:** &lt;your prompt, short&gt;
+**What the agent changed:** &lt;in your own words, file by file&gt;
+**Why it works:** &lt;the reasoning, in your own words&gt;
+**What I checked:** &lt;tests run, diff read, anything you compared&gt;
+**One weakness I found and what we did about it:**
+</code></pre>
+<p>Your mentor may ask you to explain it out loud. If you cannot, the change does not count.</p>
+<h3 id="i3-ai-usage-log">I3. AI usage log</h3>
+<p>Every agent session you used for course work this week needs a row in <code>AI_USAGE_LOG.md</code>. This includes the experiments, the charter draft and the Stream A exercise.
+Follow the <a href="/industry-practices-agentic-se/view/policies/ai-tools-policy.html">AI tools policy</a> and the <a href="/industry-practices-agentic-se/view/docs/agentic-toolchain.html">learning method</a>.</p>
+<hr />
+<h2 id="how-it-is-assessed">How it is assessed</h2>
+<p>Week 1 homework is not marked on its own. It is checked by your mentor and counts toward:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Counts toward</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Charter, ranking and pull request history</td>
+<td>Gate 1 (process evidence) and the individual Git record (Week 13)</td>
+</tr>
+<tr>
+<td>Setup checks and agent proof</td>
+<td>Readiness for Stream B labs; missing checks are followed up by your mentor</td>
+</tr>
+<tr>
+<td>Explain-back note</td>
+<td>Individual mark (viva and Git record, Week 13)</td>
+</tr>
+<tr>
+<td>Reflection</td>
+<td>Participation (5%)</td>
+</tr>
+<tr>
+<td>AI usage log</td>
+<td>AI usage log (5%)</td>
+</tr>
+<tr>
+<td>Hello checks, fee fix, comparison</td>
+<td>Gate 1 (process evidence)</td>
+</tr>
+</tbody>
+</table>
+<p>Your mentor will check that:</p>
+<ul>
+<li>every member has at least three commits of their own (setup check, explain-back note and reflection), made through pull requests;</li>
+<li>every agent change was made on a branch and reviewed by a person;</li>
+<li>every pull request has a review from a teammate;</li>
+<li>no file contains passwords, tokens or real personal data.</li>
+</ul>
+<h2 id="checklist">Checklist</h2>
+<ul>
+<li>[ ] T1. <code>CHARTER.md</code> complete, reviewed, signed by everyone</li>
+<li>[ ] T2. <code>docs/problem-ranking.md</code> merged</li>
+<li>[ ] T3. <code>docs/setup-checks/&lt;username&gt;.txt</code> for every member, ending in <code>RESULT: PASS</code></li>
+<li>[ ] T4. Track 1 and Track 2 lines in each setup-check file; <code>hello/</code>, fixed <code>fees/</code>, <code>docs/agent-comparison.md</code> and <code>docs/week-01-who-does-what.md</code> merged</li>
+<li>[ ] I1. <code>reflections/&lt;username&gt;/week-01.md</code> for every member</li>
+<li>[ ] I2. <code>docs/explain-back/&lt;username&gt;-week-01.md</code> for every member</li>
+<li>[ ] I3. <code>AI_USAGE_LOG.md</code> has a row for every agent session</li>
+</ul></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

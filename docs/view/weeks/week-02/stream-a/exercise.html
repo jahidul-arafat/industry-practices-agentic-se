@@ -1,0 +1,211 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 2, Stream A: In-class exercise</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/README.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">weeks/week-02/stream-a/exercise.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-02/stream-a/exercise.md">source</a></p><h1 id="week-2-stream-a-in-class-exercise">Week 2, Stream A: In-class exercise</h1>
+<p><strong>From symptom to root cause with an AI assistant, then practise the interview</strong></p>
+<p><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-a/README.html">← Stream A session plan</a></p>
+<ul>
+<li><strong>Time:</strong> 30 minutes</li>
+<li><strong>Groups:</strong> your project team (4–5 students), at least one laptop</li>
+<li><strong>AI tool:</strong> any AI chat assistant set up in Week 1: Copilot Chat in VS Code, the local model (<code>ollama run qwen2.5-coder:3b</code>), or a free cloud assistant. The case below is fictional, so a cloud tool is allowed.</li>
+<li><strong>No paper, no whiteboard.</strong> The AI drafts. Your team inspects, explains and improves.</li>
+<li><strong>Output:</strong> one Markdown file in your team repo: <code>research/week-02-class-exercise.md</code>. It holds the prompts, the AI's answers, your corrections, and your observer notes.</li>
+</ul>
+<h2 id="the-method">The method</h2>
+<p>Every part uses the same five steps.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What your team does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <strong>Ask</strong></td>
+<td>Give the AI the prompt below. Paste its answer into your file.</td>
+</tr>
+<tr>
+<td>2. <strong>Inspect</strong></td>
+<td>Read every line. Mark each line <strong>OK</strong>, <strong>WRONG</strong> or <strong>GUESS</strong>.</td>
+</tr>
+<tr>
+<td>3. <strong>Explain</strong></td>
+<td>Each member explains one line to the team: what it says, why it might be true, what could be wrong.</td>
+</tr>
+<tr>
+<td>4. <strong>Challenge and improve</strong></td>
+<td>Find at least one weakness. Tell the AI what is wrong and ask it to fix it, or fix it yourselves. Keep the before and after.</td>
+</tr>
+<tr>
+<td>5. <strong>Log</strong></td>
+<td>Add one row to <code>AI_USAGE_LOG.md</code> at the end of the exercise.</td>
+</tr>
+</tbody>
+</table>
+<p>The AI is fast, but it does not know the case better than you.
+You get credit for spotting what it got wrong, not for its answer.</p>
+<h2 id="the-case-fictional">The case (fictional)</h2>
+<p>Copy this into your file and into every prompt.</p>
+<blockquote>
+<p>A citizen posts this on the city corporation's Facebook page:</p>
+<p>"I complained about the broken drain on my road 45 days ago. I got a tracking number. Nobody came. I called the hotline three times. Each time they said the complaint is 'under process'. Now the water comes into my shop when it rains. What is the point of complaining?"</p>
+<p>The city corporation has a complaint desk, a hotline and a paper register.
+Complaints are written in the register, then sent to the right department by file.
+The engineering department has a monthly target for "complaints closed".</p>
+</blockquote>
+<h2 id="part-1-5-whys-10-minutes">Part 1. 5 Whys (10 minutes)</h2>
+<p><strong>Ask.</strong> Paste the case, then this prompt:</p>
+<pre><code class="language-text">Do a 5 Whys analysis for this symptom: &quot;A drainage complaint got no action for 45 days.&quot;
+Use only the facts in the case. Mark each answer F (fact stated in the case) or G (guess).
+If two causes are likely at one step, show two chains.
+Do not blame a person. Do not name a missing technology as a cause.
+</code></pre>
+<p><strong>Inspect.</strong> Check every line against the case text.</p>
+<ul>
+<li>Is each <strong>F</strong> really stated in the case? If not, change it to <strong>G</strong>.</li>
+<li>Does any step blame a person ("the officer is lazy")?</li>
+<li>Does any step name a technology ("there is no app")?</li>
+<li>Does any step jump too far from the step before it?</li>
+</ul>
+<p><strong>Explain.</strong> Each member explains one "why" to the team in their own words.</p>
+<p><strong>Challenge and improve.</strong> Pick the weakest step. Tell the AI what is wrong, for example:</p>
+<pre><code class="language-text">Step 3 is a guess, not a fact. Step 4 names a missing app as the cause; ask why the work stalls instead.
+Redo the chain from step 3.
+</code></pre>
+<p>Keep both versions in your file.
+Then decide, as a team, which cause the city corporation could act on. Write one sentence on why.</p>
+<h2 id="part-2-iceberg-and-feedback-loop-8-minutes">Part 2. Iceberg and feedback loop (8 minutes)</h2>
+<p><strong>Ask.</strong></p>
+<pre><code class="language-text">Using the same case, fill an iceberg model as a table with four rows:
+Event, Pattern, Structure, Mental model.
+Then describe one reinforcing feedback loop as a chain: A -&gt; B -&gt; C -&gt; A.
+Then name one unintended consequence of the &quot;complaints closed&quot; target.
+</code></pre>
+<p><strong>Inspect and explain.</strong></p>
+<ul>
+<li>Is the "Pattern" really a pattern, or just the same event again?</li>
+<li>Is the "Structure" a rule, flow or incentive? Or is it a person?</li>
+<li>Does the loop really return to its start?</li>
+<li>Each member explains one row of the iceberg.</li>
+</ul>
+<p><strong>Challenge and improve.</strong> Ask the AI one hard question, for example:</p>
+<pre><code class="language-text">Your mental model row says &quot;staff do not care&quot;. That blames people.
+What belief in the organisation would explain the structure instead?
+</code></pre>
+<p>Record what changed.</p>
+<h2 id="part-3-interview-questions-and-role-play-12-minutes">Part 3. Interview questions and role-play (12 minutes)</h2>
+<p>Interviewing is a people skill.
+The AI helps you prepare and review, but the role-play itself is between humans, face to face.</p>
+<p><strong>Ask (2 minutes).</strong> Two prompts:</p>
+<pre><code class="language-text">Write 8 questions for a 15-minute interview with the shopkeeper in this case.
+We want to understand what happened, not test a solution.
+</code></pre>
+<pre><code class="language-text">Write a short persona brief for a student who will play this shopkeeper in a role-play.
+Include 3 facts the shopkeeper only shares if asked a good follow-up question.
+Keep it under 120 words.
+</code></pre>
+<p><strong>Inspect and improve the questions (2 minutes).</strong>
+Mark each question <strong>open</strong> or <strong>leading</strong>.
+Rewrite every leading question.
+Typical problems: "Would you use an app…?", "Isn't the hotline the worst part?", questions about the future.</p>
+<p><strong>Role-play (6 minutes).</strong> Work in threes. If you have five people, two observers share one role.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>What you do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Interviewer</td>
+<td>Run a 2-minute interview with your improved questions. Ask for consent first.</td>
+</tr>
+<tr>
+<td>Stakeholder</td>
+<td>Read the AI persona brief only. Answer honestly. Share the hidden facts only if asked a good follow-up.</td>
+</tr>
+<tr>
+<td>Observer</td>
+<td>Type into the team file: every question the interviewer asked, word for word, and who talked more.</td>
+</tr>
+</tbody>
+</table>
+<p>Swap roles and run up to three rounds of 2 minutes, so each of you gets a turn as interviewer.</p>
+<p>Use this consent opening:</p>
+<blockquote>
+<p>"Hello, I am a student working with Orangebd. We are learning how the complaint process works. Your name will not be written anywhere. Is it all right if I take notes?"</p>
+</blockquote>
+<p><strong>AI critique (2 minutes).</strong> Paste the observer's list of questions:</p>
+<pre><code class="language-text">Here are the questions an interviewer actually asked in a practice interview.
+For each one, say if it was open or leading, and suggest a better follow-up.
+Which question was most likely to reveal the hidden facts?
+</code></pre>
+<p><strong>Challenge.</strong> Do you agree with the AI's critique? Find one point where the observer saw something the AI could not (tone, silence, body language). Write it down.</p>
+<h2 id="log-at-the-end">Log (at the end)</h2>
+<p>Add one row to your team's <code>AI_USAGE_LOG.md</code>, for example:</p>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Who</th>
+<th>Tool</th>
+<th>Purpose</th>
+<th>What we accepted</th>
+<th>What we changed</th>
+<th>How we checked it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2027-01-10</td>
+<td>Team 0</td>
+<td>Copilot Chat</td>
+<td>5 Whys, iceberg, interview questions (Stream A exercise)</td>
+<td>Chain 1 steps 1–2; iceberg structure row</td>
+<td>Step 3 was a guess marked as fact; removed "no app" cause; rewrote 3 leading questions</td>
+<td>Checked every F against the case text; observer notes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="debrief-in-the-main-session-35-minutes">Debrief (in the main session, 3–5 minutes)</h2>
+<ul>
+<li>What did the AI get wrong most often? (Guesses marked as facts? Blame? Technology as a cause?)</li>
+<li>Did any interviewer uncover a hidden fact? Which question did it?</li>
+<li>Where did a human see something the AI could not?</li>
+</ul>
+<h2 id="what-to-keep">What to keep</h2>
+<p>Commit <code>research/week-02-class-exercise.md</code> to your team repo.
+Your team uses the same method on its own problem this week.
+The 5 Whys for your own problem goes in section 5 of the <a href="/industry-practices-agentic-se/view/templates/problem-canvas.html">problem canvas</a>.
+For your real problem, use only the <strong>local model</strong> for anything that includes interview notes (see the <a href="/industry-practices-agentic-se/view/policies/ai-tools-policy.html">AI tools policy</a>, rule 7).</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

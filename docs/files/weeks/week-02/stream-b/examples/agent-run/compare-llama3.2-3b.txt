@@ -1,0 +1,56 @@
+Agent themes: 7. Team themes: 10. Notes: 20.
+
+## shop-payers  (4 notes, 1 interview)  WEAK
+   agent says: fee for services not clearly explained
+   closest team theme: manual-handoffs (1 of 4 cited notes are tagged manual-handoffs)
+   - [S1-01] "Every July I lose two working days to this. I close the shop or my nephew sits here."
+   - [S1-04] "Last year they said my holding tax receipt was missing. It was in the file, but they could not find it."
+   - [S1-05] "Some people pay a man outside, five hundred taka, and he does everything. I did that once when I was sick."
+   - [S1-06] "Nobody tells you the fee before you reach the counter. One year it went up and I did not have enough cash."
+
+## stakeholder-experience  (4 notes, 3 interviews)
+   agent says: incomplete or missing documents cause issues
+   closest team theme: payment-limits (2 of 4 cited notes are tagged payment-limits)
+   - [S1-03] "The bank booth closes at 1 o'clock. If you reach after that, you come again tomorrow."
+   - [O1-01] "In June and July we get three times the normal files. Everyone's licence ends on 30 June."
+   - [A1-02] "Our booth closes at 1 PM because we have to send the cash to the branch."
+   - [A1-04] "The receipt has three copies. One for the citizen, one for the office, one for us."
+
+## licence-process  (4 notes, 1 interview)  WEAK
+   agent says: files are often incomplete or inconsistent
+   closest team theme: manual-handoffs (1 of 4 cited notes are tagged manual-handoffs)
+   - [O1-02] "We check the bank receipt by hand against the bank's daily list. The list comes the next day."
+   - [O1-03] "Half the files are incomplete. People don't know they need the holding tax receipt."
+   - [O1-05] "The agents outside know the process better than the citizens. Sometimes their files are more complete."
+   - [O1-07] "I can't approve anything. I prepare the file and it waits for the signature."
+
+## payment-issues  (3 notes, 1 interview)  WEAK
+   agent says: cash handling and payment problems
+   closest team theme: payment-limits (1 of 3 cited notes are tagged payment-limits)
+   - [A1-01] "We only collect cash or pay order. No card machine here."
+   - [A1-03] "People come without the demand note, so I cannot take payment. They go back upstairs."
+   - [A1-06] "In July the line goes outside the building. Some days I see the same agent ten times."
+
+## shop-owner-solution  (2 notes, 1 interview)  WEAK
+   agent says: need for clear guidance on required documents
+   closest team theme: manual-handoffs (1 of 2 cited notes are tagged manual-handoffs)
+   - [S1-04] "Last year they said my holding tax receipt was missing. It was in the file, but they could not find it."
+   - [S1-07] "I don't need anything fancy. I just want to know what papers to bring, once."
+
+## licence-office-workload  (2 notes, 1 interview)  WEAK
+   agent says: overwhelming number of files to process
+   closest team theme: manual-handoffs (2 of 2 cited notes are tagged manual-handoffs)
+   - [O1-02] "We check the bank receipt by hand against the bank's daily list. The list comes the next day."
+   - [O1-04] "Files come from the ward office by peon, in a bundle, twice a week."
+
+## citizen-information  (2 notes, 2 interviews)
+   agent says: agents outside have better knowledge than citizens
+   closest team theme: manual-handoffs (1 of 2 cited notes are tagged manual-handoffs)
+   - [S1-05] "Some people pay a man outside, five hundred taka, and he does everything. I did that once when I was sick."
+   - [A1-05] "We send the daily list to the licence section the next morning, by hand."
+
+Notes the agent did not use: S1-02, O1-06
+Team themes the agent missed (no agent theme covers half their notes): manual-handoffs, agents, unclear-requirements, many-visits
+Invented note IDs in total: 0
+
+Next: for every agent theme, read the quotes above. Keep it, rename it, merge it or drop it. Then explain your decision to the team.

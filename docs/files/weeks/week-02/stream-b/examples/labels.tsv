@@ -1,0 +1,11 @@
+# name	color	description
+finding	0E8A16	Something we learned, with evidence
+question	1D76DB	Something we do not know yet
+assumption	FBCA04	A belief we must test
+needs-evidence	D93F0B	Only one source so far
+stakeholder:shop-owner	C5DEF5	Raised by or affects shop owners
+stakeholder:licence-officer	C5DEF5	Raised by or affects licence section staff
+stakeholder:bank	C5DEF5	Raised by or affects the bank booth
+theme:payment	BFD4F2	Payment channels and hours
+theme:documents	BFD4F2	Required documents and missing papers
+theme:handoffs	BFD4F2	Paper hand-offs between offices

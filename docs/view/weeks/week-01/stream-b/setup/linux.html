@@ -1,0 +1,490 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setup guide: Linux</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/README.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">weeks/week-01/stream-b/setup/linux.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-01/stream-b/setup/linux.md">source</a></p><h1 id="setup-guide-linux">Setup guide: Linux</h1>
+<p><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/README.html">← Stream B lab</a> · <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/macos.html">macOS</a> · <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/windows.html">Windows</a></p>
+<p>This guide is written for <strong>Ubuntu 22.04 / 24.04 and Debian 12</strong>.
+Notes for <strong>Fedora</strong> are given where the commands differ.
+Open a terminal and copy each command. You will need your password for <code>sudo</code>.</p>
+<p>By the end you will have:</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Minimum version</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GitHub account</td>
+<td>-</td>
+<td>Where your team's work lives</td>
+</tr>
+<tr>
+<td>Git</td>
+<td>2.28</td>
+<td>Version control</td>
+</tr>
+<tr>
+<td>VS Code</td>
+<td>recent</td>
+<td>Editor</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>3.10</td>
+<td>Small examples; later, the product</td>
+</tr>
+<tr>
+<td>Node.js (with npm)</td>
+<td>20 (LTS)</td>
+<td>Small examples; later, the product</td>
+</tr>
+<tr>
+<td>GitHub Copilot (VS Code agent mode + Copilot CLI)</td>
+<td>-</td>
+<td>Track 1: the main AI agent (free)</td>
+</tr>
+<tr>
+<td>Ollama + <code>qwen2.5-coder</code> + Aider</td>
+<td>-</td>
+<td>Track 2: the local, offline AI agent (free)</td>
+</tr>
+</tbody>
+</table>
+<p>The commands were checked against the official pages linked in each step (December 2026).
+If a page shows a newer command, follow the page.</p>
+<hr />
+<h2 id="step-1-create-a-github-account-and-apply-for-the-student-developer-pack">Step 1. Create a GitHub account and apply for the Student Developer Pack</h2>
+<ol>
+<li>Go to <a href="https://github.com/signup">https://github.com/signup</a> and create a free account.
+   Choose a professional username. You will use it for years, for example <code>rahim-hasan</code>.</li>
+<li>Turn on two-factor authentication: <strong>Settings → Password and authentication</strong>.</li>
+<li>Apply for the GitHub Student Developer Pack at <a href="https://education.github.com/pack">https://education.github.com/pack</a>.
+   - You need proof that you are a student: a student ID card with a current date, or an enrolment letter.
+   - Add your university email to your GitHub account if you have one. It can make approval faster.
+   - Approval can take a few days. You can do all the other steps while you wait.</li>
+</ol>
+<p>Official help: <a href="https://docs.github.com/en/education/explore-the-benefits-of-teaching-and-learning-with-github-education/github-education-for-students/apply-to-github-education-as-a-student">Apply to GitHub Education as a student</a>.</p>
+<h2 id="step-2-install-git-python-and-basic-tools">Step 2. Install Git, Python and basic tools</h2>
+<p><strong>Ubuntu / Debian:</strong></p>
+<pre><code class="language-bash">sudo apt update
+sudo apt install -y git curl python3 python3-venv python3-pip
+</code></pre>
+<p><strong>Fedora:</strong></p>
+<pre><code class="language-bash">sudo dnf install -y git curl python3
+</code></pre>
+<p>Fedora already includes Python 3. The command above makes sure it is there.</p>
+<p>Check:</p>
+<pre><code class="language-bash">git --version
+python3 --version
+</code></pre>
+<p>You should see Git 2.28 or newer and Python 3.10 or newer.
+Ubuntu 24.04 ships Python 3.12. Ubuntu 22.04 ships Python 3.10. Both are fine.
+If your Ubuntu is older than 22.04, ask your mentor.</p>
+<p>Official pages: <a href="https://git-scm.com/install/linux">Git on Linux</a>, <a href="https://developer.fedoraproject.org/tech/languages/python/python-installation.html">Python on Fedora</a>, <a href="https://packages.ubuntu.com/noble/python3">Ubuntu python3 package</a>.</p>
+<h2 id="step-3-install-nodejs">Step 3. Install Node.js</h2>
+<p><strong>Do not</strong> use <code>sudo apt install nodejs</code> on Ubuntu 24.04. It installs Node.js 18, which is too old for this course.
+Use <strong>nvm</strong> (recommended, works on every distribution) or <strong>NodeSource</strong>.</p>
+<h3 id="option-1-nvm-recommended">Option 1: nvm (recommended)</h3>
+<p>nvm installs Node.js in your home folder. You do not need <code>sudo</code>.</p>
+<pre><code class="language-bash">curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+</code></pre>
+<p>Close the terminal and open a new one. Then:</p>
+<pre><code class="language-bash">nvm install --lts
+node --version
+npm --version
+</code></pre>
+<p>You should see Node.js 20 or newer.</p>
+<p>Official page: <a href="https://github.com/nvm-sh/nvm">nvm-sh/nvm</a>. Check it for the latest version number.</p>
+<h3 id="option-2-nodesource-packages-system-wide">Option 2: NodeSource packages (system-wide)</h3>
+<p>Use this if you prefer <code>apt</code> or <code>dnf</code> to manage Node.js.</p>
+<p><strong>Ubuntu / Debian:</strong></p>
+<pre><code class="language-bash">curl -fsSL https://deb.nodesource.com/setup_lts.x -o nodesource_setup.sh
+sudo -E bash nodesource_setup.sh
+sudo apt install -y nodejs
+node --version
+</code></pre>
+<p><strong>Fedora:</strong></p>
+<pre><code class="language-bash">curl -fsSL https://rpm.nodesource.com/setup_lts.x -o nodesource_setup.sh
+sudo bash nodesource_setup.sh
+sudo dnf install -y nodejs
+node --version
+</code></pre>
+<p>Read the downloaded script before you run it with <code>sudo</code>. This is good practice for any script from the internet.</p>
+<p>Official page: <a href="https://github.com/nodesource/distributions">NodeSource distributions</a>.</p>
+<p><strong>Fedora note:</strong> Fedora's own <code>sudo dnf install nodejs</code> may also give a recent enough version.
+Run <code>node --version</code> afterwards. If it is below 20, remove it and use nvm.</p>
+<h2 id="step-4-configure-git">Step 4. Configure Git</h2>
+<p>Use your real name and the email address on your GitHub account.</p>
+<pre><code class="language-bash">git config --global user.name &quot;Your Name&quot;
+git config --global user.email &quot;you@example.com&quot;
+git config --global init.defaultBranch main
+git config --global core.autocrlf input
+</code></pre>
+<p>Check:</p>
+<pre><code class="language-bash">git config --global --list
+</code></pre>
+<p>Notes:
+- <code>init.defaultBranch main</code> makes new repositories start on <code>main</code>.
+- <code>core.autocrlf input</code> stops Windows line endings from entering your commits. Your Windows teammates use <code>true</code>.
+- If you want to keep your email private, use the <code>noreply</code> address shown in GitHub <strong>Settings → Emails</strong>.</p>
+<p>Official pages: <a href="https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup">First-time Git setup</a> and <a href="https://docs.github.com/en/get-started/git-basics/configuring-git-to-handle-line-endings">Line endings</a>.</p>
+<h2 id="step-5-install-vs-code">Step 5. Install VS Code</h2>
+<p><strong>Ubuntu / Debian (simplest):</strong>
+1. Download the <code>.deb</code> file from <a href="https://code.visualstudio.com/download">https://code.visualstudio.com/download</a>.
+2. Install it. Use the real file name:</p>
+<p><code>bash
+   sudo apt install ./code_*.deb</code></p>
+<p>This also adds Microsoft's package repository, so <code>sudo apt upgrade</code> keeps VS Code up to date.</p>
+<p><strong>Fedora:</strong>
+1. Download the <code>.rpm</code> file from <a href="https://code.visualstudio.com/download">https://code.visualstudio.com/download</a>.
+2. Install it:</p>
+<p><code>bash
+   sudo dnf install ./code-*.rpm</code></p>
+<p>The official page also shows how to add Microsoft's repository so that <code>dnf</code> updates VS Code.</p>
+<p>Check:</p>
+<pre><code class="language-bash">code --version
+</code></pre>
+<p>Install these extensions (or open the team repository and accept the recommended ones):</p>
+<pre><code class="language-bash">code --install-extension ms-python.python
+code --install-extension dbaeumer.vscode-eslint
+code --install-extension esbenp.prettier-vscode
+code --install-extension eamodio.gitlens
+code --install-extension davidanson.vscode-markdownlint
+code --install-extension github.vscode-pull-request-github
+</code></pre>
+<p>Official page: <a href="https://code.visualstudio.com/docs/setup/linux">VS Code on Linux</a>.</p>
+<h2 id="step-6-sign-in-to-github-from-git">Step 6. Sign in to GitHub from Git</h2>
+<p>Choose <strong>one</strong> option. On Linux, Option B (SSH) is usually the quickest.</p>
+<h3 id="option-a-https-with-git-credential-manager">Option A: HTTPS with Git Credential Manager</h3>
+<ol>
+<li>Download the latest <code>.deb</code> from <a href="https://github.com/git-ecosystem/git-credential-manager/releases/latest">https://github.com/git-ecosystem/git-credential-manager/releases/latest</a>.</li>
+<li>Install and configure it. Use the real file name:</li>
+</ol>
+<p><code>bash
+   sudo dpkg -i ./gcm-linux*.deb
+   git-credential-manager configure</code></p>
+<ol start="3">
+<li>On Linux, Git Credential Manager also needs a place to store your credentials.
+   On a normal desktop (Ubuntu, Fedora Workstation) use the system keyring:</li>
+</ol>
+<p><code>bash
+   git config --global credential.credentialStore secretservice</code></p>
+<p>See the <a href="https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/credstores.md">credential stores page</a> for other choices.</p>
+<p>The first time you clone a private repository or push, a browser window opens.
+Sign in to GitHub and allow access.</p>
+<p>On Fedora, or if you do not want the <code>.deb</code>, the install page lists other methods.</p>
+<p>Official pages: <a href="https://github.com/git-ecosystem/git-credential-manager/blob/main/docs/install.md">Install Git Credential Manager</a> and <a href="https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git">Caching your GitHub credentials in Git</a>.</p>
+<h3 id="option-b-ssh-key">Option B: SSH key</h3>
+<ol>
+<li>Create a key. Use your GitHub email. Press Enter to accept the default file, then type a passphrase.</li>
+</ol>
+<p><code>bash
+   ssh-keygen -t ecdsa -b 384 -C "you@example.com"</code></p>
+<ol start="2">
+<li>Start the agent and add the key:</li>
+</ol>
+<p><code>bash
+   eval "$(ssh-agent -s)"
+   ssh-add ~/.ssh/id_ecdsa</code></p>
+<ol start="3">
+<li>Show the public key, copy all of it, and add it on GitHub: <strong>Settings → SSH and GPG keys → New SSH key</strong>.</li>
+</ol>
+<p><code>bash
+   cat ~/.ssh/id_ecdsa.pub</code></p>
+<ol start="4">
+<li>Test the connection:</li>
+</ol>
+<p><code>bash
+   ssh -T git@github.com</code></p>
+<p>The first time, check the fingerprint and type <code>yes</code>.
+   You should see: <code>Hi &lt;username&gt;! You've successfully authenticated, but GitHub does not provide shell access.</code></p>
+<p>Official pages: <a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent">Generating a new SSH key</a> and <a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh/testing-your-ssh-connection">Testing your SSH connection</a>.
+GitHub's page may show a different key type in future. Follow the page.</p>
+<h2 id="step-7-track-1-github-copilot-cloud-agent">Step 7. Track 1: GitHub Copilot (cloud agent)</h2>
+<p>GitHub Copilot is the main AI agent in this course. It works in VS Code (agent mode) and in the terminal (Copilot CLI).
+It is free. Copilot Free needs no credit card. Verified students get <strong>Copilot Student</strong> free through GitHub Education.</p>
+<h3 id="71-turn-on-copilot-for-your-github-account">7.1 Turn on Copilot for your GitHub account</h3>
+<ol>
+<li>If your GitHub Education application from Step 1 is approved, activate Copilot Student:
+   - Go to <a href="https://github.com/settings/education/benefits">https://github.com/settings/education/benefits</a>.
+   - Under <strong>Free GitHub developer resources for students and teachers</strong>, click <strong>Learn more</strong>.
+   - Follow the prompts to activate Copilot Student.</li>
+<li>If you are not approved yet, use <strong>Copilot Free</strong> for now. You get it when you first sign in from VS Code (next step).
+   Copilot Free has monthly limits (for example 2,000 code completions a month). Switch to Copilot Student when you are approved.</li>
+<li>Never pay for Copilot in this course. If GitHub shows a checkout page, stop and tell your mentor.</li>
+</ol>
+<p>Official pages: <a href="https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students">Copilot for students</a> and <a href="https://docs.github.com/en/copilot/about-github-copilot/plans-for-github-copilot">Copilot plans</a>.</p>
+<h3 id="72-copilot-in-vs-code-agent-mode">7.2 Copilot in VS Code (agent mode)</h3>
+<ol>
+<li>Open VS Code. Click <strong>Sign In</strong> in the title bar, or the <strong>Accounts</strong> icon at the bottom left, and choose <strong>Sign in to use GitHub Copilot</strong>.</li>
+<li>Sign in with your GitHub account in the browser. Without Copilot Student, this signs you up for Copilot Free.</li>
+<li>Open the Chat view (the chat icon near the top of the window).</li>
+<li>In the box at the bottom of the chat, open the mode list and choose <strong>Agent</strong>.</li>
+<li>Test it. Open any folder and type: <code>Explain what is in this folder.</code></li>
+</ol>
+<p><strong>Expected result.</strong> Copilot answers in the chat. In agent mode it may ask permission before it runs a command or edits a file.
+Approve commands one at a time. Never turn on auto-approve in this course.</p>
+<p>Official page: <a href="https://code.visualstudio.com/docs/copilot/setup">Set up GitHub Copilot in VS Code</a>.
+The VS Code screens change often. If a button has moved, follow the official page.</p>
+<h3 id="73-copilot-cli-agent-in-the-terminal">7.3 Copilot CLI (agent in the terminal)</h3>
+<pre><code class="language-bash">curl -fsSL https://gh.io/copilot-install | bash
+</code></pre>
+<p>Copilot CLI needs the OpenSSL 3 libraries. Ubuntu 22.04 and newer, Debian 12 and current Fedora have them.
+If <code>copilot</code> is not found afterwards, open a new terminal.</p>
+<p>Start it and sign in:</p>
+<pre><code class="language-bash">copilot
+</code></pre>
+<p>The first time, it asks if you trust the current folder. Then type <code>/login</code> and follow the steps in the browser.
+Type <code>/exit</code> (or press <code>Ctrl+C</code> twice) to leave. Check the installed version with:</p>
+<pre><code class="language-bash">copilot --version
+</code></pre>
+<p>Official page: <a href="https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli">Install GitHub Copilot CLI</a>.</p>
+<h2 id="step-8-track-2-a-local-model-with-ollama-and-aider-offline-agent">Step 8. Track 2: a local model with Ollama and Aider (offline agent)</h2>
+<p>Track 2 runs a small coding model on your own laptop. It has no limits, works offline, and your data never leaves the laptop.
+Use it for anything sensitive, such as interview notes. It is weaker than Copilot. Comparing the two is part of the course.</p>
+<p><strong>Which model?</strong> Check your laptop's memory (RAM) first.</p>
+<table>
+<thead>
+<tr>
+<th>Laptop memory</th>
+<th>Model</th>
+<th>Download size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8 GB</td>
+<td><code>qwen2.5-coder:3b</code></td>
+<td>1.9 GB</td>
+</tr>
+<tr>
+<td>16 GB or more</td>
+<td><code>qwen2.5-coder:7b</code></td>
+<td>4.7 GB</td>
+</tr>
+<tr>
+<td>Very old or slow laptop</td>
+<td><code>qwen2.5-coder:1.5b</code></td>
+<td>1.0 GB</td>
+</tr>
+</tbody>
+</table>
+<p>A graphics card (GPU) is not needed. Without one, Ollama uses the processor. It is slower but works.
+Download the model at home or on a fast network, not in the lab.</p>
+<h3 id="81-install-ollama">8.1 Install Ollama</h3>
+<pre><code class="language-bash">curl -fsSL https://ollama.com/install.sh | sh
+</code></pre>
+<p>The script installs Ollama and starts it as a background service (<code>ollama.service</code>).
+Read a script before you run it with your password. This is good practice for any script from the internet.</p>
+<p>Check:</p>
+<pre><code class="language-bash">ollama --version
+</code></pre>
+<p>Official page: <a href="https://ollama.com/download">Download Ollama</a>.</p>
+<h3 id="82-download-the-coding-model">8.2 Download the coding model</h3>
+<p>Use the model from the table above:</p>
+<pre><code class="language-bash">ollama pull qwen2.5-coder:3b
+ollama list
+</code></pre>
+<p><code>ollama list</code> should show <code>qwen2.5-coder:3b</code> (or the size you chose). Test it:</p>
+<pre><code class="language-bash">ollama run qwen2.5-coder:3b &quot;Write a Python function that adds two numbers.&quot;
+</code></pre>
+<p>Official page: <a href="https://ollama.com/library/qwen2.5-coder">qwen2.5-coder models</a>.</p>
+<h3 id="83-give-the-model-a-larger-context-window">8.3 Give the model a larger context window</h3>
+<p>Ollama's default context is 4,096 tokens. It silently drops anything longer, which breaks agent work.
+Set it to 8,192:</p>
+<p>Add the setting to the Ollama service:</p>
+<pre><code class="language-bash">sudo systemctl edit ollama.service
+</code></pre>
+<p>In the editor, add these two lines, then save and close:</p>
+<pre><code class="language-text">[Service]
+Environment=&quot;OLLAMA_CONTEXT_LENGTH=8192&quot;
+</code></pre>
+<p>Restart the service:</p>
+<pre><code class="language-bash">sudo systemctl daemon-reload
+sudo systemctl restart ollama
+</code></pre>
+<p>Official page: <a href="https://docs.ollama.com/faq.md">Ollama FAQ: context length and environment variables</a>.</p>
+<h3 id="84-install-aider-the-local-agent">8.4 Install Aider (the local agent)</h3>
+<p>Aider is a terminal agent. It reads your repository, asks the local model for changes, and edits files.</p>
+<pre><code class="language-bash">curl -LsSf https://aider.chat/install.sh | sh
+</code></pre>
+<p>Close and reopen the terminal. Check:</p>
+<pre><code class="language-bash">aider --version
+</code></pre>
+<p>Tell Aider where Ollama is. Do this once:</p>
+<pre><code class="language-bash">echo 'export OLLAMA_API_BASE=http://127.0.0.1:11434' &gt;&gt; ~/.bashrc
+source ~/.bashrc
+</code></pre>
+<p>Official pages: <a href="https://aider.chat/docs/install.html">Install Aider</a> and <a href="https://aider.chat/docs/llms/ollama.html">Aider with Ollama</a>.</p>
+<h3 id="85-first-run">8.5 First run</h3>
+<p>Aider works inside a Git repository. Try it in your team repository after Experiment 3, on a branch:</p>
+<pre><code class="language-bash">aider --model ollama_chat/qwen2.5-coder:3b --no-auto-commits
+</code></pre>
+<ul>
+<li><code>ollama_chat/</code> is the prefix Aider recommends for Ollama models.</li>
+<li><code>--no-auto-commits</code> stops Aider from committing for you. You read the change with <code>git diff</code> and commit it yourself.</li>
+<li>Type your request, for example <code>Explain what hello/hello.py does.</code> Type <code>/exit</code> to leave.</li>
+</ul>
+<h2 id="step-9-run-the-setup-check">Step 9. Run the setup check</h2>
+<p>From the course repository folder:</p>
+<pre><code class="language-bash">bash weeks/week-01/stream-b/scripts/check-setup.sh
+</code></pre>
+<p>The last line should say <code>RESULT: PASS</code>.
+<code>WARN</code> lines are allowed. <code>FAIL</code> lines must be fixed.
+Save the output for the homework:</p>
+<pre><code class="language-bash">bash weeks/week-01/stream-b/scripts/check-setup.sh | tee my-setup-check.txt
+</code></pre>
+<hr />
+<h2 id="troubleshooting">Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>E: Unable to locate package ...</code></td>
+<td>Run <code>sudo apt update</code> first, then try again.</td>
+</tr>
+<tr>
+<td><code>Could not get lock /var/lib/dpkg/lock</code></td>
+<td>Another update is running. Wait a few minutes and try again. Do not delete the lock file.</td>
+</tr>
+<tr>
+<td><code>node --version</code> shows <code>v18.x</code></td>
+<td>You installed Ubuntu's own <code>nodejs</code> package. Run <code>sudo apt remove nodejs</code>, then use nvm (Step 3, Option 1).</td>
+</tr>
+<tr>
+<td><code>nvm: command not found</code></td>
+<td>Close and reopen the terminal. If it still fails, run <code>source ~/.bashrc</code>.</td>
+</tr>
+<tr>
+<td><code>python3 -m venv</code> fails with "ensurepip is not available"</td>
+<td>Run <code>sudo apt install python3-venv</code>.</td>
+</tr>
+<tr>
+<td><code>code: command not found</code> after installing the <code>.deb</code></td>
+<td>Open a new terminal. Check that the install command finished without errors.</td>
+</tr>
+<tr>
+<td><code>Permission denied (publickey)</code> on push or clone</td>
+<td>Your SSH key is not on GitHub, or the agent does not have it. Repeat Option B steps 2 to 4.</td>
+</tr>
+<tr>
+<td><code>sign_and_send_pubkey: signing failed: agent refused operation</code></td>
+<td>Run <code>ssh-add ~/.ssh/id_ecdsa</code> again. If it still fails, see the "Agent admitted failure to sign" section on GitHub's SSH troubleshooting pages.</td>
+</tr>
+<tr>
+<td><code>remote: Support for password authentication was removed</code></td>
+<td>GitHub does not accept your account password in Git. Use Option A or Option B.</td>
+</tr>
+<tr>
+<td>Git Credential Manager says no credential store is set</td>
+<td>Run the <code>credential.credentialStore</code> command in Option A step 3.</td>
+</tr>
+<tr>
+<td><code>copilot</code> says you have no Copilot access</td>
+<td>Sign in to VS Code with GitHub first (Track 1, step 2) to start Copilot Free. Or finish Copilot Student activation.</td>
+</tr>
+<tr>
+<td>Copilot says you reached your monthly limit</td>
+<td>Use Track 2 (local model) until the next month, or until Copilot Student is approved.</td>
+</tr>
+<tr>
+<td><code>ollama pull</code> is very slow or stops</td>
+<td>Run it again: it continues where it stopped. Use a faster network at home.</td>
+</tr>
+<tr>
+<td><code>ollama run</code> is very slow</td>
+<td>Use a smaller model (<code>qwen2.5-coder:1.5b</code>). Close the browser and other large programs.</td>
+</tr>
+<tr>
+<td>The setup check says <code>ollama server not running</code></td>
+<td>Open the Ollama app, or run <code>sudo systemctl start ollama</code>. Then run the check again.</td>
+</tr>
+<tr>
+<td>Aider says it cannot connect to the model</td>
+<td>Check <code>OLLAMA_API_BASE</code> is set (open a new terminal), and that <code>ollama list</code> works.</td>
+</tr>
+<tr>
+<td>Aider gives strange or cut-off answers</td>
+<td>The context window is too small. Repeat Track 2 step 3 and restart Ollama.</td>
+</tr>
+</tbody>
+</table>
+<p>Still stuck? Post the exact error message and the output of the setup check in your team channel, and tell your mentor.</p>
+<hr />
+<h2 id="appendix-track-4-optional-claude-code-with-free-models">Appendix: Track 4 (optional): Claude Code with free models</h2>
+<blockquote>
+<p><strong>Optional and unsupported.</strong> Do this only after Tracks 1 and 2 work. No lab depends on it.
+Anthropic says Claude Code does not support routing to non-Claude models through a gateway.
+OpenRouter says Claude Code may not work correctly with other providers.
+Use Track 4 to explore and compare agents, not for team work you depend on.</p>
+</blockquote>
+<p>Claude Code normally needs a paid Claude plan. It can instead use a provider that offers an Anthropic-compatible endpoint.
+Two free routes exist.
+The course has a full step-by-step guide: <a href="/industry-practices-agentic-se/view/docs/claude-code-free-models.html">Claude Code with free models</a>. Below is the short version.</p>
+<p><strong>Install Claude Code</strong> (official installer):</p>
+<pre><code class="language-bash">curl -fsSL https://claude.ai/install.sh | bash
+</code></pre>
+<p>Check with <code>claude --version</code>. Official page: <a href="https://code.claude.com/docs/en/setup">Claude Code setup</a>.</p>
+<p><strong>Route A: Ollama on your laptop (unlimited, but heavy).</strong></p>
+<pre><code class="language-bash">ollama launch claude
+</code></pre>
+<p>Claude Code needs a context window of 64k tokens or more. That is too heavy for most 8 GB laptops, and slow on 16 GB.
+Official page: <a href="https://docs.ollama.com/integrations/claude-code">Ollama: Claude Code</a>.</p>
+<p><strong>Route B: OpenRouter free models (50 requests a day).</strong></p>
+<ol>
+<li>Create a free account at <a href="https://openrouter.ai">https://openrouter.ai</a> and create an API key. Do not buy credits for this course.</li>
+<li>Choose a free model. Free model ids end in <code>:free</code>.</li>
+<li>Put the settings in your <strong>personal</strong> Claude settings file, <code>~/.claude/settings.json</code>, never in a project file:</li>
+</ol>
+<p><code>json
+   {
+     "env": {
+       "ANTHROPIC_BASE_URL": "https://openrouter.ai/api",
+       "ANTHROPIC_AUTH_TOKEN": "&lt;your OpenRouter key&gt;",
+       "ANTHROPIC_API_KEY": "",
+       "ANTHROPIC_MODEL": "&lt;free model id ending in :free&gt;"
+     }
+   }</code></p>
+<ol start="4">
+<li>Start <code>claude</code> and type <code>/status</code> to check the settings.</li>
+</ol>
+<p>One agent task uses several requests, so 50 a day runs out fast.
+Never commit this file, and never paste the key into a chat or a document.
+Official pages: <a href="https://openrouter.ai/docs/guides/claude-code">OpenRouter: Claude Code</a>, <a href="https://openrouter.ai/docs/api-reference/limits">OpenRouter limits</a>, <a href="https://code.claude.com/docs/en/llm-gateway">Claude Code LLM gateway</a>.</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

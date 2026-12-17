@@ -1,0 +1,250 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agentic toolchain (free for every student)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/README.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/agentic-toolchain.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/agentic-toolchain.md">source</a></p><h1 id="agentic-toolchain-free-for-every-student">Agentic toolchain (free for every student)</h1>
+<p>This is an agentic software engineering course. Students work <strong>with an AI coding agent from the first lab</strong>, not only from Week 9.</p>
+<p>Every required tool below is <strong>free</strong>. No student pays anything and no credit card is needed.
+Prices and free limits change often. The facts here were checked against the official pages on <strong>17 December 2026</strong>. Check them again before each semester.</p>
+<h2 id="the-learning-method-the-ai-does-students-explain">The learning method: the AI does, students explain</h2>
+<p>The course is fully agentic and aimed at graduates of 2028 and later. It does not teach the traditional, by-hand way of software engineering. No whiteboards, sticky notes, paper or hand-typed boilerplate. Brainstorming, mapping, diagrams, documents, tests and code are all produced with an AI assistant or agent. Agents do most of the labour; students <strong>brainstorm</strong> with them, <strong>understand</strong> and <strong>explain</strong> what was produced, and <strong>decide</strong> what to keep.</p>
+<p>Every task in both streams follows the same five steps:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What students do</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. <strong>Ask</strong></td>
+<td>Give the AI a clear goal, context and constraints.</td>
+<td>The prompt, saved in the repo or the usage log</td>
+</tr>
+<tr>
+<td>2. <strong>Inspect</strong></td>
+<td>Read everything it produced: every idea, diagram, diff and test.</td>
+<td>Review comments</td>
+</tr>
+<tr>
+<td>3. <strong>Explain</strong></td>
+<td>In the team, each member explains one part in their own words: what it does, why, and what could be wrong.</td>
+<td>Short explanation note or discussion summary</td>
+</tr>
+<tr>
+<td>4. <strong>Challenge and improve</strong></td>
+<td>Find at least one weakness (wrong fact, missing case, bad design), get the AI to fix it, and <strong>decide</strong> what to keep, reject or redirect.</td>
+<td>The before/after change and the decision</td>
+</tr>
+<tr>
+<td>5. <strong>Log</strong></td>
+<td>Record it in the AI usage log.</td>
+<td>Log row</td>
+</tr>
+</tbody>
+</table>
+<p>Marks go to <strong>understanding and judgement</strong>, not to typing. In vivas, gate reviews and code reviews, students must explain any part of their work. Work nobody can explain counts against the team.</p>
+<p>In Stream A this applies to exercises only. The Stream A lead's teaching stays non-technical, with no tool training and no coding. During exercises, groups brainstorm with an AI chat assistant (Copilot Chat, a free cloud assistant, or the local model), then discuss and critique what it produced.</p>
+<h2 id="the-three-tracks">The three tracks</h2>
+<p>Every student sets up <strong>Track 1 and Track 2</strong> in Week 1. Track 3 is optional.</p>
+<table>
+<thead>
+<tr>
+<th>Track</th>
+<th>What</th>
+<th>Why</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Cloud agent (main)</strong></td>
+<td><strong>GitHub Copilot</strong> in VS Code (agent mode) and <strong>GitHub Copilot CLI</strong> in the terminal</td>
+<td>Strongest free agent; works in the editor and the terminal; built into GitHub, which the course uses for everything</td>
+<td>Free. Copilot Free needs no credit card. Verified students get <strong>Copilot Student</strong> free through GitHub Education.</td>
+</tr>
+<tr>
+<td><strong>2. Local agent (offline)</strong></td>
+<td><strong>Ollama</strong> running a small coding model (<strong>Qwen2.5-Coder</strong>) on the laptop, driven by the <strong>Aider</strong> terminal agent</td>
+<td>No limits, works without internet, and data never leaves the laptop. Use it for anything sensitive.</td>
+<td>Free and open source</td>
+</tr>
+<tr>
+<td><strong>3. Optional extras</strong></td>
+<td>Google <strong>Antigravity</strong> (agent IDE and CLI), OpenAI <strong>Codex CLI</strong></td>
+<td>Compare agents; keep working if Copilot's monthly allowance runs out</td>
+<td>Free plans exist; their limits are not published in detail</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Claude Code</strong> needs a paid Claude plan when used with Claude models. Orangebd may sponsor seats for some teams. All labs must work with Tracks 1 and 2.</p>
+<h3 id="track-4-optional-claude-code-with-free-models">Track 4 (optional): Claude Code with free models</h3>
+<p>The Claude Code CLI can also be pointed at another provider's Anthropic-compatible endpoint. Then no Claude plan is needed, and the provider's free models are used. Two free routes were confirmed:</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Free amount</th>
+<th>Setup</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OpenRouter free models</strong> (e.g. <code>z-ai/glm-5.3:free</code>)</td>
+<td>50 requests/day; 1,000/day after a one-time purchase of 10 credits</td>
+<td><code>ANTHROPIC_BASE_URL=https://openrouter.ai/api</code>, <code>ANTHROPIC_AUTH_TOKEN=&lt;OpenRouter key&gt;</code>, <code>ANTHROPIC_API_KEY=""</code>, <code>ANTHROPIC_MODEL=&lt;free model id&gt;</code></td>
+<td>One agent task uses several requests, so 50/day runs out fast</td>
+</tr>
+<tr>
+<td><strong>Ollama on the laptop</strong></td>
+<td>Unlimited</td>
+<td><code>ollama launch claude</code> (or <code>ANTHROPIC_BASE_URL=http://localhost:11434</code>, <code>ANTHROPIC_AUTH_TOKEN=ollama</code>, <code>ANTHROPIC_API_KEY=""</code>)</td>
+<td>Needs a 64k+ context window; too heavy for most 8 GB laptops</td>
+</tr>
+</tbody>
+</table>
+<p>Put keys in <code>~/.claude/settings.json</code> (under <code>env</code>) or shell variables, never in a project file that is committed.</p>
+<p><strong>Caveats, from the official docs:</strong> Anthropic states that it does not support routing Claude Code to non-Claude models through a gateway. OpenRouter warns that Claude Code is optimised for Anthropic models and may not work correctly with other providers. So Track 4 is for exploring and comparing agent tools, not for work a team depends on. Full step-by-step setup: <a href="/industry-practices-agentic-se/view/docs/claude-code-free-models.html">Claude Code with free models</a>. Paid providers with Anthropic-compatible endpoints (DeepSeek, Z.ai GLM Coding Plan, Kimi) are out of scope because they are not free.</p>
+<p>Sources: https://code.claude.com/docs/en/llm-gateway , https://code.claude.com/docs/en/llm-gateway-connect , https://openrouter.ai/docs/guides/claude-code , https://openrouter.ai/docs/api-reference/limits , https://docs.ollama.com/integrations/claude-code</p>
+<h2 id="which-model-on-which-laptop-track-2">Which model on which laptop (Track 2)</h2>
+<table>
+<thead>
+<tr>
+<th>Laptop memory</th>
+<th>Model</th>
+<th>Download size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8 GB</td>
+<td><code>qwen2.5-coder:3b</code></td>
+<td>1.9 GB</td>
+</tr>
+<tr>
+<td>16 GB or more</td>
+<td><code>qwen2.5-coder:7b</code></td>
+<td>4.7 GB</td>
+</tr>
+<tr>
+<td>Very old or slow laptop</td>
+<td><code>qwen2.5-coder:1.5b</code></td>
+<td>1.0 GB</td>
+</tr>
+</tbody>
+</table>
+<p>A GPU is not needed. Ollama uses the CPU if there is no GPU; it is slower but works.
+Ollama's default context is 4,096 tokens and it silently drops anything longer. Start it with a larger context for agent work: <code>OLLAMA_CONTEXT_LENGTH=8192 ollama serve</code>.
+Small models are weaker than cloud models at multi-step agent work. Students compare both on purpose: knowing when a small local model is enough is an industry skill.</p>
+<h2 id="which-track-to-use-when">Which track to use when</h2>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Normal coding, docs, tests, Git work</td>
+<td>Track 1 (Copilot)</td>
+</tr>
+<tr>
+<td>Interview notes, client documents, anything with personal or confidential data (even anonymised)</td>
+<td>Track 2 (local model only)</td>
+</tr>
+<tr>
+<td>No internet, or Copilot allowance used up</td>
+<td>Track 2</td>
+</tr>
+<tr>
+<td>Comparing agents for a lab report</td>
+<td>Track 1 vs Track 2 vs Track 3</td>
+</tr>
+</tbody>
+</table>
+<h2 id="how-agents-are-used-each-week">How agents are used each week</h2>
+<table>
+<thead>
+<tr>
+<th>Weeks</th>
+<th>Agent work in Stream B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Set up Tracks 1 and 2. Ask the agent to explain the team repo, write and run the hello checks, and fix a deliberate bug. Review every change it makes.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Local agent groups interview notes into themes. Copilot CLI creates labels and issues with <code>gh</code>. Agent drafts the stakeholder map. Every theme is checked against real quotes.</td>
+</tr>
+<tr>
+<td>3–8</td>
+<td>Agents help draft personas, journey maps, BPMN descriptions and user stories; students verify against evidence. Week 7 adds Lovable (free plan: 5 build credits per day).</td>
+</tr>
+<tr>
+<td>9–11</td>
+<td>Build the product with the agent: specification first, small steps, review every diff, tests before merge, AI usage log.</td>
+</tr>
+<tr>
+<td>12–14</td>
+<td>Agent-assisted accessibility checks, documentation and demo preparation.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="safety-rules-for-agents">Safety rules for agents</h2>
+<p>These add to the <a href="/industry-practices-agentic-se/view/policies/ai-tools-policy.html">AI tools policy</a>.</p>
+<ol>
+<li><strong>Work on a branch.</strong> Never let an agent work directly on <code>main</code>.</li>
+<li><strong>Read every diff</strong> before you accept it. If you cannot explain a change, do not keep it.</li>
+<li><strong>Approve commands one by one.</strong> Do not turn on "auto-approve" or "yolo" modes in this course.</li>
+<li><strong>No secrets in prompts or files.</strong> Keep keys and passwords out of the repo (<code>.env</code> is in <code>.gitignore</code>).</li>
+<li><strong>Sensitive data stays local.</strong> Interview notes and client documents go only to the Track 2 local model.</li>
+<li><strong>Log it.</strong> Every agent session used for project work gets a row in the AI usage log.</li>
+</ol>
+<h2 id="official-sources-checked-17-dec-2026">Official sources (checked 17 Dec 2026)</h2>
+<ul>
+<li>GitHub Copilot plans: https://github.com/features/copilot/plans and https://docs.github.com/en/copilot/about-github-copilot/plans-for-github-copilot</li>
+<li>Copilot for students: https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/enable-copilot/set-up-for-students</li>
+<li>Copilot CLI install: https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli</li>
+<li>Ollama download: https://ollama.com/download ; context length: https://docs.ollama.com/faq.md</li>
+<li>Qwen2.5-Coder models: https://ollama.com/library/qwen2.5-coder</li>
+<li>Aider install: https://aider.chat/docs/install.html ; Aider with Ollama: https://aider.chat/docs/llms/ollama.html</li>
+<li>Google Antigravity pricing: https://antigravity.google/pricing/</li>
+<li>OpenAI Codex CLI: https://github.com/openai/codex</li>
+<li>Claude Code (paid plans only): https://code.claude.com/docs/en/setup</li>
+<li>Lovable pricing: https://lovable.dev/pricing</li>
+</ul></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

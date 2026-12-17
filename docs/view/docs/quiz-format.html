@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekly MCQ quiz format</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/README.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/quiz-format.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/quiz-format.md">source</a></p><h1 id="weekly-mcq-quiz-format">Weekly MCQ quiz format</h1>
+<p>Every complete week has a <code>quiz.json</code> next to its <code>README.md</code> (for example <code>weeks/week-01/quiz.json</code>).
+The course portal in the Docker image turns it into a quiz page at <code>http://localhost:8080/quiz/week-01</code>.
+Students enter their name and student ID, answer, and see their score with an explanation for every question.
+Answers are marked on the server, so the answer key is never sent to the browser.</p>
+<h2 id="format">Format</h2>
+<pre><code class="language-json">{
+  &quot;week&quot;: 1,
+  &quot;title&quot;: &quot;Week 1 quiz: How industry really works&quot;,
+  &quot;time_limit_minutes&quot;: 15,
+  &quot;pass_mark&quot;: 60,
+  &quot;questions&quot;: [
+    {
+      &quot;id&quot;: &quot;q01&quot;,
+      &quot;co&quot;: &quot;CO1&quot;,
+      &quot;topic&quot;: &quot;Stream A · ownership&quot;,
+      &quot;question&quot;: &quot;A teammate's AI agent changed a file nobody on the team can explain. What should happen before merging?&quot;,
+      &quot;options&quot;: [
+        &quot;Merge it: the tests pass&quot;,
+        &quot;Someone reads the diff and explains it, or the change is rejected&quot;,
+        &quot;Ask the agent to merge it&quot;,
+        &quot;Merge it and fix it later if a user complains&quot;
+      ],
+      &quot;answer&quot;: 1,
+      &quot;explanation&quot;: &quot;In this course nothing is merged that nobody can explain. Passing tests is not enough: a team member must read the diff, explain it and decide.&quot;
+    }
+  ]
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>Unique in the file: <code>q01</code>, <code>q02</code>, …</td>
+</tr>
+<tr>
+<td><code>co</code></td>
+<td>The course outcome it checks (CO1–CO7, see the course README)</td>
+</tr>
+<tr>
+<td><code>topic</code></td>
+<td><code>Stream A · …</code> or <code>Stream B · …</code></td>
+</tr>
+<tr>
+<td><code>options</code></td>
+<td>4 options; exactly one is correct</td>
+</tr>
+<tr>
+<td><code>answer</code></td>
+<td>Index of the correct option, counting from 0</td>
+</tr>
+<tr>
+<td><code>explanation</code></td>
+<td>1–3 plain sentences: why the answer is right and the most tempting wrong option is wrong</td>
+</tr>
+</tbody>
+</table>
+<h2 id="writing-good-questions">Writing good questions</h2>
+<ul>
+<li>12–15 questions per week: about half Stream A, half Stream B.</li>
+<li>Test understanding and judgement, not memory. Prefer short scenarios ("A teammate…", "The agent produced…").</li>
+<li>Many questions should be about <strong>judging agent output</strong>: what to check, what to decide, when to use the local model.</li>
+<li>Wrong options must be believable. Avoid "all of the above" and "none of the above".</li>
+<li>Spread the correct answer across positions 0–3.</li>
+<li>Plain English, sentences under 30 words.</li>
+</ul>
+<h2 id="checking-a-quiz">Checking a quiz</h2>
+<pre><code class="language-bash">python3 tools/check_quiz.py weeks/week-01/quiz.json
+</code></pre>
+<p>It checks the structure, unique ids, one valid answer per question, and how the correct answers are spread.</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

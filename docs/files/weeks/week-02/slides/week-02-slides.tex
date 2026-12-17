@@ -1,0 +1,346 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme[progressbar=frametitle]{metropolis}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{upquote}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+
+\title{Week 2: Thinking before building}
+\subtitle{Industry Practices in Agentic Software Engineering}
+\author{Stream A: Md.\ Shamim Hossain \quad Stream B: Orangebd SMEs}
+\institute{Department of CSE, MBSTU \quad$\cdot$\quad Orangebd \quad$\cdot$\quad Fourth Year First Semester}
+\date{}
+
+\newcommand{\case}[1]{\textbf{\color{orange!80!black}[Orangebd case: #1]}}
+
+\begin{document}
+
+\maketitle
+
+\begin{frame}{This week}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Stream A (2 h): think}
+      \begin{itemize}
+        \item Problem before solution
+        \item First principles
+        \item Systems thinking
+        \item Asking the right questions
+        \item Running a stakeholder interview
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Stream B (1 h + mentor): build}
+      \begin{itemize}
+        \item Plan and run interviews
+        \item Problem canvas v1
+        \item GitHub Issues and Projects
+        \item Stakeholder map in Mermaid
+        \item Agents draft; you verify, explain
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.8em}
+  \alert{How we work:} the AI does, you explain. No whiteboards, no paper.\\
+  \alert{Output by Week 3:} 3+ interviews, canvas v1, 8+ issues on a board.
+\end{frame}
+
+\begin{frame}{The learning method: the AI does, students explain}
+  \centering
+  \begin{tikzpicture}[node distance=0.35cm, every node/.style={font=\small,draw,rounded corners,fill=orange!12,align=center,minimum height=1.0cm,text width=2.0cm}, >=Stealth]
+    \node (a) {\textbf{Ask}\\[-2pt]{\scriptsize goal, context}};
+    \node (b) [right=of a] {\textbf{Inspect}\\[-2pt]{\scriptsize read every line}};
+    \node (c) [right=of b] {\textbf{Explain}\\[-2pt]{\scriptsize in your words}};
+    \node (d) [right=of c] {\textbf{Challenge}\\[-2pt]{\scriptsize find a flaw, fix it}};
+    \node (e) [right=of d] {\textbf{Log}\\[-2pt]{\scriptsize usage log row}};
+    \foreach \x/\y in {a/b,b/c,c/d,d/e} \draw[->,thick] (\x) -- (\y);
+  \end{tikzpicture}
+  \vspace{0.8em}
+
+  \raggedright\small
+  \begin{itemize}
+    \item Every task, both streams, from today. The AI drafts; your team judges.
+    \item Marks go to understanding and judgement, not typing.
+    \item Anyone may be asked to explain any part, without notes.
+    \item Interview notes go \textbf{only} to the local model.
+  \end{itemize}
+\end{frame}
+
+\section{Stream A: Thinking before building}
+
+\begin{frame}{Problem before solution}
+  \begin{itemize}
+    \item Clients often ask for a \emph{solution}: ``We need an app.''
+    \item Behind it is a \emph{problem} they feel. Find it first.
+    \item A wrong problem is cheap to fix in Week 2, expensive in Week 12.
+  \end{itemize}
+  \vspace{0.5em}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Solution (avoid) & Problem (aim for) \\
+    \midrule
+    ``Build a licence app'' & ``Shop owners lose two days renewing a licence'' \\
+    ``Add a dashboard'' & ``Nobody sees which complaints are late'' \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.5em}
+
+  \small\case{a request that was really a different problem}
+\end{frame}
+
+\begin{frame}{First principles}
+  \begin{itemize}
+    \item Break the problem into facts you know are true.
+    \item Build up again from those facts, not from habit.
+    \item Ask of every step:
+      \begin{itemize}
+        \item What must be true here?
+        \item What is only a habit?
+        \item Why does this step exist?
+      \end{itemize}
+    \item Laws and policies are real constraints. Write them down.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The iceberg model}
+  \begin{columns}[c]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.72]
+        \fill[blue!8] (-3.2,0) rectangle (3.2,-4.4);
+        \node[font=\tiny,blue!60,anchor=south east] at (3.2,0) {waterline};
+        \draw[thick,blue!50] (-3.2,0) -- (3.2,0);
+        \draw[thick,fill=white] (0,2.2) -- (-0.9,0) -- (0.9,0) -- cycle;
+        \draw[thick,fill=blue!15] (-0.9,0) -- (-1.6,-1.4) -- (1.6,-1.4) -- (0.9,0) -- cycle;
+        \draw[thick,fill=blue!25] (-1.6,-1.4) -- (-2.3,-2.8) -- (2.3,-2.8) -- (1.6,-1.4) -- cycle;
+        \draw[thick,fill=blue!35] (-2.3,-2.8) -- (-3.0,-4.2) -- (3.0,-4.2) -- (2.3,-2.8) -- cycle;
+        \node[font=\scriptsize] at (0,0.6) {Event};
+        \node[font=\scriptsize] at (0,-0.7) {Pattern};
+        \node[font=\scriptsize] at (0,-2.1) {Structure};
+        \node[font=\scriptsize] at (0,-3.5) {Mental model};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \small
+      \textbf{Event:} a complaint was not answered for 30 days.\\[0.3em]
+      \textbf{Pattern:} drainage complaints are always slowest.\\[0.3em]
+      \textbf{Structure:} no named owner; paper files move by hand.\\[0.3em]
+      \textbf{Mental model:} ``complaints are a nuisance''.\\[0.6em]
+      Fixing one event does not stop the next one.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Feedback loops and side effects}
+  \centering
+  \begin{tikzpicture}[node distance=0.6cm and 1.4cm, every node/.style={font=\small,draw,rounded corners,fill=orange!10,align=center,minimum height=0.8cm}, >=Stealth]
+    \node (a) {Slow replies};
+    \node (b) [right=of a] {Citizens call\\again and again};
+    \node (c) [below=of b] {Hotline and\\queue overloaded};
+    \node (d) [left=of c] {Even slower\\replies};
+    \draw[->,thick] (a) -- (b);
+    \draw[->,thick] (b) -- (c);
+    \draw[->,thick] (c) -- (d);
+    \draw[->,thick] (d) -- (a);
+  \end{tikzpicture}
+  \vspace{0.6em}
+
+  \raggedright\small
+  \textbf{Unintended consequence:} a ``close in 7 days'' target makes staff close complaints without solving them.\\[0.3em]
+  \case{a change with a side effect nobody expected}
+\end{frame}
+
+\begin{frame}{The 5 Whys}
+  \small
+  \textbf{Symptom:} shop owners queue for three hours to renew a licence.
+  \begin{enumerate}
+    \item Why? They must pay in person.
+    \item Why? Payment is only taken at the counter.
+    \item Why? The office has no online payment link.
+    \item Why? Payment and licence systems are separate.
+    \item Why? Nobody owns joining them. \alert{$\leftarrow$ act here}
+  \end{enumerate}
+  \vspace{0.3em}
+  \textbf{Rules:} no blame; no technology as a cause; mark each answer fact or guess.\\
+  \textbf{With AI:} it drafts a chain in seconds. Only you can judge which step is a guess.
+\end{frame}
+
+\begin{frame}{Open, not leading, questions}
+  \small
+  \begin{tabular}{@{}p{0.45\textwidth}p{0.45\textwidth}@{}}
+    \toprule
+    Leading (avoid) & Open (use) \\
+    \midrule
+    Wouldn't an app make this easier? & Tell me about the last time you renewed. \\
+    Is waiting your biggest problem? & What is the hardest part for you? \\
+    Don't you think officers are slow? & What happens after you hand in the file? \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.6em}
+  \begin{itemize}
+    \item Ask about real past events, not the future.
+    \item Follow up: ``Why?'', ``Show me'', ``What happened next?''
+    \item Silence is a tool. Wait three seconds.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Running a stakeholder interview}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      \begin{enumerate}
+        \item Prepare 6--8 open questions
+        \item Ask for consent; no names in notes
+        \item Listen 80\% of the time
+        \item Do not sell; do not promise
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \small
+      \begin{enumerate}\setcounter{enumi}{4}
+        \item Ask for stories and examples
+        \item Write their exact words
+        \item Close: ``Who else should we ask?''
+        \item Protect people from blame
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+  \vspace{0.8em}
+  \small\case{what an interview taught us that no document showed}\\[0.4em]
+  \textbf{Exercise (30 min):} the AI drafts the 5 Whys, iceberg and questions; teams critique and fix them; then a \emph{human} role-play, and the AI critiques the questions asked.
+\end{frame}
+
+\section{Stream B: From interviews to a tracked problem}
+
+\begin{frame}{Which agent for which data}
+  \small
+  \begin{tabular}{@{}p{0.34\textwidth}p{0.3\textwidth}p{0.28\textwidth}@{}}
+    \toprule
+    Job & Tool & Sees \\
+    \midrule
+    Group notes into themes & Local model (Ollama) & Anonymised quotes \\
+    Cross-check the grouping & \texttt{affinity.py} (no AI) & Notes + agent CSV \\
+    Labels, issues, board & Copilot CLI + \texttt{gh} & Titles, labels, note IDs \\
+    Stakeholder map, canvas & Aider + local model & Notes + verified themes \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.8em}
+  \begin{itemize}
+    \item \alert{Privacy rule:} notes never go to a cloud tool, even anonymised.
+    \item Agents work on a branch. Approve commands \emph{one at a time}.
+    \item Interviews are human. No AI in the room.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Notes to themes: agent drafts, script checks}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \scriptsize
+\begin{verbatim}
+$ cat prompts/01-group-notes.txt \
+    interview-quotes.csv \
+  | ollama run qwen2.5-coder:3b \
+  > agent-themes.csv
+
+$ python3 affinity.py interview-notes.csv \
+    --compare agent-themes.csv
+## shop-payers (4 notes, 1 interview) WEAK
+Notes the agent did not use: S1-02, O1-06
+Invented note IDs in total: 0
+\end{verbatim}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \small
+      \textbf{Real runs on the sample}
+      \begin{itemize}
+        \item 3B model: 5 of 7 themes from one interview. Grouped by \emph{speaker}.
+        \item Challenged: it got worse (3 invented IDs).
+        \item 14B model: better, but missed the strongest theme.
+      \end{itemize}
+      \alert{Read every cited quote.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Issues and the board, by agent}
+  \footnotesize
+  \textbf{Ask} (\texttt{copilot}, in a practice repo; it sees only \texttt{findings.md}):
+\begin{verbatim}
+Read @labels.tsv and @findings.md. Using gh, create every label,
+then one issue per finding. Show each command and wait for my approval.
+\end{verbatim}
+  \textbf{Inspect} each command before \textbf{Yes} (once). Never \texttt{-{}-allow-all-tools} or \texttt{-{}-yolo}.
+\begin{verbatim}
+gh label create finding --repo OWNER/REPO --color 0E8A16 --force
+gh issue create --repo OWNER/REPO --label finding --title "..." --body "..."
+gh project create --owner OWNER --title "Team NN research board"
+\end{verbatim}
+  \textbf{Challenge:} compare with \texttt{bootstrap\_issues.sh -{}-dry-run}. What if it runs twice?\\
+  \textbf{Board:} Inbox $\rightarrow$ To verify $\rightarrow$ Confirmed / Answered.
+\end{frame}
+
+\begin{frame}[fragile]{Stakeholder map: agent drafts, you fix}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \scriptsize
+      \textbf{Real 3B draft (invalid):}
+\begin{verbatim}
+shop owner[Shop Owner] -->|many-visits|>
+    accounts clerk[Accounts Clerk]
+\end{verbatim}
+      \small
+      \begin{itemize}
+        \item Spaces in node IDs; bad arrow syntax
+        \item Themes as arrows, not flows
+        \item Cites \texttt{O2-01}: does not exist
+        \item Ward office, bank, signing officer missing
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \scriptsize
+      \textbf{Team's fixed version (part):}
+\begin{verbatim}
+flowchart LR
+  SO[Shop owner] -- "pays cash" --> BB[Bank]
+  BB -- "daily list" --> LS[Licence sec.]
+  LS -- "demand note" --> SO
+  SO -.-> AG[Agent]
+\end{verbatim}
+      \small
+      Render it on GitHub. Explain every arrow with a note ID.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Homework (due before Week 3)}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \small
+      \textbf{Team} (agent drafts, team verifies)
+      \begin{itemize}
+        \item Interview 3+ stakeholders (2+ roles), human
+        \item Local model themes + \texttt{-{}-compare} report
+        \item 8+ issues on the board via Copilot CLI
+        \item Stakeholder map and problem canvas v1
+        \item Explain-back note, saved prompts
+        \item AI usage log: a row per AI task
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \small
+      \textbf{Individual}
+      \begin{itemize}
+        \item Reflection (200 words)
+        \item Run one agent task + log it
+        \item Explain any part, no notes
+      \end{itemize}
+      \vspace{0.6em}
+      \alert{Feeds Gate 1 (Week 5, 15\%)}
+    \end{column}
+  \end{columns}
+  \vspace{0.6em}
+  \small Next week: personas and journey maps from your interviews.
+\end{frame}
+
+\end{document}

@@ -1,0 +1,34 @@
+# Course environment.
+#   docker compose -f docker/docker-compose.yml run --rm course              # start a shell in the course container
+#   docker compose -f docker/docker-compose.yml --profile local-model up -d  # optional: run Ollama as a container too
+#
+# Your team repository is mounted from ../work (create it next to this file, or set WORK_DIR).
+
+services:
+  course:
+    image: jahidularafat/agentic-se-course:latest
+    stdin_open: true
+    tty: true
+    working_dir: /workspace
+    volumes:
+      - ${WORK_DIR:-../work}:/workspace
+      - course-home:/home/student          # keeps logins (gh, copilot, aider) between runs
+    extra_hosts:
+      - "host.docker.internal:host-gateway"  # lets Linux reach Ollama on the host, like Docker Desktop does
+    environment:
+      - OLLAMA_API_BASE=${OLLAMA_API_BASE:-http://host.docker.internal:11434}
+
+  # Optional: Ollama in a container (CPU only on most laptops; slower than the Ollama app on your computer).
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["local-model"]
+    ports:
+      - "11434:11434"
+    environment:
+      - OLLAMA_CONTEXT_LENGTH=8192
+    volumes:
+      - ollama-models:/root/.ollama
+
+volumes:
+  course-home:
+  ollama-models:

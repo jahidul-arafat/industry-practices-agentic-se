@@ -1,0 +1,196 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Problem canvas (sample, filled)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/README.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">weeks/week-02/stream-b/examples/problem-canvas.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-02/stream-b/examples/problem-canvas.md">source</a></p><h1 id="problem-canvas-sample-filled">Problem canvas (sample, filled)</h1>
+<blockquote>
+<p><strong>Fictional example.</strong> Nodipar City Corporation and every person here are invented for teaching. This is a filled copy of the course <a href="/industry-practices-agentic-se/view/templates/problem-canvas.html">problem canvas template</a>. Your team writes its own in <code>docs/problem-canvas.md</code>.</p>
+</blockquote>
+<p><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/README.html">← Examples</a></p>
+<p><strong>Version:</strong> 1
+<strong>Date:</strong> 2027-01-14</p>
+<h2 id="1-the-problem-in-one-sentence">1. The problem in one sentence</h2>
+<p>Shop owners in Nodipar lose one to two working days, and sometimes pay an agent, to renew a trade licence each year. This happens because requirements and fees are unclear, and the payment and licence steps are separate, manual and limited to office hours.</p>
+<h2 id="2-who-is-affected">2. Who is affected</h2>
+<table>
+<thead>
+<tr>
+<th>Stakeholder</th>
+<th>How the problem affects them</th>
+<th>How we know (evidence)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shop owners (S1)</td>
+<td>Close the shop for up to two days; extra trips; agent fees</td>
+<td>Interview 01: S1-01, S1-02, S1-05</td>
+</tr>
+<tr>
+<td>Licence section staff (O1)</td>
+<td>Three times the normal files in June–July; manual checking</td>
+<td>Interview 02: O1-01, O1-02</td>
+</tr>
+<tr>
+<td>Bank booth clerk (A1)</td>
+<td>Long queue; turns people away without a demand note</td>
+<td>Interview 03: A1-03, A1-06</td>
+</tr>
+<tr>
+<td>Signing officer</td>
+<td>Not yet known; files wait for signature</td>
+<td>Interview 02: O1-07 (we have not met them)</td>
+</tr>
+<tr>
+<td>Agents ("the man outside")</td>
+<td>Earn fees because the process is hard</td>
+<td>S1-05, O1-05, A1-06</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-how-it-is-done-today">3. How it is done today</h2>
+<ol>
+<li>The shop owner gets a paper from the ward office.</li>
+<li>The ward office sends files to the licence section by hand, twice a week.</li>
+<li>At the licence section, staff check the file and write a demand note.</li>
+<li>The shop owner pays cash at the bank booth before 1 PM.</li>
+<li>The bank sends a daily list to the licence section the next morning.</li>
+<li>Staff match the receipt to the list and prepare the file.</li>
+<li>The file waits for the signing officer.</li>
+<li>The shop owner comes back to collect the renewed licence.</li>
+</ol>
+<p>(In Week 4 this becomes the as-is BPMN model.)</p>
+<h2 id="4-pain-points">4. Pain points</h2>
+<table>
+<thead>
+<tr>
+<th>Pain point</th>
+<th>Who feels it</th>
+<th>How often / how bad</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Three or four visits to different desks</td>
+<td>Shop owners</td>
+<td>Every renewal; one to two days lost</td>
+<td>S1-01, S1-02, A1-03</td>
+</tr>
+<tr>
+<td>Cash only, booth closes at 1 PM</td>
+<td>Shop owners, bank clerk</td>
+<td>Daily; forces a return trip</td>
+<td>S1-03, A1-01, A1-02</td>
+</tr>
+<tr>
+<td>Required documents not known in advance</td>
+<td>Shop owners, staff</td>
+<td>About half of files incomplete (O1's estimate)</td>
+<td>S1-07, O1-03</td>
+</tr>
+<tr>
+<td>Fee not shown to the public</td>
+<td>Shop owners</td>
+<td>When fees change</td>
+<td>S1-06, O1-06</td>
+</tr>
+<tr>
+<td>Paper hand-offs with a one-day gap</td>
+<td>Staff, shop owners</td>
+<td>Every file</td>
+<td>O1-02, O1-04, A1-05</td>
+</tr>
+<tr>
+<td>Peak load in June–July</td>
+<td>Staff, bank clerk</td>
+<td>Every year</td>
+<td>O1-01, A1-06</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-root-cause">5. Root cause</h2>
+<p><strong>5 Whys (first chain)</strong></p>
+<ol>
+<li>Why do shop owners lose two days? Because they must visit three or four desks, often twice.</li>
+<li>Why twice? Because files are incomplete, or they reach the bank after 1 PM.</li>
+<li>Why are files incomplete? Because the list of required documents is not published anywhere the citizen can see.</li>
+<li>Why is it not published? Because changes arrive as internal circulars that go on an inside notice board.</li>
+<li>Why? Because no one is responsible for telling citizens about the service. (<strong>Guess. Check with the mentor.</strong>)</li>
+</ol>
+<p><strong>Second chain (payment):</strong> cash only → bank booth is the only channel → payment and licence systems are separate → reconciliation is by hand the next day.</p>
+<h2 id="6-what-success-looks-like">6. What success looks like</h2>
+<ul>
+<li>A shop owner can renew with <strong>at most one</strong> office visit (today: three or four).</li>
+<li>Incomplete files drop from about 50% to under 15%.</li>
+<li>Time from application to licence drops from about 7 days to 2 in July.</li>
+</ul>
+<h2 id="7-constraints">7. Constraints</h2>
+<ul>
+<li>The renewal date (30 June) may be set by a by-law. Not yet confirmed.</li>
+<li>The bank booth is run by the bank under an agreement; its hours are a bank rule.</li>
+<li>The signing officer's approval is a legal requirement.</li>
+<li>Many shop owners use basic phones; not all use smartphones.</li>
+</ul>
+<h2 id="8-assumptions-we-still-need-to-test">8. Assumptions we still need to test</h2>
+<table>
+<thead>
+<tr>
+<th>Assumption</th>
+<th>How we will test it</th>
+<th>By when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Most delays happen before payment, not at signature</td>
+<td>Interview the signing officer; count files waiting</td>
+<td>Week 3</td>
+</tr>
+<tr>
+<td>Agents are used by more than a few shop owners</td>
+<td>Interview 3 more shop owners in two markets</td>
+<td>Week 3</td>
+</tr>
+<tr>
+<td>The bank offers an online channel for other city fees</td>
+<td>Ask the accounts section</td>
+<td>Week 3</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-open-questions-for-the-client-or-mentor">9. Open questions for the client or mentor</h2>
+<ul>
+<li>Who decides the renewal date, and can it be spread across the year?</li>
+<li>Is the list of required documents fixed by law, or by local practice?</li>
+<li>Can we observe the licence section for one hour in a busy week?</li>
+</ul>
+<p>All open questions are tracked as <code>question</code> issues on the team board.</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>
