@@ -59,7 +59,8 @@ services:
     restart: unless-stopped
     # the marker model: LLM_MODEL_FILE / LLM_MODEL_ALIAS in .env (Admin > AI switches it through model.sh)
     command: ["-m", "/models/${LLM_MODEL_FILE:-qwen2.5-1.5b-instruct-q4_k_m.gguf}", "--alias", "${LLM_MODEL_ALIAS:-qwen2.5-1.5b-instruct}", "--host", "0.0.0.0", "--port", "8080",
-              "-c", "4096", "-t", "3", "--parallel", "1", "--sleep-idle-seconds", "300"]
+              "-c", "4096", "-t", "3", "--parallel", "1", "--sleep-idle-seconds", "300",
+              "--reasoning-budget", "0"]   # no thinking: the marker answers in JSON straight away (Qwen3; no effect on Qwen2.5)
     volumes: [/opt/agentic-se/models:/models:ro]
     mem_limit: 2g
     cpus: 3

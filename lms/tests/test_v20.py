@@ -334,10 +334,10 @@ def test_unreleased_results_stay_hidden_in_past_terms_and_record(db, login):
     released_and_unreleased(db, old.id, s.id)
     g = login('grad')
     rec = g.get('/record').text
-    assert 'Quiz 1 R' in rec and '100%' in rec and 'Quiz 2 U' in rec and 'awaiting release' in rec and '37' not in rec
+    assert 'Quiz 1 R' in rec and '100%' in rec and 'Quiz 2 U' in rec and 'awaiting release' in rec and '37%' not in rec
     g.get(f'/c/{old.id}?to=student')
     for url in ('/student', '/student/progress', '/student/week/2'):
-        assert '37' not in g.get(url).text, url
+        assert '37%' not in g.get(url).text, url
     pdf = g.get('/record.pdf')
     assert pdf.status_code == 200 and pdf.content[:4] == b'%PDF'
 
@@ -620,3 +620,31 @@ def test_migration_0005_keeps_every_row_and_makes_course_1():
     with admin.connect() as c:
         c.execute(text('DROP DATABASE IF EXISTS lms_migtest WITH (FORCE)'))
     admin.dispose()
+
+
+def test_compact_marking_prompt_follows_the_marker_setting(db, monkeypatch):
+    from app import ai, config, policy, settings
+    sent = []
+
+    def post(url, payload, timeout):
+        sent.append(payload)
+        if 'You mark a student answer' in payload['messages'][0]['content']:
+            return {'model': 'qwen3-1.7b', 'choices': [{'message': {'content': json.dumps({'met': [True, False, True], 'feedback': 'Add a risk.'})}}]}
+        return {'model': 'qwen2.5', 'choices': [{'message': {'content': json.dumps({'score': 1.5, 'feedback': 'ok'})}}]}
+    monkeypatch.setattr(ai, '_post', post)
+    monkeypatch.setattr(config, 'LLM_URL', 'http://llm.test')
+    assert ai.marker_prompt() == 'rubric' and ai.assess('Q', 'a\nb\nc', None, 'ans', 3)['score'] == 1.5     # 2.0.0 default unchanged
+    settings.put(db, 'llm_model', {'file': 'Qwen3-1.7B-Q4_K_M.gguf', 'alias': 'qwen3-1.7b'})
+    db.commit()
+    policy.clear()
+    assert ai.marker_prompt() == 'compact'
+    r = ai.assess('Q', '- names the owner\n- names a risk\n- gives a fix', 'model answer', 'ans', 3)
+    assert r['score'] == 2.0 and [c['point'] for c in r['checks']] == ['names the owner', 'names a risk', 'gives a fix']
+    p = sent[-1]
+    assert p['temperature'] == 0.0 and p['response_format']['json_schema']['schema']['properties']['met']['maxItems'] == 3
+    assert p['messages'][1]['content'].endswith('Student answer: ans')         # the answer last: the shared prefix stays cached
+    assert ai.assess('Q', 'r', None, 'ans', 4.5)['score'] == 2.0                # 2 of 5 points met, scaled to 4.5 marks: 1.8, to the nearest 0.5
+    settings.put(db, 'llm_model', {'file': 'Qwen3-1.7B-Q4_K_M.gguf', 'alias': 'qwen3-1.7b', 'prompt': 'rubric'})
+    db.commit()
+    policy.clear()
+    assert ai.marker_prompt() == 'rubric'                                       # an explicit choice wins

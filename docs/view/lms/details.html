@@ -64,7 +64,7 @@ The <strong>database</strong> keeps people, lock state, attempts, grades, tasks,
 <li><strong>Branding:</strong> a neutral "Orangebd LMS" header (Admin → Site: name and logo); course logos only inside a course.</li>
 <li><strong>Marker model</strong> (Admin → AI, admin only): pick a model file that is on the server; the host swaps it within a minute
   (<code>deploy/model.sh</code>, cron every minute, writes <code>LLM_MODEL_FILE</code> / <code>LLM_MODEL_ALIAS</code> into <code>.env</code> and recreates only <code>llm</code>). The default stays
-  Qwen2.5-1.5B-Instruct Q4_K_M (see <a href="#marking-speed-and-quality-local-ai">Marking speed and quality</a>).</li>
+  Qwen2.5-1.5B-Instruct Q4_K_M in 2.0.0; 2.0.1 switched to Qwen3-1.7B (see <a href="#marking-speed-and-quality-local-ai">Marking speed and quality</a>).</li>
 <li><strong>The move to 2.0</strong> (migration 0005) makes the existing course <em>course 1</em> in term 2026-27: every row is kept and tagged with course 1,
   every faculty, TA and student role becomes a course-1 membership (student ID and team copied), and course 1 keeps the repo sync, the
   sign-up default and its digest recipients. Tested on a copy of the live database before the release.</li>
@@ -132,14 +132,44 @@ strict security headers, and an audit log. Answer keys never reach a student's b
 <p>The first command serves http://localhost:8110 with its own database, Redis, the worker, a mail catcher (every email shows at
 http://localhost:8025; nothing leaves the laptop) and the made-up graded quizzes in <code>tests/fixtures/assessments</code>
 (set <code>ASSESSMENTS_DIR</code> to your clone of the private repo to see the real ones). For the AI features, put the two model files in
-<code>~/agentic-se-models</code> (same files as on the server: <code>qwen2.5-1.5b-instruct-q4_k_m.gguf</code> from Qwen/Qwen2.5-1.5B-Instruct-GGUF and
+<code>~/agentic-se-models</code> (same files as on the server: <code>Qwen3-1.7B-Q4_K_M.gguf</code> from unsloth/Qwen3-1.7B-GGUF and
 <code>nomic-embed-text-v1.5.Q4_K_M.gguf</code> from nomic-ai/nomic-embed-text-v1.5-GGUF on Hugging Face) and run <code>docker compose --profile ai up -d</code>.
 The tests fake the model and the mail server. The second runs the tests (auth, permissions,
 locks and attempt limits, reseal, reset, grading of every question type, uploads, CSV import, downloads) against a separate test database.
 To make a local account: <code>docker compose exec -T app python -m app.cli create-user --role admin --username me --name "Me"</code> (prints the username and a first password).</p>
 <h2 id="marking-speed-and-quality-local-ai">Marking speed and quality (local AI)</h2>
-<p>The AI marker is <strong>Qwen2.5-1.5B-Instruct Q4_K_M</strong> with the rubric-check prompt in <code>app/ai.py</code>, 3 CPU threads, 2 GB cap.
-Chosen on 17 Dec 2026 by <code>bench/bench_marking.py</code> on 32 hand-labelled answers to the Week 1–2 open questions (the labels are in
+<p>The AI marker is <strong>Qwen3-1.7B Q4_K_M</strong> (unsloth/Qwen3-1.7B-GGUF, sha256 b139949c…1897) with the <strong>compact</strong> prompt in
+<code>app/ai.py</code> (yes/no per rubric point under a JSON schema, temperature 0, no thinking: <code>--reasoning-budget 0</code>), 3 CPU threads,
+2 GB cap. <strong>Decision (17 Dec 2026, Jahidul): "Faster Qwen3"</strong>, released as 2.0.1. Admin → AI switches the model back in one change
+(the prompt follows the model; Qwen2.5-1.5B goes with the rubric-check prompt). Its file was deleted from the server after Qwen3 was
+verified: to switch back, download <code>qwen2.5-1.5b-instruct-q4_k_m.gguf</code> (Qwen/Qwen2.5-1.5B-Instruct-GGUF) into <code>/opt/agentic-se/models</code> first.</p>
+<p>Measured on the production <code>llm</code> container after the switch (2.0.1, 17 Dec 2026):</p>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Time</th>
+<th>Marking quality</th>
+<th>Memory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Benchmark, 32 labelled answers</td>
+<td><strong>8.1 s per answer</strong> (p90 9.9 s), 0 errors</td>
+<td>exact 66%, within 1 point 94%, mean error <strong>0.41</strong></td>
+<td>llm peak 1.51 GiB of 2 GiB</td>
+</tr>
+<tr>
+<td>Simulated AI Assessment, 60 students × 2 written answers + 6 auto questions (198 steps, real batch code, throwaway database)</td>
+<td><strong>21.2 min</strong>, 0 failed</td>
+<td>mean error 0.48 against the labels, 86% within 1 point</td>
+<td>llm peak 1,474 MiB; server never below 1.8 GB available; swap 8.07 → 8.28 GB; no OOM, no restart</td>
+</tr>
+</tbody>
+</table>
+<p>The production containers stayed healthy throughout. <code>bench/simulate_batch.py</code> and <code>bench/watch_memory.sh</code> repeat this run.</p>
+<p>The first comparison, which chose the earlier marker, follows. It was run on 17 Dec 2026 by <code>bench/bench_marking.py</code> on 32 hand-labelled answers to the Week 1–2 open questions (the labels are in
 the private assessments repo, <code>bench/open-answers.json</code>), run on the server with the production limits:</p>
 <table>
 <thead>
@@ -154,7 +184,7 @@ the private assessments repo, <code>bench/open-answers.json</code>), run on the 
 </thead>
 <tbody>
 <tr>
-<td>Qwen2.5-1.5B Q4_K_M / rubric checks (<strong>chosen</strong>)</td>
+<td>Qwen2.5-1.5B Q4_K_M / rubric checks (chosen for 1.3.4–2.0.0)</td>
 <td>17.7</td>
 <td>53%</td>
 <td>91%</td>
@@ -202,7 +232,7 @@ the private assessments repo, <code>bench/open-answers.json</code>), run on the 
 <td>1099 MiB</td>
 </tr>
 <tr>
-<td>Qwen3-1.7B Q4_K_M / compact</td>
+<td>Qwen3-1.7B Q4_K_M / compact (<strong>chosen in 2.0.1</strong>)</td>
 <td>10.6</td>
 <td>66%</td>
 <td>81%</td>
@@ -290,6 +320,11 @@ Third-party images (Postgres, Redis, llama.cpp) are official images pinned by ve
 </thead>
 <tbody>
 <tr>
+<td>1.3.1</td>
+<td>2026-12-17</td>
+<td>Graded results only after the teacher releases them; one-click AI Assessment with review before release; worker without forking</td>
+</tr>
+<tr>
 <td>1.3.0</td>
 <td>2026-12-17</td>
 <td>Admin portal: course setup, people, access, email, content, AI and system pages; semester rollover</td>
@@ -364,7 +399,7 @@ Third-party images (Postgres, Redis, llama.cpp) are official images pinned by ve
 </tbody>
 </table>
 <p>Containers (all with memory caps): <code>app</code> (384 MB), <code>worker</code> (256 MB; runs jobs one at a time and the digest schedule), <code>db</code> (256 MB),
-<code>redis</code> (64 MB; queue and cache), <code>llm</code> (2 GB; llama.cpp with Qwen2.5-1.5B-Instruct Q4_K_M, 3 CPUs) and <code>embed</code> (512 MB; nomic-embed-text-v1.5).
+<code>redis</code> (64 MB; queue and cache), <code>llm</code> (2 GB; llama.cpp with Qwen3-1.7B Q4_K_M, 3 CPUs, no thinking) and <code>embed</code> (512 MB; nomic-embed-text-v1.5).
 Both model servers use the <code>llama.cpp:server</code> image already on the server and unload their model after 5 idle minutes
 (<code>--sleep-idle-seconds 300</code>). Model files live in <code>/opt/agentic-se/models</code>. The production Ollama on the host is not used.</p>
 <p>The app listens on 127.0.0.1:8110; host nginx serves <code>agentic-se.62-171-148-12.sslip.io</code> with a Let's Encrypt certificate

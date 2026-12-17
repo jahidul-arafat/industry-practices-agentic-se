@@ -19,7 +19,7 @@ DEFAULTS = {
     'teams': [],
     'weights_locked': False,
     'site': {'name': 'Orangebd LMS', 'logo': None},            # the neutral header; courses show their own logos inside
-    'llm_model': {'file': 'qwen2.5-1.5b-instruct-q4_k_m.gguf', 'alias': 'qwen2.5-1.5b-instruct'},   # the AI marker (admin only)
+    'llm_model': {'file': 'qwen2.5-1.5b-instruct-q4_k_m.gguf', 'alias': 'qwen2.5-1.5b-instruct'},   # AI marker (admin only)
 }
 AI_FEATURES = {'assess': 'AI Assessment (scores)', 'explain': 'Explain my mistake (students)', 'feedback': 'Feedback drafts',
                'questions': 'Practice-question drafts', 'similarity': 'Similarity check', 'digest': 'AI summary in the digest',

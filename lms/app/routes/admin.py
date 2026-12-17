@@ -825,8 +825,8 @@ def model_request():
 
 
 @router.post('/ai/model')
-def ai_model(request: Request, file: str = Form(''), password: str = Form(''), typed: str = Form(''), user=Depends(require_admin),
-             db: Session = Depends(get_db)):
+def ai_model(request: Request, file: str = Form(''), prompt: str = Form('auto'), password: str = Form(''), typed: str = Form(''),
+             user=Depends(require_admin), db: Session = Depends(get_db)):
     """Switch the AI marker model: one change, admin only. The host swaps the model within a minute (deploy/model.sh)."""
     names = {m['file'] for m in host_models()}
     if file not in names:
@@ -835,16 +835,18 @@ def ai_model(request: Request, file: str = Form(''), password: str = Form(''), t
     if err:
         return back('/admin/ai', request, err, 'error')
     alias = re.sub(r'(?i)[-.]?(q\d[_a-z0-9]*|f16|f32|bf16)?\.gguf$', '', file).lower()[:60] or 'model'
+    from .. import ai as _ai
+    prompt = prompt if prompt in _ai.PROMPTS else ('compact' if 'qwen3' in alias else 'rubric')
     before = policy.get('llm_model')
     try:
         with open(os.path.join(config.HOST_BACKUPS_DIR, '.model-requested'), 'w') as fh:
-            json.dump({'file': file, 'alias': alias, 'by': user.username, 'at': now().isoformat()}, fh)
+            json.dump({'file': file, 'alias': alias, 'prompt': prompt, 'by': user.username, 'at': now().isoformat()}, fh)
     except OSError:
         return back('/admin/ai', request, 'The server folder for this request is not available in this installation.', 'error')
-    policy.put(db, 'llm_model', {'file': file, 'alias': alias}, user)
-    audit(db, request, user, 'ai_model_switch', 'llm_model', before=before, after={'file': file, 'alias': alias})
+    policy.put(db, 'llm_model', {'file': file, 'alias': alias, 'prompt': prompt}, user)
+    audit(db, request, user, 'ai_model_switch', 'llm_model', before=before, after={'file': file, 'alias': alias, 'prompt': prompt})
     db.commit()
-    return back('/admin/ai', request, f'Marker model set to {file}. The server loads it within a minute; jobs already queued '
+    return back('/admin/ai', request, f'Marker model set to {file} with the {prompt} prompt. The server loads it within a minute; jobs already queued '
                 'use the new model once it is loaded. Results always record which model marked them.')
 
 

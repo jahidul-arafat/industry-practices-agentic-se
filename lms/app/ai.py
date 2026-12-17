@@ -86,8 +86,53 @@ SYSTEM_ASSESS = ('You are a careful, fair teaching assistant for a university so
                  '"score": <number>, "feedback": "<2-4 plain sentences to the student>"}.')
 
 
+# The compact profile (benchmarked with Qwen3-1.7B: 10.6 s per answer, mean error 0.56 points): yes/no per rubric point under a
+# JSON schema, question and rubric first so the server reuses its cache across students, the answer last.
+SYSTEM_COMPACT = ('You mark a student answer against a rubric. Award each rubric point only if the answer clearly meets it '
+                  '(meaning, not exact words; length earns nothing). Reply with JSON: {"met": [true/false for each point in order], '
+                  '"feedback": "<one sentence to the student: what is missing or what was good>"}.')
+PROMPTS = ('rubric', 'compact')
+
+
+def marker_prompt():
+    """The marking prompt that goes with the marker model (admin setting on Admin > AI)."""
+    from . import policy
+    try:
+        m = policy.get('llm_model') or {}
+    except Exception:
+        m = {}
+    p = m.get('prompt')
+    if p in PROMPTS:
+        return p
+    return 'compact' if 'qwen3' in (m.get('alias') or m.get('file') or '').lower() else 'rubric'
+
+
+def _rubric_points(rubric, n):
+    lines = [re.sub(r'^\s*(?:[-*•]|\d+[.)])\s*', '', x).strip() for x in (rubric or '').splitlines() if x.strip()]
+    return lines if len(lines) == n else [f'rubric point {i + 1}' for i in range(n)]
+
+
+def assess_compact(question, rubric, sample, answer, max_points):
+    n = max(1, min(10, int(float(max_points) + 0.5)))
+    schema = {'type': 'object', 'properties': {'met': {'type': 'array', 'items': {'type': 'boolean'}, 'minItems': n, 'maxItems': n},
+                                                'feedback': {'type': 'string', 'maxLength': 220}}, 'required': ['met', 'feedback']}
+    prompt = (f'Question: {question.strip()[:3000]}\nRubric ({n} points, in order):\n'
+              f'{(rubric or "Judge correctness, clarity and reasoning.").strip()[:2000]}\n'
+              + (f'Model answer: {sample.strip()[:1500]}\n' if sample else '')
+              + f'\nStudent answer: {(answer or "").strip()[:6000]}')
+    text, model = chat(SYSTEM_COMPACT, prompt, max_tokens=110 + 6 * max(0, n - 3), temperature=0.0, schema=schema)
+    data = parse_json(text)
+    met = [x is True for x in (data.get('met') or [])][:n]
+    met += [False] * (n - len(met))
+    score = max(0.0, min(float(max_points), int(float(max_points) * sum(met) / n * 2 + 0.5) / 2))
+    return {'score': score, 'feedback': str(data.get('feedback', '')).strip()[:2000], 'model': model,
+            'checks': [{'point': p[:200], 'met': m} for p, m in zip(_rubric_points(rubric, n), met)]}
+
+
 def assess(question, rubric, sample, answer, max_points):
-    """Rubric-based marking. Returns dict(score, feedback, model, checks)."""
+    """Rubric-based marking. Returns dict(score, feedback, model, checks). The prompt follows the marker model setting."""
+    if marker_prompt() == 'compact':
+        return assess_compact(question, rubric, sample, answer, max_points)
     prompt = (f'Question or task:\n{question.strip()[:3000]}\n\nRubric (maximum {max_points:g} points):\n{(rubric or "Judge correctness, clarity and reasoning.").strip()[:2000]}\n\n'
               + (f'Example of a full-mark answer:\n{sample.strip()[:1500]}\n\n' if sample else '')
               + f'Student answer:\n"""\n{(answer or "").strip()[:6000]}\n"""\n\n'

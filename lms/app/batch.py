@@ -11,7 +11,7 @@ import time
 from sqlalchemy import select
 from sqlalchemy.orm.attributes import flag_modified
 
-from . import ai, config, jobs, quizfmt
+from . import ai, jobs, quizfmt
 from .db import SessionLocal
 from .models import AIJob, Answer, Attempt, Quiz, Submission, Task, now
 from .security import audit
@@ -225,7 +225,7 @@ def _run_batch(job_id, only_failed=False):
         prev = read_state(db, job) if only_failed else {}
         units = units_for(db, job, only_failed)
         st = {'state': 'running', 'total': len(units), 'done': 0, 'started': time.time(), 'step': 'starting', 'current': '',
-              'log': (prev.get('log') or [])[-10:] if only_failed else [], 'failed': [], 'model': config.LLM_MODEL,
+              'log': (prev.get('log') or [])[-10:] if only_failed else [], 'failed': [], 'model': ai.marker_alias(),
               'students': len({_who(db, u)[1] for u in units if u[0] in ('student', 'submission')})}
         job.status = 'running'
         r = jobs.redis()
@@ -276,7 +276,7 @@ def _run_batch(job_id, only_failed=False):
         _save(db, job, st, final=True)
         from .models import User
         audit(db, None, db.get(User, job.requested_by) if job.requested_by else None, 'ai_batch_' + st['state'], job.target, units=st['total'], failed=len(st['failed']),
-              seconds=st['elapsed'], model=config.LLM_MODEL)
+              seconds=st['elapsed'], model=ai.marker_alias(), prompt=ai.marker_prompt())
         db.commit()
         return st['state']
     finally:
