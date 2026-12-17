@@ -1,0 +1,167 @@
+{
+  "title": "Week 1 · How industry really works, and your first agents",
+  "subtitle": "Agents do the labour; you brainstorm, understand, explain and decide. Click any box.",
+  "lanes": [
+    "Stream A: think",
+    "Stream B: build",
+    "Agents do",
+    "You deliver"
+  ],
+  "nodes": [
+    {
+      "id": "a1",
+      "lane": 0,
+      "col": 0,
+      "kind": "a",
+      "label": "Client, product, team, delivery",
+      "detail": "The four parts of every industry project. A project can fail in any of them, even with excellent code.",
+      "link": "stream-a/README.md"
+    },
+    {
+      "id": "a2",
+      "lane": 0,
+      "col": 1,
+      "kind": "a",
+      "label": "Tender to release and support",
+      "detail": "Eight stages from brief to support. Most cost and effort come after the first release.",
+      "link": "stream-a/README.md"
+    },
+    {
+      "id": "a3",
+      "lane": 0,
+      "col": 2,
+      "kind": "a",
+      "label": "Who does what (AI-assisted)",
+      "detail": "Groups ask an AI assistant to map roles and risks, then inspect, explain and fix its mistakes.",
+      "link": "stream-a/exercise.md"
+    },
+    {
+      "id": "a4",
+      "lane": 0,
+      "col": 3,
+      "kind": "a",
+      "label": "Why projects fail; ownership",
+      "detail": "Most failures are about people, process and understanding. Ownership means you finish, follow up and never blame the tool.",
+      "link": "stream-a/discussion-questions.md"
+    },
+    {
+      "id": "b1",
+      "lane": 1,
+      "col": 0,
+      "kind": "b",
+      "label": "Course image or native setup",
+      "detail": "Use the course Docker image (Codespaces, Dev Containers or docker run), or install natively. Ollama runs on your laptop.",
+      "link": "stream-b/setup/macos.md"
+    },
+    {
+      "id": "b2",
+      "lane": 1,
+      "col": 1,
+      "kind": "b",
+      "label": "Teams and problem pack",
+      "detail": "Teams of 4 or 5 with starting roles. Read the sample problem pack and rank your top three.",
+      "link": "stream-b/examples/problem-pack.md"
+    },
+    {
+      "id": "b3",
+      "lane": 1,
+      "col": 2,
+      "kind": "b",
+      "label": "Seven agentic experiments",
+      "detail": "Agents explain the repo, write code and tests, fix a planted bug; you compare local vs Copilot and resolve a conflict.",
+      "link": "stream-b/experiments.md"
+    },
+    {
+      "id": "ai1",
+      "lane": 2,
+      "col": 1,
+      "kind": "ai",
+      "label": "Copilot: Track 1 cloud agent",
+      "detail": "GitHub Copilot in VS Code agent mode and Copilot CLI. Free plan, or free Copilot Student.",
+      "link": "stream-b/setup/macos.md"
+    },
+    {
+      "id": "ai2",
+      "lane": 2,
+      "col": 2,
+      "kind": "ai",
+      "label": "Ollama + Aider: Track 2 local agent",
+      "detail": "qwen2.5-coder on your laptop, driven by Aider. Offline, unlimited, and the only place for sensitive data.",
+      "link": "stream-b/setup/macos.md"
+    },
+    {
+      "id": "e1",
+      "lane": 3,
+      "col": 3,
+      "kind": "evidence",
+      "label": "Charter, ranking, setup checks",
+      "detail": "Team charter, problem ranking and every member's setup check, all merged through reviewed pull requests.",
+      "link": "homework.md"
+    },
+    {
+      "id": "e2",
+      "lane": 3,
+      "col": 4,
+      "kind": "evidence",
+      "label": "Explain-back, log, quiz",
+      "detail": "One explain-back note per member, an AI usage log row per agent session, and the Week 1 MCQ quiz.",
+      "link": "quiz.json"
+    },
+    {
+      "id": "g1",
+      "lane": 3,
+      "col": 5,
+      "kind": "gate",
+      "label": "Feeds Gate 1 (Week 5)",
+      "detail": "Your charter, problem choice and Git history start your Gate 1 evidence.",
+      "link": "../week-05/README.md"
+    }
+  ],
+  "edges": [
+    [
+      "a1",
+      "a2"
+    ],
+    [
+      "a2",
+      "a3"
+    ],
+    [
+      "a3",
+      "a4"
+    ],
+    [
+      "b1",
+      "b2"
+    ],
+    [
+      "b2",
+      "b3"
+    ],
+    [
+      "b1",
+      "ai1"
+    ],
+    [
+      "ai1",
+      "ai2"
+    ],
+    [
+      "ai2",
+      "b3"
+    ],
+    [
+      "e1",
+      "e2"
+    ],
+    [
+      "e2",
+      "g1"
+    ],
+    [
+      "ai2",
+      "e1",
+      "evidence"
+    ]
+  ]
+}

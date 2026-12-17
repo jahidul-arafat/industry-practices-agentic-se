@@ -30,9 +30,14 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
 <nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/README.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
 <main><p class="muted">weeks/week-02/stream-b/README.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-02/stream-b/README.md">source</a></p><h1 id="week-2-stream-b-from-interviews-to-a-tracked-problem">Week 2, Stream B: From interviews to a tracked problem</h1>
+<!-- figure:start -->
+<p><a href="/industry-practices-agentic-se/interactive/week-02-stream-b.html"><img src="/industry-practices-agentic-se/figures/week-02-stream-b.svg" alt="Week 2 · Stream B: from interviews to a tracked problem. Click to open the interactive version." width="100%"></a></p>
+<p><em>Click the figure to open the interactive version.</em></p>
+<!-- figure:end -->
+
 <p><strong>Lead:</strong> Orangebd subject-matter expert (SME), with each team's mentor
 <strong>Length:</strong> 1 hour lab + mentor check-in (about 20 minutes per team, same week)
-<strong>Format:</strong> hands-on, in teams, laptops open. The agent does the heavy lifting; students direct, check and explain.</p>
+<strong>Format:</strong> hands-on, in teams, laptops open, inside the course Docker image. Agents do the labour; students brainstorm, understand, explain and decide.</p>
 <p><a href="/industry-practices-agentic-se/view/weeks/week-02/README.html">← Week 2 overview</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html">Experiments</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/README.html">Examples</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/README.html">Saved prompts</a></p>
 <h2 id="why-this-lab-matters">Why this lab matters</h2>
 <p>In Stream A students learned to ask good questions and look for root causes.
@@ -63,8 +68,8 @@ This is the start of the evidence for <strong>Gate 1</strong> in Week 5.</p>
 <td>Each member explains one part, with the note that proves it</td>
 </tr>
 <tr>
-<td><strong>Challenge and improve</strong></td>
-<td>Find what the agent got wrong; fix it or make the agent fix it</td>
+<td><strong>Challenge, improve and decide</strong></td>
+<td>Find what the agent got wrong, tell it exactly what to fix, and decide what to keep</td>
 </tr>
 <tr>
 <td><strong>Log</strong></td>
@@ -126,15 +131,16 @@ This is the start of the evidence for <strong>Gate 1</strong> in Week 5.</p>
 <p><strong>SME</strong></p>
 <ul>
 <li>Check that every team has a GitHub repo from Week 1 and that the SME and mentor are collaborators.</li>
-<li>Check that Week 1 Tracks 1 and 2 work for most students: <code>copilot</code>, <code>ollama list</code>, <code>aider --version</code>.</li>
+<li>Check that most students can start the course image and that <code>course-check</code> passes. Ollama runs on each laptop, outside the container.</li>
+<li>Run <code>course-portal</code> in the image on the projector laptop to show this week's quiz at http://localhost:8080/quiz/week-02.</li>
 <li>Run <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/scripts/check-setup.sh"><code>scripts/check-setup.sh</code></a> on your own laptop.</li>
 <li>Read the real agent runs in <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/README.html">examples/agent-run/</a>. Use them to show what goes wrong.</li>
 <li>Agree with mentors which stakeholders each team can interview this week, and how contact is arranged.</li>
 </ul>
 <p><strong>Students</strong> (sent with the Week 1 homework)</p>
 <ul>
-<li>Add the <code>project</code> scope to <code>gh</code> and check Mermaid preview: <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/macos.html">macOS</a>, <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/windows.html">Windows</a>, <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/linux.html">Linux</a>.</li>
-<li>Run the setup check: <code>bash weeks/week-02/stream-b/scripts/check-setup.sh</code> (macOS/Linux) or the <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/scripts/check-setup.ps1">PowerShell version</a> on Windows.</li>
+<li><strong>Easiest:</strong> start the course Docker image, run <code>course-check</code>, then <code>gh auth refresh -s project</code> and <code>bash /course/weeks/week-02/stream-b/scripts/check-setup.sh</code>. See the "Easiest path" in the setup guides: <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/macos.html">macOS</a>, <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/windows.html">Windows</a>, <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/linux.html">Linux</a>.</li>
+<li><strong>Alternative:</strong> a native install, from the same guides. Run <code>bash weeks/week-02/stream-b/scripts/check-setup.sh</code> (macOS/Linux) or the <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/scripts/check-setup.ps1">PowerShell version</a> on Windows.</li>
 </ul>
 <h2 id="lab-plan-60-minutes">Lab plan (60 minutes)</h2>
 <table>
@@ -214,7 +220,7 @@ The mentor reviews the guide before any interview.</p>
 </ul>
 <h3 id="block-3-from-notes-to-themes-15-min">Block 3. From notes to themes (15 min)</h3>
 <ol>
-<li>Teams send the sample quotes to the local model with <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/01-group-notes.txt">prompt 01</a> (Experiment 2).</li>
+<li>Teams send the sample quotes to the local model with <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/01-group-notes.txt">prompt 01</a> and <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/ask_local.py"><code>ask_local.py</code></a> (Experiment 2).</li>
 <li>They run the cross-check: <code>python3 affinity.py interview-notes.csv --compare agent-themes.csv</code> (Experiment 3).</li>
 <li>Show the real runs in <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/README.html">agent-run/</a>: the 3B model grouped notes by speaker, the challenge made it worse, and the 14B model still missed the strongest theme.</li>
 <li>Ask each team: "Which agent theme would you keep? Show me the quote."</li>
@@ -258,7 +264,7 @@ The mentor reviews the guide before any interview.</p>
 <h3 id="block-5-stakeholder-map-12-min">Block 5. Stakeholder map (12 min)</h3>
 <ol>
 <li>Teams create a branch and start Aider with the local model and <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/04-stakeholder-map.txt">prompt 04</a> (Experiment 6).</li>
-<li>They render the draft in VS Code and fix it.</li>
+<li>They render the draft in VS Code, tell Aider exactly what is wrong, and decide when it is right.</li>
 <li>Show the real 3B draft in <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/README.html#run-4-stakeholder-map-draft-llama323b">agent-run/</a>: invalid Mermaid, theme names as arrows, an invented note ID.</li>
 <li>Each student explains two arrows of their fixed map.</li>
 </ol>

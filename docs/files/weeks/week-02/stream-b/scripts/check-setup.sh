@@ -6,7 +6,8 @@
 #
 # To test a different local model, set W2_MODEL, for example:
 #   W2_MODEL=qwen2.5-coder:7b bash weeks/week-02/stream-b/scripts/check-setup.sh
-# If Ollama runs on another address, set OLLAMA_HOST_URL (default http://127.0.0.1:11434).
+# Ollama address: $OLLAMA_HOST_URL, else $OLLAMA_API_BASE (set inside the course image),
+# else http://127.0.0.1:11434.
 #
 # Run from the repository root:
 #   bash weeks/week-02/stream-b/scripts/check-setup.sh
@@ -87,20 +88,25 @@ else
 fi
 
 # 6. VS Code command line (optional)
-if command -v code >/dev/null 2>&1; then
+if [ -n "${COURSE_DIR:-}" ]; then
+  : # inside the course image: VS Code runs on the laptop, not in the container
+elif command -v code >/dev/null 2>&1; then
   ok "VS Code 'code' command found"
 else
   warn "VS Code 'code' command not on PATH (optional)" "in VS Code: Command Palette > Shell Command: Install 'code' command in PATH"
 fi
 
 # 7. Track 2 local model (from Week 1). Problems here are warnings, not failures.
-OLLAMA_URL="${OLLAMA_HOST_URL:-http://127.0.0.1:11434}"
-if ! command -v ollama >/dev/null 2>&1; then
-  warn "Ollama not found (Track 2, Week 1)" "finish the Week 1 Track 2 setup (docs/agentic-toolchain.md)"
-elif ! command -v curl >/dev/null 2>&1; then
+# Natively Ollama is on this computer; inside the course image OLLAMA_API_BASE points to the host.
+OLLAMA_URL="${OLLAMA_HOST_URL:-${OLLAMA_API_BASE:-http://127.0.0.1:11434}}"
+if ! command -v curl >/dev/null 2>&1; then
   warn "curl not found, so the local model was not tested" "install curl (Ubuntu/Debian: sudo apt install curl)"
 elif ! curl -s -m 5 "$OLLAMA_URL/api/version" >/dev/null 2>&1; then
-  warn "Ollama is not running at $OLLAMA_URL" "start the Ollama app, or run: ollama serve"
+  if [ -z "${OLLAMA_API_BASE:-}" ] && ! command -v ollama >/dev/null 2>&1; then
+    warn "Ollama not found (Track 2, Week 1)" "finish the Week 1 Track 2 setup (docs/agentic-toolchain.md)"
+  else
+    warn "Ollama is not reachable at $OLLAMA_URL" "start Ollama on your computer (the app, or: ollama serve)"
+  fi
 else
   TAGS="$(curl -s -m 10 "$OLLAMA_URL/api/tags")"
   MODEL="${W2_MODEL:-$(printf '%s' "$TAGS" | grep -o '"name":"qwen2\.5-coder[^"]*"' | head -n1 | sed 's/"name":"//; s/"$//')}"

@@ -30,6 +30,11 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
 <nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/README.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
 <main><p class="muted">weeks/week-02/stream-b/examples/prompts/README.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-02/stream-b/examples/prompts/README.md">source</a></p><h1 id="saved-prompts-for-week-2">Saved prompts for Week 2</h1>
+<!-- figure:start -->
+<p><a href="/industry-practices-agentic-se/interactive/week-02-stream-b-examples-prompts.html"><img src="/industry-practices-agentic-se/figures/week-02-stream-b-examples-prompts.svg" alt="Week 2 saved prompts. Click to open the interactive version." width="100%"></a></p>
+<p><em>Click the figure to open the interactive version.</em></p>
+<!-- figure:end -->
+
 <p><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/README.html">← Examples</a></p>
 <p>Save your team's real prompts in your repo too (for example <code>research/prompts/</code>).
 A saved prompt is evidence for the AI usage log and lets anyone repeat the step.</p>
@@ -88,6 +93,11 @@ A saved prompt is evidence for the AI usage log and lets anyone repeat the step.
 </tr>
 </tbody>
 </table>
+<h2 id="how-to-send-a-prompt-to-the-local-model">How to send a prompt to the local model</h2>
+<pre><code class="language-bash">python3 ask_local.py prompts/01-group-notes.txt interview-quotes.csv &gt; agent-themes.csv
+</code></pre>
+<p>Run it from the examples folder. It works natively and inside the course image (see <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/ask_local.py">ask_local.py</a>).
+For prompts 04 and 05, Aider reads the files itself; paste the prompt text into Aider.</p>
 <h2 id="the-privacy-rule">The privacy rule</h2>
 <p>Interview notes never go to a cloud tool, even when anonymised.
 Prompts 01, 02, 04 and 05 include notes, so they run <strong>only</strong> on the local model.

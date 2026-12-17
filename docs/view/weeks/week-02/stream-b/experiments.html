@@ -31,10 +31,11 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/README.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
 <main><p class="muted">weeks/week-02/stream-b/experiments.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-02/stream-b/experiments.md">source</a></p><h1 id="week-2-stream-b-experiments">Week 2, Stream B: Experiments</h1>
 <p><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/README.html">← Stream B lab</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/README.html">Examples</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/prompts/README.html">Saved prompts</a></p>
-<p>The agent does the heavy lifting. Your job is to direct it, check it and explain it.
+<p>Agents do the labour. Your job is to brainstorm with them, understand and explain what they produced, and decide what to keep.
 Every experiment follows the five steps of the <a href="/industry-practices-agentic-se/view/docs/agentic-toolchain.html">learning method</a>:</p>
 <p><strong>Ask → Inspect → Explain → Challenge and improve → Log</strong></p>
 <p>Every experiment ends with an <strong>explain-back</strong> (people explain, not the AI) and <strong>one row in <code>AI_USAGE_LOG.md</code></strong>.</p>
+<p><strong>Where to work.</strong> The easiest place is the course Docker image (see the setup guide, "Easiest path"). Copy the examples somewhere you can write: <code>cp -r /course/weeks/week-02/stream-b/examples /workspace/week2-examples</code>. A native install works too.</p>
 <p><strong>Rules for every experiment</strong></p>
 <ul>
 <li><strong>Interview notes go only to the local model</strong> (Track 2: Ollama). Never paste notes into Copilot or any cloud tool, even when anonymised.</li>
@@ -50,9 +51,13 @@ Commands work on macOS, Linux and Windows unless a note says otherwise. On Windo
 <p><strong>Goal:</strong> <code>gh</code> is installed, logged in and has the <code>project</code> scope. Your local model answers.</p>
 <ol>
 <li>Follow the setup guide for your system: <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/macos.html">macOS</a>, <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/windows.html">Windows</a>, <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/setup/linux.html">Linux</a>.</li>
-<li>Run the check from the root of the course repo:</li>
+<li>Run the checks.</li>
 </ol>
-<p>macOS / Linux:</p>
+<p>In the course image:</p>
+<p><code>bash
+   course-check
+   bash /course/weeks/week-02/stream-b/scripts/check-setup.sh</code></p>
+<p>Native, from the root of the course repo, macOS / Linux:</p>
 <p><code>bash
    bash weeks/week-02/stream-b/scripts/check-setup.sh</code></p>
 <p>Windows (PowerShell):</p>
@@ -74,11 +79,14 @@ Commands work on macOS, Linux and Windows unless a note says otherwise. On Windo
 <hr />
 <h2 id="experiment-2-local-model-groups-the-notes-into-themes">Experiment 2. Local model groups the notes into themes</h2>
 <p><strong>Goal:</strong> the local agent proposes themes from the anonymised quotes. You find what it got wrong.</p>
-<p>Work in <code>weeks/week-02/stream-b/examples</code> first. Then repeat with your team's own notes.</p>
+<p>Work in the examples folder (<code>/workspace/week2-examples</code> in the course image) first. Then repeat with your team's own notes.</p>
 <ol>
-<li><strong>Ask.</strong> Send the saved prompt and the quotes to the local model:</li>
+<li><strong>Ask.</strong> Send the saved prompt and the quotes to the local model with <code>ask_local.py</code>. It works in the course image and on every system:</li>
 </ol>
-<p>macOS / Linux / Git Bash:</p>
+<p><code>bash
+   python3 ask_local.py prompts/01-group-notes.txt interview-quotes.csv &gt; agent-themes.csv</code></p>
+<p>Add <code>--model qwen2.5-coder:7b</code> on a 16 GB laptop. On Windows use <code>py</code> instead of <code>python3</code>.</p>
+<p>On a native install you can also pipe into <code>ollama run</code>. macOS / Linux / Git Bash:</p>
 <p><code>bash
    cd weeks/week-02/stream-b/examples
    cat prompts/01-group-notes.txt interview-quotes.csv | ollama run qwen2.5-coder:3b &gt; agent-themes.csv</code></p>
@@ -96,11 +104,13 @@ Commands work on macOS, Linux and Windows unless a note says otherwise. On Windo
 <p><strong>Expected result:</strong> a CSV of five to eight themes with note IDs. Some themes will be weak or wrong. Compare with the real runs in <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/README.html">examples/agent-run/</a>: a 3B model often groups notes by <em>who spoke</em> instead of <em>what the problem is</em>.</p>
 <p><strong>If it fails</strong></p>
 <ul>
-<li>It starts downloading a model: the model is not on your laptop, so <code>ollama run</code> fetches it (1.9 GB for the 3B model). Press Ctrl+C if you are on mobile data. Run <code>ollama list</code> to see which models you have, and use that name.</li>
+<li><code>error: model qwen2.5-coder:3b is not in Ollama</code>: <code>ask_local.py</code> lists the models you have. Use <code>--model</code> with one of them. It never downloads a model.</li>
+<li><code>error: cannot reach Ollama</code>: start Ollama on your computer. In the course image, keep the <code>--add-host=host.docker.internal:host-gateway</code> flag.</li>
+<li>With <code>ollama run</code>, it starts downloading a model: the model is not on your laptop, so <code>ollama run</code> fetches it (1.9 GB for the 3B model). Press Ctrl+C if you are on mobile data. Run <code>ollama list</code> to see which models you have, and use that name.</li>
 <li><code>could not connect to ollama</code>: start the Ollama app, or run <code>ollama serve</code> in another terminal.</li>
-<li>The answer has extra text or a code fence around the CSV: delete the extra lines by hand, or move on. The cross-check in Experiment 3 accepts code fences.</li>
-<li>Very long notes: Ollama's default context is 4,096 tokens and longer input is silently cut. Send at most about 40 notes at a time, or start Ollama with <code>OLLAMA_CONTEXT_LENGTH=8192 ollama serve</code>.</li>
-<li>The challenge makes it worse: this happens with small models (see agent-run, run 2). Make the task smaller, use the 7B model, or group the notes yourselves and use the model only to challenge your grouping.</li>
+<li>The answer has extra text or a code fence around the CSV: ask the model again with "Output only the CSV", or move on. The cross-check in Experiment 3 accepts code fences.</li>
+<li>Very long notes: Ollama's default context is 4,096 tokens and longer input is silently cut. <code>ask_local.py</code> asks for 8,192 (change it with <code>--num-ctx</code>). With <code>ollama run</code>, send at most about 40 notes at a time.</li>
+<li>The challenge makes it worse: this happens with small models (see agent-run, run 2). Make the task smaller (one theme at a time), or use the 7B model. Never patch the output to make it look right.</li>
 </ul>
 <hr />
 <h2 id="experiment-3-cross-check-the-agent-with-affinitypy">Experiment 3. Cross-check the agent with <code>affinity.py</code></h2>
@@ -172,7 +182,7 @@ Commands work on macOS, Linux and Windows unless a note says otherwise. On Windo
 <li>An error says the label already exists: add <code>--force</code>, or skip it.</li>
 <li>An error says the label was not found: create the labels before the issues.</li>
 <li><code>HTTP 404</code> or <code>Could not resolve to a Repository</code>: check <code>OWNER/REPO</code> with <code>gh repo view OWNER/REPO</code>.</li>
-<li>Your Copilot allowance has run out: run the dry-run commands from <code>bootstrap_issues.sh</code> yourself, one at a time.</li>
+<li>Your Copilot allowance has run out: run <code>bootstrap_issues.sh</code> (a fixed script, no AI) after checking its <code>--dry-run</code> output.</li>
 </ul>
 <hr />
 <h2 id="experiment-5-build-a-projects-board-with-status-columns">Experiment 5. Build a Projects board with Status columns</h2>
@@ -204,9 +214,9 @@ Commands work on macOS, Linux and Windows unless a note says otherwise. On Windo
 <ol>
 <li>In your team repo, create a branch: <code>git switch -c week2-agent-drafts</code>.</li>
 <li>Make sure your notes are in <code>research/notes.csv</code> and your verified themes are in <code>research/themes.md</code> (from Experiment 3).</li>
-<li><strong>Ask.</strong> Start Aider with the local model. The notes are read-only; only the map file can change:</li>
+<li><strong>Ask.</strong> Start Aider with the local model. The notes are read-only; only the map file can change.</li>
 </ol>
-<p>macOS / Linux:</p>
+<p>In the course image, <code>OLLAMA_API_BASE</code> is already set, so run only the <code>aider</code> line. Native macOS / Linux:</p>
 <p><code>bash
    export OLLAMA_API_BASE=http://127.0.0.1:11434
    aider --model ollama_chat/qwen2.5-coder:3b --no-auto-commits --read research/notes.csv --read research/themes.md docs/stakeholder-map.md</code></p>
@@ -217,7 +227,7 @@ Commands work on macOS, Linux and Windows unless a note says otherwise. On Windo
 <p>Paste the text of <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/04-stakeholder-map.txt">prompt 04</a>. Leave Aider with <code>/exit</code>.</p>
 <ol start="4">
 <li><strong>Inspect.</strong> Run <code>git diff</code>. Open the file in the VS Code preview (<strong>⇧⌘V</strong> on macOS, <strong>Ctrl+Shift+V</strong> on Windows/Linux). Does it render? Is every arrow backed by a note ID? Is any role missing?</li>
-<li><strong>Challenge and improve.</strong> Fix the errors yourselves, or tell Aider exactly what is wrong. Compare with the real 3B draft in <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/README.html#run-4-stakeholder-map-draft-llama323b">agent-run/</a> and the reviewed sample <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/stakeholder-map.html">stakeholder-map.md</a>.</li>
+<li><strong>Challenge, improve and decide.</strong> Tell Aider exactly what is wrong (for example "node IDs must not contain spaces") and let it fix the file. Decide when it is right. Compare with the real 3B draft in <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/agent-run/README.html#run-4-stakeholder-map-draft-llama323b">agent-run/</a> and the reviewed sample <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/stakeholder-map.html">stakeholder-map.md</a>.</li>
 <li><strong>Explain.</strong> Each member explains two arrows: who passes what to whom, and which note shows it.</li>
 <li>Commit, push the branch, and open a pull request. Merge after one teammate reviews it.</li>
 <li><strong>Log:</strong> one row.</li>

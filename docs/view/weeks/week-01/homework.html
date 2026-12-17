@@ -35,7 +35,7 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <strong>Where:</strong> everything goes into your team repository on GitHub, through pull requests.
 <strong>Feeds:</strong> <a href="/industry-practices-agentic-se/view/weeks/week-05/README.html">Gate 1: Problem and as-is (Week 5, 15%)</a>, plus the AI usage log (5%) and participation (5%).</p>
 <p>There are four team tasks and three individual tasks.
-Use the AI agents for the work, and follow the five steps: <strong>Ask → Inspect → Explain → Challenge and improve → Log</strong>.
+Agents do the labour; you brainstorm, understand, explain and decide. Follow the five steps: <strong>Ask → Inspect → Explain → Challenge and improve → Log</strong>.
 You are marked on what you understand and can explain, not on how much you typed.</p>
 <hr />
 <h2 id="team-tasks">Team tasks</h2>
@@ -61,7 +61,7 @@ Create <code>docs/problem-ranking.md</code> with this structure:</p>
 
 **How we decided:** (one or two sentences: discussion, vote, ...)
 </code></pre>
-<p>You may ask an agent to summarise each problem or list its risks. Then challenge it: is the summary faithful to the pack? The ranking and the reasons must be the team's own.
+<p>You may give <a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/examples/problem-pack.csv">problem-pack.csv</a> to an agent and ask it to summarise each problem or list its risks. Then challenge it: is the summary faithful to the pack? The ranking and the reasons must be the team's own.
 Good reasons mention the users, the size of the pain, and what your team can learn. "It looks easy" is not a good reason.
 The SME assigns problems before Week 2. You may not get your first choice.</p>
 <p><strong>Done when:</strong> <code>docs/problem-ranking.md</code> is on <code>main</code>, merged by pull request.</p>
@@ -99,6 +99,14 @@ Track 2: &lt;one-line summary of what Aider + qwen2.5-coder did for you in Exper
 <p><strong>Done when:</strong> every member's two lines are in, and all four items are merged.</p>
 <hr />
 <h2 id="individual-tasks">Individual tasks</h2>
+<h3 id="i0-week-1-quiz-in-class-or-at-home-15-minutes">I0. Week 1 quiz (in class or at home, 15 minutes)</h3>
+<p>Fifteen multiple-choice questions on Stream A and Stream B, many about judging agent output.
+You see your score and an explanation for every question at once.</p>
+<ul>
+<li><strong>In the course image:</strong> run <code>course-portal</code>, then open <a href="http://localhost:8080/quiz/week-01">http://localhost:8080/quiz/week-01</a>.</li>
+<li>The questions are in <a href="/industry-practices-agentic-se/files/weeks/week-01/quiz.json">quiz.json</a>. Your mentor may run the portal on a projector for the whole class.</li>
+</ul>
+<p>The quiz is practice for the viva. It is not marked on its own; the pass mark is 60%.</p>
 <h3 id="i1-weekly-reflection">I1. Weekly reflection</h3>
 <p>Write about 200 words using the <a href="/industry-practices-agentic-se/view/templates/weekly-reflection.html">weekly reflection template</a>.
 Save it as <code>reflections/&lt;your-github-username&gt;/week-01.md</code> in your team repository, and add it through a pull request.</p>
@@ -176,6 +184,7 @@ Follow the <a href="/industry-practices-agentic-se/view/policies/ai-tools-policy
 <li>[ ] T2. <code>docs/problem-ranking.md</code> merged</li>
 <li>[ ] T3. <code>docs/setup-checks/&lt;username&gt;.txt</code> for every member, ending in <code>RESULT: PASS</code></li>
 <li>[ ] T4. Track 1 and Track 2 lines in each setup-check file; <code>hello/</code>, fixed <code>fees/</code>, <code>docs/agent-comparison.md</code> and <code>docs/week-01-who-does-what.md</code> merged</li>
+<li>[ ] I0. Week 1 quiz done (score seen, explanations read)</li>
 <li>[ ] I1. <code>reflections/&lt;username&gt;/week-01.md</code> for every member</li>
 <li>[ ] I2. <code>docs/explain-back/&lt;username&gt;-week-01.md</code> for every member</li>
 <li>[ ] I3. <code>AI_USAGE_LOG.md</code> has a row for every agent session</li>

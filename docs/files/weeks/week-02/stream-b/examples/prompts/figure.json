@@ -1,0 +1,106 @@
+{
+  "title": "Week 2 saved prompts",
+  "subtitle": "Which prompt goes to which agent, and what data it may see. Click any prompt.",
+  "lanes": [
+    "Local model (notes stay local)",
+    "Copilot CLI (cloud)",
+    "People decide"
+  ],
+  "nodes": [
+    {
+      "id": "p1",
+      "lane": 0,
+      "col": 0,
+      "kind": "ai",
+      "label": "01 Group notes into themes",
+      "detail": "Quotes in, CSV of theme,note_ids,why out.",
+      "link": "01-group-notes.txt"
+    },
+    {
+      "id": "p2",
+      "lane": 0,
+      "col": 1,
+      "kind": "ai",
+      "label": "02 Challenge the themes",
+      "detail": "Send back the problems the cross-check found.",
+      "link": "02-challenge-themes.txt"
+    },
+    {
+      "id": "p4",
+      "lane": 0,
+      "col": 3,
+      "kind": "ai",
+      "label": "04 Draft the stakeholder map",
+      "detail": "Aider + local model writes docs/stakeholder-map.md.",
+      "link": "04-stakeholder-map.txt"
+    },
+    {
+      "id": "p5",
+      "lane": 0,
+      "col": 4,
+      "kind": "ai",
+      "label": "05 Draft problem canvas v1",
+      "detail": "Aider + local model fills the template with note IDs.",
+      "link": "05-problem-canvas.txt"
+    },
+    {
+      "id": "p3",
+      "lane": 1,
+      "col": 2,
+      "kind": "ai",
+      "label": "03 Labels and issues with gh",
+      "detail": "Sees findings.md only. Approve each command.",
+      "link": "03-gh-issues-copilot.md"
+    },
+    {
+      "id": "p6",
+      "lane": 2,
+      "col": 5,
+      "kind": "a",
+      "label": "06 Explain-back and challenge",
+      "detail": "People answer; the agent is challenged to quote its evidence.",
+      "link": "06-explain-back.md"
+    },
+    {
+      "id": "c1",
+      "lane": 2,
+      "col": 0,
+      "kind": "b",
+      "label": "Cross-check with affinity.py",
+      "detail": "Decide which themes to keep, rename, merge or drop.",
+      "link": "../README.md#4-count-and-cross-check-with-affinitypy"
+    }
+  ],
+  "edges": [
+    [
+      "p1",
+      "p2"
+    ],
+    [
+      "p2",
+      "p4"
+    ],
+    [
+      "p4",
+      "p5"
+    ],
+    [
+      "p1",
+      "c1",
+      "check"
+    ],
+    [
+      "p2",
+      "p3",
+      "findings"
+    ],
+    [
+      "p5",
+      "p6"
+    ],
+    [
+      "p3",
+      "p6"
+    ]
+  ]
+}

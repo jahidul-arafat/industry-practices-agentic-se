@@ -33,6 +33,11 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <blockquote>
 <p><strong>Everything in this folder is fictional.</strong> Nodipar City Corporation, the people (S1, O1, A1), the quotes and the numbers are invented for teaching. They are not Orangebd client data. Use them to practise, then do the same steps on your own team's problem.</p>
 </blockquote>
+<!-- figure:start -->
+<p><a href="/industry-practices-agentic-se/interactive/week-02-stream-b-examples.html"><img src="/industry-practices-agentic-se/figures/week-02-stream-b-examples.svg" alt="Week 2 examples: trade licence renewal (fictional). Click to open the interactive version." width="100%"></a></p>
+<p><em>Click the figure to open the interactive version.</em></p>
+<!-- figure:end -->
+
 <p><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/README.html">← Stream B lab</a> · <a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/experiments.html">Experiments</a></p>
 <h2 id="what-is-here">What is here</h2>
 <table>
@@ -112,6 +117,10 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <td>Eight sample issues (five findings, three questions)</td>
 </tr>
 <tr>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/ask_local.py">ask_local.py</a></td>
+<td>Sends a saved prompt and data files to the local model (Ollama); works natively and in the course image</td>
+</tr>
+<tr>
 <td><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/bootstrap_issues.sh">bootstrap_issues.sh</a></td>
 <td>A fixed script that creates the same labels and issues; used to check what the agent did</td>
 </tr>
@@ -144,8 +153,9 @@ Notice three things:</p>
 <h2 id="2-let-the-local-model-group-the-notes-then-verify">2. Let the local model group the notes, then verify</h2>
 <p>Raw quotes go in <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/interview-quotes.csv">interview-quotes.csv</a>: one quote per row, with a <code>note_id</code>.
 The local model proposes themes with <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/prompts/01-group-notes.txt">prompt 01</a>:</p>
-<pre><code class="language-bash">cat prompts/01-group-notes.txt interview-quotes.csv | ollama run qwen2.5-coder:3b &gt; agent-themes.csv
+<pre><code class="language-bash">python3 ask_local.py prompts/01-group-notes.txt interview-quotes.csv &gt; agent-themes.csv
 </code></pre>
+<p><a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/ask_local.py">ask_local.py</a> sends the prompt and the notes to Ollama on your own computer, natively or from the course image. It never downloads a model and never calls a cloud service.</p>
 <p>Then the team checks every theme against the quotes and writes the <strong>verified</strong> tags into <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/interview-notes.csv">interview-notes.csv</a>:</p>
 <pre><code class="language-text">note_id,interview,stakeholder,tags,quote
 S1-03,01,shop owner,payment-limits,&quot;The bank booth closes at 1 o'clock. If you reach after that, you come again tomorrow.&quot;

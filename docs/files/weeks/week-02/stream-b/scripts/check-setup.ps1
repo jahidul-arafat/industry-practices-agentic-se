@@ -3,7 +3,7 @@
 # and that the Track 2 local model (Ollama + qwen2.5-coder) answers.
 # It only reads; it changes nothing and downloads nothing.
 # To test a different local model:  $env:W2_MODEL = "qwen2.5-coder:7b"
-# If Ollama runs on another address, set $env:OLLAMA_HOST_URL (default http://127.0.0.1:11434).
+# Ollama address: $env:OLLAMA_HOST_URL, else $env:OLLAMA_API_BASE, else http://127.0.0.1:11434.
 #
 # Run from the repository root:
 #   powershell -ExecutionPolicy Bypass -File weeks\week-02\stream-b\scripts\check-setup.ps1
@@ -87,8 +87,8 @@ if (Has "code") { Ok "VS Code 'code' command found" }
 else { Warn "VS Code 'code' command not on PATH (optional)" "reinstall VS Code with 'Add to PATH' ticked, then open a new terminal" }
 
 # 7. Track 2 local model (from Week 1). Problems here are warnings, not failures.
-$ollamaUrl = if ($env:OLLAMA_HOST_URL) { $env:OLLAMA_HOST_URL } else { "http://127.0.0.1:11434" }
-if (-not (Has "ollama")) {
+$ollamaUrl = if ($env:OLLAMA_HOST_URL) { $env:OLLAMA_HOST_URL } elseif ($env:OLLAMA_API_BASE) { $env:OLLAMA_API_BASE } else { "http://127.0.0.1:11434" }
+if (-not (Has "ollama") -and -not $env:OLLAMA_API_BASE) {
     Warn "Ollama not found (Track 2, Week 1)" "finish the Week 1 Track 2 setup (docs/agentic-toolchain.md)"
 } else {
     $tags = $null

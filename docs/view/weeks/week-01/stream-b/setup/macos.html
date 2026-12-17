@@ -31,9 +31,10 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/README.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
 <main><p class="muted">weeks/week-01/stream-b/setup/macos.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-01/stream-b/setup/macos.md">source</a></p><h1 id="setup-guide-macos">Setup guide: macOS</h1>
 <p><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/README.html">← Stream B lab</a> · <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/windows.html">Windows</a> · <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/linux.html">Linux</a></p>
-<p>Follow the steps in order. Copy each command into the <strong>Terminal</strong> app and press Enter.
+<p><strong>Start with Path A, the course image.</strong> It is the easiest way: one download gives you every tool. Path B (native install) is the alternative.</p>
+<p>For Path B, follow the steps in order. Copy each command into the <strong>Terminal</strong> app and press Enter.
 Most steps take a few minutes. Homebrew and Xcode tools can take 10 to 20 minutes on a slow connection, so start them early.</p>
-<p>By the end you will have:</p>
+<p>By the end of either path you will have:</p>
 <table>
 <thead>
 <tr>
@@ -83,6 +84,72 @@ Most steps take a few minutes. Homebrew and Xcode tools can take 10 to 20 minute
 <p>The commands were checked against the official pages linked in each step (December 2026).
 If a page shows a newer command, follow the page.</p>
 <hr />
+<h2 id="choose-your-path">Choose your path</h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What you install on this computer</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Path A: the course image (easiest, recommended)</strong></td>
+<td>Docker Desktop and Ollama (or nothing, with Codespaces)</td>
+<td>Everyone. Every student gets the same, ready-made toolchain.</td>
+</tr>
+<tr>
+<td>Path B: native install (Steps 1 to 10)</td>
+<td>Git, Python, Node.js, VS Code, Copilot CLI, Aider, Ollama, one by one</td>
+<td>Students who cannot run Docker, or want to learn each tool</td>
+</tr>
+</tbody>
+</table>
+<p>In both paths, <strong>agents do the labour</strong>: you set up the agents once, and from then on they write, explain and fix.
+Your job is to brainstorm with them, understand what they produced, explain it, and decide what to keep.</p>
+<hr />
+<h2 id="path-a-use-the-course-image">Path A: use the course image</h2>
+<p>The course image (<code>jahidularafat/agentic-se-course</code>) already contains Git, the GitHub CLI, Python, Node.js, Copilot CLI, Aider, Claude Code and a <code>course-check</code> command.
+The whole course, including every exercise file and dataset, is inside it at <code>/course</code>.
+Full details: <a href="/industry-practices-agentic-se/view/docker/README.html">course image guide</a>.</p>
+<h3 id="a1-github-account">A1. GitHub account</h3>
+<p>Do <a href="#step-1-create-a-github-account-and-apply-for-the-student-developer-pack">Step 1</a> below: a GitHub account and the Student Developer Pack.</p>
+<h3 id="a2-install-docker">A2. Install Docker</h3>
+<p>Install <strong>Docker Desktop for Mac</strong>, choosing the Apple silicon or Intel version: <a href="https://docs.docker.com/desktop/setup/install/mac-install/">https://docs.docker.com/desktop/setup/install/mac-install/</a>.
+Open Docker Desktop once and wait until it says it is running. Check in Terminal: <code>docker --version</code>.</p>
+<h3 id="a3-start-the-course-environment-pick-one">A3. Start the course environment (pick one)</h3>
+<ol>
+<li><strong>GitHub Codespaces (nothing to install).</strong> Copy <a href="/industry-practices-agentic-se/files/.devcontainer/devcontainer.json"><code>.devcontainer/devcontainer.json</code></a> into your team repository's <code>.devcontainer/</code> folder and commit it. On GitHub, click <strong>Code → Codespaces → Create codespace on main</strong>. The local model is not available in Codespaces, so use Copilot there.</li>
+<li><strong>VS Code + Dev Containers (recommended on a laptop).</strong> Install VS Code (<a href="#step-6-install-vs-code">Step 6</a>) and the <strong>Dev Containers</strong> extension (<code>ms-vscode-remote.remote-containers</code>). Put the same <code>devcontainer.json</code> in your team repository, open the folder, and choose <strong>Reopen in Container</strong>. Copilot is preinstalled there.</li>
+<li><strong>Plain Docker in a terminal.</strong> From your team repository folder:</li>
+</ol>
+<pre><code class="language-bash">docker run -it --rm \
+  --add-host=host.docker.internal:host-gateway \
+  -v &quot;$PWD&quot;:/workspace \
+  -v agentic-se-home:/home/student \
+  jahidularafat/agentic-se-course:latest
+</code></pre>
+<p>The first start downloads about 1 to 2 GB. After that it starts in seconds.</p>
+<h3 id="a4-sign-in-inside-the-container">A4. Sign in, inside the container</h3>
+<pre><code class="language-bash">course-check
+git config --global user.name &quot;Your Name&quot;
+git config --global user.email &quot;you@example.com&quot;
+gh auth login
+copilot
+</code></pre>
+<p><code>gh auth login</code> signs Git and the GitHub CLI in to GitHub. Choose HTTPS and answer yes to authenticating Git.
+In <code>copilot</code>, type <code>/login</code> and follow the steps. In VS Code, sign in to Copilot as in <a href="#82-copilot-in-vs-code-agent-mode">Track 1, step 2</a>.</p>
+<h3 id="a5-the-local-model-runs-on-your-computer-not-in-the-container">A5. The local model runs on your computer, not in the container</h3>
+<p>Install Ollama on <strong>this computer</strong> and pull a model: do <a href="#step-9-track-2-a-local-model-with-ollama-and-aider-offline-agent">Track 2</a> steps 1 to 3 below.
+Skip step 4: Aider is already in the image. The container reaches Ollama at <code>host.docker.internal:11434</code>.</p>
+<h3 id="a6-run-the-setup-check-inside-the-container">A6. Run the setup check inside the container</h3>
+<pre><code class="language-bash">bash /course/weeks/week-01/stream-b/scripts/check-setup.sh
+</code></pre>
+<p>The last line must say <code>RESULT: PASS</code>. Inside the container, <code>ollama</code> shows <code>on host</code>, and <code>code</code> shows <code>WARN</code>. Both are fine.
+Path A is now complete. Go to the <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/experiments.html">experiments</a>.</p>
+<hr />
+<h2 id="path-b-native-install">Path B: native install</h2>
 <h2 id="step-1-create-a-github-account-and-apply-for-the-student-developer-pack">Step 1. Create a GitHub account and apply for the Student Developer Pack</h2>
 <ol>
 <li>Go to <a href="https://github.com/signup">https://github.com/signup</a> and create a free account.

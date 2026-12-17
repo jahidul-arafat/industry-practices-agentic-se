@@ -36,7 +36,7 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <li><strong>Time:</strong> 30 minutes</li>
 <li><strong>Groups:</strong> your project team (4–5 students), at least one laptop</li>
 <li><strong>AI tool:</strong> any AI chat assistant set up in Week 1: Copilot Chat in VS Code, the local model (<code>ollama run qwen2.5-coder:3b</code>), or a free cloud assistant. The case below is fictional, so a cloud tool is allowed.</li>
-<li><strong>No paper, no whiteboard.</strong> The AI drafts. Your team inspects, explains and improves.</li>
+<li><strong>No paper, no whiteboard.</strong> Agents do the labour. Your team brainstorms with them, understands and explains what they produced, and decides what to keep.</li>
 <li><strong>Output:</strong> one Markdown file in your team repo: <code>research/week-02-class-exercise.md</code>. It holds the prompts, the AI's answers, your corrections, and your observer notes.</li>
 </ul>
 <h2 id="the-method">The method</h2>
@@ -62,8 +62,8 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <td>Each member explains one line to the team: what it says, why it might be true, what could be wrong.</td>
 </tr>
 <tr>
-<td>4. <strong>Challenge and improve</strong></td>
-<td>Find at least one weakness. Tell the AI what is wrong and ask it to fix it, or fix it yourselves. Keep the before and after.</td>
+<td>4. <strong>Challenge, improve and decide</strong></td>
+<td>Find at least one weakness. Tell the AI exactly what is wrong and let it redo the work. Decide what to keep, reject or redirect. Keep the before and after.</td>
 </tr>
 <tr>
 <td>5. <strong>Log</strong></td>
@@ -135,7 +135,7 @@ Keep it under 120 words.
 </code></pre>
 <p><strong>Inspect and improve the questions (2 minutes).</strong>
 Mark each question <strong>open</strong> or <strong>leading</strong>.
-Rewrite every leading question.
+Tell the AI which questions are leading and why, and let it rewrite them. Decide which version to keep.
 Typical problems: "Would you use an app…?", "Isn't the hotline the worst part?", questions about the future.</p>
 <p><strong>Role-play (6 minutes).</strong> Work in threes. If you have five people, two observers share one role.</p>
 <table>
@@ -156,7 +156,7 @@ Typical problems: "Would you use an app…?", "Isn't the hotline the worst part?
 </tr>
 <tr>
 <td>Observer</td>
-<td>Type into the team file: every question the interviewer asked, word for word, and who talked more.</td>
+<td>Watch, do not write an essay: list the questions asked in short phrases (the AI cleans them up), and note tone, silences and who talked more.</td>
 </tr>
 </tbody>
 </table>

@@ -35,6 +35,11 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 The course model <code>qwen2.5-coder</code> was not installed on that machine, and no model was downloaded for this page. Two models already on the machine were used instead: <strong>llama3.2:3b</strong> (a small model, like <code>qwen2.5-coder:3b</code> on an 8 GB laptop) and <strong>qwen2.5:14b</strong> (a larger model).
 Your output will be different. Models give different answers each run. That is why every answer is checked.</p>
 </blockquote>
+<!-- figure:start -->
+<p><a href="/industry-practices-agentic-se/interactive/week-02-stream-b-examples-agent-run.html"><img src="/industry-practices-agentic-se/figures/week-02-stream-b-examples-agent-run.svg" alt="Real agent runs on the sample notes. Click to open the interactive version." width="100%"></a></p>
+<p><em>Click the figure to open the interactive version.</em></p>
+<!-- figure:end -->
+
 <p><a href="/industry-practices-agentic-se/view/weeks/week-02/stream-b/examples/README.html">← Examples</a></p>
 <h2 id="how-the-runs-were-made">How the runs were made</h2>
 <p>The prompt file and the quotes file were joined and sent to the model:</p>
@@ -91,7 +96,7 @@ The cross-check reports <code>Invented note IDs in total: 3</code> and <code>Not
 <li>Do not accept the output, even if it looks tidy.</li>
 <li>Make the task smaller (for example, one theme at a time), or</li>
 <li>Use a larger local model (<code>qwen2.5-coder:7b</code> on a 16 GB laptop), or</li>
-<li>Do the grouping yourselves, and use the AI only to challenge it.</li>
+<li>Split the job: ask for one theme at a time, then let the cross-check combine the results.</li>
 </ol>
 <h2 id="run-3-grouping-with-a-larger-model-qwen2514b">Run 3: grouping with a larger model (qwen2.5:14b)</h2>
 <p>Files: <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/agent-run/qwen2.5-14b-themes.csv">qwen2.5-14b-themes.csv</a> · <a href="/industry-practices-agentic-se/files/weeks/week-02/stream-b/examples/agent-run/compare-qwen2.5-14b.txt">cross-check</a></p>
@@ -137,5 +142,5 @@ Compare it with the team's reviewed map in <a href="/industry-practices-agentic-
 </tr>
 </tbody>
 </table>
-<p><strong>Lesson:</strong> use the draft as a list of ideas, then fix it yourselves, render it, and explain every arrow from a note.</p></main>
+<p><strong>Lesson:</strong> treat the draft as a first idea. Tell the agent exactly what is wrong, render the result, and explain every arrow from a note before you accept it.</p></main>
 <footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>
