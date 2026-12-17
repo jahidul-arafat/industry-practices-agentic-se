@@ -22,6 +22,7 @@ Routes (live portal):
   /interactive/, /figures/, /assets/   figures and logos
   /datasets              every dataset in the course
   /quiz/<week>/set-1     a week's public practice set (e.g. /quiz/week-01/set-1; /quiz/week-01 opens it too)
+  /journey/<week>        a week's step-by-step journey: spiral roadmap, one card at a time (weeks/week-NN/journey.json)
 
 Env:  PORT (8080), COURSE_DIR (/course or the repo root)
 Python standard library, plus the optional `markdown` package for nicer pages.
@@ -45,10 +46,10 @@ PAGES_BASE = '/industry-practices-agentic-se'
 DOCKER_IMAGE = 'jahidularafat/agentic-se-course'
 LMS_URL = 'https://agentic-se.62-171-148-12.sslip.io'
 DATA_EXT = ('.csv', '.tsv', '.json', '.txt', '.xlsx')
-SKIP_DATA = ('quiz.json', 'figure.json', 'package.json', 'extensions.json', 'devcontainer.json')
+SKIP_DATA = ('quiz.json', 'figure.json', 'journey.json', 'package.json', 'extensions.json', 'devcontainer.json')
 SKIP_DIRS = {'.git', '.claude', 'node_modules', '__pycache__'}
 # folders the static export writes into docs/ (cleaned before each export)
-EXPORT_DIRS = ('view', 'files', 'quiz')
+EXPORT_DIRS = ('view', 'files', 'quiz', 'journey')
 # course folders whose non-Markdown files are published on the website
 PUBLISH_DIRS = ('weeks', 'templates', 'policies', 'docker', 'tools', 'portal', '.devcontainer')
 
@@ -85,6 +86,8 @@ def url(kind, rel=''):
         return f'{b}/quiz/{rel.replace("/", "-")}.html' if static else f'/quiz/{rel}'
     if kind == 'datasets':
         return f'{b}/datasets.html' if static else '/datasets'
+    if kind == 'journey':  # rel is 'week-01'
+        return f'{b}/journey/{rel}.html' if static else f'/journey/{rel}'
     raise ValueError(kind)
 
 
@@ -157,7 +160,8 @@ def weeks():
             text = open(readme, encoding='utf-8').read()
             status = 'Outline' if ('is an outline' in text or 'Status:** outline' in text) else 'Ready'
             sets = [1] if os.path.exists(os.path.join(root, d, 'practice', 'set-1.json')) else []  # only set 1 is public
-            out.append({'id': d, 'title': first_heading(readme), 'sets': sets, 'status': status})
+            journey = os.path.exists(os.path.join(root, d, 'journey.json'))
+            out.append({'id': d, 'title': first_heading(readme), 'sets': sets, 'status': status, 'journey': journey})
     return out
 
 
@@ -196,6 +200,25 @@ def datasets():
     return sorted(out)
 
 
+def resolve_link(link, base, md_rel=''):
+    """Address of a link written relative to the course folder `base` (a Markdown file's folder)."""
+    path, _, anchor = link.partition('#')
+    target = os.path.normpath(os.path.join(base, path)) if path else md_rel
+    full = os.path.join(COURSE_DIR, target)
+    if os.path.isdir(full):
+        target = os.path.join(target, 'README.md') if os.path.exists(os.path.join(full, 'README.md')) else target
+    if target.endswith('.md'):
+        new = url('view', target)
+    elif target.startswith(('docs/interactive/', 'docs/figures/', 'docs/assets/')):
+        kind, _, rest = target[len('docs/'):].partition('/')
+        new = url(kind, rest)
+    elif os.path.isdir(os.path.join(COURSE_DIR, target)):
+        new = f'{REPO_URL}/tree/main/{q(target)}'
+    else:
+        new = url('file', target)
+    return new + ('#' + anchor if anchor else '')
+
+
 def rewrite_links(body_html, md_rel):
     base = os.path.dirname(md_rel)
 
@@ -203,24 +226,11 @@ def rewrite_links(body_html, md_rel):
         attr, link = m.group(1), m.group(2)
         if re.match(r'^(https?:|mailto:|#|/)', link):
             return m.group(0)
-        path, _, anchor = link.partition('#')
-        target = os.path.normpath(os.path.join(base, path)) if path else md_rel
-        full = os.path.join(COURSE_DIR, target)
-        if os.path.isdir(full):
-            target = os.path.join(target, 'README.md') if os.path.exists(os.path.join(full, 'README.md')) else target
-        if target.endswith('.md'):
-            new = url('view', target)
-        elif target.startswith(('docs/interactive/', 'docs/figures/', 'docs/assets/')):
-            kind, _, rest = target[len('docs/'):].partition('/')
-            new = url(kind, rest)
-        elif os.path.isdir(os.path.join(COURSE_DIR, target)):
-            new = f'{REPO_URL}/tree/main/{q(target)}'
-        else:
-            new = url('file', target)
-        return f'{attr}="{new}' + ('#' + anchor if anchor else '') + '"'
+        return f'{attr}="{resolve_link(link, base, md_rel)}"'
 
     body_html = re.sub(r'(href|src)="([^"]+)"', fix, body_html)
-    # README figures link to the public interactive pages; inside the site use the same site's copy
+    # READMEs link to the public website's figures and journeys; inside the site use the same site's copy
+    body_html = re.sub(re.escape(PAGES_URL) + r'/journey/(week-\d{2})\.html', lambda m: url('journey', m.group(1)), body_html)
     return body_html.replace(PAGES_URL + '/interactive/', url('interactive'))
 
 
@@ -230,7 +240,8 @@ def render_home():
     ws = weeks()
     cards = ''.join(
         f'<div class="card"><b>{html.escape(w["title"])}</b> <span class="muted">· {w["status"]}</span><br>'
-        f'<a href="{url("view", "weeks/" + w["id"] + "/README.md")}">Open week</a>'
+        + (f'<a href="{url("journey", w["id"])}"><b>Start here: journey</b></a> · ' if w['journey'] else '')
+        + f'<a href="{url("view", "weeks/" + w["id"] + "/README.md")}">Open week</a>'
         + ''.join(f' · <a href="{url("quiz", w["id"] + "/set-" + str(n))}">Practice {n}</a>' for n in w['sets']) + '</div>' for w in ws)
     quizzes = ''.join(f'<li>{html.escape(w["title"])}: '
                       + ', '.join(f'<a href="{url("quiz", w["id"] + "/set-" + str(n))}">practice set {n}</a>' for n in w['sets']) + '</li>'
@@ -248,7 +259,7 @@ def render_home():
         f'<p class="note"><b>Student and teacher login:</b> weekly quizzes, practice sets, home tasks and feedback are in the '
         f'<a href="{LMS_URL}">course LMS</a>.</p>'
         '<div class="start">'
-        f'<div class="card"><h3>Students</h3>Start with <a href="{url("view", "weeks/week-01/README.md")}">Week 1</a>. '
+        f'<div class="card"><h3>Students</h3>Start with the <a href="{url("journey", "week-01")}">Week 1 journey</a>: one small step at a time. '
         f'Set up with the <a href="{url("view", "docker/README.md")}">course image</a> (no installs beyond Docker or Codespaces), '
         f'then read the <a href="{url("view", "docs/agentic-toolchain.md")}">learning method</a> and the '
         f'<a href="{url("view", "policies/ai-tools-policy.md")}">AI tools policy</a>.</div>'
@@ -348,6 +359,51 @@ def render_quiz(week, set_no=1):
     return page(quiz.get('title', 'Practice set'), body)
 
 
+def load_journey(week):
+    """A week's journey (weeks/week-NN/journey.json, docs/journey-format.md) with every link resolved for this site."""
+    if not re.fullmatch(r'week-\d{2}', week):
+        return None
+    path = os.path.join(COURSE_DIR, 'weeks', week, 'journey.json')
+    if not os.path.exists(path):
+        return None
+    j = json.load(open(path, encoding='utf-8'))
+    base = f'weeks/{week}'
+
+    def addr(href):
+        if href == 'lms:':
+            return LMS_URL
+        m = re.fullmatch(r'practice:(\d)', href)
+        if m:
+            return url('quiz', f'{week}/set-{m.group(1)}')
+        if re.match(r'^https?://', href):
+            return href
+        return resolve_link(href, base)
+
+    for m in j.get('milestones', []):
+        for key in ('links', 'tabs'):
+            m[key] = [dict(x, url=addr(x['href'])) for x in m.get(key, [])]
+    j['more_url'] = addr(j.get('more_detail', 'README.md'))
+    return j
+
+
+def render_journey(week):
+    j = load_journey(week)
+    if not j:
+        return None
+    asset = lambda name: open(os.path.join(HERE, name), encoding='utf-8').read()
+    data = json.dumps(j, ensure_ascii=False).replace('</', '<\\/')
+    body = (f'<style>{asset("journey.css")}</style>'
+            f'<h1>{html.escape(j.get("title", "Journey"))}</h1>'
+            f'<p class="lead">{html.escape(j.get("intro", ""))}</p>'
+            '<div id="journey"><noscript><p class="note">This page needs JavaScript. '
+            f'Use the <a href="{html.escape(j["more_url"])}">week page</a> instead.</p></noscript></div>'
+            f'<p class="jy-more muted">Want everything on one page? <a href="{html.escape(j["more_url"])}">More detail</a>'
+            + (f' · <a href="{url("view", f"weeks/{week}/details.md")}">week details</a>'
+               if os.path.exists(os.path.join(COURSE_DIR, 'weeks', week, 'details.md')) else '') + '</p>'
+            f'<script>window.JOURNEY = {data};</script><script>{asset("journey.js")}</script>')
+    return page(j.get('title', 'Journey'), body)
+
+
 # ---------------- live portal ----------------
 
 class Handler(BaseHTTPRequestHandler):
@@ -392,6 +448,10 @@ class Handler(BaseHTTPRequestHandler):
         m = re.fullmatch(r'/quiz/(week-\d{2})(?:[/-]set-([1-3]))?(\.html)?', path)
         if m:
             out = render_quiz(m.group(1), int(m.group(2) or 1))
+            return self.send(200, out) if out else self.not_found()
+        m = re.fullmatch(r'/journey/(week-\d{2})(\.html)?', path)
+        if m:
+            out = render_journey(m.group(1))
             return self.send(200, out) if out else self.not_found()
         if path == '/healthz':
             return self.send(200, 'ok', 'text/plain')
@@ -444,7 +504,12 @@ def export(out_dir):
         for n in w['sets']:
             write(os.path.join('quiz', f'{w["id"]}-set-{n}.html'), render_quiz(w['id'], n))
             n_quiz += 1
-    print(f'exported {n_pages} pages, {n_files} files, {n_quiz} practice sets to {out_dir}')
+    n_journey = 0
+    for w in weeks():
+        if w['journey']:
+            write(os.path.join('journey', f'{w["id"]}.html'), render_journey(w['id']))
+            n_journey += 1
+    print(f'exported {n_pages} pages, {n_files} files, {n_quiz} practice sets, {n_journey} journeys to {out_dir}')
 
 
 def main():

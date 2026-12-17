@@ -1,0 +1,144 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekly journey format</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/journey-format.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/journey-format.md">source</a></p><h1 id="weekly-journey-format">Weekly journey format</h1>
+<p>A <strong>journey</strong> is a week's front door for students: a colourful spiral of 4–10 steps, opened one card at a time.
+It replaces "everything at once" with "do this one thing next". The full week pages stay one click away ("More detail").</p>
+<p>To add one, write <code>weeks/week-NN/journey.json</code>. The shared renderer (<code>portal/journey.js</code>, <code>portal/journey.css</code>) does the rest.
+It appears at <code>/journey/week-NN</code> in the course image (<code>course-portal</code>) and at <code>journey/week-NN.html</code> on the course website.</p>
+<h2 id="do-this">Do this</h2>
+<ol>
+<li>Copy <a href="/industry-practices-agentic-se/files/weeks/week-01/journey.json">weeks/week-01/journey.json</a> into your week folder and change the steps.</li>
+<li>Check it: <code>python3 tools/check_journey.py</code>.</li>
+<li>Rebuild the site: <code>bash tools/build_site.sh</code>.</li>
+<li>Put "Start here → Week NN journey" at the top of the week README's <strong>Do this</strong> list,
+   linking to <code>https://thinking-automata.github.io/industry-practices-agentic-se/journey/week-NN.html</code>.</li>
+</ol>
+<h2 id="the-file">The file</h2>
+<pre><code class="language-json">{
+  &quot;format&quot;: 1,
+  &quot;week&quot;: 1,
+  &quot;title&quot;: &quot;Week 1 journey&quot;,
+  &quot;intro&quot;: &quot;Nine small steps. Click the glowing step, do it, then press Mark done.&quot;,
+  &quot;more_detail&quot;: &quot;README.md&quot;,
+  &quot;milestones&quot;: [
+    {
+      &quot;id&quot;: &quot;setup&quot;, &quot;label&quot;: &quot;Set up&quot;, &quot;title&quot;: &quot;Set up your laptop&quot;, &quot;kind&quot;: &quot;step&quot;, &quot;minutes&quot;: 45,
+      &quot;why&quot;: &quot;The free AI agents must run on your laptop before the lab.&quot;,
+      &quot;do&quot;: [&quot;Install Docker Desktop.&quot;, &quot;Follow the guide for your computer.&quot;, &quot;Run the setup check.&quot;],
+      &quot;dont&quot;: [&quot;Don't ignore a FAIL line.&quot;],
+      &quot;done_when&quot;: &quot;The setup check shows no FAIL lines.&quot;,
+      &quot;tabs&quot;: [{&quot;text&quot;: &quot;macOS&quot;, &quot;href&quot;: &quot;stream-b/setup/macos.md&quot;}, {&quot;text&quot;: &quot;Windows&quot;, &quot;href&quot;: &quot;stream-b/setup/windows.md&quot;}]
+    },
+    {
+      &quot;id&quot;: &quot;quiz&quot;, &quot;label&quot;: &quot;Quiz&quot;, &quot;title&quot;: &quot;Take the quiz&quot;, &quot;kind&quot;: &quot;submission&quot;, &quot;minutes&quot;: 25,
+      &quot;why&quot;: &quot;...&quot;, &quot;do&quot;: [&quot;...&quot;], &quot;done_when&quot;: &quot;...&quot;,
+      &quot;submit&quot;: {&quot;what&quot;: &quot;The graded Week 1 quiz&quot;, &quot;where&quot;: &quot;The course LMS&quot;},
+      &quot;links&quot;: [{&quot;text&quot;: &quot;Practice set 1&quot;, &quot;href&quot;: &quot;practice:1&quot;}, {&quot;text&quot;: &quot;Course LMS&quot;, &quot;href&quot;: &quot;lms:&quot;}]
+    }
+  ]
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Rule (checked by <code>tools/check_journey.py</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>format</code>, <code>week</code>, <code>title</code></td>
+<td><code>1</code>; the week number of the folder; title up to 60 characters</td>
+</tr>
+<tr>
+<td><code>intro</code>, <code>more_detail</code></td>
+<td>Optional. One or two sentences (up to 200 characters); the page "More detail" opens (default <code>README.md</code>)</td>
+</tr>
+<tr>
+<td><code>milestones</code></td>
+<td>4 to 10 steps, in the order students do them</td>
+</tr>
+<tr>
+<td><code>id</code>, <code>label</code></td>
+<td>Unique id (lowercase, digits, dashes); <code>label</code> is the short name on the spiral, up to 18 characters</td>
+</tr>
+<tr>
+<td><code>title</code>, <code>kind</code>, <code>minutes</code></td>
+<td>Card title up to 48 characters; <code>step</code> or <code>submission</code> (something students hand in); time estimate 1–180</td>
+</tr>
+<tr>
+<td><code>why</code></td>
+<td>One sentence, up to 120 characters</td>
+</tr>
+<tr>
+<td><code>do</code></td>
+<td>1 to 3 short steps, each up to 100 characters</td>
+</tr>
+<tr>
+<td><code>dont</code></td>
+<td>Optional, at most 2 items, each up to 90 characters</td>
+</tr>
+<tr>
+<td><code>done_when</code></td>
+<td>One line, up to 90 characters: how students know they finished</td>
+</tr>
+<tr>
+<td><code>submit</code></td>
+<td>Submissions only: <code>what</code> (up to 90) and <code>where</code> (up to 100). Say where: usually the LMS</td>
+</tr>
+<tr>
+<td><code>links</code>, <code>tabs</code></td>
+<td>At most 2 links; a set of up to 3 tabs (for example macOS, Windows, Linux) counts as one</td>
+</tr>
+</tbody>
+</table>
+<p>Every text has sentences of at most 20 words. Links are paths relative to the week folder (an <code>#anchor</code> must match a heading),
+<code>https://…</code> addresses, <code>practice:1</code> (the week's public practice set) or <code>lms:</code> (the course LMS).</p>
+<h2 id="writing-good-cards">Writing good cards</h2>
+<ul>
+<li>Write for a first-year student who reads English as a second language. Short words, short sentences.</li>
+<li>Explain any jargon in a few words the first time, for example "pull request (a change for review)".</li>
+<li>One card is one sitting. If a card needs more than 3 steps, split it into two milestones.</li>
+<li>"You're done when" must be something students can check themselves.</li>
+<li>Mark a step <code>submission</code> only when something is handed in, and say exactly what and where.</li>
+</ul>
+<h2 id="how-the-page-behaves">How the page behaves</h2>
+<ul>
+<li>Each step is <strong>coming up</strong> (white), <strong>do this now</strong> (a gently pulsing ring) or <strong>done</strong> (a tick). Circles are steps; diamonds with a flag are hand-ins.</li>
+<li>Colours come from a colour-blind-safe palette with no orange. Every step also has a number and a text label, so colour is never the only cue.</li>
+<li>"Mark done → Next" moves a dot along the spiral to the next step and opens its card. Only one card is open at a time.</li>
+<li>Progress is saved in the browser (<code>localStorage</code>), so it survives a reload. "Reset my progress" clears it. Nothing is sent anywhere.</li>
+<li>It works with the keyboard (Tab, arrow keys, Enter) and screen readers, and with no animation when the system asks for reduced motion.</li>
+<li>It has no external files or libraries, so it works offline in the course image.</li>
+</ul>
+<p><a href="/industry-practices-agentic-se/view/docs/week-layout.html">← Week layout</a> · <a href="/industry-practices-agentic-se/view/docs/quiz-format.html">Quiz format</a></p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

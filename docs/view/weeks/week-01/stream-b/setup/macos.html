@@ -122,7 +122,7 @@ Open Docker Desktop once and wait until it says it is running. Check in Terminal
 <ol>
 <li><strong>GitHub Codespaces (nothing to install).</strong> Copy <a href="/industry-practices-agentic-se/files/.devcontainer/devcontainer.json"><code>.devcontainer/devcontainer.json</code></a> into your team repository's <code>.devcontainer/</code> folder and commit it. On GitHub, click <strong>Code → Codespaces → Create codespace on main</strong>. The local model is not available in Codespaces, so use Copilot there.</li>
 <li><strong>VS Code + Dev Containers (recommended on a laptop).</strong> Install VS Code (<a href="#step-6-install-vs-code">Step 6</a>) and the <strong>Dev Containers</strong> extension (<code>ms-vscode-remote.remote-containers</code>). Put the same <code>devcontainer.json</code> in your team repository, open the folder, and choose <strong>Reopen in Container</strong>. Copilot is preinstalled there.</li>
-<li><strong>Plain Docker in a terminal.</strong> From your team repository folder:</li>
+<li><strong>Plain Docker in a terminal.</strong> From your team repository folder. No team repository yet? Any empty folder works for now:</li>
 </ol>
 <pre><code class="language-bash">docker run -it --rm \
   --add-host=host.docker.internal:host-gateway \
