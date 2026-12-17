@@ -1,22 +1,73 @@
+% Week 2 slides: Industry Practices in Agentic Software Engineering
+% Build: pdflatex week-02-slides.tex (run twice)
 \documentclass[aspectratio=169,11pt]{beamer}
-\usetheme[progressbar=frametitle]{metropolis}
+% Plain, light academic look: default theme, dove colours, navy and grey only.
+\usetheme{default}
+\usecolortheme{dove}
+\usefonttheme{structurebold}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{graphicx}
 \usepackage{upquote}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,shapes.geometric}
 
+\definecolor{navy}{HTML}{1F3A5F}
+\definecolor{ash}{HTML}{F2F3F5}
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{rule}{HTML}{8A9099}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{fg=navy,bg=ash}
+\setbeamercolor{title}{fg=navy}
+\setbeamercolor{alerted text}{fg=navy}
+\setbeamercolor{block title alerted}{fg=navy,bg=ash}
+\setbeamercolor{block body alerted}{fg=ink,bg=ash!50}
+\setbeamercolor{footline}{fg=rule}
+\setbeamerfont{frametitle}{family=\rmfamily,series=\bfseries,size=\large}
+\setbeamerfont{title}{family=\rmfamily,series=\bfseries,size=\LARGE}
+\setbeamerfont{section title}{family=\rmfamily,series=\bfseries}
+\setbeamerfont{alerted text}{series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{enumerate items}[default]
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.4ex,leftskip=1.2em]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}%
+  {\color{rule}\hrule height 0.4pt}%
+}
+\setbeamertemplate{footline}{%
+  \hbox{\begin{beamercolorbox}[wd=\paperwidth,ht=2.8ex,dp=1.2ex,leftskip=1.2em,rightskip=1.2em]{footline}%
+    \usebeamerfont{footline}\scriptsize Week 2 \textperiodcentered{} Thinking before building \textperiodcentered{} agents do the labour, you decide\hfill\insertframenumber
+  \end{beamercolorbox}}}
+\AtBeginSection[]{%
+  \begin{frame}[plain,noframenumbering]
+    \vfill
+    \centering
+    {\usebeamerfont{section title}\color{navy}\Large\insertsectionhead\par}
+    \vspace{0.6em}
+    {\color{rule}\rule{0.4\textwidth}{0.4pt}}
+    \vfill
+  \end{frame}}
+
+\newcommand{\case}[1]{\begin{alertblock}{Orangebd case}#1\end{alertblock}}
+
 \title{Week 2: Thinking before building}
 \subtitle{Industry Practices in Agentic Software Engineering}
-\author{Stream A: Md.\ Shamim Hossain \quad Stream B: Orangebd SMEs}
-\institute{Department of CSE, MBSTU \quad$\cdot$\quad Orangebd \quad$\cdot$\quad Fourth Year First Semester}
+\author{Md.\ Shamim Hossain (Stream A) \textperiodcentered{} Orangebd SMEs (Stream B)}
+\institute{Department of CSE, MBSTU \textperiodcentered{} with Orangebd \textperiodcentered{} Fourth Year First Semester}
 \date{}
-
-\newcommand{\case}[1]{\textbf{\color{orange!80!black}[Orangebd case: #1]}}
+\titlegraphic{\includegraphics[height=1.1cm]{../../../docs/assets/mbstu-logo.png}\hspace{2em}\includegraphics[height=1.1cm]{../../../docs/assets/orangebd-logo.png}}
 
 \begin{document}
 
-\maketitle
+\begin{frame}[plain,noframenumbering]\titlepage\end{frame}
 
 \begin{frame}{This week}
   \begin{columns}[T]
@@ -48,7 +99,7 @@
 
 \begin{frame}{Agents do the labour; students think}
   \centering
-  \begin{tikzpicture}[node distance=0.35cm, every node/.style={font=\small,draw,rounded corners,fill=orange!12,align=center,minimum height=1.0cm,text width=2.0cm}, >=Stealth]
+  \begin{tikzpicture}[node distance=0.35cm, every node/.style={font=\small,draw,rounded corners,fill=ash,align=center,minimum height=1.0cm,text width=2.0cm}, >=Stealth]
     \node (a) {\textbf{Ask}\\[-2pt]{\scriptsize goal, context}};
     \node (b) [right=of a] {\textbf{Inspect}\\[-2pt]{\scriptsize read every line}};
     \node (c) [right=of b] {\textbf{Explain}\\[-2pt]{\scriptsize in your words}};
@@ -108,13 +159,13 @@
     \begin{column}{0.42\textwidth}
       \centering
       \begin{tikzpicture}[scale=0.72]
-        \fill[blue!8] (-3.2,0) rectangle (3.2,-4.4);
-        \node[font=\tiny,blue!60,anchor=south east] at (3.2,0) {waterline};
-        \draw[thick,blue!50] (-3.2,0) -- (3.2,0);
+        \fill[ash] (-3.2,0) rectangle (3.2,-4.4);
+        \node[font=\tiny,rule,anchor=south east] at (3.2,0) {waterline};
+        \draw[thick,rule] (-3.2,0) -- (3.2,0);
         \draw[thick,fill=white] (0,2.2) -- (-0.9,0) -- (0.9,0) -- cycle;
-        \draw[thick,fill=blue!15] (-0.9,0) -- (-1.6,-1.4) -- (1.6,-1.4) -- (0.9,0) -- cycle;
-        \draw[thick,fill=blue!25] (-1.6,-1.4) -- (-2.3,-2.8) -- (2.3,-2.8) -- (1.6,-1.4) -- cycle;
-        \draw[thick,fill=blue!35] (-2.3,-2.8) -- (-3.0,-4.2) -- (3.0,-4.2) -- (2.3,-2.8) -- cycle;
+        \draw[thick,fill=navy!12] (-0.9,0) -- (-1.6,-1.4) -- (1.6,-1.4) -- (0.9,0) -- cycle;
+        \draw[thick,fill=navy!22] (-1.6,-1.4) -- (-2.3,-2.8) -- (2.3,-2.8) -- (1.6,-1.4) -- cycle;
+        \draw[thick,fill=navy!32] (-2.3,-2.8) -- (-3.0,-4.2) -- (3.0,-4.2) -- (2.3,-2.8) -- cycle;
         \node[font=\scriptsize] at (0,0.6) {Event};
         \node[font=\scriptsize] at (0,-0.7) {Pattern};
         \node[font=\scriptsize] at (0,-2.1) {Structure};
@@ -134,7 +185,7 @@
 
 \begin{frame}{Feedback loops and side effects}
   \centering
-  \begin{tikzpicture}[node distance=0.6cm and 1.4cm, every node/.style={font=\small,draw,rounded corners,fill=orange!10,align=center,minimum height=0.8cm}, >=Stealth]
+  \begin{tikzpicture}[node distance=0.6cm and 1.4cm, every node/.style={font=\small,draw,rounded corners,fill=ash,align=center,minimum height=0.8cm}, >=Stealth]
     \node (a) {Slow replies};
     \node (b) [right=of a] {Citizens call\\again and again};
     \node (c) [below=of b] {Hotline and\\queue overloaded};
@@ -147,7 +198,7 @@
   \vspace{0.6em}
 
   \raggedright\small
-  \textbf{Unintended consequence:} a ``close in 7 days'' target makes staff close complaints without solving them.\\[0.3em]
+  \textbf{Unintended consequence:} a ``close in 7 days'' target makes staff close complaints without solving them.
   \case{a change with a side effect nobody expected}
 \end{frame}
 
@@ -206,8 +257,8 @@
       \end{enumerate}
     \end{column}
   \end{columns}
-  \vspace{0.8em}
-  \small\case{what an interview taught us that no document showed}\\[0.4em]
+  \vspace{0.3em}
+  \small\case{what an interview taught us that no document showed}
   \textbf{Exercise (30 min):} the AI drafts the 5 Whys, iceberg and questions; teams critique them and decide what to keep; then a \emph{human} role-play, and the AI critiques the questions asked.
 \end{frame}
 
