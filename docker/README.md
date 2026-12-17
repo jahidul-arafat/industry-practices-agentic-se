@@ -1,6 +1,6 @@
 # Course image
 
-One Docker image holds every tool, all course materials, datasets and quizzes.
+One Docker image holds every tool, all course materials, datasets and practice sets.
 It runs on Windows, macOS and Linux, so students skip the setup problems.
 
 **Image:** [`jahidularafat/agentic-se-course`](https://hub.docker.com/r/jahidularafat/agentic-se-course)

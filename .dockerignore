@@ -15,3 +15,6 @@
 **/*.vrb
 work
 quiz-results
+# graded quizzes are private (agentic-se-assessments repo): never put one in an image
+**/quiz.json
+!lms/tests/fixtures/**/quiz.json

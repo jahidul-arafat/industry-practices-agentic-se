@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rebuild everything the course website shows: figures, then the static site in docs/.
-# Run from anywhere after changing any README, figure.json or quiz.json, then commit docs/.
+# Run from anywhere after changing any README, figure.json or practice set, then commit docs/.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 python3 tools/figures/build_figures.py

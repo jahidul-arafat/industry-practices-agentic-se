@@ -6,13 +6,14 @@ One codebase, two ways to run:
 1. Live portal (in the Docker image, or a repo checkout):
      course-portal                 # inside the image; listens on 0.0.0.0:8080
      python3 portal/server.py      # from a repo checkout
-   Quizzes are GRADED: marked on the server (the answer key never reaches the browser),
-   and every attempt is saved to $RESULTS_DIR/<week>.jsonl for the instructor (/results, /results.csv).
+   Practice sets are checked in the browser; nothing is recorded.
 
 2. Public course website (GitHub Pages, the course's front door):
      python3 portal/server.py --export docs
    Writes a static copy of the same site into docs/ (index.html, view/, files/, quiz/, datasets.html).
-   Quizzes there run in PRACTICE mode: checked in the browser, nothing recorded.
+   Practice sets there work the same way.
+
+Graded quizzes are NOT here: they are private and run only in the course LMS (lms/, LMS_URL).
 
 Routes (live portal):
   /                      home: weeks, quizzes, datasets, figures
@@ -20,31 +21,24 @@ Routes (live portal):
   /files/<path>          any course file (PDF slides, datasets, scripts)
   /interactive/, /figures/, /assets/   figures and logos
   /datasets              every dataset in the course
-  /quiz/<week>           a week's MCQ quiz (e.g. /quiz/week-01)
-  /results               instructor view of all quiz attempts (+ /results.csv)
+  /quiz/<week>/set-<n>   a week's practice set (e.g. /quiz/week-01/set-1; /quiz/week-01 opens set 1)
 
-Env:  PORT (8080), COURSE_DIR (/course or the repo root), RESULTS_DIR (/workspace/quiz-results),
-      INSTRUCTOR_PIN (optional; if set, /results needs ?pin=<PIN>)
+Env:  PORT (8080), COURSE_DIR (/course or the repo root)
 Python standard library, plus the optional `markdown` package for nicer pages.
 """
-import csv
 import html
-import io
 import json
 import mimetypes
 import os
 import re
 import shutil
 import sys
-import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COURSE_DIR = os.path.abspath(os.environ.get('COURSE_DIR') or (os.path.join(HERE, '..') if os.path.exists(os.path.join(HERE, '..', 'weeks')) else '/course'))
-RESULTS_DIR = os.environ.get('RESULTS_DIR', '/workspace/quiz-results')
 PORT = int(os.environ.get('PORT', '8080'))
-PIN = os.environ.get('INSTRUCTOR_PIN', '')
 REPO_URL = 'https://github.com/thinking-automata/industry-practices-agentic-se'
 PAGES_URL = 'https://thinking-automata.github.io/industry-practices-agentic-se'
 PAGES_BASE = '/industry-practices-agentic-se'
@@ -87,8 +81,8 @@ def url(kind, rel=''):
         return f'{b}/files/{q(rel)}'
     if kind in ('interactive', 'figures', 'assets'):
         return f'{b}/{kind}/{q(rel)}'
-    if kind == 'quiz':
-        return f'{b}/quiz/{rel}.html' if static else f'/quiz/{rel}'
+    if kind == 'quiz':  # rel is 'week-01/set-1'
+        return f'{b}/quiz/{rel.replace("/", "-")}.html' if static else f'/quiz/{rel}'
     if kind == 'datasets':
         return f'{b}/datasets.html' if static else '/datasets'
     raise ValueError(kind)
@@ -126,7 +120,7 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 
 def page(title, body):
     nav = (f'<a href="{url("home")}">Home</a><a href="{url("view", "docs/course-overview.md")}">Course</a>'
-           f'<a href="{url("home")}#weeks">Weeks</a><a href="{url("home")}#quizzes">Quizzes</a>'
+           f'<a href="{url("home")}#weeks">Weeks</a><a href="{url("home")}#quizzes">Practice</a>'
            f'<a href="{url("datasets")}">Datasets</a><a href="{url("interactive")}">Figures</a>'
            f'<a href="{url("view", "docker/README.md")}">Course image</a><a href="{LMS_URL}">Login</a><a href="{REPO_URL}">GitHub</a>')
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -162,17 +156,22 @@ def weeks():
         if os.path.exists(readme):
             text = open(readme, encoding='utf-8').read()
             status = 'Outline' if ('is an outline' in text or 'Status:** outline' in text) else 'Ready'
-            out.append({'id': d, 'title': first_heading(readme), 'quiz': os.path.exists(os.path.join(root, d, 'quiz.json')), 'status': status})
+            sets = sorted(int(m.group(1)) for f in os.listdir(os.path.join(root, d, 'practice')) if (m := re.fullmatch(r'set-([1-3])\.json', f))) \
+                if os.path.isdir(os.path.join(root, d, 'practice')) else []
+            out.append({'id': d, 'title': first_heading(readme), 'sets': sets, 'status': status})
     return out
 
 
-def load_quiz(week):
-    if not re.fullmatch(r'week-\d{2}', week):
+def load_quiz(week, set_no=1):
+    """A practice set (weeks/week-NN/practice/set-K.json). Graded quizzes are private and never loaded here."""
+    if not re.fullmatch(r'week-\d{2}', week) or set_no not in (1, 2, 3):
         return None
-    path = os.path.join(COURSE_DIR, 'weeks', week, 'quiz.json')
+    path = os.path.join(COURSE_DIR, 'weeks', week, 'practice', f'set-{set_no}.json')
     if not os.path.exists(path):
         return None
     quiz = json.load(open(path, encoding='utf-8-sig'))
+    if quiz.get('kind', 'practice') != 'practice':
+        return None
     # format v2 (docs/quiz-format.md) has more question types; this page shows single choice and true/false,
     # the other types run in the LMS
     kept = []
@@ -185,24 +184,6 @@ def load_quiz(week):
     quiz['skipped'] = len(quiz.get('questions', [])) - len(kept)
     quiz['questions'] = kept
     return quiz
-
-
-def public_quiz(quiz):
-    public = {k: v for k, v in quiz.items() if k != 'questions'}
-    public['questions'] = [{k: v for k, v in qq.items() if k not in ('answer', 'explanation')} for qq in quiz['questions']]
-    return public
-
-
-def grade(quiz, answers):
-    results, score = [], 0
-    for qq in quiz['questions']:
-        chosen = answers.get(qq['id'])
-        correct = isinstance(chosen, int) and chosen == qq['answer']
-        score += 1 if correct else 0
-        results.append({'id': qq['id'], 'correct': correct, 'answer': qq['answer'], 'explanation': qq.get('explanation', '')})
-    total = len(quiz['questions'])
-    percent = round(100 * score / total) if total else 0
-    return {'score': score, 'total': total, 'percent': percent, 'passed': percent >= quiz.get('pass_mark', 60), 'results': results}
 
 
 def datasets():
@@ -251,23 +232,21 @@ def render_home():
     cards = ''.join(
         f'<div class="card"><b>{html.escape(w["title"])}</b> <span class="muted">· {w["status"]}</span><br>'
         f'<a href="{url("view", "weeks/" + w["id"] + "/README.md")}">Open week</a>'
-        + (f' · <a href="{url("quiz", w["id"])}">Quiz</a>' if w['quiz'] else '') + '</div>' for w in ws)
-    quizzes = ''.join(f'<li><a href="{url("quiz", w["id"])}">{html.escape(w["title"])}</a></li>' for w in ws if w['quiz']) \
-        or '<li class="muted">Quizzes appear here as each week is completed.</li>'
-    if MODE['static']:
-        quiz_note = ('<p class="note">On this website quizzes run in <b>practice mode</b>: your answers are checked in your browser and nothing is recorded. '
-                     f'For <b>graded</b> quizzes, your instructor runs the course portal from the <a href="{url("view", "docker/README.md")}">course image</a>.</p>')
-        instructor = ''
-    else:
-        quiz_note = '<p class="note">Quizzes here are <b>graded</b>: answers are marked by this portal and saved for your instructor.</p>'
-        instructor = '<li><a href="/results">Instructor: quiz results</a></li>'
+        + ''.join(f' · <a href="{url("quiz", w["id"] + "/set-" + str(n))}">Practice {n}</a>' for n in w['sets']) + '</div>' for w in ws)
+    quizzes = ''.join(f'<li>{html.escape(w["title"])}: '
+                      + ', '.join(f'<a href="{url("quiz", w["id"] + "/set-" + str(n))}">practice set {n}</a>' for n in w['sets']) + '</li>'
+                      for w in ws if w['sets']) \
+        or '<li class="muted">Practice sets appear here as each week is completed.</li>'
+    quiz_note = ('<p class="note">Practice sets are checked in your browser and nothing is recorded. '
+                 f'Your weekly quiz, more practice and your progress are in the <a href="{LMS_URL}">course LMS</a>.</p>')
+    instructor = ''
     body = (
         '<h1>Industry Practices in Agentic Software Engineering</h1>'
         '<p class="lead">A 14-week, industry-led course for final-year CSE students, Department of CSE, MBSTU, with Orangebd.</p>'
         '<p>Built for graduates of 2028 and later. AI agents do most of the hands-on labour; students <b>brainstorm</b> with them, '
         '<b>understand</b> and <b>explain</b> what was produced, and <b>decide</b> what to keep. Every required tool is free.</p>'
         f'<p><a href="{url("interactive", "course-map.html")}"><img src="{url("figures", "course-map.svg")}" alt="Course map: click to open the interactive version"></a></p>'
-        f'<p class="note"><b>Student and teacher login:</b> graded quizzes, practice sets, home tasks and feedback are in the '
+        f'<p class="note"><b>Student and teacher login:</b> weekly quizzes, practice sets, home tasks and feedback are in the '
         f'<a href="{LMS_URL}">course LMS</a>.</p>'
         '<div class="start">'
         f'<div class="card"><h3>Students</h3>Start with <a href="{url("view", "weeks/week-01/README.md")}">Week 1</a>. '
@@ -275,11 +254,11 @@ def render_home():
         f'then read the <a href="{url("view", "docs/agentic-toolchain.md")}">learning method</a> and the '
         f'<a href="{url("view", "policies/ai-tools-policy.md")}">AI tools policy</a>.</div>'
         f'<div class="card"><h3>Instructors</h3>Read the <a href="{url("view", "docs/course-overview.md")}">course overview</a>: outcomes, weekly plan and assessment. '
-        f'Each complete week has a session plan, lab, homework, slides and a quiz. Run graded quizzes with '
-        f'<code>docker run -p 8080:8080 {DOCKER_IMAGE} course-portal</code>.</div>'
+        f'Each complete week has a session plan, lab, homework, slides and practice sets. Weekly quizzes run in the '
+        f'<a href="{LMS_URL}">course LMS</a>; see <a href="{url("view", "docs/assessments.md")}">assessments</a>.</div>'
         '</div>'
         f'<h2 id="weeks">Weeks</h2><div class="grid">{cards}</div>'
-        f'<h2 id="quizzes">Quizzes</h2>{quiz_note}<ul>{quizzes}</ul>'
+        f'<h2 id="quizzes">Practice sets</h2>{quiz_note}<ul>{quizzes}</ul>'
         '<h2>Everything else</h2><ul>'
         f'<li><a href="{url("datasets")}">All datasets</a></li>'
         f'<li><a href="{url("interactive")}">All interactive figures</a></li>'
@@ -307,17 +286,14 @@ def render_datasets():
 
 
 QUIZ_JS = r"""
-const WEEK = __WEEK__;
-const STATIC_QUIZ = __STATIC__;   // full quiz (practice mode) or null (graded by the server)
-let QUIZ = null;
+const QUIZ = __QUIZ__;   // a practice set: checked here in the browser, nothing is sent or recorded
 function grade(quiz, answers) {
   let score = 0; const results = quiz.questions.map(q => { const c = answers[q.id] === q.answer; if (c) score++;
     return {id: q.id, correct: c, answer: q.answer, explanation: q.explanation || ''}; });
   const total = quiz.questions.length, percent = total ? Math.round(100 * score / total) : 0;
   return {score, total, percent, passed: percent >= (quiz.pass_mark || 60), results};
 }
-function show(q) {
-  QUIZ = q;
+(function show(q) {
   document.getElementById('title').textContent = q.title;
   document.getElementById('meta').textContent = `${q.questions.length} questions` + (q.time_limit_minutes ? ` · suggested time ${q.time_limit_minutes} min` : '') + (q.pass_mark ? ` · pass mark ${q.pass_mark}%` : '');
   const box = document.getElementById('qs');
@@ -332,18 +308,13 @@ function show(q) {
     });
     box.appendChild(d);
   });
-}
-if (STATIC_QUIZ) show(STATIC_QUIZ); else fetch(`/api/quiz/${WEEK}`).then(r => r.json()).then(show);
-document.getElementById('submit').addEventListener('click', async () => {
-  const name = document.getElementById('name').value.trim(), sid = document.getElementById('sid').value.trim();
-  if (!STATIC_QUIZ && (!name || !sid)) { alert('Please enter your name and student ID.'); return; }
+})(QUIZ);
+document.getElementById('submit').addEventListener('click', () => {
   const answers = {};
   QUIZ.questions.forEach(q => { const c = document.querySelector(`input[name="${q.id}"]:checked`); if (c) answers[q.id] = +c.value; });
   const missing = QUIZ.questions.length - Object.keys(answers).length;
-  if (missing && !confirm(`${missing} question(s) not answered. Submit anyway?`)) return;
-  let res;
-  if (STATIC_QUIZ) res = grade(STATIC_QUIZ, answers);
-  else { const r = await fetch(`/api/quiz/${WEEK}/submit`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({name, student_id: sid, answers})}); res = await r.json(); }
+  if (missing && !confirm(`${missing} question(s) not answered. Check anyway?`)) return;
+  const res = grade(QUIZ, answers);
   document.querySelectorAll('input[type=radio]').forEach(i => i.disabled = true);
   document.getElementById('submit').style.display = 'none';
   res.results.forEach(x => {
@@ -356,31 +327,26 @@ document.getElementById('submit').addEventListener('click', async () => {
   });
   const s = document.getElementById('score');
   s.innerHTML = `<div class="score">${res.score} / ${res.total} (${res.percent}%)</div><div>${res.passed ? 'Passed' : 'Not passed yet'} · ` +
-    (STATIC_QUIZ ? 'practice mode: nothing was recorded. <a href="">Try again</a></div>' : 'your attempt was saved.</div>');
+    'practice: nothing was recorded. <a href="">Try again</a></div>';
   s.scrollIntoView({behavior: 'smooth'});
 });
 """
 
 
-def render_quiz(week):
-    quiz = load_quiz(week)
+def render_quiz(week, set_no=1):
+    quiz = load_quiz(week, set_no)
     if not quiz:
         return None
-    static = MODE['static']
-    mode_note = ('<p class="note">Practice mode: answers are checked in your browser and nothing is recorded. '
-                 'Graded quizzes run in the course portal your instructor starts from the course image.</p>') if static else \
-                '<p class="note">Graded quiz: enter your name and student ID. Your attempt is saved for your instructor.</p>'
-    who = '' if static else ('<div class="card"><label>Name<br><input type="text" id="name" autocomplete="name"></label><br>'
-                             '<label>Student ID<br><input type="text" id="sid"></label></div>')
-    hidden = '<input type="hidden" id="name" value=""><input type="hidden" id="sid" value="">' if static else ''
-    js = QUIZ_JS.replace('__WEEK__', json.dumps(week)).replace('__STATIC__', json.dumps(quiz).replace('</', '<\\/') if static else 'null')
+    mode_note = ('<p class="note">Practice set: your answers are checked in your browser and nothing is recorded. '
+                 f'Your weekly quiz runs in the <a href="{LMS_URL}">course LMS</a>.</p>')
     if quiz.get('skipped'):
         mode_note += f'<p class="note">{quiz["skipped"]} question(s) of other types (matching, ordering, written answers…) run only in the <a href="{LMS_URL}">course LMS</a>.</p>'
-    body = (f'<h1 id="title">Quiz</h1><p class="muted" id="meta"></p>{mode_note}{who}{hidden}'
+    js = QUIZ_JS.replace('__QUIZ__', json.dumps(quiz).replace('</', '<\\/'))
+    body = (f'<h1 id="title">Practice set</h1><p class="muted" id="meta"></p>{mode_note}'
             f'<p class="muted"><a href="{url("view", "weeks/" + week + "/README.md")}">← Back to the week</a></p>'
-            '<div id="qs"></div><p><button class="btn" id="submit">Submit and see my score</button></p><div id="score" class="card"></div>'
+            '<div id="qs"></div><p><button class="btn" id="submit">Check my answers</button></p><div id="score" class="card"></div>'
             f'<script>{js}</script>')
-    return page(quiz.get('title', 'Quiz'), body)
+    return page(quiz.get('title', 'Practice set'), body)
 
 
 # ---------------- live portal ----------------
@@ -407,7 +373,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
-        path, query = parsed.path, urllib.parse.parse_qs(parsed.query)
+        path = parsed.path
         if path in ('/', '/index.html'):
             return self.send(200, render_home())
         if path.startswith('/view/'):
@@ -424,18 +390,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.file(safe_path(f'docs/{kind}/' + path[len(kind) + 2:]))
         if path in ('/datasets', '/datasets.html'):
             return self.send(200, render_datasets())
-        m = re.fullmatch(r'/quiz/(week-\d{2})(\.html)?', path)
+        m = re.fullmatch(r'/quiz/(week-\d{2})(?:[/-]set-([1-3]))?(\.html)?', path)
         if m:
-            out = render_quiz(m.group(1))
+            out = render_quiz(m.group(1), int(m.group(2) or 1))
             return self.send(200, out) if out else self.not_found()
-        m = re.fullmatch(r'/api/quiz/(week-\d{2})', path)
-        if m:
-            quiz = load_quiz(m.group(1))
-            return self.send(200, json.dumps(public_quiz(quiz)), 'application/json') if quiz else self.not_found()
-        if path in ('/results', '/results.csv'):
-            if PIN and query.get('pin', [''])[0] != PIN:
-                return self.send(403, page('Instructor only', '<h1>Instructor only</h1><p>Add <code>?pin=…</code> to the address.</p>'))
-            return self.results(csv_out=path.endswith('.csv'))
         if path == '/healthz':
             return self.send(200, 'ok', 'text/plain')
         return self.not_found()
@@ -450,52 +408,6 @@ class Handler(BaseHTTPRequestHandler):
             ctype = 'application/json'
         self.send(200, open(full, 'rb').read(), ctype)
 
-    def results(self, csv_out):
-        rows = []
-        if os.path.isdir(RESULTS_DIR):
-            for f in sorted(os.listdir(RESULTS_DIR)):
-                if f.endswith('.jsonl'):
-                    for line in open(os.path.join(RESULTS_DIR, f), encoding='utf-8'):
-                        try:
-                            rows.append(json.loads(line))
-                        except ValueError:
-                            pass
-        if csv_out:
-            buf = io.StringIO()
-            w = csv.writer(buf)
-            w.writerow(['time', 'week', 'name', 'student_id', 'score', 'total', 'percent', 'passed'])
-            for r in rows:
-                w.writerow([r['time'], r['week'], r['name'], r['student_id'], r['score'], r['total'], r['percent'], r['passed']])
-            return self.send(200, buf.getvalue(), 'text/csv; charset=utf-8', {'Content-Disposition': 'attachment; filename="quiz-results.csv"'})
-        trs = ''.join(f'<tr><td>{html.escape(r["time"])}</td><td>{r["week"]}</td><td>{html.escape(r["name"])}</td><td>{html.escape(r["student_id"])}</td>'
-                      f'<td>{r["score"]}/{r["total"]}</td><td>{r["percent"]}%</td></tr>' for r in rows)
-        pin_q = f'?pin={q(PIN)}' if PIN else ''
-        body = (f'<h1>Quiz results</h1><p class="muted">Saved in {html.escape(RESULTS_DIR)}. <a href="/results.csv{pin_q}">Download CSV</a></p>'
-                f'<table><tr><th>Time</th><th>Week</th><th>Name</th><th>Student ID</th><th>Score</th><th>%</th></tr>{trs or "<tr><td colspan=6>No attempts yet</td></tr>"}</table>')
-        self.send(200, page('Quiz results', body))
-
-    def do_POST(self):
-        m = re.fullmatch(r'/api/quiz/(week-\d{2})/submit', urllib.parse.urlparse(self.path).path)
-        quiz = load_quiz(m.group(1)) if m else None
-        if not quiz:
-            return self.not_found()
-        try:
-            length = min(int(self.headers.get('Content-Length', '0')), 100_000)
-            data = json.loads(self.rfile.read(length) or b'{}')
-        except ValueError:
-            return self.send(400, json.dumps({'error': 'bad request'}), 'application/json')
-        answers = data.get('answers') or {}
-        res = grade(quiz, answers)
-        record = {'time': time.strftime('%Y-%m-%d %H:%M:%S'), 'week': m.group(1), 'name': str(data.get('name', ''))[:100],
-                  'student_id': str(data.get('student_id', ''))[:50], 'score': res['score'], 'total': res['total'],
-                  'percent': res['percent'], 'passed': res['passed'], 'answers': {k: v for k, v in answers.items() if isinstance(v, int)}}
-        try:
-            os.makedirs(RESULTS_DIR, exist_ok=True)
-            with open(os.path.join(RESULTS_DIR, f'{m.group(1)}.jsonl'), 'a', encoding='utf-8') as fh:
-                fh.write(json.dumps(record) + '\n')
-        except OSError as e:
-            sys.stderr.write(f'could not save result: {e}\n')
-        self.send(200, json.dumps(res), 'application/json')
 
 
 # ---------------- static export (GitHub Pages) ----------------
@@ -530,17 +442,19 @@ def export(out_dir):
                 shutil.copy2(full, dest)
                 n_files += 1
     for w in weeks():
-        if w['quiz']:
-            write(os.path.join('quiz', w['id'] + '.html'), render_quiz(w['id']))
+        for n in w['sets']:
+            write(os.path.join('quiz', f'{w["id"]}-set-{n}.html'), render_quiz(w['id'], n))
             n_quiz += 1
-    print(f'exported {n_pages} pages, {n_files} files, {n_quiz} quizzes to {out_dir}')
+        if 1 in w['sets']:  # old address quiz/week-NN.html opens practice set 1
+            write(os.path.join('quiz', w['id'] + '.html'), render_quiz(w['id'], 1))
+    print(f'exported {n_pages} pages, {n_files} files, {n_quiz} practice sets to {out_dir}')
 
 
 def main():
     if len(sys.argv) >= 2 and sys.argv[1] == '--export':
         export(sys.argv[2] if len(sys.argv) > 2 else os.path.join(COURSE_DIR, 'docs'))
         return
-    print(f'Course portal: http://localhost:{PORT}  (course: {COURSE_DIR}, results: {RESULTS_DIR})', flush=True)
+    print(f'Course portal: http://localhost:{PORT}  (course: {COURSE_DIR})', flush=True)
     ThreadingHTTPServer(('0.0.0.0', PORT), Handler).serve_forever()
 
 

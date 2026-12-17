@@ -23,5 +23,6 @@ services:
       COOKIE_SECURE: "1"
       SITE_URL: https://agentic-se.62-171-148-12.sslip.io
     ports: ["127.0.0.1:8110:8000"]
-    volumes: [/opt/agentic-se/uploads:/data/uploads]
+    # /opt/agentic-se/assessments: the PRIVATE graded quizzes, copied there by tools/sync_assessments.sh
+    volumes: [/opt/agentic-se/uploads:/data/uploads, /opt/agentic-se/assessments:/assessments:ro]
     mem_limit: 384m

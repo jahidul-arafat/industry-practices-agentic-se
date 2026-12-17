@@ -20,7 +20,8 @@ services:
       SECRET_KEY: local-development-secret-key-not-for-production-0123456789
       COOKIE_SECURE: "0"
     ports: ["127.0.0.1:8110:8000"]
-    volumes: [uploads:/data/uploads]
+    # graded quizzes: made-up test ones by default; ASSESSMENTS_DIR=~/agentic-se-assessments for the real (private) ones
+    volumes: [uploads:/data/uploads, "${ASSESSMENTS_DIR:-./tests/fixtures/assessments}:/assessments:ro"]
   test:
     build: {context: .., dockerfile: lms/Dockerfile, target: test}
     image: agentic-se-lms:test

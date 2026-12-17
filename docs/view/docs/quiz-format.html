@@ -28,23 +28,26 @@ input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper
 footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
 </style></head><body>
 <div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
-<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
 <main><p class="muted">docs/quiz-format.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/quiz-format.md">source</a></p><h1 id="quiz-format-v2">Quiz format (v2)</h1>
-<p>Every complete week has a graded quiz and up to three practice sets:</p>
-<pre><code>weeks/week-NN/quiz.json              graded quiz (one per week)
-weeks/week-NN/practice/set-1.json    practice set 1 (sets 2 and 3 the same way)
+<p>Every complete week has up to three <strong>practice sets</strong> in this public repo, and one <strong>graded quiz</strong> in a private repo:</p>
+<pre><code>weeks/week-NN/practice/set-1.json    practice set 1 (sets 2 and 3 the same way); public
 weeks/week-NN/practice/figures/      images used by questions (any folder next to the file works)
+weeks/week-NN/quiz.json              graded quiz: ONLY in the private repo agentic-se-assessments
 </code></pre>
-<p>The <a href="/industry-practices-agentic-se/view/lms/README.html">course LMS</a> imports these files. New quizzes arrive <strong>locked</strong>; a teacher unlocks them.
+<p><strong>Graded quizzes never go in this repo.</strong> Their answer keys would be public. See <a href="/industry-practices-agentic-se/view/docs/assessments.html">assessments</a> for where they live and how they reach the LMS.
+<code>tools/check_quiz.py</code> fails if it finds a <code>quiz.json</code> here.</p>
+<p>The <a href="/industry-practices-agentic-se/view/lms/README.html">course LMS</a> imports both kinds. New quizzes arrive <strong>locked</strong>; a teacher unlocks them.
 Graded quizzes allow 1 attempt (the teacher can allow 2, or give one student an extra attempt).
 Practice sets allow 5 attempts and show the score and explanations straight away.
-The course website and the course image show the single-choice and true/false questions of each graded quiz in practice mode.</p>
+The course website and the course image also show the single-choice and true/false questions of each practice set, checked in the browser.</p>
 <h2 id="the-file">The file</h2>
 <pre><code class="language-json">{
   &quot;format&quot;: 2,
-  &quot;kind&quot;: &quot;graded&quot;,
+  &quot;kind&quot;: &quot;practice&quot;,
+  &quot;set&quot;: 1,
   &quot;week&quot;: 1,
-  &quot;title&quot;: &quot;Week 1 quiz: How industry really works&quot;,
+  &quot;title&quot;: &quot;Week 1 practice set 1: How industry really works&quot;,
   &quot;time_limit_minutes&quot;: 15,
   &quot;pass_mark&quot;: 60,
   &quot;questions&quot;: [
@@ -75,7 +78,7 @@ The course website and the course image show the single-choice and true/false qu
 </tr>
 <tr>
 <td><code>kind</code></td>
-<td><code>graded</code> (in <code>quiz.json</code>) or <code>practice</code> (in <code>practice/set-K.json</code>)</td>
+<td><code>practice</code> (in <code>practice/set-K.json</code>, public) or <code>graded</code> (in <code>quiz.json</code>, private repo only)</td>
 </tr>
 <tr>
 <td><code>set</code></td>
@@ -150,7 +153,7 @@ A question without <code>type</code> is a single-choice question, so format 1 fi
 </tr>
 </tbody>
 </table>
-<p>Examples of every type: <a href="/industry-practices-agentic-se/files/weeks/week-01/practice/set-1.json">Week 1 sample practice set</a>.</p>
+<p>Examples of every type: the LMS test set <a href="/industry-practices-agentic-se/files/lms/tests/fixtures/content/weeks/week-01/practice/set-1.json">lms/tests/fixtures/…/set-1.json</a> (made-up questions).</p>
 <h2 id="figures">Figures</h2>
 <p>Any question can show an image: <code>"figure": {"src": "figures/chart.svg", "alt": "What the image shows, in words"}</code>.
 <code>src</code> is relative to the quiz file and must stay inside its folder. Use PNG, JPG, GIF, SVG or WebP.
@@ -169,6 +172,6 @@ For a figure-based question, ask about something the student must read from the 
 <h2 id="checking-a-quiz">Checking a quiz</h2>
 <pre><code class="language-bash">python3 tools/check_quiz.py
 </code></pre>
-<p>With no arguments it checks every <code>quiz.json</code> and practice set; you can also pass file names.
+<p>With no arguments it checks every practice set in this repo. Pass file names to check graded quizzes in your clone of the private repo.
 It uses the same engine as the LMS, so a file that passes here imports cleanly.</p></main>
 <footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

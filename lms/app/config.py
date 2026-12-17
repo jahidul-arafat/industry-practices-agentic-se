@@ -11,6 +11,8 @@ SECRET_KEY = os.environ.get('SECRET_KEY', '')
 COOKIE_SECURE = _bool('COOKIE_SECURE', True)
 SESSION_HOURS = int(os.environ.get('SESSION_HOURS', '12'))
 CONTENT_DIR = os.environ.get('CONTENT_DIR', os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
+# graded quizzes come only from this PRIVATE folder (synced from the private assessments repo), never from CONTENT_DIR
+ASSESSMENTS_DIR = os.environ.get('ASSESSMENTS_DIR', '/assessments')
 UPLOAD_DIR = os.environ.get('UPLOAD_DIR', '/data/uploads')
 TIMEZONE = os.environ.get('TIMEZONE', 'Asia/Dhaka')
 SITE_URL = os.environ.get('SITE_URL', 'https://agentic-se.62-171-148-12.sslip.io')

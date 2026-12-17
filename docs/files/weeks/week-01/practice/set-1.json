@@ -1,113 +1,236 @@
 {
   "format": 2,
   "kind": "practice",
-  "sample": true,
-  "week": 1,
   "set": 1,
-  "title": "Week 1 practice set 1 (sample: tests every question type)",
+  "week": 1,
+  "title": "Week 1 practice set 1: How industry really works, and working with agents",
+  "time_limit_minutes": 15,
   "pass_mark": 60,
   "questions": [
     {
-      "id": "p01",
+      "id": "q01",
       "type": "single",
       "co": "CO1",
-      "topic": "Stream A · ownership",
-      "question": "An agent wrote a function that nobody on the team can explain. What happens next?",
+      "topic": "Stream A · client and user",
+      "question": "Your team builds a trade licence system for a city corporation. Who is most likely the client, and who are the users?",
       "options": [
-        "Merge it, because the tests pass",
-        "A team member reads it and explains it, or it is rejected",
-        "Ask the agent to merge it",
-        "Merge it and wait for user complaints"
+        "The client and the users are the same: the city corporation",
+        "The citizens are the client, because the system serves them",
+        "The corporation is the client; shop owners and front-desk officers are the users",
+        "The software company is the client, because it owns the code"
+      ],
+      "answer": 2,
+      "explanation": "The client pays and accepts the work; the users do the daily work with the system. Treating the corporation as both hides the needs of clerks and shop owners."
+    },
+    {
+      "id": "q02",
+      "type": "single",
+      "co": "CO1",
+      "topic": "Stream A · why projects fail",
+      "question": "A team delivered every listed feature on time. Six months later almost nobody uses the system. What is the most likely root cause?",
+      "options": [
+        "The code had too few comments",
+        "The team built what was asked, not what the users needed",
+        "The servers were too slow",
+        "The team should have used a different programming language"
       ],
       "answer": 1,
-      "explanation": "Nothing is merged that nobody can explain. Passing tests is not enough."
+      "explanation": "Most failures come from people, process and understanding, not code. Building the wrong thing well is still a failure."
     },
     {
-      "id": "p02",
-      "type": "multiple",
-      "partial_credit": true,
-      "co": "CO1",
-      "topic": "Stream B · reviewing agent output",
-      "question": "Which of these should you check before you accept an agent's change? Choose all that apply.",
-      "options": [
-        "The diff: what lines changed and why",
-        "That the tests still pass",
-        "How many words the agent wrote in its reply",
-        "That no secret or password was added"
-      ],
-      "answer": [0, 1, 3],
-      "explanation": "Read the diff, run the tests and look for secrets. The length of the agent's reply tells you nothing."
-    },
-    {
-      "id": "p03",
-      "type": "true_false",
-      "co": "CO1",
-      "topic": "Stream A · the course method",
-      "question": "In this course, the AI agent decides what the team keeps.",
-      "answer": false,
-      "explanation": "The agent does the labour. Students explain and decide what to keep."
-    },
-    {
-      "id": "p04",
-      "type": "matching",
-      "co": "CO1",
-      "topic": "Stream B · tools",
-      "question": "Match each tool to what it does in this course.",
-      "pairs": [
-        ["Git", "Records every change and who made it"],
-        ["Ollama", "Runs a language model on your own laptop"],
-        ["GitHub Copilot", "Suggests code inside the editor"]
-      ],
-      "distractors": ["Books meeting rooms"],
-      "explanation": "Git keeps history, Ollama runs the local model and Copilot suggests code."
-    },
-    {
-      "id": "p05",
-      "type": "ordering",
-      "co": "CO1",
-      "topic": "Stream A · the course method",
-      "question": "Put the five steps of every exercise in order.",
-      "items": ["Ask", "Inspect", "Explain", "Challenge and improve", "Log"],
-      "explanation": "Ask the agent, inspect what it produced, explain it, challenge and improve it, then log what you did."
-    },
-    {
-      "id": "p06",
-      "type": "short_answer",
-      "co": "CO1",
-      "topic": "Stream B · Git",
-      "question": "Which Git command shows the changes you have not committed yet? Write the command.",
-      "accepted": ["git diff", "git status"],
-      "explanation": "git diff shows the changed lines; git status lists the changed files."
-    },
-    {
-      "id": "p07",
-      "type": "fill_blank",
-      "co": "CO1",
-      "topic": "Stream B · Git",
-      "question": "First you ___ the changed files, then you ___ them with a message.",
-      "blanks": [["add", "git add", "stage"], ["commit", "git commit"]],
-      "explanation": "git add stages the files; git commit saves them with a message."
-    },
-    {
-      "id": "p08",
+      "id": "q03",
       "type": "single",
       "co": "CO1",
-      "topic": "Stream A · the course method",
-      "question": "Look at the figure. Which step is hidden?",
-      "figure": {"src": "figures/five-steps.svg", "alt": "Five boxes in a row: 1. Ask, 2. Inspect, a hidden third box, 4. Challenge and improve, 5. Log."},
-      "options": ["Explain", "Deploy", "Test", "Estimate"],
+      "topic": "Stream A · project life cycle",
+      "question": "Where does most of the cost and effort of a typical government software product go?",
+      "options": [
+        "After the first release: support, changes and training",
+        "Writing the tender document",
+        "The first coding sprint",
+        "Choosing the database"
+      ],
       "answer": 0,
-      "explanation": "Step 3 is Explain: you say in your own words what the agent produced."
+      "explanation": "Products are used and changed for years. Support, change requests and training usually cost more than the first build."
     },
     {
-      "id": "p09",
-      "type": "open",
-      "points": 2,
-      "co": "CO1",
-      "topic": "Stream A · reflection",
-      "question": "In two or three sentences: why must a person, not the agent, own a change?",
-      "rubric": "1 point: names accountability (someone must answer for it). 1 point: names a risk of unexplained changes (bugs, security, maintenance).",
-      "sample_answer": "A person answers to the client and the team for what ships. If nobody understands a change, nobody can fix it or defend it when it breaks."
+      "id": "q04",
+      "type": "single",
+      "co": "CO2",
+      "topic": "Stream A · judging AI output",
+      "question": "In the 'who does what' exercise, the AI's map lists developers, testers and a project manager, but no field inspector or bank. What should your group do?",
+      "options": [
+        "Accept it: the AI knows software projects better than we do",
+        "Delete the map and draw one by hand instead",
+        "Present it as it is and let other groups find the gaps",
+        "Point out the missing roles, ask the AI to add them, and check the new version"
+      ],
+      "answer": 3,
+      "explanation": "Inspect, challenge and improve: your job is to find what the AI missed and get it fixed. Starting again by hand wastes the agent's labour and skips the learning."
+    },
+    {
+      "id": "q05",
+      "type": "single",
+      "co": "CO7",
+      "topic": "Stream A · ownership",
+      "question": "Code your AI agent wrote has a security hole that reaches production. Who is responsible?",
+      "options": [
+        "The company that made the AI tool",
+        "You and your team, because you accepted and merged it",
+        "Nobody, because AI mistakes are unpredictable",
+        "The reviewer only, not the author"
+      ],
+      "answer": 1,
+      "explanation": "You own what you submit, whoever or whatever produced it. 'The AI wrote it' is never an excuse."
+    },
+    {
+      "id": "q06",
+      "type": "single",
+      "co": "CO7",
+      "topic": "Stream A · first 90 days",
+      "question": "In your first month at a company, you are stuck on a task for two hours after trying several ideas. What is the best next step?",
+      "options": [
+        "Keep trying alone until the deadline, so you do not look weak",
+        "Quietly switch to an easier task",
+        "Ask a senior colleague, showing what you tried and what you think is wrong",
+        "Ask the AI to finish it and submit without telling anyone"
+      ],
+      "answer": 2,
+      "explanation": "Employers value asking for help at the right time, with evidence of what you tried. Hiding a problem or submitting work you cannot explain breaks trust."
+    },
+    {
+      "id": "q07",
+      "type": "single",
+      "co": "CO6",
+      "topic": "Stream A · team roles",
+      "question": "Your team charter gives roles until Gate 1. What does the 'quality and release lead' role mean?",
+      "options": [
+        "This person owns the repository, reviews and setup checks, but still does other work too",
+        "This person writes all the code",
+        "This person is the only one allowed to use AI agents",
+        "This person approves their own pull requests"
+      ],
+      "answer": 0,
+      "explanation": "A role is a responsibility, not a limit. Everyone still writes, reviews and explains work; roles rotate after each gate."
+    },
+    {
+      "id": "q08",
+      "type": "single",
+      "co": "CO5",
+      "topic": "Stream B · reading a diff",
+      "question": "You asked Copilot to add your row to the team table in README.md. `git diff` shows your row plus changes to the charter title. What do you do?",
+      "options": [
+        "Commit everything: the agent probably had a reason",
+        "Ask the agent to undo the extra change, check the diff again, then commit",
+        "Commit, and fix the charter in a later pull request",
+        "Push straight to main so nobody has to review it"
+      ],
+      "answer": 1,
+      "explanation": "Read every diff and keep only changes you asked for and can explain. Unrequested changes are a common agent mistake."
+    },
+    {
+      "id": "q09",
+      "type": "single",
+      "co": "CO5",
+      "topic": "Stream B · planted bug",
+      "question": "Aider 'fixed' the fee bug and all tests now pass. The diff shows it changed the expected numbers in test_fee.py, not fee.py. What is your decision?",
+      "options": [
+        "Accept it: passing tests prove the fix",
+        "Accept it, but add a comment in the code",
+        "Ask Copilot to review it instead of reading it yourself",
+        "Reject it: the tests were right, so restore them and ask for a fix in fee.py"
+      ],
+      "answer": 3,
+      "explanation": "Changing tests to match buggy code hides the bug. Passing tests are evidence only if the tests still describe the correct behaviour."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "co": "CO5",
+      "topic": "Stream B · choosing a track",
+      "question": "Your team has anonymised interview notes from a client office. Which agent should summarise them?",
+      "options": [
+        "The local model (Ollama + Aider), because the data must stay on the laptop",
+        "Copilot, because it is the strongest model",
+        "Any free online chatbot",
+        "Nobody: interview notes must never be summarised"
+      ],
+      "answer": 0,
+      "explanation": "Sensitive data goes only to the local model, even when anonymised. Copilot is stronger, but strength does not override data protection."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "co": "CO5",
+      "topic": "Stream B · agent safety",
+      "question": "Copilot agent mode offers to auto-approve all terminal commands for this session to save time. What should you do?",
+      "options": [
+        "Turn it on: the agent is in your own repository",
+        "Turn it on only for git commands",
+        "Decline and approve each command after reading it",
+        "Turn it on, then check the commit history at the end"
+      ],
+      "answer": 2,
+      "explanation": "Course rule: approve commands one at a time. A single unread command can delete files or push to main."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "co": "CO4",
+      "topic": "Stream B · local vs cloud",
+      "question": "In the comparison experiment, the local 3b model needed three prompts; Copilot solved it first time. What is the best conclusion?",
+      "options": [
+        "Never use the local model again",
+        "The local model is broken and should be reinstalled",
+        "Copilot is always right, so its diffs need no review",
+        "Use Copilot for harder code tasks; the local model is still right for sensitive or offline work"
+      ],
+      "answer": 3,
+      "explanation": "Knowing when a small local model is enough is a real skill. Each track has a job, and every diff still needs review."
+    },
+    {
+      "id": "q13",
+      "type": "single",
+      "co": "CO6",
+      "topic": "Stream B · merge conflict",
+      "question": "During a merge conflict in CHARTER.md, the agent suggests keeping only your version of the title. What should happen next?",
+      "options": [
+        "Accept the suggestion: the agent resolved it",
+        "Talk with your teammate, agree the title, then edit the file and remove the markers",
+        "Run git merge --abort and never change the charter again",
+        "Delete the charter and create a new one"
+      ],
+      "answer": 1,
+      "explanation": "The agent can explain a conflict, but people decide the right result. Keeping only your side silently drops your teammate's work."
+    },
+    {
+      "id": "q14",
+      "type": "single",
+      "co": "CO5",
+      "topic": "Stream B · setup check",
+      "question": "The setup check prints `FAIL coding model missing`, but Ollama is installed and running. What is the most likely fix?",
+      "options": [
+        "Reinstall Docker",
+        "Pull a model, for example `ollama pull qwen2.5-coder:3b`",
+        "Install a second copy of Ollama",
+        "Ignore it: the check is only advice"
+      ],
+      "answer": 1,
+      "explanation": "The server is fine, but no qwen2.5-coder model has been downloaded. FAIL lines must be fixed; WARN lines are allowed."
+    },
+    {
+      "id": "q15",
+      "type": "single",
+      "co": "CO5",
+      "topic": "Stream B · explain-back",
+      "question": "A teammate merged an agent's change but cannot explain what it does in the viva. How does the course treat that change?",
+      "options": [
+        "It counts fully, because the tests pass",
+        "It counts if the AI usage log has a row",
+        "It counts against the team: work nobody can explain is not accepted",
+        "It counts half, because the agent did the work"
+      ],
+      "answer": 2,
+      "explanation": "Marks go to understanding and judgement. A log row and passing tests are evidence, but someone must still explain and own the change."
     }
   ]
 }

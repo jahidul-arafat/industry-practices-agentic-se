@@ -1,26 +1,30 @@
 # Quiz format (v2)
 
-Every complete week has a graded quiz and up to three practice sets:
+Every complete week has up to three **practice sets** in this public repo, and one **graded quiz** in a private repo:
 
 ```
-weeks/week-NN/quiz.json              graded quiz (one per week)
-weeks/week-NN/practice/set-1.json    practice set 1 (sets 2 and 3 the same way)
+weeks/week-NN/practice/set-1.json    practice set 1 (sets 2 and 3 the same way); public
 weeks/week-NN/practice/figures/      images used by questions (any folder next to the file works)
+weeks/week-NN/quiz.json              graded quiz: ONLY in the private repo agentic-se-assessments
 ```
 
-The [course LMS](../lms/README.md) imports these files. New quizzes arrive **locked**; a teacher unlocks them.
+**Graded quizzes never go in this repo.** Their answer keys would be public. See [assessments](assessments.md) for where they live and how they reach the LMS.
+`tools/check_quiz.py` fails if it finds a `quiz.json` here.
+
+The [course LMS](../lms/README.md) imports both kinds. New quizzes arrive **locked**; a teacher unlocks them.
 Graded quizzes allow 1 attempt (the teacher can allow 2, or give one student an extra attempt).
 Practice sets allow 5 attempts and show the score and explanations straight away.
-The course website and the course image show the single-choice and true/false questions of each graded quiz in practice mode.
+The course website and the course image also show the single-choice and true/false questions of each practice set, checked in the browser.
 
 ## The file
 
 ```json
 {
   "format": 2,
-  "kind": "graded",
+  "kind": "practice",
+  "set": 1,
   "week": 1,
-  "title": "Week 1 quiz: How industry really works",
+  "title": "Week 1 practice set 1: How industry really works",
   "time_limit_minutes": 15,
   "pass_mark": 60,
   "questions": [
@@ -41,7 +45,7 @@ The course website and the course image show the single-choice and true/false qu
 | Top-level field | Rule |
 |---|---|
 | `format` | `2`. Files without it are format 1 and still valid. |
-| `kind` | `graded` (in `quiz.json`) or `practice` (in `practice/set-K.json`) |
+| `kind` | `practice` (in `practice/set-K.json`, public) or `graded` (in `quiz.json`, private repo only) |
 | `set` | Practice sets only: `1`, `2` or `3`, matching the file name |
 | `sample` | Optional `true`: marks a sample set (shown with a "sample" label) |
 | `week`, `title` | Week number 1–14 and the title students see |
@@ -64,7 +68,7 @@ A question without `type` is a single-choice question, so format 1 files still w
 | `fill_blank` | `question` with `___` for each blank; `blanks`: one list of accepted answers per blank | automatically, credit per blank |
 | `open` | `rubric` for the teacher; optional `sample_answer` | by the teacher, in the LMS |
 
-Examples of every type: [Week 1 sample practice set](../weeks/week-01/practice/set-1.json).
+Examples of every type: the LMS test set [lms/tests/fixtures/…/set-1.json](../lms/tests/fixtures/content/weeks/week-01/practice/set-1.json) (made-up questions).
 
 ## Figures
 
@@ -89,5 +93,5 @@ For a figure-based question, ask about something the student must read from the 
 python3 tools/check_quiz.py
 ```
 
-With no arguments it checks every `quiz.json` and practice set; you can also pass file names.
+With no arguments it checks every practice set in this repo. Pass file names to check graded quizzes in your clone of the private repo.
 It uses the same engine as the LMS, so a file that passes here imports cleanly.

@@ -9,14 +9,14 @@ It runs at **https://agentic-se.62-171-148-12.sslip.io** and keeps everything in
 2. **Students:** open your dashboard to see each week's quiz, practice sets, home tasks and feedback.
 3. **Teachers:** add students on the Students page (one at a time or a CSV file).
 4. **Teachers:** unlock a week's quiz on the Quizzes page when the class is ready.
-5. **Quiz authors:** write quizzes in the [quiz format](../docs/quiz-format.md) and check them with `python3 tools/check_quiz.py`.
+5. **Quiz authors:** practice sets go in this repo, graded quizzes in the private repo: see [assessments](../docs/assessments.md).
 6. **Operators:** run, test and deploy it with the [operations guide](details.md).
 
 | Need | Go to |
 |---|---|
 | What each portal can do | [Features](details.md#features) |
 | Run it on a laptop | [Local run and tests](details.md#local-run-and-tests) |
-| Publish new quiz files | [Content updates](details.md#content-updates) |
+| Publish quizzes | [Content updates](details.md#content-updates) |
 | Server, backups, restore | [Server](details.md#the-server) |
 
 [← Course home](../README.md)

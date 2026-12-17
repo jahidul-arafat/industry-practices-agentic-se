@@ -28,10 +28,11 @@ input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper
 footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
 </style></head><body>
 <div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
-<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Quizzes</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
 <main><p class="muted">lms/details.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/lms/details.md">source</a></p><h1 id="course-lms-details-and-operations">Course LMS: details and operations</h1>
 <p>The LMS is a small Python web app (FastAPI, server-rendered pages, no JavaScript) with a PostgreSQL 17 database.
-Quiz <strong>content</strong> lives in this repo; the <strong>database</strong> keeps people, lock state, attempts, grades, tasks, files and the audit log.</p>
+Practice sets live in this repo; graded quizzes live in the private repo <code>agentic-se-assessments</code> (<a href="/industry-practices-agentic-se/view/docs/assessments.html">assessments</a>).
+The <strong>database</strong> keeps people, lock state, attempts, grades, tasks, files and the audit log.</p>
 <h2 id="features">Features</h2>
 <p><strong>Student portal</strong></p>
 <ul>
@@ -62,23 +63,23 @@ strict security headers, and an audit log. Answer keys never reach a student's b
 </code></pre>
 <pre><code class="language-bash">docker compose --profile test run --rm --build test
 </code></pre>
-<p>The first command serves http://localhost:8110 with its own database. The second runs the tests (auth, permissions,
+<p>The first command serves http://localhost:8110 with its own database and the made-up graded quizzes in <code>tests/fixtures/assessments</code>
+(set <code>ASSESSMENTS_DIR</code> to your clone of the private repo to see the real ones). The second runs the tests (auth, permissions,
 locks and attempt limits, reseal, reset, grading of every question type, uploads, CSV import, downloads) against a separate test database.
 To make a local account: <code>docker compose exec -T app python -m app.cli create-user --role admin --username me --name "Me"</code> (prints the username and a first password).</p>
 <h2 id="content-updates">Content updates</h2>
-<ol>
-<li>Write or change <code>weeks/week-NN/quiz.json</code> or <code>weeks/week-NN/practice/set-K.json</code> (<a href="/industry-practices-agentic-se/view/docs/quiz-format.html">format</a>); run <code>python3 tools/check_quiz.py</code>.</li>
-<li>Build and push a new image (the image carries the quiz files): see <a href="#release">Release</a>.</li>
-<li>On the server, set <code>LMS_VERSION</code> in <code>.env</code> and run <code>docker compose up -d</code>. The app syncs content when it starts.</li>
-</ol>
-<p>A sync never changes lock state, attempt limits or attempts. New quizzes arrive locked. Each attempt keeps a copy of the questions it was
+<ul>
+<li><strong>Graded quizzes</strong> (private): commit them to <code>agentic-se-assessments</code>, then run <code>tools/sync_assessments.sh</code> from this repo.
+  It checks them, copies them with rsync over SSH to <code>/opt/agentic-se/assessments</code> (mode 700) and imports them. No image rebuild.</li>
+<li><strong>Practice sets</strong> (public): change <code>weeks/week-NN/practice/set-K.json</code>, run <code>python3 tools/check_quiz.py</code>, then build and deploy a new
+  image (it carries the practice sets): see <a href="#release">Release</a>. The app syncs content when it starts.</li>
+</ul>
+<p>The app reads graded quizzes only from <code>ASSESSMENTS_DIR</code> (<code>/assessments</code> in the container) and ignores any <code>quiz.json</code> among the public files.
+A sync never changes lock state, attempt limits or attempts. New quizzes arrive locked. Each attempt keeps a copy of the questions it was
 answered against, so editing a quiz later never changes old scores. An admin can also press <strong>Sync content now</strong> on the Admin page.</p>
-<p><strong>Answer keys are public.</strong> The repo and the course website are public, so anyone can read <code>quiz.json</code>, answers included.
-If a graded quiz must stay secret, keep its file out of the public repo and mount a private content folder on the server
-(<code>CONTENT_DIR</code>, see <code>app/config.py</code>).</p>
 <h2 id="release">Release</h2>
 <p>From the repo root on the Mac (builder <code>agentic-se</code>):</p>
-<pre><code class="language-bash">docker buildx build --builder agentic-se --platform linux/amd64,linux/arm64 -f lms/Dockerfile --target base -t jahidularafat/agentic-se-lms:1.0.0 -t jahidularafat/agentic-se-lms:latest --push .
+<pre><code class="language-bash">docker buildx build --builder agentic-se --platform linux/amd64,linux/arm64 -f lms/Dockerfile --target base -t jahidularafat/agentic-se-lms:VERSION -t jahidularafat/agentic-se-lms:latest --push .
 </code></pre>
 <h2 id="the-server">The server</h2>
 <p>OrangeAIServer (62.171.148.12), folder <code>/opt/agentic-se/</code> (root only):</p>
@@ -97,6 +98,10 @@ If a graded quiz must stay secret, keep its file out of the public repo and moun
 <tr>
 <td><code>pgdata/</code>, <code>uploads/</code></td>
 <td>database files and submitted files</td>
+</tr>
+<tr>
+<td><code>assessments/</code></td>
+<td>the private graded quizzes (mode 700, owned by the app user), filled by <code>tools/sync_assessments.sh</code></td>
 </tr>
 <tr>
 <td><code>backups/</code></td>

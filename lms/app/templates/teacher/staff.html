@@ -16,7 +16,7 @@
 <label for="f_role">Role</label><select id="f_role" name="role"><option value="faculty">faculty</option><option value="admin">admin</option></select>
 <p><button class="btn small">Add</button></p></form></div>
 <div class="card"><h3>Course content</h3>
-<p class="small">Quizzes come from the course files in this release of the app ({{ quizzes|length }} known). A sync imports new or changed quiz files; lock state and attempts are kept. New quizzes arrive locked.</p>
+<p class="small">Practice sets come from the public course files in this release of the app; graded quizzes come from the private assessments folder on the server ({{ quizzes|length }} known). A sync imports new or changed files; lock state and attempts are kept. New quizzes arrive locked.</p>
 <form method="post" action="/teacher/sync"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">Sync content now</button></form></div>
 </div>
 {% endblock %}

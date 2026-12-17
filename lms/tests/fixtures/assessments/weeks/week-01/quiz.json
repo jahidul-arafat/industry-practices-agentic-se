@@ -1,0 +1,66 @@
+{
+  "format": 2,
+  "kind": "graded",
+  "week": 1,
+  "title": "TEST FIXTURE graded quiz week 1",
+  "time_limit_minutes": 15,
+  "pass_mark": 60,
+  "questions": [
+    {
+      "id": "q01",
+      "type": "single",
+      "question": "TEST FIXTURE week 1 question 1: pick option B.",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "answer": 1,
+      "explanation": "Fixture explanation W1Q1: the answer is B."
+    },
+    {
+      "id": "q02",
+      "type": "single",
+      "question": "TEST FIXTURE week 1 question 2: pick option C.",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "answer": 2,
+      "explanation": "Fixture explanation W1Q2: the answer is C."
+    },
+    {
+      "id": "q03",
+      "type": "single",
+      "question": "TEST FIXTURE week 1 question 3: pick option D.",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "answer": 3,
+      "explanation": "Fixture explanation W1Q3: the answer is D."
+    },
+    {
+      "id": "q04",
+      "type": "single",
+      "question": "TEST FIXTURE week 1 question 4: pick option A.",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "answer": 0,
+      "explanation": "Fixture explanation W1Q4: the answer is A.",
+      "figure": {
+        "src": "figures/fixture.svg",
+        "alt": "A test figure"
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 {% from '_macros.html' import badge %}
 {% block content %}
 <h1>{{ q.title }}</h1>
-<p class="muted">Week {{ q.week }} · {{ 'graded quiz' if q.kind == 'graded' else 'practice set ' ~ q.set_no }} · {{ questions|length }} questions · source <code>{{ q.source_path }}</code>{% if q.is_sample %} · <span class="sample">sample</span>{% endif %}{% if not q.present %} · <b>file removed from the repo</b>{% endif %}</p>
+<p class="muted">Week {{ q.week }} · {{ 'graded quiz' if q.kind == 'graded' else 'practice set ' ~ q.set_no }} · {{ questions|length }} questions · source {{ 'private assessments repo' if q.kind == 'graded' else 'course repo' }} <code>{{ q.source_path }}</code>{% if q.is_sample %} · <span class="sample">sample</span>{% endif %}{% if not q.present %} · <b>file removed from the repo</b>{% endif %}</p>
 <div class="row">{{ badge(state) }}
 {% if q.present %}<form class="inline" method="post" action="/teacher/quiz/{{ q.id }}/{{ 'unlock' if q.locked else 'lock' }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">{{ 'Unlock now' if q.locked else 'Lock now' }}</button></form>{% endif %}
 <a class="btn secondary small" href="/teacher/preview/{{ q.id }}">Preview as a student</a>

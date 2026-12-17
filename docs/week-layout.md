@@ -19,6 +19,7 @@ weeks/week-NN/
     examples/               small worked examples students can run
     experiments.md          numbered hands-on experiments, each with expected result
   homework.md               team and individual tasks, due date, how it is assessed
+  practice/set-1.json       practice sets 1-3 (docs/quiz-format.md); the graded quiz is private (docs/assessments.md)
   slides/
     week-NN-slides.tex      Beamer source
     week-NN-slides.pdf      compiled slides for the class

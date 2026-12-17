@@ -290,3 +290,26 @@ def test_over_time_is_flagged(content, login):
     s.post(f'/student/attempt/{aid}/submit', full_answers(q))
     content.expire_all()
     assert content.get(Attempt, aid).over_time
+
+
+def test_graded_only_from_private_folder(content, tmp_path):
+    from app.sync import sync
+    # a quiz.json among the public files is ignored
+    pub = tmp_path / 'pub' / 'weeks' / 'week-03'
+    pub.mkdir(parents=True)
+    (pub / 'quiz.json').write_text(open(__import__('app.config', fromlist=['x']).ASSESSMENTS_DIR + '/weeks/week-01/quiz.json').read().replace('"week": 1', '"week": 3'))
+    sync(content, content_dir=str(tmp_path / 'pub'), log=lambda m: None)
+    assert content.query(Quiz).filter_by(key='week-03/graded').count() == 0
+    # without the private folder, existing graded quizzes stay
+    sync(content, assessments_dir=str(tmp_path / 'missing'), log=lambda m: None)
+    assert quiz(content, 'week-01/graded').present
+
+
+def test_graded_figure_comes_from_private_folder(content, login):
+    make_user(content, 'stu')
+    s = login('stu')
+    q = quiz(content, 'week-01/graded')
+    assert s.get(f'/figure/{q.id}/q04').status_code == 404        # locked: no figure
+    unlock(content, 'week-01/graded')
+    r = s.get(f'/figure/{q.id}/q04')
+    assert r.status_code == 200 and r.headers['content-type'].startswith('image/svg')

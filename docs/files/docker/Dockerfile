@@ -57,7 +57,7 @@ RUN pipx install aider-chat \
  && git config --global init.defaultBranch main \
  && git config --global pull.rebase false
 
-# The whole course: materials, exercises, homework, templates, slides, datasets, quizzes and figures.
+# The whole course: materials, exercises, homework, templates, slides, datasets, practice sets and figures (weekly quizzes are private: course LMS).
 # Read-only copy at /course; students work in /workspace (their own repository, mounted from the laptop).
 USER root
 COPY . /course
@@ -72,7 +72,6 @@ RUN chmod 0755 /usr/local/bin/course-check \
 USER ${USERNAME}
 
 ENV COURSE_DIR=/course \
-    RESULTS_DIR=/workspace/quiz-results \
     PORT=8080
 EXPOSE 8080
 

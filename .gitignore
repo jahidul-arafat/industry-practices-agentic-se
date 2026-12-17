@@ -12,3 +12,7 @@
 __pycache__/
 .venv/
 node_modules/
+# the private graded quizzes must never be committed here
+agentic-se-assessments/
+quiz.json
+!lms/tests/fixtures/**/quiz.json

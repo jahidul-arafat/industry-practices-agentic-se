@@ -8,6 +8,9 @@ from sqlalchemy import create_engine, text
 
 os.environ.setdefault('COOKIE_SECURE', '0')
 os.environ.setdefault('UPLOAD_DIR', '/tmp/uploads')
+FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures')
+os.environ['CONTENT_DIR'] = os.path.join(FIXTURES, 'content')          # stands in for the public course files
+os.environ['ASSESSMENTS_DIR'] = os.path.join(FIXTURES, 'assessments')  # stands in for the private graded quizzes
 DB_NAME = os.environ['DATABASE_URL'].rsplit('/', 1)[1]
 
 

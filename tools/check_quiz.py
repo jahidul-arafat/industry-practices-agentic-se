@@ -2,8 +2,11 @@
 """Validate quiz files (format v2 in docs/quiz-format.md; v1 files are still valid).
 
 Usage: python3 tools/check_quiz.py [file.json ...]
-       (no arguments: every weeks/*/quiz.json and weeks/*/practice/set-*.json)
-Exit code 1 if any file has an error. Uses the same engine as the LMS (lms/app/quizfmt.py).
+       no arguments: every practice set in this repo (weeks/*/practice/set-*.json)
+       graded quizzes live in the PRIVATE repo agentic-se-assessments; check them by passing their paths
+       (tools/sync_assessments.sh does this before every sync).
+Exit code 1 if any file has an error, or if a graded quiz (quiz.json) is found inside this public repo.
+Uses the same engine as the LMS (lms/app/quizfmt.py).
 """
 import collections
 import glob
@@ -28,6 +31,9 @@ def check(path):
         return [f'cannot read JSON: {e}'], []
     kind = kind_of(path)
     errors, warnings = quizfmt.validate(q, kind)
+    inside_public = os.path.abspath(path).startswith(ROOT + os.sep) and os.sep + 'fixtures' + os.sep not in os.path.abspath(path)
+    if kind == 'graded' and inside_public:
+        errors.append('graded quizzes must not be in the public repo: move it to the private agentic-se-assessments repo')
     if kind == 'practice':
         m = re.fullmatch(r'set-([123])\.json', os.path.basename(path))
         if not m:
@@ -64,7 +70,7 @@ def check(path):
 
 
 def main():
-    files = sys.argv[1:] or sorted(glob.glob(os.path.join(ROOT, 'weeks', '*', 'quiz.json'))
+    files = sys.argv[1:] or sorted(glob.glob(os.path.join(ROOT, 'weeks', '**', 'quiz.json'), recursive=True)
                                    + glob.glob(os.path.join(ROOT, 'weeks', '*', 'practice', '*.json')))
     bad = False
     for f in files:

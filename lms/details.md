@@ -1,7 +1,8 @@
 # Course LMS: details and operations
 
 The LMS is a small Python web app (FastAPI, server-rendered pages, no JavaScript) with a PostgreSQL 17 database.
-Quiz **content** lives in this repo; the **database** keeps people, lock state, attempts, grades, tasks, files and the audit log.
+Practice sets live in this repo; graded quizzes live in the private repo `agentic-se-assessments` ([assessments](../docs/assessments.md)).
+The **database** keeps people, lock state, attempts, grades, tasks, files and the audit log.
 
 ## Features
 
@@ -41,29 +42,28 @@ docker compose up --build -d
 docker compose --profile test run --rm --build test
 ```
 
-The first command serves http://localhost:8110 with its own database. The second runs the tests (auth, permissions,
+The first command serves http://localhost:8110 with its own database and the made-up graded quizzes in `tests/fixtures/assessments`
+(set `ASSESSMENTS_DIR` to your clone of the private repo to see the real ones). The second runs the tests (auth, permissions,
 locks and attempt limits, reseal, reset, grading of every question type, uploads, CSV import, downloads) against a separate test database.
 To make a local account: `docker compose exec -T app python -m app.cli create-user --role admin --username me --name "Me"` (prints the username and a first password).
 
 ## Content updates
 
-1. Write or change `weeks/week-NN/quiz.json` or `weeks/week-NN/practice/set-K.json` ([format](../docs/quiz-format.md)); run `python3 tools/check_quiz.py`.
-2. Build and push a new image (the image carries the quiz files): see [Release](#release).
-3. On the server, set `LMS_VERSION` in `.env` and run `docker compose up -d`. The app syncs content when it starts.
+- **Graded quizzes** (private): commit them to `agentic-se-assessments`, then run `tools/sync_assessments.sh` from this repo.
+  It checks them, copies them with rsync over SSH to `/opt/agentic-se/assessments` (mode 700) and imports them. No image rebuild.
+- **Practice sets** (public): change `weeks/week-NN/practice/set-K.json`, run `python3 tools/check_quiz.py`, then build and deploy a new
+  image (it carries the practice sets): see [Release](#release). The app syncs content when it starts.
 
+The app reads graded quizzes only from `ASSESSMENTS_DIR` (`/assessments` in the container) and ignores any `quiz.json` among the public files.
 A sync never changes lock state, attempt limits or attempts. New quizzes arrive locked. Each attempt keeps a copy of the questions it was
 answered against, so editing a quiz later never changes old scores. An admin can also press **Sync content now** on the Admin page.
-
-**Answer keys are public.** The repo and the course website are public, so anyone can read `quiz.json`, answers included.
-If a graded quiz must stay secret, keep its file out of the public repo and mount a private content folder on the server
-(`CONTENT_DIR`, see `app/config.py`).
 
 ## Release
 
 From the repo root on the Mac (builder `agentic-se`):
 
 ```bash
-docker buildx build --builder agentic-se --platform linux/amd64,linux/arm64 -f lms/Dockerfile --target base -t jahidularafat/agentic-se-lms:1.0.0 -t jahidularafat/agentic-se-lms:latest --push .
+docker buildx build --builder agentic-se --platform linux/amd64,linux/arm64 -f lms/Dockerfile --target base -t jahidularafat/agentic-se-lms:VERSION -t jahidularafat/agentic-se-lms:latest --push .
 ```
 
 ## The server
@@ -74,6 +74,7 @@ OrangeAIServer (62.171.148.12), folder `/opt/agentic-se/` (root only):
 |---|---|
 | `docker-compose.yml`, `.env` | from [deploy/](deploy/); `.env` holds the secrets (chmod 600) |
 | `pgdata/`, `uploads/` | database files and submitted files |
+| `assessments/` | the private graded quizzes (mode 700, owned by the app user), filled by `tools/sync_assessments.sh` |
 | `backups/` | nightly `pg_dump` at 02:30, kept 7 days; `backup.log` records sizes and disk use |
 | `initial-credentials.txt` | the first teacher passwords (chmod 600); delete it once both teachers have logged in |
 

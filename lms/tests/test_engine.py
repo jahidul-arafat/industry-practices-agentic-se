@@ -138,14 +138,19 @@ def test_practice_needs_a_set_number():
     assert any('set' in e for e in quizfmt.validate(quiz)[0])
 
 
-def test_every_quiz_in_the_course_is_valid():
-    files = glob.glob(os.path.join(config.CONTENT_DIR, 'weeks', '*', 'quiz.json')) + \
-        glob.glob(os.path.join(config.CONTENT_DIR, 'weeks', '*', 'practice', 'set-*.json'))
-    assert len(files) >= 4
+REAL_CONTENT = os.environ.get('REAL_CONTENT_DIR', '/content')   # the course files baked into the image
+
+
+def test_every_practice_set_in_the_course_is_valid():
+    files = glob.glob(os.path.join(REAL_CONTENT, 'weeks', '*', 'practice', 'set-*.json'))
+    assert len(files) >= 2
     for f in files:
-        kind = 'practice' if '/practice/' in f else 'graded'
-        errors, _ = quizfmt.validate(json.load(open(f, encoding='utf-8')), kind)
+        errors, _ = quizfmt.validate(json.load(open(f, encoding='utf-8')), 'practice')
         assert not errors, (f, errors)
+
+
+def test_no_graded_quiz_in_the_public_course_files():
+    assert not glob.glob(os.path.join(REAL_CONTENT, '**', 'quiz.json'), recursive=True)
 
 
 def test_sample_sets_cover_every_type():
