@@ -104,8 +104,8 @@
       "col": 4,
       "kind": "evidence",
       "label": "Explain-back, log, quiz",
-      "detail": "One explain-back note per member, an AI usage log row per agent session, and the Week 1 MCQ quiz.",
-      "link": "quiz.json"
+      "detail": "One explain-back note per member, an AI usage log row per agent session, and the graded Week 1 quiz in the LMS.",
+      "link": "details.md#quiz"
     },
     {
       "id": "g1",
