@@ -46,7 +46,7 @@ The Claude Code CLI can also be pointed at another provider's Anthropic-compatib
 
 Put keys in `~/.claude/settings.json` (under `env`) or shell variables, never in a project file that is committed.
 
-**Caveats, from the official docs:** Anthropic states that it does not support routing Claude Code to non-Claude models through a gateway. OpenRouter warns that Claude Code is optimised for Anthropic models and may not work correctly with other providers. So Track 4 is for exploring and comparing agent tools, not for work a team depends on. Paid providers with Anthropic-compatible endpoints (DeepSeek, Z.ai GLM Coding Plan, Kimi) are out of scope because they are not free.
+**Caveats, from the official docs:** Anthropic states that it does not support routing Claude Code to non-Claude models through a gateway. OpenRouter warns that Claude Code is optimised for Anthropic models and may not work correctly with other providers. So Track 4 is for exploring and comparing agent tools, not for work a team depends on. Full step-by-step setup: [Claude Code with free models](claude-code-free-models.md). Paid providers with Anthropic-compatible endpoints (DeepSeek, Z.ai GLM Coding Plan, Kimi) are out of scope because they are not free.
 
 Sources: https://code.claude.com/docs/en/llm-gateway , https://code.claude.com/docs/en/llm-gateway-connect , https://openrouter.ai/docs/guides/claude-code , https://openrouter.ai/docs/api-reference/limits , https://docs.ollama.com/integrations/claude-code
 
