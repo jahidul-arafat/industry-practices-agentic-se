@@ -467,6 +467,7 @@ Still stuck? Post the exact error message and the output of the setup check in y
 
 Claude Code normally needs a paid Claude plan. It can instead use a provider that offers an Anthropic-compatible endpoint.
 Two free routes exist.
+The course has a full step-by-step guide: [Claude Code with free models](../../../../docs/claude-code-free-models.md). Below is the short version.
 
 **Install Claude Code** (official installer):
 
