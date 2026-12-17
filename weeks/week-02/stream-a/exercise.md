@@ -7,7 +7,7 @@
 - **Time:** 30 minutes
 - **Groups:** your project team (4–5 students), at least one laptop
 - **AI tool:** any AI chat assistant set up in Week 1: Copilot Chat in VS Code, the local model (`ollama run qwen2.5-coder:3b`), or a free cloud assistant. The case below is fictional, so a cloud tool is allowed.
-- **No paper, no whiteboard.** The AI drafts. Your team inspects, explains and improves.
+- **No paper, no whiteboard.** Agents do the labour. Your team brainstorms with them, understands and explains what they produced, and decides what to keep.
 - **Output:** one Markdown file in your team repo: `research/week-02-class-exercise.md`. It holds the prompts, the AI's answers, your corrections, and your observer notes.
 
 ## The method
@@ -19,7 +19,7 @@ Every part uses the same five steps.
 | 1. **Ask** | Give the AI the prompt below. Paste its answer into your file. |
 | 2. **Inspect** | Read every line. Mark each line **OK**, **WRONG** or **GUESS**. |
 | 3. **Explain** | Each member explains one line to the team: what it says, why it might be true, what could be wrong. |
-| 4. **Challenge and improve** | Find at least one weakness. Tell the AI what is wrong and ask it to fix it, or fix it yourselves. Keep the before and after. |
+| 4. **Challenge, improve and decide** | Find at least one weakness. Tell the AI exactly what is wrong and let it redo the work. Decide what to keep, reject or redirect. Keep the before and after. |
 | 5. **Log** | Add one row to `AI_USAGE_LOG.md` at the end of the exercise. |
 
 The AI is fast, but it does not know the case better than you.
@@ -114,7 +114,7 @@ Keep it under 120 words.
 
 **Inspect and improve the questions (2 minutes).**
 Mark each question **open** or **leading**.
-Rewrite every leading question.
+Tell the AI which questions are leading and why, and let it rewrite them. Decide which version to keep.
 Typical problems: "Would you use an app…?", "Isn't the hotline the worst part?", questions about the future.
 
 **Role-play (6 minutes).** Work in threes. If you have five people, two observers share one role.
@@ -123,7 +123,7 @@ Typical problems: "Would you use an app…?", "Isn't the hotline the worst part?
 |---|---|
 | Interviewer | Run a 2-minute interview with your improved questions. Ask for consent first. |
 | Stakeholder | Read the AI persona brief only. Answer honestly. Share the hidden facts only if asked a good follow-up. |
-| Observer | Type into the team file: every question the interviewer asked, word for word, and who talked more. |
+| Observer | Watch, do not write an essay: list the questions asked in short phrases (the AI cleans them up), and note tone, silences and who talked more. |
 
 Swap roles and run up to three rounds of 2 minutes, so each of you gets a turn as interviewer.
 

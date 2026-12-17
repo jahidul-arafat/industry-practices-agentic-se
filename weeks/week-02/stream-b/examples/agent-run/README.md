@@ -4,6 +4,12 @@
 > The course model `qwen2.5-coder` was not installed on that machine, and no model was downloaded for this page. Two models already on the machine were used instead: **llama3.2:3b** (a small model, like `qwen2.5-coder:3b` on an 8 GB laptop) and **qwen2.5:14b** (a larger model).
 > Your output will be different. Models give different answers each run. That is why every answer is checked.
 
+<!-- figure:start -->
+<a href="https://thinking-automata.github.io/industry-practices-agentic-se/interactive/week-02-stream-b-examples-agent-run.html"><img src="../../../../../docs/figures/week-02-stream-b-examples-agent-run.svg" alt="Real agent runs on the sample notes. Click to open the interactive version." width="100%"></a>
+
+*Click the figure to open the interactive version.*
+<!-- figure:end -->
+
 [← Examples](../README.md)
 
 ## How the runs were made
@@ -50,7 +56,7 @@ The cross-check reports `Invented note IDs in total: 3` and `Notes the agent did
 1. Do not accept the output, even if it looks tidy.
 2. Make the task smaller (for example, one theme at a time), or
 3. Use a larger local model (`qwen2.5-coder:7b` on a 16 GB laptop), or
-4. Do the grouping yourselves, and use the AI only to challenge it.
+4. Split the job: ask for one theme at a time, then let the cross-check combine the results.
 
 ## Run 3: grouping with a larger model (qwen2.5:14b)
 
@@ -80,4 +86,4 @@ Compare it with the team's reviewed map in [stakeholder-map.md](../stakeholder-m
 | The table cites `O2-01`, a note that does not exist | Invented evidence |
 | Subgraphs are one per person, not one per organisation | The prompt's rule was ignored |
 
-**Lesson:** use the draft as a list of ideas, then fix it yourselves, render it, and explain every arrow from a note.
+**Lesson:** treat the draft as a first idea. Tell the agent exactly what is wrong, render the result, and explain every arrow from a note before you accept it.

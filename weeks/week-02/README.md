@@ -1,5 +1,11 @@
 # Week 2: Thinking before building
 
+<!-- figure:start -->
+<a href="https://thinking-automata.github.io/industry-practices-agentic-se/interactive/week-02.html"><img src="../../docs/figures/week-02.svg" alt="Week 2: Thinking before building. Click to open the interactive version." width="100%"></a>
+
+*Click the figure to open the interactive version.*
+<!-- figure:end -->
+
 [← Course overview](../../README.md) · [← Week 1](../week-01/) · [Week 3 →](../week-03/)
 
 In Week 1 your team received a real (anonymised) Orangebd problem.
@@ -7,13 +13,27 @@ You also set up your AI agents: GitHub Copilot (Track 1) and a local model with 
 This week you slow down on purpose.
 You learn to find the real problem before you design anything.
 Then you talk to the people who live with the problem.
-AI agents do the drafting: themes, issues, the stakeholder map and the problem canvas.
-Your team checks every claim against what people really said, and explains it.
+Agents do the labour: themes, GitHub issues, the stakeholder map and the problem canvas.
+You brainstorm with them, understand and explain what they produced, and decide what to keep.
+Every claim is checked against what people really said.
 
-**How we work:** the AI does, students explain.
-No whiteboards, sticky notes or paper.
-Every task follows **Ask → Inspect → Explain → Challenge and improve → Log**.
+**How we work:** agents do the labour; students brainstorm, understand, explain and decide.
+This course prepares graduates of 2028 onward, who will work alongside agents every day.
+Nothing is done the old way by hand: no whiteboards, sticky notes, paper or hand-typed boilerplate.
+Every task follows **Ask → Inspect → Explain → Challenge, improve and decide → Log**.
 See the [learning method and free toolchain](../../docs/agentic-toolchain.md).
+
+## Start here: the course image
+
+The easiest way to do this week is the course Docker image. It has `gh`, Copilot CLI, Aider, Python 3.12 and every Week 2 file at `/course/weeks/week-02`.
+
+1. Start the image ([how](stream-b/setup/macos.md#easiest-path-use-the-course-image-recommended); Windows and Linux guides have the same section).
+2. Run `course-check`, then `gh auth refresh -s project` (new this week).
+3. Copy the examples somewhere you can write: `cp -r /course/weeks/week-02/stream-b/examples /workspace/week2-examples`.
+4. Take the quiz: run `course-portal`, then open http://localhost:8080/quiz/week-02.
+
+Ollama (the local model) runs on your own computer; the container reaches it at `host.docker.internal:11434`.
+No Docker? Each setup guide also has a native install.
 
 ## Goals for this week
 
@@ -64,6 +84,7 @@ By the end of the week you can:
 **Both streams**
 
 - [Homework](homework.md) (due before Week 3; feeds Gate 1)
+- [Quiz](quiz.json): 15 MCQs on judging agent output. In the image: `course-portal`, then http://localhost:8080/quiz/week-02
 - Slides: [PDF](slides/week-02-slides.pdf) · [LaTeX source](slides/week-02-slides.tex)
 
 **Course files used this week**
@@ -74,14 +95,38 @@ By the end of the week you can:
 - [AI tools policy](../../policies/ai-tools-policy.md) (rule 7: agents work safely; notes stay local)
 - [Learning method and free toolchain](../../docs/agentic-toolchain.md)
 
+## Files and datasets
+
+Everything students need is in this folder, so it is also in the course image at `/course/weeks/week-02/`.
+The portal lists every dataset at http://localhost:8080/datasets.
+
+| File | Kind | What it is |
+|---|---|---|
+| [stream-b/examples/interview-quotes.csv](stream-b/examples/interview-quotes.csv) | Dataset | 20 anonymised quotes, no tags: input for the local model |
+| [stream-b/examples/interview-notes.csv](stream-b/examples/interview-notes.csv) | Dataset | The same quotes with the team's verified theme tags |
+| [stream-b/examples/findings.md](stream-b/examples/findings.md) | Dataset | Finding titles, labels and note IDs: the only research file Copilot may see |
+| [stream-b/examples/labels.tsv](stream-b/examples/labels.tsv) | Dataset | 10 labels for findings, questions, stakeholders and themes |
+| [stream-b/examples/sample-issues.tsv](stream-b/examples/sample-issues.tsv) | Dataset | 8 sample issues (5 findings, 3 questions) |
+| [stream-b/examples/interviews/interview-01-shop-owner.md](stream-b/examples/interviews/interview-01-shop-owner.md) | Dataset | Interview notes 01 (02 and 03 are in the same folder) |
+| [stream-b/examples/agent-run/README.md](stream-b/examples/agent-run/README.md) | Dataset | Real local-model outputs and cross-check reports |
+| [stream-b/examples/affinity-output.txt](stream-b/examples/affinity-output.txt) | Expected output | What affinity.py prints on the sample |
+| [stream-b/examples/prompts/README.md](stream-b/examples/prompts/README.md) | Prompts | Six saved prompts for this week's agent tasks |
+| [stream-b/examples/ask_local.py](stream-b/examples/ask_local.py) | Script | Sends a prompt and data files to the local model |
+| [stream-b/examples/affinity.py](stream-b/examples/affinity.py) | Script | Counts verified themes; --compare cross-checks an agent |
+| [stream-b/examples/bootstrap_issues.sh](stream-b/examples/bootstrap_issues.sh) | Script | Fixed script that creates the labels and issues; --dry-run to compare with the agent |
+| [stream-b/scripts/check-setup.sh](stream-b/scripts/check-setup.sh) | Script | Week 2 check: gh, project scope, local model (PowerShell version next to it) |
+| [stream-b/examples/.github/ISSUE_TEMPLATE/finding.md](stream-b/examples/.github/ISSUE_TEMPLATE/finding.md) | Template | Issue templates: finding and question |
+| [quiz.json](quiz.json) | Quiz | 15 MCQs, served by course-portal at /quiz/week-02 |
+
 ## Student checklist
 
 **Before the Stream B lab**
 
-- [ ] Week 1 Tracks 1 and 2 work: `copilot`, `ollama list`, `aider --version`
+- [ ] The course image starts and `course-check` passes (or a native install works)
+- [ ] Ollama runs on your computer and `python3 ask_local.py --list` shows your model
 - [ ] `gh` installed and logged in ([macOS](stream-b/setup/macos.md) · [Windows](stream-b/setup/windows.md) · [Linux](stream-b/setup/linux.md))
 - [ ] `project` scope added with `gh auth refresh -s project`
-- [ ] Setup check passes (the local model line says `[ OK ]`)
+- [ ] Week 2 setup check passes (the local model line says `[ OK ]`)
 
 **By the end of the week (team)**
 
@@ -99,6 +144,7 @@ By the end of the week you can:
 - [ ] Took part in at least one interview
 - [ ] Ran at least one agent task and wrote its log row
 - [ ] Can explain any one theme, issue, arrow or canvas cell without notes
+- [ ] Took the [Week 2 quiz](quiz.json) in the course portal and read every explanation
 - [ ] Reflection committed in `reflections/<github-username>/week-02.md`
 
 ## Where this leads

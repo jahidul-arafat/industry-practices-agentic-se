@@ -92,9 +92,9 @@ You do not need to ask every question. Follow the person's story.
 
 ## After the interview (within 24 hours)
 
-1. Type the notes into `research/interviews/interview-NN-<role>.md` in the team repo.
-2. Remove names, phone numbers, NID numbers and shop names. Use codes such as S1, O1, A1.
-3. Separate **quotes** (their words) from **observations** (what you saw) and **guesses** (your ideas).
+1. Give the note-taker's raw notes to the **local model** and ask it to structure them into `research/interviews/interview-NN-<role>.md`: quotes, observations, guesses (marked `[G]`), follow-up questions.
+2. Ask it to replace names, phone numbers, NID numbers and shop names with codes such as S1, O1, A1. Then check every line yourselves: nothing personal may remain.
+3. The interviewers read the result and decide: is every quote really what the person said?
 4. Add one row per useful quote to `research/quotes.csv` (columns `note_id,interview,stakeholder,quote`).
 5. Let the local model propose themes, cross-check them with `affinity.py --compare`, and write the verified tags into `research/notes.csv` (see [section 2](README.md#2-let-the-local-model-group-the-notes-then-verify)).
 6. Put findings in `research/findings.md` (titles, labels, note IDs, no quotes) and let Copilot CLI open the GitHub Issues, one approved command at a time.

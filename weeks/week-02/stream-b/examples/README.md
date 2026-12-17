@@ -2,6 +2,12 @@
 
 > **Everything in this folder is fictional.** Nodipar City Corporation, the people (S1, O1, A1), the quotes and the numbers are invented for teaching. They are not Orangebd client data. Use them to practise, then do the same steps on your own team's problem.
 
+<!-- figure:start -->
+<a href="https://thinking-automata.github.io/industry-practices-agentic-se/interactive/week-02-stream-b-examples.html"><img src="../../../../docs/figures/week-02-stream-b-examples.svg" alt="Week 2 examples: trade licence renewal (fictional). Click to open the interactive version." width="100%"></a>
+
+*Click the figure to open the interactive version.*
+<!-- figure:end -->
+
 [← Stream B lab](../README.md) · [Experiments](../experiments.md)
 
 ## What is here
@@ -25,6 +31,7 @@
 | [findings.md](findings.md) | Finding titles, labels and note IDs, no quotes: the only research file a cloud agent may see |
 | [labels.tsv](labels.tsv) | The label set: name, colour, description |
 | [sample-issues.tsv](sample-issues.tsv) | Eight sample issues (five findings, three questions) |
+| [ask_local.py](ask_local.py) | Sends a saved prompt and data files to the local model (Ollama); works natively and in the course image |
 | [bootstrap_issues.sh](bootstrap_issues.sh) | A fixed script that creates the same labels and issues; used to check what the agent did |
 
 ## How the pieces fit
@@ -62,8 +69,10 @@ Raw quotes go in [interview-quotes.csv](interview-quotes.csv): one quote per row
 The local model proposes themes with [prompt 01](prompts/01-group-notes.txt):
 
 ```bash
-cat prompts/01-group-notes.txt interview-quotes.csv | ollama run qwen2.5-coder:3b > agent-themes.csv
+python3 ask_local.py prompts/01-group-notes.txt interview-quotes.csv > agent-themes.csv
 ```
+
+[ask_local.py](ask_local.py) sends the prompt and the notes to Ollama on your own computer, natively or from the course image. It never downloads a model and never calls a cloud service.
 
 Then the team checks every theme against the quotes and writes the **verified** tags into [interview-notes.csv](interview-notes.csv):
 

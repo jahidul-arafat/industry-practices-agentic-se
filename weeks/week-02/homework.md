@@ -8,7 +8,8 @@
 
 ## How to work
 
-The agents do the drafting. Your team directs, checks and explains.
+Agents do the labour. Your team brainstorms with them, understands and explains what they produced, and decides what to keep.
+Work in the course Docker image (see the [setup guides](stream-b/setup/macos.md#easiest-path-use-the-course-image-recommended)); a native install also works.
 Every AI-assisted task follows **Ask → Inspect → Explain → Challenge and improve → Log** (see the [learning method](../../docs/agentic-toolchain.md)).
 
 - **Interview notes go only to the local model** (Track 2). Never to Copilot or any cloud tool, even anonymised.
@@ -25,7 +26,7 @@ The steps are the same as in the [experiments](stream-b/experiments.md). Use the
 | 1 | Interview **at least 3 stakeholders**, with at least **2 different roles** | Local model adapts the interview guide | Removes leading questions; mentor approves; runs the interviews; types anonymised notes | `research/interview-guide.md`, `research/interviews/interview-NN-<role>.md` | Each notes file has date, consent, stakeholder code, quotes, observations and follow-up questions. No names or personal numbers. |
 | 2 | Themes from the notes | Local model groups `research/quotes.csv` with prompt 01 | Runs `affinity.py --compare`; reads every cited quote; writes verified tags | `research/quotes.csv`, `research/agent-themes.csv`, `research/notes.csv`, `research/themes.md` | Every verified theme cites real note IDs. The compare report is committed. |
 | 3 | **At least 8 issues** on the team board: findings and open questions | Copilot CLI runs `gh label create` and `gh issue create` from `research/findings.md` | Approves each command; checks each issue; sets Status columns | GitHub Issues + Projects board | Labels `finding` / `question` used. Each finding names its evidence. Single-source findings carry `needs-evidence`. |
-| 4 | Stakeholder map | Aider + local model drafts it with prompt 04 | Fixes it, renders it, matches every arrow to a note | `docs/stakeholder-map.md` (Mermaid) | Renders on GitHub. Every arrow has a note ID. Roles not yet interviewed are marked. |
+| 4 | Stakeholder map | Aider + local model drafts it with prompt 04, and fixes it on request | Tells the agent what is wrong, renders it, matches every arrow to a note, decides | `docs/stakeholder-map.md` (Mermaid) | Renders on GitHub. Every arrow has a note ID. Roles not yet interviewed are marked. |
 | 5 | Problem canvas v1 | Aider + local model drafts it with prompt 05 | Challenges every claim; removes anything without a note | `docs/problem-canvas.md`, from [templates/problem-canvas.md](../../templates/problem-canvas.md) | All nine sections filled. Every pain point cites note IDs. Section 5 shows a 5 Whys with F/G marks. |
 | 6 | Explain-back note | — | Two or three sentences per task: what the agent got wrong and what the team learned | `research/week-02-explain-back.md` | One paragraph per task 2–5, written by people. |
 | 7 | AI usage log | — | One row per AI-assisted task | `AI_USAGE_LOG.md` | At least 4 rows. "How we checked it" names a concrete check. |
@@ -34,11 +35,12 @@ The steps are the same as in the [experiments](stream-b/experiments.md). Use the
 Use the fictional [examples](stream-b/examples/README.md) as a model, not as content.
 Read the [real agent runs](stream-b/examples/agent-run/README.md) to see what to look for.
 
-## Individual task
+## Individual tasks
 
 | # | Task | Where it goes |
 |---|---|---|
 | 9 | Weekly reflection (about 200 words) using [templates/weekly-reflection.md](../../templates/weekly-reflection.md). Suggested focus: one thing the agent got wrong about your problem, and how you found out. | `reflections/<your-github-username>/week-02.md` |
+| 10 | Week 2 quiz: 15 MCQs on judging agent output. In the course image run `course-portal`, open http://localhost:8080/quiz/week-02, answer, and read every explanation. Your instructor may run it in class. | Results are stored by the portal |
 
 Every team member should also:
 

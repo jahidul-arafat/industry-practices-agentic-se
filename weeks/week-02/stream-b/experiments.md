@@ -2,12 +2,14 @@
 
 [← Stream B lab](README.md) · [Examples](examples/README.md) · [Saved prompts](examples/prompts/README.md)
 
-The agent does the heavy lifting. Your job is to direct it, check it and explain it.
+Agents do the labour. Your job is to brainstorm with them, understand and explain what they produced, and decide what to keep.
 Every experiment follows the five steps of the [learning method](../../../docs/agentic-toolchain.md):
 
 **Ask → Inspect → Explain → Challenge and improve → Log**
 
 Every experiment ends with an **explain-back** (people explain, not the AI) and **one row in `AI_USAGE_LOG.md`**.
+
+**Where to work.** The easiest place is the course Docker image (see the setup guide, "Easiest path"). Copy the examples somewhere you can write: `cp -r /course/weeks/week-02/stream-b/examples /workspace/week2-examples`. A native install works too.
 
 **Rules for every experiment**
 
@@ -27,9 +29,16 @@ Commands work on macOS, Linux and Windows unless a note says otherwise. On Windo
 **Goal:** `gh` is installed, logged in and has the `project` scope. Your local model answers.
 
 1. Follow the setup guide for your system: [macOS](setup/macos.md), [Windows](setup/windows.md), [Linux](setup/linux.md).
-2. Run the check from the root of the course repo:
+2. Run the checks.
 
-   macOS / Linux:
+   In the course image:
+
+   ```bash
+   course-check
+   bash /course/weeks/week-02/stream-b/scripts/check-setup.sh
+   ```
+
+   Native, from the root of the course repo, macOS / Linux:
 
    ```bash
    bash weeks/week-02/stream-b/scripts/check-setup.sh
@@ -60,11 +69,17 @@ Commands work on macOS, Linux and Windows unless a note says otherwise. On Windo
 
 **Goal:** the local agent proposes themes from the anonymised quotes. You find what it got wrong.
 
-Work in `weeks/week-02/stream-b/examples` first. Then repeat with your team's own notes.
+Work in the examples folder (`/workspace/week2-examples` in the course image) first. Then repeat with your team's own notes.
 
-1. **Ask.** Send the saved prompt and the quotes to the local model:
+1. **Ask.** Send the saved prompt and the quotes to the local model with `ask_local.py`. It works in the course image and on every system:
 
-   macOS / Linux / Git Bash:
+   ```bash
+   python3 ask_local.py prompts/01-group-notes.txt interview-quotes.csv > agent-themes.csv
+   ```
+
+   Add `--model qwen2.5-coder:7b` on a 16 GB laptop. On Windows use `py` instead of `python3`.
+
+   On a native install you can also pipe into `ollama run`. macOS / Linux / Git Bash:
 
    ```bash
    cd weeks/week-02/stream-b/examples
@@ -88,11 +103,13 @@ Work in `weeks/week-02/stream-b/examples` first. Then repeat with your team's ow
 
 **If it fails**
 
-- It starts downloading a model: the model is not on your laptop, so `ollama run` fetches it (1.9 GB for the 3B model). Press Ctrl+C if you are on mobile data. Run `ollama list` to see which models you have, and use that name.
+- `error: model qwen2.5-coder:3b is not in Ollama`: `ask_local.py` lists the models you have. Use `--model` with one of them. It never downloads a model.
+- `error: cannot reach Ollama`: start Ollama on your computer. In the course image, keep the `--add-host=host.docker.internal:host-gateway` flag.
+- With `ollama run`, it starts downloading a model: the model is not on your laptop, so `ollama run` fetches it (1.9 GB for the 3B model). Press Ctrl+C if you are on mobile data. Run `ollama list` to see which models you have, and use that name.
 - `could not connect to ollama`: start the Ollama app, or run `ollama serve` in another terminal.
-- The answer has extra text or a code fence around the CSV: delete the extra lines by hand, or move on. The cross-check in Experiment 3 accepts code fences.
-- Very long notes: Ollama's default context is 4,096 tokens and longer input is silently cut. Send at most about 40 notes at a time, or start Ollama with `OLLAMA_CONTEXT_LENGTH=8192 ollama serve`.
-- The challenge makes it worse: this happens with small models (see agent-run, run 2). Make the task smaller, use the 7B model, or group the notes yourselves and use the model only to challenge your grouping.
+- The answer has extra text or a code fence around the CSV: ask the model again with "Output only the CSV", or move on. The cross-check in Experiment 3 accepts code fences.
+- Very long notes: Ollama's default context is 4,096 tokens and longer input is silently cut. `ask_local.py` asks for 8,192 (change it with `--num-ctx`). With `ollama run`, send at most about 40 notes at a time.
+- The challenge makes it worse: this happens with small models (see agent-run, run 2). Make the task smaller (one theme at a time), or use the 7B model. Never patch the output to make it look right.
 
 ---
 
@@ -179,7 +196,7 @@ Copilot is a cloud tool. It sees only [findings.md](examples/findings.md) and [l
 - An error says the label already exists: add `--force`, or skip it.
 - An error says the label was not found: create the labels before the issues.
 - `HTTP 404` or `Could not resolve to a Repository`: check `OWNER/REPO` with `gh repo view OWNER/REPO`.
-- Your Copilot allowance has run out: run the dry-run commands from `bootstrap_issues.sh` yourself, one at a time.
+- Your Copilot allowance has run out: run `bootstrap_issues.sh` (a fixed script, no AI) after checking its `--dry-run` output.
 
 ---
 
@@ -217,9 +234,9 @@ Copilot is a cloud tool. It sees only [findings.md](examples/findings.md) and [l
 
 1. In your team repo, create a branch: `git switch -c week2-agent-drafts`.
 2. Make sure your notes are in `research/notes.csv` and your verified themes are in `research/themes.md` (from Experiment 3).
-3. **Ask.** Start Aider with the local model. The notes are read-only; only the map file can change:
+3. **Ask.** Start Aider with the local model. The notes are read-only; only the map file can change.
 
-   macOS / Linux:
+   In the course image, `OLLAMA_API_BASE` is already set, so run only the `aider` line. Native macOS / Linux:
 
    ```bash
    export OLLAMA_API_BASE=http://127.0.0.1:11434
@@ -236,7 +253,7 @@ Copilot is a cloud tool. It sees only [findings.md](examples/findings.md) and [l
    Paste the text of [prompt 04](examples/prompts/04-stakeholder-map.txt). Leave Aider with `/exit`.
 
 4. **Inspect.** Run `git diff`. Open the file in the VS Code preview (**⇧⌘V** on macOS, **Ctrl+Shift+V** on Windows/Linux). Does it render? Is every arrow backed by a note ID? Is any role missing?
-5. **Challenge and improve.** Fix the errors yourselves, or tell Aider exactly what is wrong. Compare with the real 3B draft in [agent-run/](examples/agent-run/README.md#run-4-stakeholder-map-draft-llama323b) and the reviewed sample [stakeholder-map.md](examples/stakeholder-map.md).
+5. **Challenge, improve and decide.** Tell Aider exactly what is wrong (for example "node IDs must not contain spaces") and let it fix the file. Decide when it is right. Compare with the real 3B draft in [agent-run/](examples/agent-run/README.md#run-4-stakeholder-map-draft-llama323b) and the reviewed sample [stakeholder-map.md](examples/stakeholder-map.md).
 6. **Explain.** Each member explains two arrows: who passes what to whom, and which note shows it.
 7. Commit, push the branch, and open a pull request. Merge after one teammate reviews it.
 8. **Log:** one row.

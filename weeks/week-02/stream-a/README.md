@@ -1,10 +1,16 @@
 # Week 2, Stream A: Thinking before building
 
+<!-- figure:start -->
+<a href="https://thinking-automata.github.io/industry-practices-agentic-se/interactive/week-02-stream-a.html"><img src="../../../docs/figures/week-02-stream-a.svg" alt="Week 2 · Stream A: Thinking before building. Click to open the interactive version." width="100%"></a>
+
+*Click the figure to open the interactive version.*
+<!-- figure:end -->
+
 **Lead:** Md. Shamim Hossain (Orangebd)
 **Length:** 2 hours (120 minutes)
 **Format:** talk, discussion, AI-assisted team exercise, role-play. The lead's teaching is non-technical: no code and no tool training.
 
-**How students learn (whole course):** the AI does, students explain.
+**How students learn (whole course):** agents do the labour; students brainstorm, understand, explain and decide. The course prepares graduates of 2028 onward, who will work alongside agents every day.
 No whiteboards, sticky notes or paper.
 In the exercise, teams brainstorm with an AI chat assistant, then discuss, critique and explain what it produced.
 Every activity follows five steps: **Ask → Inspect → Explain → Challenge and improve → Log.**
@@ -198,7 +204,7 @@ Stop any team that keeps a technology as a root cause.
 ## Block 8. Close (5 min)
 
 Go back to the shared document from Block 1.
-Ask each team to rewrite their sentence as a problem, not a solution, under the original.
+Ask each team to restate their sentence as a problem, not a solution. They may ask the AI for three alternative wordings and must decide which one is right, and why.
 Tell them:
 
 - This week in Stream B they will plan and run real interviews with their mentor.

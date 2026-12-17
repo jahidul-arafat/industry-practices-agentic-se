@@ -1,0 +1,166 @@
+{
+  "title": "Week 2 · Stream B: from interviews to a tracked problem",
+  "subtitle": "The agent does the heavy lifting; students verify, explain and decide. Click any experiment.",
+  "lanes": [
+    "Setup",
+    "Agent does the labour",
+    "Students verify and decide",
+    "Evidence"
+  ],
+  "nodes": [
+    {
+      "id": "e1",
+      "lane": 0,
+      "col": 0,
+      "kind": "b",
+      "label": "Course image or native setup",
+      "detail": "Use the course Docker image (easiest), or install gh natively. Add the project scope.",
+      "link": "setup/macos.md"
+    },
+    {
+      "id": "e1b",
+      "lane": 0,
+      "col": 1,
+      "kind": "b",
+      "label": "Exp 1: course-check / check-setup",
+      "detail": "Checks gh, login, project scope and that the local model answers.",
+      "link": "experiments.md#experiment-1-install-and-authenticate-gh"
+    },
+    {
+      "id": "g2",
+      "lane": 1,
+      "col": 1,
+      "kind": "ai",
+      "label": "Exp 2: local model groups notes",
+      "detail": "Prompt 01 piped into ollama run. Notes stay on the laptop.",
+      "link": "experiments.md#experiment-2-local-model-groups-the-notes-into-themes"
+    },
+    {
+      "id": "g4",
+      "lane": 1,
+      "col": 2,
+      "kind": "ai",
+      "label": "Exp 4-5: Copilot CLI + gh",
+      "detail": "Labels, issues and project board from findings.md.",
+      "link": "experiments.md#experiment-4-the-agent-creates-labels-and-issues-with-gh"
+    },
+    {
+      "id": "g6",
+      "lane": 1,
+      "col": 3,
+      "kind": "ai",
+      "label": "Exp 6: Aider drafts the map",
+      "detail": "Mermaid stakeholder map from verified notes, on a branch.",
+      "link": "experiments.md#experiment-6-the-agent-drafts-the-stakeholder-map-you-fix-and-render-it"
+    },
+    {
+      "id": "g7",
+      "lane": 1,
+      "col": 4,
+      "kind": "ai",
+      "label": "Exp 7: Aider drafts canvas v1",
+      "detail": "Problem canvas v1 with note IDs for every pain point.",
+      "link": "experiments.md#experiment-7-the-agent-drafts-problem-canvas-v1-you-challenge-it"
+    },
+    {
+      "id": "v3",
+      "lane": 2,
+      "col": 1,
+      "kind": "b",
+      "label": "Exp 3: affinity.py --compare",
+      "detail": "Deterministic cross-check: invented IDs, weak themes, unused notes, missed themes.",
+      "link": "experiments.md#experiment-3-cross-check-the-agent-with-affinitypy"
+    },
+    {
+      "id": "v4",
+      "lane": 2,
+      "col": 2,
+      "kind": "b",
+      "label": "Approve each gh command",
+      "detail": "Read it, then Yes once. Compare with bootstrap_issues.sh --dry-run.",
+      "link": "examples/prompts/03-gh-issues-copilot.md"
+    },
+    {
+      "id": "v6",
+      "lane": 2,
+      "col": 3,
+      "kind": "b",
+      "label": "Render, fix, explain arrows",
+      "detail": "Invalid Mermaid and invented note IDs are common in small-model drafts.",
+      "link": "examples/agent-run/README.md"
+    },
+    {
+      "id": "v7",
+      "lane": 2,
+      "col": 4,
+      "kind": "b",
+      "label": "Challenge every claim",
+      "detail": "Delete anything without a real note. Mark guesses.",
+      "link": "examples/prompts/06-explain-back.md"
+    },
+    {
+      "id": "l8",
+      "lane": 3,
+      "col": 4,
+      "kind": "evidence",
+      "label": "Exp 8: log + explain-back",
+      "detail": "One AI usage log row per agent task, plus an explain-back note.",
+      "link": "experiments.md#experiment-8-write-the-ai-usage-log-rows-and-the-explain-back-note"
+    },
+    {
+      "id": "l9",
+      "lane": 3,
+      "col": 2,
+      "kind": "evidence",
+      "label": "Board with Status columns",
+      "detail": "Inbox, To verify, Confirmed, Answered.",
+      "link": "experiments.md#experiment-5-build-a-projects-board-with-status-columns"
+    }
+  ],
+  "edges": [
+    [
+      "e1",
+      "e1b"
+    ],
+    [
+      "e1b",
+      "g2"
+    ],
+    [
+      "g2",
+      "v3"
+    ],
+    [
+      "v3",
+      "v4"
+    ],
+    [
+      "g4",
+      "v4"
+    ],
+    [
+      "v4",
+      "v6"
+    ],
+    [
+      "g6",
+      "v6"
+    ],
+    [
+      "v6",
+      "v7"
+    ],
+    [
+      "g7",
+      "v7"
+    ],
+    [
+      "v4",
+      "l9"
+    ],
+    [
+      "v7",
+      "l8"
+    ]
+  ]
+}

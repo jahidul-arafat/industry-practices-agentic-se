@@ -1,0 +1,149 @@
+{
+  "title": "Week 2 examples: trade licence renewal (fictional)",
+  "subtitle": "The sample data flow, from interviews to the board. Click any file.",
+  "lanes": [
+    "Human input",
+    "Agent does the labour",
+    "Team verifies and decides",
+    "Outputs"
+  ],
+  "nodes": [
+    {
+      "id": "i1",
+      "lane": 0,
+      "col": 0,
+      "kind": "b",
+      "label": "Interview guide",
+      "detail": "Drafted by the local model, checked by the team, approved by the mentor.",
+      "link": "interview-guide.md"
+    },
+    {
+      "id": "i2",
+      "lane": 0,
+      "col": 1,
+      "kind": "b",
+      "label": "3 anonymised interviews",
+      "detail": "Shop owner (S1), licence officer (O1), accounts clerk (A1).",
+      "link": "interviews/interview-01-shop-owner.md"
+    },
+    {
+      "id": "i3",
+      "lane": 0,
+      "col": 2,
+      "kind": "b",
+      "label": "interview-quotes.csv",
+      "detail": "20 raw quotes with note IDs, no tags: the input for the local model.",
+      "link": "interview-quotes.csv"
+    },
+    {
+      "id": "m1",
+      "lane": 1,
+      "col": 3,
+      "kind": "ai",
+      "label": "Local model proposes themes",
+      "detail": "Prompt 01. Real 3B and 14B outputs are in agent-run/.",
+      "link": "agent-run/README.md"
+    },
+    {
+      "id": "m2",
+      "lane": 1,
+      "col": 4,
+      "kind": "ai",
+      "label": "Copilot CLI creates issues",
+      "detail": "Prompt 03, from findings.md only.",
+      "link": "prompts/03-gh-issues-copilot.md"
+    },
+    {
+      "id": "m3",
+      "lane": 1,
+      "col": 5,
+      "kind": "ai",
+      "label": "Aider drafts map and canvas",
+      "detail": "Prompts 04 and 05, local model.",
+      "link": "prompts/README.md"
+    },
+    {
+      "id": "v1",
+      "lane": 2,
+      "col": 3,
+      "kind": "b",
+      "label": "affinity.py --compare",
+      "detail": "Cross-check report, then verified tags in interview-notes.csv.",
+      "link": "affinity.py"
+    },
+    {
+      "id": "v2",
+      "lane": 2,
+      "col": 4,
+      "kind": "b",
+      "label": "findings.md",
+      "detail": "Titles, labels and note IDs only: the one file a cloud agent may see.",
+      "link": "findings.md"
+    },
+    {
+      "id": "o1",
+      "lane": 3,
+      "col": 3,
+      "kind": "evidence",
+      "label": "affinity-output.txt",
+      "detail": "Verified themes: 20 notes, 10 themes.",
+      "link": "affinity-output.txt"
+    },
+    {
+      "id": "o2",
+      "lane": 3,
+      "col": 4,
+      "kind": "evidence",
+      "label": "Labels and sample issues",
+      "detail": "labels.tsv, sample-issues.tsv, issue templates; bootstrap_issues.sh to check the agent.",
+      "link": "bootstrap_issues.sh"
+    },
+    {
+      "id": "o3",
+      "lane": 3,
+      "col": 5,
+      "kind": "evidence",
+      "label": "Reviewed map and canvas",
+      "detail": "stakeholder-map.md and problem-canvas.md after the team's fixes.",
+      "link": "stakeholder-map.md"
+    }
+  ],
+  "edges": [
+    [
+      "i1",
+      "i2"
+    ],
+    [
+      "i2",
+      "i3"
+    ],
+    [
+      "i3",
+      "m1"
+    ],
+    [
+      "m1",
+      "v1"
+    ],
+    [
+      "v1",
+      "o1"
+    ],
+    [
+      "v1",
+      "v2"
+    ],
+    [
+      "v2",
+      "m2"
+    ],
+    [
+      "m2",
+      "o2"
+    ],
+    [
+      "m3",
+      "o3"
+    ]
+  ]
+}

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 540" width="1020" height="540" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker></defs>
+<rect width="1020" height="540" fill="#ffffff" rx="10"/>
+<text x="20" y="32" font-size="19" font-weight="bold" fill="#222">Week 2 · Stream B: from interviews to a tracked problem</text>
+<rect x="8" y="74" width="1004" height="96" rx="8" fill="#F4F4F4"/>
+<text x="20" y="118.0" font-size="12.5" font-weight="bold" fill="#555">Setup</text>
+<rect x="8" y="178" width="1004" height="96" rx="8" fill="#FAFAFA"/>
+<text x="20" y="222.0" font-size="12.5" font-weight="bold" fill="#555">Agent does the</text>
+<text x="20" y="237.0" font-size="12.5" font-weight="bold" fill="#555">labour</text>
+<rect x="8" y="282" width="1004" height="96" rx="8" fill="#F4F4F4"/>
+<text x="20" y="326.0" font-size="12.5" font-weight="bold" fill="#555">Students verify</text>
+<text x="20" y="341.0" font-size="12.5" font-weight="bold" fill="#555">and decide</text>
+<rect x="8" y="386" width="1004" height="96" rx="8" fill="#FAFAFA"/>
+<text x="20" y="430.0" font-size="12.5" font-weight="bold" fill="#555">Evidence</text>
+<path d="M308,122 L332,122" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M405,154 L405,174 L405,174 L405,194" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M405,258 L405,278 L405,278 L405,298" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M478,330 L502,330" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M575,258 L575,278 L575,278 L575,298" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M648,330 L672,330" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M745,258 L745,278 L745,278 L745,298" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M818,330 L842,330" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M915,258 L915,278 L915,278 L915,298" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M575,362 L575,382 L575,382 L575,402" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M915,362 L915,382 L915,382 L915,402" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="90" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="235" y="119" font-size="12.5" fill="#222" text-anchor="middle">Course image or</text>
+<text x="235" y="134" font-size="12.5" fill="#222" text-anchor="middle">native setup</text>
+<rect x="332" y="90" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="405" y="119" font-size="12.5" fill="#222" text-anchor="middle">Exp 1: course-check /</text>
+<text x="405" y="134" font-size="12.5" fill="#222" text-anchor="middle">check-setup</text>
+<rect x="332" y="194" width="146" height="64" rx="9" fill="#E6F4EA" stroke="#2E7D32" stroke-width="1.6"/>
+<text x="405" y="223" font-size="12.5" fill="#222" text-anchor="middle">Exp 2: local model</text>
+<text x="405" y="238" font-size="12.5" fill="#222" text-anchor="middle">groups notes</text>
+<rect x="502" y="194" width="146" height="64" rx="9" fill="#E6F4EA" stroke="#2E7D32" stroke-width="1.6"/>
+<text x="575" y="223" font-size="12.5" fill="#222" text-anchor="middle">Exp 4-5: Copilot CLI</text>
+<text x="575" y="238" font-size="12.5" fill="#222" text-anchor="middle">+ gh</text>
+<rect x="672" y="194" width="146" height="64" rx="9" fill="#E6F4EA" stroke="#2E7D32" stroke-width="1.6"/>
+<text x="745" y="223" font-size="12.5" fill="#222" text-anchor="middle">Exp 6: Aider drafts</text>
+<text x="745" y="238" font-size="12.5" fill="#222" text-anchor="middle">the map</text>
+<rect x="842" y="194" width="146" height="64" rx="9" fill="#E6F4EA" stroke="#2E7D32" stroke-width="1.6"/>
+<text x="915" y="223" font-size="12.5" fill="#222" text-anchor="middle">Exp 7: Aider drafts</text>
+<text x="915" y="238" font-size="12.5" fill="#222" text-anchor="middle">canvas v1</text>
+<rect x="332" y="298" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="405" y="327" font-size="12.5" fill="#222" text-anchor="middle">Exp 3: affinity.py</text>
+<text x="405" y="342" font-size="12.5" fill="#222" text-anchor="middle">--compare</text>
+<rect x="502" y="298" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="575" y="327" font-size="12.5" fill="#222" text-anchor="middle">Approve each gh</text>
+<text x="575" y="342" font-size="12.5" fill="#222" text-anchor="middle">command</text>
+<rect x="672" y="298" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="745" y="327" font-size="12.5" fill="#222" text-anchor="middle">Render, fix, explain</text>
+<text x="745" y="342" font-size="12.5" fill="#222" text-anchor="middle">arrows</text>
+<rect x="842" y="298" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="915" y="334" font-size="12.5" fill="#222" text-anchor="middle">Challenge every claim</text>
+<rect x="842" y="402" width="146" height="64" rx="9" fill="#F1F1F1" stroke="#666666" stroke-width="1.6"/>
+<text x="915" y="431" font-size="12.5" fill="#222" text-anchor="middle">Exp 8: log + explain-</text>
+<text x="915" y="446" font-size="12.5" fill="#222" text-anchor="middle">back</text>
+<rect x="502" y="402" width="146" height="64" rx="9" fill="#F1F1F1" stroke="#666666" stroke-width="1.6"/>
+<text x="575" y="431" font-size="12.5" fill="#222" text-anchor="middle">Board with Status</text>
+<text x="575" y="446" font-size="12.5" fill="#222" text-anchor="middle">columns</text>
+<rect x="0" y="506" width="1020" height="34" fill="#E8590C" rx="0"/>
+<text x="510" y="528" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">▶ Click to open the interactive version</text>
+</svg>

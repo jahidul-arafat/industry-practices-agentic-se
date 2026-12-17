@@ -1,0 +1,145 @@
+{
+  "title": "Real agent runs on the sample notes",
+  "subtitle": "Unedited local-model output, the cross-check, and the team's decision. Click any run.",
+  "lanes": [
+    "Agent output",
+    "Cross-check finds",
+    "Team decides"
+  ],
+  "nodes": [
+    {
+      "id": "r1",
+      "lane": 0,
+      "col": 0,
+      "kind": "ai",
+      "label": "Run 1: 3B model groups notes",
+      "detail": "llama3.2:3b, prompt 01.",
+      "link": "llama3.2-3b-themes.csv"
+    },
+    {
+      "id": "r2",
+      "lane": 0,
+      "col": 1,
+      "kind": "ai",
+      "label": "Run 2: 3B model, challenged",
+      "detail": "Same model, prompt 02.",
+      "link": "llama3.2-3b-themes-v2.csv"
+    },
+    {
+      "id": "r3",
+      "lane": 0,
+      "col": 2,
+      "kind": "ai",
+      "label": "Run 3: 14B model groups notes",
+      "detail": "qwen2.5:14b, prompt 01.",
+      "link": "qwen2.5-14b-themes.csv"
+    },
+    {
+      "id": "r4",
+      "lane": 0,
+      "col": 3,
+      "kind": "ai",
+      "label": "Run 4: 3B stakeholder map",
+      "detail": "llama3.2:3b, prompt 04.",
+      "link": "llama3.2-3b-stakeholder-map-draft.md"
+    },
+    {
+      "id": "c1",
+      "lane": 1,
+      "col": 0,
+      "kind": "b",
+      "label": "5 of 7 themes from 1 interview",
+      "detail": "Grouped by speaker; one wrong citation; 2 notes unused.",
+      "link": "compare-llama3.2-3b.txt"
+    },
+    {
+      "id": "c2",
+      "lane": 1,
+      "col": 1,
+      "kind": "b",
+      "label": "3 invented IDs, 0 notes used",
+      "detail": "The challenge made it worse: the format broke.",
+      "link": "compare-llama3.2-3b-v2.txt"
+    },
+    {
+      "id": "c3",
+      "lane": 1,
+      "col": 2,
+      "kind": "b",
+      "label": "Missed manual-handoffs",
+      "detail": "Better format and evidence, but 6 notes unused.",
+      "link": "compare-qwen2.5-14b.txt"
+    },
+    {
+      "id": "c4",
+      "lane": 1,
+      "col": 3,
+      "kind": "b",
+      "label": "Invalid Mermaid, invented O2-01",
+      "detail": "Spaces in node IDs, bad arrows, themes as labels.",
+      "link": "README.md#run-4-stakeholder-map-draft-llama323b"
+    },
+    {
+      "id": "d1",
+      "lane": 2,
+      "col": 1,
+      "kind": "a",
+      "label": "Reject; smaller task or bigger model",
+      "detail": "Never fill in IDs to make output look right.",
+      "link": "README.md#run-2-the-challenge-step-with-the-same-small-model"
+    },
+    {
+      "id": "d2",
+      "lane": 2,
+      "col": 2,
+      "kind": "a",
+      "label": "Keep supported themes, add missed",
+      "detail": "Read the unused notes; decide from the quotes.",
+      "link": "README.md#run-3-grouping-with-a-larger-model-qwen2514b"
+    },
+    {
+      "id": "d3",
+      "lane": 2,
+      "col": 3,
+      "kind": "a",
+      "label": "Fix, render, explain every arrow",
+      "detail": "Compare with the reviewed stakeholder-map.md.",
+      "link": "../stakeholder-map.md"
+    }
+  ],
+  "edges": [
+    [
+      "r1",
+      "c1"
+    ],
+    [
+      "r2",
+      "c2"
+    ],
+    [
+      "r3",
+      "c3"
+    ],
+    [
+      "r4",
+      "c4"
+    ],
+    [
+      "c1",
+      "r2",
+      "challenge"
+    ],
+    [
+      "c2",
+      "d1"
+    ],
+    [
+      "c3",
+      "d2"
+    ],
+    [
+      "c4",
+      "d3"
+    ]
+  ]
+}

@@ -7,6 +7,50 @@ This week you add the **GitHub CLI** (`gh`) and give it access to **GitHub Proje
 You also check that VS Code shows **Mermaid** diagrams, and point your Week 1 agents at this week's tasks.
 Time needed: about 15 minutes.
 
+## Easiest path: use the course image (recommended)
+
+The course Docker image already has `gh`, Copilot CLI, Aider, Python 3.12 and every Week 2 file.
+You install nothing except Docker. Full guide: [docker/README.md](../../../../docker/README.md).
+Already set up in Week 1? Skip to step 3.
+
+1. Install Docker Desktop (Windows, macOS) or Docker Engine (Linux), as in the Docker guide. Or use VS Code **Reopen in Container**, or GitHub Codespaces.
+2. Start the image from your team repository folder:
+
+   ```bash
+   docker pull jahidularafat/agentic-se-course:latest
+   docker run -it --rm \
+     --add-host=host.docker.internal:host-gateway \
+     -p 8080:8080 \
+     -v "$PWD":/workspace \
+     -v agentic-se-home:/home/student \
+     jahidularafat/agentic-se-course:latest
+   ```
+
+3. Inside the container, check everything and add the Week 2 scope:
+
+   ```bash
+   course-check
+   gh auth login                 # once; the volume keeps it
+   gh auth refresh -s project    # new this week
+   bash /course/weeks/week-02/stream-b/scripts/check-setup.sh
+   ```
+
+4. Copy this week's example files to a place you can write to:
+
+   ```bash
+   cp -r /course/weeks/week-02/stream-b/examples /workspace/week2-examples
+   cd /workspace/week2-examples
+   ```
+
+5. The local model runs in Ollama on your own computer, not in the container. The container reaches it at `host.docker.internal:11434`. Test it with `python3 ask_local.py --list`.
+6. The weekly quiz: run `course-portal` in the container, then open http://localhost:8080/quiz/week-02 in your browser.
+
+**Expected result:** `course-check` and `check-setup.sh` show no `[FAIL]` lines, and the local model line says `[ OK ]`.
+
+The rest of this guide is the **alternative: native install**, for when Docker is not possible on your laptop.
+
+## Alternative: native install
+
 **Already done in Week 1:** Track 1 (GitHub Copilot in VS Code and Copilot CLI) and Track 2 (Ollama with `qwen2.5-coder`, and Aider).
 This guide does not repeat those steps. If they are missing, see the [Week 1 lab](../../../week-01/stream-b/README.md) and the [toolchain guide](../../../../docs/agentic-toolchain.md).
 
@@ -180,7 +224,13 @@ The saved prompts are in [examples/prompts/](../examples/prompts/README.md).
 | Labels, issues, project board | Copilot CLI (Track 1) | `copilot` in your practice repo folder |
 | Draft the stakeholder map and problem canvas | Aider + local model (Track 2) | `aider --model ollama_chat/qwen2.5-coder:3b --no-auto-commits ...` |
 
-**Local model, one-shot** (from the `examples` folder):
+**Local model, one-shot** (from the `examples` folder). `ask_local.py` works natively and in the course image:
+
+```bash
+python3 ask_local.py prompts/01-group-notes.txt interview-quotes.csv > agent-themes.csv
+```
+
+On a native install you can also pipe into `ollama run`:
 
 ```bash
 cat prompts/01-group-notes.txt interview-quotes.csv | ollama run qwen2.5-coder:3b > agent-themes.csv

@@ -1,5 +1,11 @@
 # Saved prompts for Week 2
 
+<!-- figure:start -->
+<a href="https://thinking-automata.github.io/industry-practices-agentic-se/interactive/week-02-stream-b-examples-prompts.html"><img src="../../../../../docs/figures/week-02-stream-b-examples-prompts.svg" alt="Week 2 saved prompts. Click to open the interactive version." width="100%"></a>
+
+*Click the figure to open the interactive version.*
+<!-- figure:end -->
+
 [← Examples](../README.md)
 
 Save your team's real prompts in your repo too (for example `research/prompts/`).
@@ -13,6 +19,15 @@ A saved prompt is evidence for the AI usage log and lets anyone repeat the step.
 | 04 | [Draft the stakeholder map](04-stakeholder-map.txt) | Aider + local model (Track 2) | Anonymised notes and themes | [Experiment 6](../../experiments.md#experiment-6-the-agent-drafts-the-stakeholder-map-you-fix-and-render-it) |
 | 05 | [Draft the problem canvas v1](05-problem-canvas.txt) | Aider + local model (Track 2) | Anonymised notes and themes | [Experiment 7](../../experiments.md#experiment-7-the-agent-drafts-problem-canvas-v1-you-challenge-it) |
 | 06 | [Explain-back and challenge](06-explain-back.md) | People first; local model for challenges | Depends on the step | Every experiment |
+
+## How to send a prompt to the local model
+
+```bash
+python3 ask_local.py prompts/01-group-notes.txt interview-quotes.csv > agent-themes.csv
+```
+
+Run it from the examples folder. It works natively and inside the course image (see [ask_local.py](../ask_local.py)).
+For prompts 04 and 05, Aider reads the files itself; paste the prompt text into Aider.
 
 ## The privacy rule
 

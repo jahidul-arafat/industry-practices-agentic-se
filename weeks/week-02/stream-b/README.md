@@ -1,8 +1,14 @@
 # Week 2, Stream B: From interviews to a tracked problem
 
+<!-- figure:start -->
+<a href="https://thinking-automata.github.io/industry-practices-agentic-se/interactive/week-02-stream-b.html"><img src="../../../docs/figures/week-02-stream-b.svg" alt="Week 2 · Stream B: from interviews to a tracked problem. Click to open the interactive version." width="100%"></a>
+
+*Click the figure to open the interactive version.*
+<!-- figure:end -->
+
 **Lead:** Orangebd subject-matter expert (SME), with each team's mentor
 **Length:** 1 hour lab + mentor check-in (about 20 minutes per team, same week)
-**Format:** hands-on, in teams, laptops open. The agent does the heavy lifting; students direct, check and explain.
+**Format:** hands-on, in teams, laptops open, inside the course Docker image. Agents do the labour; students brainstorm, understand, explain and decide.
 
 [← Week 2 overview](../README.md) · [Experiments](experiments.md) · [Examples](examples/README.md) · [Saved prompts](examples/prompts/README.md)
 
@@ -23,7 +29,7 @@ Every task follows the five steps of the [learning method](../../../docs/agentic
 | **Ask** | Use a saved prompt from [examples/prompts/](examples/prompts/README.md) |
 | **Inspect** | Read every theme, command, arrow and canvas cell; run the cross-check script |
 | **Explain** | Each member explains one part, with the note that proves it |
-| **Challenge and improve** | Find what the agent got wrong; fix it or make the agent fix it |
+| **Challenge, improve and decide** | Find what the agent got wrong, tell it exactly what to fix, and decide what to keep |
 | **Log** | One row in `AI_USAGE_LOG.md` per AI-assisted task |
 
 ## Which tool for which data
@@ -57,15 +63,16 @@ By the end of the lab students can:
 **SME**
 
 - Check that every team has a GitHub repo from Week 1 and that the SME and mentor are collaborators.
-- Check that Week 1 Tracks 1 and 2 work for most students: `copilot`, `ollama list`, `aider --version`.
+- Check that most students can start the course image and that `course-check` passes. Ollama runs on each laptop, outside the container.
+- Run `course-portal` in the image on the projector laptop to show this week's quiz at http://localhost:8080/quiz/week-02.
 - Run [`scripts/check-setup.sh`](scripts/check-setup.sh) on your own laptop.
 - Read the real agent runs in [examples/agent-run/](examples/agent-run/README.md). Use them to show what goes wrong.
 - Agree with mentors which stakeholders each team can interview this week, and how contact is arranged.
 
 **Students** (sent with the Week 1 homework)
 
-- Add the `project` scope to `gh` and check Mermaid preview: [macOS](setup/macos.md), [Windows](setup/windows.md), [Linux](setup/linux.md).
-- Run the setup check: `bash weeks/week-02/stream-b/scripts/check-setup.sh` (macOS/Linux) or the [PowerShell version](scripts/check-setup.ps1) on Windows.
+- **Easiest:** start the course Docker image, run `course-check`, then `gh auth refresh -s project` and `bash /course/weeks/week-02/stream-b/scripts/check-setup.sh`. See the "Easiest path" in the setup guides: [macOS](setup/macos.md), [Windows](setup/windows.md), [Linux](setup/linux.md).
+- **Alternative:** a native install, from the same guides. Run `bash weeks/week-02/stream-b/scripts/check-setup.sh` (macOS/Linux) or the [PowerShell version](scripts/check-setup.ps1) on Windows.
 
 ## Lab plan (60 minutes)
 
@@ -107,7 +114,7 @@ The mentor reviews the guide before any interview.
 
 ### Block 3. From notes to themes (15 min)
 
-1. Teams send the sample quotes to the local model with [prompt 01](examples/prompts/01-group-notes.txt) (Experiment 2).
+1. Teams send the sample quotes to the local model with [prompt 01](examples/prompts/01-group-notes.txt) and [`ask_local.py`](examples/ask_local.py) (Experiment 2).
 2. They run the cross-check: `python3 affinity.py interview-notes.csv --compare agent-themes.csv` (Experiment 3).
 3. Show the real runs in [agent-run/](examples/agent-run/README.md): the 3B model grouped notes by speaker, the challenge made it worse, and the 14B model still missed the strongest theme.
 4. Ask each team: "Which agent theme would you keep? Show me the quote."
@@ -135,7 +142,7 @@ Suggested Status columns for the research phase:
 ### Block 5. Stakeholder map (12 min)
 
 1. Teams create a branch and start Aider with the local model and [prompt 04](examples/prompts/04-stakeholder-map.txt) (Experiment 6).
-2. They render the draft in VS Code and fix it.
+2. They render the draft in VS Code, tell Aider exactly what is wrong, and decide when it is right.
 3. Show the real 3B draft in [agent-run/](examples/agent-run/README.md#run-4-stakeholder-map-draft-llama323b): invalid Mermaid, theme names as arrows, an invented note ID.
 4. Each student explains two arrows of their fixed map.
 

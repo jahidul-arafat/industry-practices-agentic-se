@@ -42,17 +42,17 @@
     \end{column}
   \end{columns}
   \vspace{0.8em}
-  \alert{How we work:} the AI does, you explain. No whiteboards, no paper.\\
+  \alert{How we work:} agents do the labour; you brainstorm, understand, explain, decide.\\
   \alert{Output by Week 3:} 3+ interviews, canvas v1, 8+ issues on a board.
 \end{frame}
 
-\begin{frame}{The learning method: the AI does, students explain}
+\begin{frame}{Agents do the labour; students think}
   \centering
   \begin{tikzpicture}[node distance=0.35cm, every node/.style={font=\small,draw,rounded corners,fill=orange!12,align=center,minimum height=1.0cm,text width=2.0cm}, >=Stealth]
     \node (a) {\textbf{Ask}\\[-2pt]{\scriptsize goal, context}};
     \node (b) [right=of a] {\textbf{Inspect}\\[-2pt]{\scriptsize read every line}};
     \node (c) [right=of b] {\textbf{Explain}\\[-2pt]{\scriptsize in your words}};
-    \node (d) [right=of c] {\textbf{Challenge}\\[-2pt]{\scriptsize find a flaw, fix it}};
+    \node (d) [right=of c] {\textbf{Challenge}\\[-2pt]{\scriptsize find a flaw, decide}};
     \node (e) [right=of d] {\textbf{Log}\\[-2pt]{\scriptsize usage log row}};
     \foreach \x/\y in {a/b,b/c,c/d,d/e} \draw[->,thick] (\x) -- (\y);
   \end{tikzpicture}
@@ -60,7 +60,7 @@
 
   \raggedright\small
   \begin{itemize}
-    \item Every task, both streams, from today. The AI drafts; your team judges.
+    \item For graduates of 2028 onward: agents do the work; you brainstorm, understand, explain and decide.
     \item Marks go to understanding and judgement, not typing.
     \item Anyone may be asked to explain any part, without notes.
     \item Interview notes go \textbf{only} to the local model.
@@ -208,7 +208,7 @@
   \end{columns}
   \vspace{0.8em}
   \small\case{what an interview taught us that no document showed}\\[0.4em]
-  \textbf{Exercise (30 min):} the AI drafts the 5 Whys, iceberg and questions; teams critique and fix them; then a \emph{human} role-play, and the AI critiques the questions asked.
+  \textbf{Exercise (30 min):} the AI drafts the 5 Whys, iceberg and questions; teams critique them and decide what to keep; then a \emph{human} role-play, and the AI critiques the questions asked.
 \end{frame}
 
 \section{Stream B: From interviews to a tracked problem}
@@ -238,10 +238,9 @@
     \begin{column}{0.55\textwidth}
       \scriptsize
 \begin{verbatim}
-$ cat prompts/01-group-notes.txt \
-    interview-quotes.csv \
-  | ollama run qwen2.5-coder:3b \
-  > agent-themes.csv
+$ python3 ask_local.py \
+    prompts/01-group-notes.txt \
+    interview-quotes.csv > agent-themes.csv
 
 $ python3 affinity.py interview-notes.csv \
     --compare agent-themes.csv
@@ -334,8 +333,9 @@ flowchart LR
         \item Reflection (200 words)
         \item Run one agent task + log it
         \item Explain any part, no notes
+      \item Quiz: \texttt{course-portal}, then \texttt{/quiz/week-02}
       \end{itemize}
-      \vspace{0.6em}
+      \vspace{0.4em}
       \alert{Feeds Gate 1 (Week 5, 15\%)}
     \end{column}
   \end{columns}

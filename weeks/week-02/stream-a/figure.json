@@ -1,0 +1,135 @@
+{
+  "title": "Week 2 · Stream A: Thinking before building",
+  "subtitle": "Non-technical teaching; in the exercise the AI drafts and teams decide. Click any block.",
+  "lanes": [
+    "Teaching (Shamim Hossain)",
+    "AI drafts",
+    "Teams explain and decide"
+  ],
+  "nodes": [
+    {
+      "id": "t1",
+      "lane": 0,
+      "col": 0,
+      "kind": "a",
+      "label": "Opening: what did the client ask?",
+      "detail": "Each team types its client's request into a shared document. Is it a problem or a solution?",
+      "link": "README.md#block-1-opening-10-min"
+    },
+    {
+      "id": "t2",
+      "lane": 0,
+      "col": 1,
+      "kind": "a",
+      "label": "Problem before solution",
+      "detail": "With Orangebd case 1: a request that was really a different problem.",
+      "link": "README.md#block-2-problem-before-solution-15-min"
+    },
+    {
+      "id": "t3",
+      "lane": 0,
+      "col": 2,
+      "kind": "a",
+      "label": "First principles, systems",
+      "detail": "Iceberg, feedback loops and unintended consequences, with Orangebd case 2.",
+      "link": "README.md#block-4-systems-thinking-20-min"
+    },
+    {
+      "id": "t4",
+      "lane": 0,
+      "col": 3,
+      "kind": "a",
+      "label": "Right questions; interviews",
+      "detail": "5 Whys, open vs leading questions, and how to run an interview, with Orangebd case 3.",
+      "link": "README.md#block-5-asking-the-right-questions-15-min"
+    },
+    {
+      "id": "x1",
+      "lane": 1,
+      "col": 3,
+      "kind": "ai",
+      "label": "Live demo: AI does a 5 Whys",
+      "detail": "An SME types the prompt on the projector; the class finds the guesses and the blame.",
+      "link": "README.md#block-5-asking-the-right-questions-15-min"
+    },
+    {
+      "id": "x2",
+      "lane": 1,
+      "col": 4,
+      "kind": "ai",
+      "label": "AI drafts chain, iceberg, questions",
+      "detail": "Teams use an AI chat assistant on a fictional drainage complaint.",
+      "link": "exercise.md"
+    },
+    {
+      "id": "x3",
+      "lane": 1,
+      "col": 5,
+      "kind": "ai",
+      "label": "AI critiques the questions asked",
+      "detail": "After the role-play, the AI reviews the observer's list of questions.",
+      "link": "exercise.md#part-3-interview-questions-and-role-play-12-minutes"
+    },
+    {
+      "id": "y1",
+      "lane": 2,
+      "col": 4,
+      "kind": "a",
+      "label": "Mark OK / WRONG / GUESS; decide",
+      "detail": "Each member explains one line. The team challenges the weakest step and decides what to keep.",
+      "link": "exercise.md#part-1-5-whys-10-minutes"
+    },
+    {
+      "id": "y2",
+      "lane": 2,
+      "col": 5,
+      "kind": "a",
+      "label": "Human role-play in threes",
+      "detail": "Interviewer, stakeholder (AI persona brief) and observer. Consent first.",
+      "link": "exercise.md#part-3-interview-questions-and-role-play-12-minutes"
+    },
+    {
+      "id": "y3",
+      "lane": 2,
+      "col": 1,
+      "kind": "a",
+      "label": "Discussion questions",
+      "detail": "25 questions, including how to judge an AI's answer.",
+      "link": "discussion-questions.md"
+    }
+  ],
+  "edges": [
+    [
+      "t1",
+      "t2"
+    ],
+    [
+      "t2",
+      "t3"
+    ],
+    [
+      "t3",
+      "t4"
+    ],
+    [
+      "t4",
+      "x1"
+    ],
+    [
+      "x1",
+      "x2"
+    ],
+    [
+      "x2",
+      "y1"
+    ],
+    [
+      "y1",
+      "y2"
+    ],
+    [
+      "y2",
+      "x3"
+    ]
+  ]
+}

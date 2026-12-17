@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 436" width="850" height="436" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#888"/></marker></defs>
+<rect width="850" height="436" fill="#ffffff" rx="10"/>
+<text x="20" y="32" font-size="19" font-weight="bold" fill="#222">Real agent runs on the sample notes</text>
+<rect x="8" y="74" width="834" height="96" rx="8" fill="#F4F4F4"/>
+<text x="20" y="118.0" font-size="12.5" font-weight="bold" fill="#555">Agent output</text>
+<rect x="8" y="178" width="834" height="96" rx="8" fill="#FAFAFA"/>
+<text x="20" y="222.0" font-size="12.5" font-weight="bold" fill="#555">Cross-check finds</text>
+<rect x="8" y="282" width="834" height="96" rx="8" fill="#F4F4F4"/>
+<text x="20" y="326.0" font-size="12.5" font-weight="bold" fill="#555">Team decides</text>
+<path d="M235,154 L235,174 L235,174 L235,194" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M405,154 L405,174 L405,174 L405,194" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M575,154 L575,174 L575,174 L575,194" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M745,154 L745,174 L745,174 L745,194" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M235,194 L235,174 L405,174 L405,154" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="324" y="170" font-size="11" fill="#777" text-anchor="middle">challenge</text>
+<path d="M405,258 L405,278 L405,278 L405,298" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M575,258 L575,278 L575,278 L575,298" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<path d="M745,258 L745,278 L745,278 L745,298" fill="none" stroke="#999" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="90" width="146" height="64" rx="9" fill="#E6F4EA" stroke="#2E7D32" stroke-width="1.6"/>
+<text x="235" y="119" font-size="12.5" fill="#222" text-anchor="middle">Run 1: 3B model</text>
+<text x="235" y="134" font-size="12.5" fill="#222" text-anchor="middle">groups notes</text>
+<rect x="332" y="90" width="146" height="64" rx="9" fill="#E6F4EA" stroke="#2E7D32" stroke-width="1.6"/>
+<text x="405" y="119" font-size="12.5" fill="#222" text-anchor="middle">Run 2: 3B model,</text>
+<text x="405" y="134" font-size="12.5" fill="#222" text-anchor="middle">challenged</text>
+<rect x="502" y="90" width="146" height="64" rx="9" fill="#E6F4EA" stroke="#2E7D32" stroke-width="1.6"/>
+<text x="575" y="119" font-size="12.5" fill="#222" text-anchor="middle">Run 3: 14B model</text>
+<text x="575" y="134" font-size="12.5" fill="#222" text-anchor="middle">groups notes</text>
+<rect x="672" y="90" width="146" height="64" rx="9" fill="#E6F4EA" stroke="#2E7D32" stroke-width="1.6"/>
+<text x="745" y="119" font-size="12.5" fill="#222" text-anchor="middle">Run 4: 3B stakeholder</text>
+<text x="745" y="134" font-size="12.5" fill="#222" text-anchor="middle">map</text>
+<rect x="162" y="194" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="235" y="223" font-size="12.5" fill="#222" text-anchor="middle">5 of 7 themes from 1</text>
+<text x="235" y="238" font-size="12.5" fill="#222" text-anchor="middle">interview</text>
+<rect x="332" y="194" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="405" y="223" font-size="12.5" fill="#222" text-anchor="middle">3 invented IDs, 0</text>
+<text x="405" y="238" font-size="12.5" fill="#222" text-anchor="middle">notes used</text>
+<rect x="502" y="194" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="575" y="223" font-size="12.5" fill="#222" text-anchor="middle">Missed manual-</text>
+<text x="575" y="238" font-size="12.5" fill="#222" text-anchor="middle">handoffs</text>
+<rect x="672" y="194" width="146" height="64" rx="9" fill="#DCEBFD" stroke="#1C64C8" stroke-width="1.6"/>
+<text x="745" y="223" font-size="12.5" fill="#222" text-anchor="middle">Invalid Mermaid,</text>
+<text x="745" y="238" font-size="12.5" fill="#222" text-anchor="middle">invented O2-01</text>
+<rect x="332" y="298" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="405" y="327" font-size="12.5" fill="#222" text-anchor="middle">Reject; smaller task</text>
+<text x="405" y="342" font-size="12.5" fill="#222" text-anchor="middle">or bigger model</text>
+<rect x="502" y="298" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="575" y="327" font-size="12.5" fill="#222" text-anchor="middle">Keep supported</text>
+<text x="575" y="342" font-size="12.5" fill="#222" text-anchor="middle">themes, add missed</text>
+<rect x="672" y="298" width="146" height="64" rx="9" fill="#FDE8DC" stroke="#E8590C" stroke-width="1.6"/>
+<text x="745" y="327" font-size="12.5" fill="#222" text-anchor="middle">Fix, render, explain</text>
+<text x="745" y="342" font-size="12.5" fill="#222" text-anchor="middle">every arrow</text>
+<rect x="0" y="402" width="850" height="34" fill="#E8590C" rx="0"/>
+<text x="425" y="424" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">▶ Click to open the interactive version</text>
+</svg>
