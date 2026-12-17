@@ -16,7 +16,7 @@ Non-technical and not tool-driven. The session uses a real Orangebd case.
 
 ## Stream B: hands-on lab (Orangebd SMEs, 1 hour + mentor check-in)
 
-Sprint 1 review and retrospective; Claude lab II: features, review of AI output, tests.
+Sprint 1 review and retrospective; agent lab II: features, review of AI output, tests.
 
 ## Team deliverable this week
 

@@ -27,7 +27,9 @@ weeks/week-NN/
 ## Writing rules
 
 - Plain English for second-language readers. One idea per sentence. Split sentences over 30 words.
-- Stream A stays non-technical: no code, no tool training.
+- Follow the learning method in [agentic-toolchain.md](agentic-toolchain.md): the AI does the work, students explain it. No whiteboard, sticky-note or paper activities. Every exercise uses the five steps Ask → Inspect → Explain → Challenge and improve → Log.
+- Stream A teaching stays non-technical: no code, no tool training. Its exercises use an AI chat assistant for brainstorming and mapping, then students discuss and critique the output.
+- Stream B uses only the free toolchain (GitHub Copilot, local Ollama + Aider). Claude Code may appear only as an optional, sponsored extra.
 - Stream B is technical and every command must work on macOS, Windows and Linux. Test commands before committing.
 - Every experiment states what students should see when it works, and what to do if it does not.
 - Homework links to the Gate it feeds and to the templates in `/templates`.

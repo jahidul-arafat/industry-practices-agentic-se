@@ -16,7 +16,7 @@ Non-technical and not tool-driven. The session uses a real Orangebd case.
 
 ## Stream B: hands-on lab (Orangebd SMEs, 1 hour + mentor check-in)
 
-Sprint 2; Claude lab III: integration, hardening, release.
+Sprint 2; agent lab III: integration, hardening, release.
 
 ## Team deliverable this week
 

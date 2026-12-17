@@ -18,6 +18,20 @@ The hardest part of the job is still understanding the problem, the process and 
 This course closes that gap.
 Students leave thinking like product engineers, working to industry standards, managing their work like professional teams, and using AI tools responsibly.
 
+## How students learn: the AI does, students explain
+
+This course is agentic from the first class.
+There are no whiteboards, sticky notes or paper exercises.
+Brainstorming, maps, diagrams, documents and code are all produced with an AI assistant or coding agent.
+
+The students' job is to **direct the AI, check what it produced, and explain it**.
+Every task follows five steps: **Ask → Inspect → Explain → Challenge and improve → Log.**
+Marks go to understanding and judgement, not typing.
+In every review and viva, students must explain any part of their work.
+
+Every required tool is free: GitHub Copilot (free plan, or free Copilot Student for verified students) and a local model run with Ollama and the Aider agent.
+Details: [learning method and free toolchain](docs/agentic-toolchain.md).
+
 ## Course at a glance
 
 | Item | Detail |
@@ -26,7 +40,7 @@ Students leave thinking like product engineers, working to industry standards, m
 | Credits | 3.0 (Student Learning Time 120 hours; Credit = SLT/40) |
 | Contact hours | 42 face-to-face: Stream A 2 h/week (28 h) + Stream B 1 h/week (14 h) |
 | Stream A (major part) | Industry thinking, standards, design thinking, as-is/to-be process, project management and Scrum, team dynamics and conflict management. Non-technical, not tool-driven. Led by Md. Shamim Hossain. |
-| Stream B | Hands-on labs and project mentoring by Orangebd subject-matter experts: Git and GitHub, BPMN, prototyping with Lovable, building with Claude, run as Scrum sprints. |
+| Stream B | Hands-on labs and project mentoring by Orangebd subject-matter experts: AI coding agents from Week 1 (GitHub Copilot and a local Ollama model), Git and GitHub, BPMN, prototyping with Lovable, building the product with the agent, run as Scrum sprints. All required tools are free. |
 | Teams | 4–5 students per team; 1–2 Orangebd mentors per team |
 | Assessment | No written exam. Four project gates plus individual evidence (see [Assessment](#assessment)). |
 | Prerequisites | CSE3105 Software Engineering, CSE2203 Database Management Systems, CSE3107 Multimedia and Web Engineering |
@@ -42,24 +56,24 @@ Every idea taught in Stream A is applied in Stream B within one or two weeks.
 | 3. To-be | Redesign the process; set standards and measures | Model the to-be process; derive requirements |
 | 4. Prototype | Ideate and test ideas with users | Clickable prototype in Lovable; user testing |
 | 5. Plan and team | Project management, Scrum, team dynamics, conflict | Sprint planning, stand-ups, reviews, retrospectives |
-| 6. Build | Quality, standards and ownership in delivery | Build the product with Claude; review, test, release |
+| 6. Build | Quality, standards and ownership in delivery | Build the product with the AI agent; review, test, release |
 | 7. Present | Communicating value to clients and leadership | Demo Day |
 
 ## Weekly plan
 
 | Week | Stream A (Shamim Hossain) | Stream B (Orangebd SMEs) | Status |
 |---|---|---|---|
-| [01](weeks/week-01/) | How industry really works | Team formation, problem pack, tool setup (Git, GitHub, VS Code, Python, Node.js) | **Complete** |
-| [02](weeks/week-02/) | Thinking before building | Stakeholder interviews, problem canvas, GitHub Issues and Projects | **Complete** |
+| [01](weeks/week-01/) | How industry really works | Team formation, problem pack, tool setup incl. AI agents (GitHub Copilot, local Ollama + Aider) | **Complete** |
+| [02](weeks/week-02/) | Thinking before building | Stakeholder interviews, AI-grouped themes (local model), problem canvas, GitHub Issues and Projects via agent | **Complete** |
 | [03](weeks/week-03/) | Design thinking I: empathise and define | Personas and journey maps | Outline |
 | [04](weeks/week-04/) | As-is analysis | BPMN 2.0 basics; as-is model · *Industry visits: teams 1–3* | Outline |
 | [05](weeks/week-05/) | Industry standards | As-is review · **Gate 1 (15%)** | Outline |
 | [06](weeks/week-06/) | To-be design | To-be BPMN; user stories | Outline |
 | [07](weeks/week-07/) | Design thinking II: ideate, prototype, test | Prototyping with Lovable · *Visits: teams 4–6* | Outline |
 | [08](weeks/week-08/) | From process to product | User testing · **Gate 2 (20%)** | Outline |
-| [09](weeks/week-09/) | Project management and Scrum (high level) | Sprint 1 planning; Claude lab I | Outline |
-| [10](weeks/week-10/) | Team dynamics and conflict management | Sprint 1 review and retrospective; Claude lab II · *Visits: teams 7–9* | Outline |
-| [11](weeks/week-11/) | Quality and responsible practice | Sprint 2; Claude lab III · **Gate 3 (20%)** | Outline |
+| [09](weeks/week-09/) | Project management and Scrum (high level) | Sprint 1 planning; agent lab I: spec-driven development | Outline |
+| [10](weeks/week-10/) | Team dynamics and conflict management | Sprint 1 review and retrospective; agent lab II · *Visits: teams 7–9* | Outline |
+| [11](weeks/week-11/) | Quality and responsible practice | Sprint 2; agent lab III · **Gate 3 (20%)** | Outline |
 | [12](weeks/week-12/) | Industry trends | Accessibility and usability fixes; documentation · *Visits: remaining teams* | Outline |
 | [13](weeks/week-13/) | Presenting to clients and leadership; careers | Demo rehearsal; individual vivas | Outline |
 | [14](weeks/week-14/) | Wrap-up | **Gate 4: Demo Day (25%)** | Outline |
@@ -84,7 +98,7 @@ There is no written exam. The project is the evidence.
 |---|---|---|---|
 | Gate 1: Problem and as-is | 15% | 5 | Problem statement, user research, personas, journey map, as-is BPMN |
 | Gate 2: To-be design and prototype | 20% | 8 | To-be BPMN, KPIs, user stories, Lovable prototype, user-test findings |
-| Gate 3: Working product | 20% | 11 | Product built with Claude, reviewed and tested; sprint records; industry code review |
+| Gate 3: Working product | 20% | 11 | Product built with the AI agent, reviewed and tested; sprint records; industry code review |
 | Gate 4: Demo Day | 25% | 14 | Live demo to judges |
 | AI usage log | 5% | ongoing | [AI usage log](templates/ai-usage-log.md), kept weekly |
 | Participation | 5% | ongoing | Stream A discussions, labs, Scrum events, visit reflection |
@@ -105,6 +119,7 @@ templates/                 files every team copies into its own project repo
   weekly-reflection.md
 docs/
   week-layout.md           how every week folder is organised
+  agentic-toolchain.md     learning method and the free AI agent toolchain
 weeks/
   week-01/ … week-14/      one folder per week, each with Stream A and Stream B
 ```
@@ -113,17 +128,22 @@ Complete weeks follow the layout in [docs/week-layout.md](docs/week-layout.md): 
 
 ## Tools used in the course
 
-| Tool | First used | Purpose |
-|---|---|---|
-| Git and GitHub | Week 1 | Version control, pull requests, code review, issues, project boards |
-| VS Code | Week 1 | Editor |
-| Python 3.10+ and Node.js 20+ | Week 1 | Small examples and, later, the team product |
-| GitHub CLI (`gh`) | Week 2 | Issues and project boards from the terminal |
-| BPMN modeller (bpmn.io or Camunda Modeler) | Week 4 | Process models |
-| Lovable | Week 7 | Clickable prototypes |
-| Claude (Claude Code) | Week 9 | AI coding agent for building the product |
+All required tools are free. Facts checked against official pages on 17 December 2026; see [docs/agentic-toolchain.md](docs/agentic-toolchain.md).
 
-Students can use the [GitHub Student Developer Pack](https://education.github.com/pack) for free GitHub Pro and other tools.
+| Tool | First used | Purpose | Cost |
+|---|---|---|---|
+| GitHub Copilot (VS Code agent mode + Copilot CLI) | Week 1 | Main AI coding agent, in the editor and the terminal | Free plan; free Copilot Student for verified students |
+| Ollama + Qwen2.5-Coder + Aider | Week 1 | Offline local agent; for sensitive data and when the cloud allowance runs out | Free, open source |
+| Git and GitHub | Week 1 | Version control, pull requests, code review, issues, project boards | Free |
+| VS Code | Week 1 | Editor | Free |
+| Python 3.10+ and Node.js 20+ | Week 1 | Examples and, later, the team product | Free |
+| GitHub CLI (`gh`) | Week 2 | Issues and project boards, driven by the agent | Free |
+| BPMN modeller (bpmn.io or Camunda Modeler) | Week 4 | Process models, drafted with the agent | Free |
+| Lovable | Week 7 | Clickable prototypes from prompts | Free plan (5 build credits a day) |
+| Google Antigravity, OpenAI Codex CLI | Optional | Compare agents | Free plans |
+| Claude Code | Optional | Only if Orangebd sponsors seats; not required | Paid |
+
+Students can also use the [GitHub Student Developer Pack](https://education.github.com/pack) for free GitHub Pro and other tools.
 
 ## Policies
 
