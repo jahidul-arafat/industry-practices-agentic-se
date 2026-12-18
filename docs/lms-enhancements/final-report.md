@@ -1,6 +1,6 @@
 # LMS 2.2: final report (Master Prompt 02)
 
-**Candidate:** `jahidularafat/agentic-se-lms:2.2.0-rc.1` (amd64 + arm64, index digest `sha256:e460c1aacb1badefe577b402a53f11702da1faeee354dce2befa8dfcf8c6cc4a`), built from commit d888244. It is **not deployed**: the server keeps 2.1.0-rc.1 until Jahidul approves. `latest` was not moved.
+**Candidate:** `jahidularafat/agentic-se-lms:2.2.0-rc.1` (amd64 + arm64, index digest `sha256:e460c1aacb1badefe577b402a53f11702da1faeee354dce2befa8dfcf8c6cc4a`), built from commit d888244. It is **deployed as 2.2.0-rc.2 on 2026-12-18** (owner's yes; see the Deployment section below): the server keeps 2.1.0-rc.1 until Jahidul approves. `latest` was not moved.
 
 Other documents in this folder:
 - [feature-matrix.md](feature-matrix.md): discovery and implementation matrix, plus the §18 answers
@@ -169,3 +169,21 @@ Existing teams (if any) keep working; the matrix shows them.
 - The migration has not met a copy of the real database yet.
 - The reminder worker has not run live with email.
 - Several course decisions above (Git record, charter evidence, team rules, peer questions) change what students are told to do. They need Jahidul before students see 2.2.
+
+## Deployment (2026-12-18, 2.2.0-rc.2)
+
+- **Database-copy test:** a fresh dump was restored into a throwaway Postgres on its own network. Migration 0006 → 0007 ran with the rc.2 image. Every count and checksum was identical before and after, and identical to production. The rc.2 app started against the copy in about 12 s and served /healthz, /login and the footer version 2.2.0-rc.2. Its startup sync added only "Weekly reflection" (weeks 1–14) and "Team charter" for course 1. The throwaway pieces were then removed.
+- **Backup:** `/opt/agentic-se/backups/lms-pre-2.2-2026-12-18_0421.dump`; it restores, listing 24 tables. `.env` was saved as `/root/env-pre-2.2-2026-12-18_0421.bak`.
+- **Deploy:** only `LMS_VERSION` was changed, and only app and worker were recreated. `nginx -t` passed and nginx was not reloaded. `latest` now points to rc.2 (`sha256:9235a62e…`).
+- **Live smoke test (synthetic course and accounts, all deleted afterwards): 21 of 21 checks passed.** The checks covered:
+  - /healthz and the footer version;
+  - /login at desktop width and at 375 px;
+  - the team matrix: joining, and a two-student race for the last place (one joined; the other was told the team is full);
+  - a meeting whose minutes turned an action item into a team task;
+  - a reflection: autosaved draft, reload, submit;
+  - a peer-feedback form;
+  - the analytics Team formation view and its CSV;
+  - turning Team formation off (the page returned 404) and back on (the membership was kept);
+  - reminders still off.
+- **After the test:** course 1's counts are unchanged. The other 27 containers have the same health as before; `dscc-ai-capacity-planner` and `onechat-opensearch-1` were already unhealthy. No rollback was needed.
+- **Not set (owner's decisions):** course 1's team rules, the reflection due time and the peer questions. Reminders stay off.
