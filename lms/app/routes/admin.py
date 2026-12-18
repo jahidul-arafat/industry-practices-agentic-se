@@ -737,12 +737,18 @@ def content_bulk(request: Request, action: str = Form(''), week: str = Form('all
     if kind in ('graded', 'practice'):
         stmt = stmt.where(Quiz.kind == kind)
     qs = list(db.scalars(stmt))
+    from .. import quizfmt as _qf
+    if action == 'unlock':      # 2.6.3: AI-drafted sets and sets that fail their checks are unlocked one by one, after review
+        held = [q for q in qs if (q.content or {}).get('ai_draft') or (q.source != 'repo' and _qf.validate(q.content, q.kind)[0])]
+        qs = [q for q in qs if q not in held]
+    else:
+        held = []
     for q in qs:
         q.locked = action == 'lock'
         q.updated_at = now()
-    audit(db, request, user, f'bulk_{action}', None, week=week, kind=kind, quizzes=[q.key for q in qs])
+    audit(db, request, user, f'bulk_{action}', None, week=week, kind=kind, quizzes=[q.key for q in qs], held=[q.key for q in held])
     db.commit()
-    return back('/admin/content', request, f'{len(qs)} quizzes {action}ed.')
+    return back('/admin/content', request, f'{len(qs)} quizzes {action}ed.' + (f' {len(held)} held for individual review (AI drafts or failing checks).' if held else ''))
 
 
 @router.post('/content/void')

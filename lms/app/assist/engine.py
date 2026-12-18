@@ -245,7 +245,7 @@ def staff_summary(db, user, course_id, t=None):
              'submissionsToMark': len(to_mark), 'provisionalToApprove': 0 if is_ta else len(provisional),
              'myProvisionalWaiting': len(provisional) if is_ta else 0, 'quizScriptsToMark': scripts, 'reflectionsWithoutFeedback': refl,
              'studentsWithoutTeam': 0 if is_ta else no_team, 'teamFormation': state, 'quizzesOpeningThisWeek': len(soon),
-             'estimatedWorkloadMinutes': minutes,
+             'estimatedReviewMinutesForAllItems': minutes,
              'items': [{'id': f'I{n + 1}', 'priority': p, 'text': txt, 'url': u} for n, (p, txt, u) in enumerate(items)]}
     head = (f'You have {len(items)} teaching responsibilit{"y" if len(items) == 1 else "ies"} needing attention.' if items
             else 'Nothing needs your attention in this course right now.')

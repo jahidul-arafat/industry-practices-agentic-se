@@ -2,7 +2,8 @@
 {% block content %}
 <h1>AI question draft · week {{ job.params.week }}</h1>
 <p class="muted">Requested {{ job.created_at|dt }} · {{ job.status }}{% if job.model %} · {{ job.model }}{% endif %}</p>
-{% if job.status in ('queued', 'running') %}<p class="note" data-ai-pending>The local AI is working. This page refreshes by itself.</p>
+{% if job.status in ('queued', 'running') and stale %}<p class="note">This request seems to have stopped (no result after {{ stale }} minutes). Start it again from the drafts page.</p>
+{% elif job.status in ('queued', 'running') %}<p class="note" data-ai-pending>The AI is working{% if job.params.personal %} (your own free AI first, the institution's model as fallback){% endif %}. This page refreshes by itself.</p>
 {% elif job.status == 'failed' %}<p class="flash error">{{ job.error }}</p>
 {% else %}
 <p class="note">Review before use. Questions with problems are listed below and left out of the JSON.</p>

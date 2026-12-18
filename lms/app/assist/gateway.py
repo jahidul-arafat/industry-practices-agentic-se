@@ -15,9 +15,10 @@ from ..models import AICache, AIConnection, AIUsage, Attempt, now
 from . import prompts, schemas, vault
 from .providers import ProviderError, adapter
 
-MAX_TOKENS = {'summary': 500, 'explain': 400, 'planner': 400, 'chat': 700, 'rubric': 900}
+MAX_TOKENS = {'summary': 500, 'explain': 400, 'planner': 400, 'chat': 700, 'drafts': 1800, 'rubric': 900}
 FEATURES = [('summary', 'Dashboard AI summary'), ('chat', 'Academic chat and course content explanations'), ('planner', 'Study planner wording'),
-            ('explain', 'Analytics explanation'), ('rubric', 'Grading suggestions (staff)')]
+            ('explain', 'Analytics explanation'), ('drafts', 'Quiz question drafts (staff)'), ('rubric', 'Grading suggestions (staff)')]
+OPT_IN = {'drafts'}          # 2.6.3: staff features added later are off until the user ticks them
 COURSE_SWITCHES = {'summary': 'summaries', 'chat': 'chat', 'explain': 'analytics_explain', 'planner': 'planner', 'content': 'chat',
                    'rubric': 'external_grading'}
 _inflight = {}
@@ -67,7 +68,7 @@ def ready(db, user, feature):
         return False, 'consent'
     if not c.enabled:
         return False, 'disabled'
-    if c.features is not None and feature in dict(FEATURES) and not c.features.get(feature, True):
+    if c.features is not None and feature in dict(FEATURES) and not c.features.get(feature, feature not in OPT_IN):
         return False, 'feature_off'
     return True, c
 

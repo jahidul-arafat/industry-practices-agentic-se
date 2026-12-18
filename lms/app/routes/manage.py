@@ -338,10 +338,16 @@ def questions_create(jid: int, request: Request, user=Depends(require_staff), db
     job = scoped(db, AIJob, jid)
     if not job or job.kind != 'questions' or job.status != 'done' or not (job.result or {}).get('draft'):
         raise HTTPException(404)
+    made = (job.result or {}).get('quiz_id')
+    if made and db.get(Quiz, made):                    # one set per draft: a second click opens the same set
+        return back(f'/teacher/author/{made}', request, 'This draft already has a practice set (locked): continue reviewing it.')
     content = json.loads(json.dumps(job.result['draft']))
     if not content.get('questions'):
         return back(f'/teacher/ai/questions/{jid}', request, 'No usable question in this draft.', 'error')
+    week = int(content.get('week') or job.params.get('week') or 1)
+    content.update(ai_draft=True, title=f'{policy.unit_label(week, False)} practice set (AI draft, review before use)')
     q = _create(db, content, 'portal', user, request)
+    job.result = dict(job.result, quiz_id=q.id)
     audit(db, request, user, 'quiz_create_from_ai_draft', f'quiz:{q.key}', job=job.id, questions=len(content['questions']))
     db.commit()
     return back(f'/teacher/author/{q.id}', request, 'Practice set created from the AI draft. It is LOCKED: review and edit each question, then unlock it for students.')
@@ -362,8 +368,24 @@ def questions_start(request: Request, week: int = Form(1), n: int = Form(5), mat
     text = material.strip() or _course_week_material(db, week) or tasks.week_material(week)
     if not text:
         return back('/teacher/ai/questions', request, 'No material: paste some text, or choose a week that has pages.', 'error')
-    job = tasks.start_ai(db, 'questions', f'week:{week}', user, week=week, n=max(1, min(10, n)), types=types, material=text[:7000])
-    return back(f'/teacher/ai/questions/{job.id}', request, 'Asked the local AI for question drafts. This can take a few minutes.')
+    from ..assist import gateway as G
+    pasted = bool(material.strip())   # pasted text is not known to be published material: it stays on the server
+    personal = (not pasted) and policy.ai_on('questions') and G.ready(db, user, 'drafts')[0] and G.course_policy(db, cid(), 'drafts')
+    params = dict(week=week, n=max(1, min(10, n)), types=types, material=text[:7000], personal=personal, pasted=pasted)
+    if personal:                      # the teacher's own free AI first (published material only); the server's model as fallback
+        from .. import jobs
+        job = AIJob(kind='questions', course_id=cid(), target=f'week:{week}', requested_by=user.id, params=params)
+        db.add(job)
+        db.commit()
+        jobs.enqueue('app.tasks.run_ai', job.id)
+        db.refresh(job)
+        msg = 'Asked your own AI (free models only) for question drafts; the institution\'s model is the fallback.'
+    else:
+        job = tasks.start_ai(db, 'questions', f'week:{week}', user, **params)
+        msg = 'Asked the institution\'s AI for question drafts. This can take a few minutes.'
+    audit(db, request, user, 'ai_question_drafts', f'week:{week}', personal=personal)
+    db.commit()
+    return back(f'/teacher/ai/questions/{job.id}', request, msg)
 
 
 @router.get('/ai/questions/{jid}')
@@ -372,13 +394,16 @@ def questions_result(jid: int, request: Request, user=Depends(require_staff), db
     if not job or job.kind != 'questions':
         raise HTTPException(404)
     draft = json.dumps(job.result['draft'], indent=2, ensure_ascii=False) if job.result else ''
-    return render(request, 'teacher/question_job.html', user=user, job=job, draft=draft)
+    from datetime import timedelta as _td
+    age = (now() - job.created_at) if job.created_at else _td(0)
+    stale = int(age.total_seconds() // 60) if job.status in ('queued', 'running') and age > _td(seconds=config.AI_TIMEOUT + 120) else 0
+    return render(request, 'teacher/question_job.html', user=user, job=job, draft=draft, stale=stale)
 
 
 @router.get('/ai/questions/{jid}/draft.json')
 def questions_download(jid: int, user=Depends(require_staff), db: Session = Depends(get_db)):
     job = scoped(db, AIJob, jid)
-    if not job or not job.result:
+    if not job or job.kind != 'questions' or not (job.result or {}).get('draft'):
         raise HTTPException(404)
     return Response(json.dumps(job.result['draft'], indent=2, ensure_ascii=False), media_type='application/json',
                     headers={'Content-Disposition': f'attachment; filename="ai-draft-week-{job.params["week"]:02d}.json"'})

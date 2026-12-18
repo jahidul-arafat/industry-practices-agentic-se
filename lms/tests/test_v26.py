@@ -37,13 +37,20 @@ def _no_secrets(text):
 def test_architecture_page_from_the_code(db, login):
     make_user(db, 'boss', role='admin')
     a = login('boss')
-    page = a.get('/admin/architecture').text
+    first = a.get('/admin/architecture').text
     from app import __version__
-    assert f'Generated from version <b>{__version__}</b>' in page and 'High-level design' in page and 'svg class="hld"' in page
+    assert f'Generated from version <b>{__version__}</b>' in first and 'High-level design' in first and 'svg class="hld"' in first
+    assert 'id="01-auth-roles"' not in first and 'svg class="dg"' in first          # 2.6.3: one part at a time, chosen in the drop-down
+    ids = re.findall(r'<option value="([0-9]{2}-[a-z-]+)"', first)
+    assert len(ids) == 13 and 'value="facts"' in first and '/static/arch.js' in first
+    page = ''.join(a.get(f'/admin/architecture?s={i}').text for i in ids) + a.get('/admin/architecture?s=facts').text
     for t in ('LLD: authentication', 'LLD: quizzes', 'LLD: teams', 'LLD: the LMS assistant', 'LLD: the demonstration', 'LLD: release',
-              'LLD: the AI orchestrator', 'Why the AI never costs money', 'Circuit breaker', 'href="#11-ai-orchestrator"'):
+              'LLD: the AI orchestrator', 'Why the AI never costs money', 'Circuit breaker', 'value="11-ai-orchestrator"'):
         assert t in page, t
     assert 'ai_model_health' in page and 'assist' in page                     # tables and route modules read from the code
+    one = a.get('/admin/architecture?s=07-assistant&view=sequence').text.split('<section', 1)[1]
+    assert one.count('<svg class="dg"') == 1 and 'Sequence diagram' in one and 'Data diagram' not in one
+    assert a.get('/admin/architecture?s=nope&view=bad').status_code == 200   # unknown choices fall back to the first part
     assert '<style>' not in page.split('svg class="hld"')[1].split('</svg>')[0]  # CSP: styles come from style.css
     _no_secrets(page)
 
@@ -133,7 +140,9 @@ def test_architecture_code_blocks_keep_their_lines(db, login):
     import os as _os
     import re as _re
     make_user(db, 'boss', role='admin')
-    page = login('boss').get('/admin/architecture').text
+    a = login('boss')
+    first = a.get('/admin/architecture').text
+    page = ''.join(a.get(f'/admin/architecture?s={i}&view=notes').text for i in _re.findall(r'<option value="([0-9]{2}-[a-z-]+)"', first))
     arch = _os.path.join(_os.path.dirname(_os.path.dirname(__file__)), 'app', 'architecture')
     fences = sum(open(_os.path.join(arch, f)).read().count('```') // 2 for f in _os.listdir(arch) if f.endswith('.md'))
     pres = _re.findall(r'<pre><code[^>]*>(.*?)</code></pre>', page, _re.S)

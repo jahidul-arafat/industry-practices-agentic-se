@@ -1,14 +1,30 @@
 {% extends 'base.html' %}{% set title = 'Architecture' %}
 {% block content %}
 <h1>Solution architecture</h1>
-<p class="muted">Generated from version <b>{{ facts.version }}</b> (database migration {{ facts.migration or '?' }}): the diagram and texts below ship with this release, and the facts at the end are read from the running code and database. Also in the repository as <code>docs/architecture/</code>.</p>
-<nav class="archtoc" aria-label="Contents"><ol>{% for s in sections %}<li><a href="#{{ s.id }}">{{ s.title }}</a></li>{% endfor %}<li><a href="#facts">Facts from the running system</a></li></ol></nav>
-<section id="hld-diagram"><h2>High-level diagram</h2><div class="hldwrap">{% include 'admin/_hld.svg' %}</div></section>
-{% for s in sections %}<section id="{{ s.id }}" class="card archsec"><h2>{{ s.title }}</h2>{{ s.html|safe }}</section>{% endfor %}
+<p class="muted">Generated from version <b>{{ facts.version }}</b> (database migration {{ facts.migration or '?' }}): the drawings and notes ship with this release, and the facts are read from the running code and database. Also in the repository as <code>docs/architecture/</code>.</p>
+<form method="get" action="/admin/architecture" class="archpick" id="archpick">
+<label for="arch-s">Show</label>
+<select id="arch-s" name="s">{% for x in sections %}<option value="{{ x.id }}" {{ 'selected' if x.id == sel }}>{{ x.title }}</option>{% endfor %}<option value="facts" {{ 'selected' if sel == 'facts' }}>Facts from the running system</option></select>
+<label for="arch-v">View</label>
+<select id="arch-v" name="view" {{ 'disabled' if sel == 'facts' }}>{% for k, v in views.items() %}<option value="{{ k }}" {{ 'selected' if k == view }}>{{ v }}</option>{% endfor %}</select>
+<button class="btn" type="submit">Show</button>
+</form>
+{% if current %}
+<section id="{{ current.id }}" class="card archsec"><h2>{{ current.title }}</h2>
+{% if current.id == sections[0].id and view in ('all', 'component') %}<figure class="dgfig"><figcaption class="dgcap"><b>High-level diagram</b> · the whole system</figcaption><div class="hldwrap">{% include 'admin/_hld.svg' %}</div></figure>{% endif %}
+{% for kind, cap, svg in current.diagrams %}{% if view in ('all', kind) %}<figure class="dgfig dg-{{ kind }}"><figcaption class="dgcap"><b>{{ {'component': 'Component diagram', 'sequence': 'Sequence diagram', 'data': 'Data diagram'}[kind] }}</b> · {{ cap }}</figcaption><div class="dgwrap">{{ svg|safe }}</div></figure>{% endif %}{% endfor %}
+{% if view not in ('all', 'notes') and not (current.diagrams|selectattr(0, 'equalto', view)|list) and not (current.id == sections[0].id and view == 'component') %}<p class="muted">This part has no {{ views[view]|lower }}. <a href="?s={{ current.id }}&amp;view=all">Show everything for it</a>.</p>{% endif %}
+{% if view == 'notes' or (view == 'all' and not current.diagrams) %}{{ current.html|safe }}
+{% elif view == 'all' %}<details class="dgnotes"><summary>Notes (rules, limits and decisions behind the diagrams)</summary>{{ current.html|safe }}</details>{% endif %}
+<p class="small">{% set i = sections.index(current) %}{% if i > 0 %}<a href="?s={{ sections[i-1].id }}&amp;view={{ view }}">← {{ sections[i-1].title }}</a>{% endif %}{% if i + 1 < sections|length %}{% if i > 0 %} · {% endif %}<a href="?s={{ sections[i+1].id }}&amp;view={{ view }}">{{ sections[i+1].title }} →</a>{% endif %}</p>
+</section>
+{% else %}
 <section id="facts" class="card archsec"><h2>Facts from the running system</h2>
 <p>Application version {{ facts.version }} · migration {{ facts.migration or '?' }} · {{ facts.tables|length }} tables · {{ facts.routes|map(attribute=1)|sum }} routes.</p>
-<details><summary>Routes per module</summary><table><tr><th>Module (app/routes)</th><th>Routes</th></tr>{% for m, n in facts.routes %}<tr><td>{{ m }}</td><td>{{ n }}</td></tr>{% endfor %}</table></details>
+<details open><summary>Routes per module</summary><table><tr><th>Module (app/routes)</th><th>Routes</th></tr>{% for m, n in facts.routes %}<tr><td>{{ m }}</td><td>{{ n }}</td></tr>{% endfor %}</table></details>
 <details><summary>Tables (columns)</summary><table><tr><th>Table</th><th>Columns</th></tr>{% for t, n in facts.tables %}<tr><td>{{ t }}</td><td>{{ n }}</td></tr>{% endfor %}</table></details>
 </section>
+{% endif %}
 <p><a href="/admin/system/grid">Live system grid →</a></p>
+<script src="/static/arch.js" defer></script>
 {% endblock %}

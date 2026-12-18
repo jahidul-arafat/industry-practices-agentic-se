@@ -37,7 +37,7 @@
 <label class="check"><input type="checkbox" name="fallback" value="1" {{ 'checked' if (c.features or {}).get('_fallback', True) }}> If it is busy, fall back to other free models</label></details>
 {% else %}<p class="note">No free model could be verified. AI stays off.</p>{% endif %}
 <label for="lang">Response language</label><select id="lang" name="language">{% for k, label in langs %}<option value="{{ k }}" {{ 'selected' if c.language == k }}>{{ label }}</option>{% endfor %}</select>
-<fieldset><legend>Available AI features</legend>{% for k, label in features %}<label class="check"><input type="checkbox" name="f_{{ k }}" value="1" {{ 'checked' if (c.features or {}).get(k, True) }}> {{ label }}</label>{% endfor %}</fieldset>
+<fieldset><legend>Available AI features</legend>{% for k, label in features %}<label class="check"><input type="checkbox" name="f_{{ k }}" value="1" {{ 'checked' if (c.features or {}).get(k, k != 'drafts') }}> {{ label }}</label>{% endfor %}</fieldset>
 <label class="check"><input type="checkbox" name="enabled" value="1" {{ 'checked' if c.enabled }}> Use my AI when I click an AI button</label>
 <p class="small muted">Nothing runs on its own: the AI is asked only when you press a ✨ button. A summary is reused until your records change.</p>
 <p><button class="btn ai">Save</button></p></form>

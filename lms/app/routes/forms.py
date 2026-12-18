@@ -244,9 +244,10 @@ def response_page(rid: int, request: Request, user=Depends(require_staff), db: S
     history = list(db.scalars(select(FormVersion).where(FormVersion.response_id == r.id).order_by(FormVersion.submitted_at.desc())))
     who = db.get(User, r.submitted_by) if r.submitted_by else None
     from .. import policy, tasks
-    ai_job = tasks.latest_job(db, 'reflection_feedback', f'form_response:{r.id}')
+    ai_job = tasks.latest_job(db, 'reflection_feedback', f'form_response:{r.id}:v{r.version}')    # this version only
+    use = request.query_params.get('use_ai') == '1' and ai_job is not None and ai_job.status == 'done' and ai_job.result
     return render(request, 'forms/response.html', user=user, t=t, r=r, history=history, who=who, words=F.words,
-                  ai_job=ai_job, ai_ok=policy.ai_on('feedback'))
+                  ai_job=ai_job, ai_ok=policy.ai_on('feedback'), use_ai=bool(use))
 
 
 @router.post('/teacher/forms/response/{rid}/ai-feedback')
@@ -256,9 +257,11 @@ def response_ai_feedback(rid: int, request: Request, user=Depends(require_staff)
     r = db.get(FormResponse, rid)
     if r is None or r.course_id != cid() or r.status != 'submitted':
         raise HTTPException(404)
+    if r.user_id == user.id:
+        raise HTTPException(403, 'You cannot ask for feedback on your own work.')
     if not policy.ai_on('feedback'):
         return go(f'/teacher/forms/response/{rid}', request, 'The institution\'s AI model is off on this server (Admin › AI).', 'error')
-    tasks.start_ai(db, 'reflection_feedback', f'form_response:{rid}', user, response_id=rid)
+    tasks.start_ai(db, 'reflection_feedback', f'form_response:{rid}:v{r.version}', user, response_id=rid)
     audit(db, request, user, 'ai_reflection_feedback_request', f'form_response:{rid}')
     db.commit()
     return go(f'/teacher/forms/response/{rid}', request, 'Asked the institution\'s AI for a feedback draft. It appears here in a minute; nothing is sent to the student.')

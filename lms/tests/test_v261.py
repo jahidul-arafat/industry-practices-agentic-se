@@ -33,7 +33,7 @@ def test_drafts_dedupe_and_grounding(db, monkeypatch):
     assert 'the same question appears twice' in res['checked'][1]['errors']
     assert len(res['draft']['questions']) == 3                                                 # the duplicate is left out
     assert res['checked'][2]['check'] and 'check this answer' in res['checked'][2]['check'][0]   # key not in the material
-    assert not res['checked'][0]['check']
+    assert res['checked'][0]['check'] == ['check the answer key before unlocking']               # every key is the teacher's to confirm
 
 
 def test_drafts_use_the_courses_own_week_and_become_a_locked_set(db, demo, login, monkeypatch):
@@ -115,3 +115,175 @@ def test_stale_running_jobs_are_not_shown_as_work(db, login):
     n = {x['id']: x for x in telemetry.snapshot(db)['nodes']}
     assert n['worker']['metrics']['jobs_running'] == 1 and n['worker']['metrics']['stale_jobs'] == 1 and '1 stale' in n['worker']['activity']
     assert n['llm']['activity'].startswith('marking (1)')
+
+
+def test_planner_plans_overdue_late_work_first_and_scrubs_names(db, demo, login, monkeypatch):
+    from datetime import timedelta
+    from app.assist import planner as P
+    from app.models import now
+    t = now()
+    tasks = [{'id': 'a', 'title': 'Overdue but accepted', 'url': '/x', 'est': 60, 'due': t - timedelta(days=2), 'late_ok': True},
+             {'id': 'b', 'title': 'Closed', 'url': '/y', 'est': 30, 'due': t - timedelta(days=2), 'late_ok': False}]
+    slots, unplanned = P.build(tasks, {k: 120 for k, _ in P.DAYS}, 45, t)
+    assert slots[0]['title'] == 'Overdue but accepted' and [x['id'] for x in unplanned] == ['b']
+    import json as _j
+    from test_v25 import FakeNet, connect, as_alex
+    from app import config
+    from app.assist import netguard as N, providers as PR
+    from cryptography.fernet import Fernet
+    net = FakeNet()
+    monkeypatch.setattr(N, 'request', net)
+    monkeypatch.setattr(config, 'AI_KEY_KEK', Fernet.generate_key().decode())
+    PR.OpenRouter._cache.update(models=None, at=0)
+    a, alex = as_alex(login, db)
+    connect(a)
+    net.reply = {'headline': 'Plan.', 'points': ['Start early.']}
+    a.post('/assistant/plan/ai')
+    sent = _j.dumps(net.inference()[-1][2], ensure_ascii=False)
+    for name in ('Olivia Hassan', 'Noah Williams', 'Emma Chen', 'Alex Morgan'):
+        assert name not in sent, name
+
+
+def test_grounding_ignores_generic_words():
+    q = {'type': 'single', 'question': 'Which pattern encapsulates data and behaviour?', 'options': ['Factory Pattern', 'Class', 'Layer', 'Queue'], 'answer': 0}
+    assert tasks._grounding(q, 'design patterns such as observer and strategy; classes encapsulate data and behaviour') != []
+    q2 = dict(q, options=['Observer Pattern', 'Class', 'Layer', 'Queue'])
+    assert tasks._grounding(q2, 'design patterns such as observer and strategy') == []
+
+
+
+def test_263_drafts_use_the_teachers_own_free_ai_first_then_the_local_model(db, demo, login, monkeypatch):
+    import json as _j
+    from test_v25 import FakeNet
+    from app import config
+    from app.assist import netguard as N, providers as PR, vault
+    from app.models import AIConnection, AIUsage, User
+    from cryptography.fernet import Fernet
+    from app.demo import service as D
+    net = FakeNet()
+    monkeypatch.setattr(N, 'request', net)
+    monkeypatch.setattr(config, 'AI_KEY_KEK', Fernet.generate_key().decode())
+    PR.OpenRouter._cache.update(models=None, at=0)
+    coord = db.query(User).filter_by(email='coordinator@demo.example').one()
+    from app.assist import gateway as G
+    db.add(AIConnection(user_id=coord.id, provider='openrouter', model='auto', key_enc=vault.seal('sk-test-key-1234', coord.id),
+                        key_hint='x', enabled=True, consent_at=__import__('app.models', fromlist=['now']).now(),
+                        features={'_consent': G.CONSENT_VERSION}, status='connected'))
+    db.commit()
+    assert not G.ready(db, coord, 'drafts')[0]                          # QA07 D9: off until the teacher ticks it
+    conn = db.query(AIConnection).filter_by(user_id=coord.id).one()
+    conn.features = {'_consent': G.CONSENT_VERSION, 'drafts': True}
+    db.commit()
+    local = []
+    monkeypatch.setattr(ai, 'question_drafts', lambda *a, **k: (local.append(1) or {'questions': [dict(QS[3])]}, 'qwen (llama.cpp)'))
+    net.reply = {'questions': [dict(QS[0]), dict(QS[3])]}
+    c = D.course(db, demo)
+    j = AIJob(kind='questions', course_id=c.id, target='week:6', requested_by=coord.id, status='queued',
+              params={'week': 6, 'n': 2, 'types': ['single', 'true_false'], 'material': 'layered architecture separates presentation, business logic and data', 'personal': True})
+    db.add(j)
+    db.commit()
+    with ctx.using(c.id):
+        res, model = tasks._questions(db, j)
+    assert 'your own AI' in model and not local and len(res['draft']['questions']) == 2
+    body = net.inference()[-1][2]
+    assert body['provider']['max_price']['completion'] == 0 and 'coordinator' not in _j.dumps(body)
+    assert db.query(AIUsage).filter_by(user_id=coord.id, feature='drafts', ok=True).count() == 1
+    net.status = 429                                                     # the free models are busy: the server's model takes over
+    with ctx.using(c.id):
+        res, model = tasks._questions(db, j)
+    assert local and model == 'qwen (llama.cpp)'
+
+
+def test_qa07_stale_jobs_do_not_mark_containers_degraded(db, login):
+    """D1: the stale-job count and the 'collector is out of date' flag are separate."""
+    from datetime import timedelta
+    from app import telemetry
+    from app.models import now
+    db.add(AIJob(kind='batch', course_id=1, target='task:1', status='running', created_at=now() - timedelta(days=1)))
+    db.commit()
+    snap = telemetry.snapshot(db)
+    w = {x['id']: x for x in snap['nodes']}['worker']
+    assert w['metrics']['stale_jobs'] == 1
+    assert not any(x['status'] == 'degraded' and x['id'] in ('app', 'db', 'redis') for x in snap['nodes']
+                   if x.get('metrics', {}).get('cpu_pct') is not None)
+
+
+def test_qa07_bulk_unlocks_hold_ai_draft_sets(db, demo, login, monkeypatch):
+    """D2 + D6: an AI-drafted set is marked, one set per draft, and no bulk unlock opens it."""
+    from app.demo import service as D
+    from app import policy
+    monkeypatch.setattr(ai, 'question_drafts', lambda material, week, n, types: ({'questions': [dict(QS[0]), dict(QS[3])]}, 'qwen (llama.cpp)'))
+    monkeypatch.setattr(policy, 'ai_on', lambda feature=None: True)
+    a = presenter(login, db)
+    switch(a, db, 'coordinator@demo.example')
+    a.get('/teacher/ai/questions')
+    a.post('/teacher/ai/questions', {'week': '6', 'n': '2', 'types': ['single', 'true_false']}, follow_redirects=True)
+    c = D.course(db, demo)
+    j = db.query(AIJob).filter_by(kind='questions', course_id=c.id).order_by(AIJob.id.desc()).first()
+    a.post(f'/teacher/ai/questions/{j.id}/create', follow_redirects=True)
+    n1 = db.query(Quiz).filter_by(course_id=c.id).count()
+    r = a.post(f'/teacher/ai/questions/{j.id}/create', follow_redirects=True)       # second click: same set
+    assert db.query(Quiz).filter_by(course_id=c.id).count() == n1 and 'already has a practice set' in r.text
+    q = db.query(Quiz).filter_by(course_id=c.id).order_by(Quiz.id.desc()).first()
+    assert q.content.get('ai_draft') and 'AI draft' in q.title and policy.unit_label(6, False) in q.title
+    r = a.post('/teacher/week/6/practice/unlock', follow_redirects=True)
+    db.refresh(q)
+    assert q.locked and 'Not unlocked' in r.text
+    a.post(f'/teacher/quiz/{q.id}/unlock', follow_redirects=True)                    # one by one, after review: allowed
+    db.refresh(q)
+    assert not q.locked
+
+
+def test_qa07_grounding_uses_whole_words():
+    """D3: common words and pieces of words do not count as grounding."""
+    material = 'the quarterly report lists every module'
+    q = {'type': 'single', 'question': 'Name the port', 'options': ['port used only across adapters', 'b', 'c'], 'answer': 0}
+    assert tasks._grounding(q, material)                                              # flagged: nothing real matches
+    q2 = {'type': 'single', 'question': 'What lists every module?', 'options': ['Quarterly Report', 'b', 'c'], 'answer': 0}
+    assert not tasks._grounding(q2, material)
+
+
+def test_qa07_reflection_draft_is_per_version_and_never_prefilled(db, demo, login, monkeypatch):
+    """D4, D5, D8: draft tied to the version; the box is prefilled only on request; no draft for your own work."""
+    from app.demo import service as D
+    from app.models import FormResponse
+    from app import policy
+    monkeypatch.setattr(policy, 'ai_on', lambda feature=None: True)
+    c = D.course(db, demo)
+    r = db.query(FormResponse).filter_by(course_id=c.id, status='submitted').first()
+    j = AIJob(kind='reflection_feedback', course_id=c.id, target=f'form_response:{r.id}:v{r.version}', status='done',
+              result={'feedback': 'DRAFT-TEXT-XYZ'}, model='qwen (llama.cpp)')
+    old = AIJob(kind='reflection_feedback', course_id=c.id, target=f'form_response:{r.id}:v{(r.version or 1) + 99}', status='done',
+                result={'feedback': 'OLD-VERSION-TEXT'}, model='qwen (llama.cpp)')
+    db.add_all([j, old])
+    db.commit()
+    a = presenter(login, db)
+    switch(a, db, 'coordinator@demo.example')
+    page = a.get(f'/teacher/forms/response/{r.id}').text
+    assert 'DRAFT-TEXT-XYZ' in page and 'OLD-VERSION-TEXT' not in page
+    box = page.split('id="fb"', 1)[1].split('</textarea>', 1)[0]
+    assert 'DRAFT-TEXT-XYZ' not in box                                                 # not prefilled
+    page = a.get(f'/teacher/forms/response/{r.id}?use_ai=1').text
+    box = page.split('id="fb"', 1)[1].split('</textarea>', 1)[0]
+    assert 'DRAFT-TEXT-XYZ' in box                                                     # only when asked
+
+
+def test_263_every_lld_is_drawn(db, login):
+    """Each subsystem has a component, a sequence and a data diagram; arrow markers are unique on the page."""
+    import re
+    from conftest import make_user
+    from app.architecture import specs
+    from app.models import Base
+    make_user(db, 'arch.admin', role='admin')
+    a = login('arch.admin')
+    for sid in specs.S:
+        if sid != '00-hld':
+            sec = a.get(f'/admin/architecture?s={sid}').text.split(f'id="{sid}"', 1)[1]
+            assert sec.count('<svg class="dg"') == 3, sid
+            assert 'Component diagram' in sec and 'Sequence diagram' in sec and 'Data diagram' in sec
+            ids = re.findall(r'<marker id="(da\d+)"', sec)
+            assert len(ids) == 3 and len(set(ids)) == 3
+    page = a.get('/admin/architecture?s=01-auth-roles').text
+    for sid, spec in specs.S.items():                          # every table named in a spec exists in the models
+        assert all(t in Base.metadata.tables for t in spec.get('tables', [])), sid
+    assert 'style=' not in page.split('<svg class="dg"', 1)[1]  # CSP: classes only

@@ -47,3 +47,15 @@ project `agentic-se` on one CPU-only server, behind the host's nginx. There is n
 | Database backups | `/opt/agentic-se/backups` (host folder, readable by the app for an administrator's download) | No |
 | E-mail addresses | PostgreSQL | To Gmail SMTP for real accounts; demo accounts never |
 | Telemetry | Collector JSON, Redis counters | No; no names of other services, no user data |
+
+## Queueing: why Redis and RQ, and when to change
+
+The job and notification rows in PostgreSQL (`notifications`, `ai_jobs`, `email_log`) are the record. Redis and RQ only carry
+"do job N" after the transaction commits, so a lost queue message loses no notification: the row is still there to resend.
+
+| Option | Fits when | Here |
+|---|---|---|
+| Redis + RQ (now) | one server, hundreds of jobs a day, work-queue pattern | already running for cache and counters; 64 MB cap |
+| PostgreSQL `SKIP LOCKED` queue, or Redis Streams | jobs must survive a worker restart with heartbeats and retries | the next step if interrupted jobs recur; no new service |
+| RabbitMQ | many queues, acknowledgements, dead-letter queues, priorities | not needed at one course and one worker |
+| Kafka / Redpanda with an outbox table | several services consume the same events, replay, very high volume | a cluster and gigabytes of memory for a few hundred messages a day |

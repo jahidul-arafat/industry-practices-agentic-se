@@ -23,6 +23,11 @@ FEATURE = {
                'explanation for each item you mention (refer to items by their id). Keep the LMS order of priority.',
     'explain': 'Explain what the analytics values in CONTEXT mean for the reader, in plain words. Do not predict, do not guess causes, '
                'use only the numbers given.',
+    'drafts': ('Write practice quiz questions from the published course material in CONTEXT (material, week, n, types). Use only facts '
+               'stated in the material; every correct answer must be supported by it. Reply {"questions": [...]}: each has "id" (p01, p02 ...), '
+               '"type", "question", "explanation" (quoting the supporting sentence) and the fields of its type: single: "options" (4 texts), '
+               '"answer" (index 0-3); multiple: "options", "answer" (list of indexes); true_false: "answer" (true/false); short_answer: '
+               '"accepted" (list of texts). Count options from 0. No "all of the above". Only the requested types.'),
     'planner': 'Explain the study plan in CONTEXT to the student in a friendly, practical way: a headline and up to 5 short points '
                '(what to do first and why, how the sessions fit the deadlines, what is left unplanned). Do not change times, tasks or '
                'deadlines; use only those given.',

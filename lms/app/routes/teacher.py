@@ -452,11 +452,19 @@ def week_practice(week: int, action: str, request: Request, user=Depends(require
     if action not in ('unlock', 'lock'):
         raise HTTPException(404)
     qs = list(db.scalars(select(Quiz).where(Quiz.course_id == cid(), Quiz.week == week, Quiz.kind == 'practice', Quiz.present.is_(True))))
+    skipped = []
     for q in qs:
+        if action == 'unlock' and (q.content or {}).get('ai_draft'):
+            skipped.append(q.title)                 # 2.6.3: an AI-drafted set is unlocked one by one, after review
+            continue
+        if action == 'unlock' and q.source != 'repo' and quizfmt.validate(q.content, q.kind)[0]:
+            skipped.append(q.title)
+            continue
         q.locked = action == 'lock'
         audit(db, request, user, f'quiz_{action}', f'quiz:{q.key}')
     db.commit()
-    return back('/teacher/quizzes', request, f'Week {week}: {len(qs)} practice set(s) {action}ed.')
+    return back('/teacher/quizzes', request, f'Week {week}: {len(qs) - len(skipped)} practice set(s) {action}ed.'
+                + (f' Not unlocked (AI draft to review, or checks not passed): {", ".join(skipped[:5])}.' if skipped else ''))
 
 
 @router.post('/quiz/{qid}/reseal')

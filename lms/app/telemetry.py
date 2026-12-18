@@ -152,7 +152,7 @@ def snapshot(db):
     # app-side figures
     fresh = t - timedelta(seconds=config.AI_TIMEOUT + 120)          # older "running" rows were cut off (e.g. a worker restart)
     running = db.execute(select(AIJob.kind, func.count()).where(AIJob.status == 'running', AIJob.created_at >= fresh).group_by(AIJob.kind)).all()
-    stale = db.scalar(select(func.count()).select_from(AIJob).where(AIJob.status == 'running', AIJob.created_at < fresh)) or 0
+    stale_jobs = db.scalar(select(func.count()).select_from(AIJob).where(AIJob.status == 'running', AIJob.created_at < fresh)) or 0
     queued = db.scalar(select(func.count()).select_from(AIJob).where(AIJob.status == 'queued')) or 0
     try:
         qlen = len(__import__('app.jobs', fromlist=['queue']).queue() or [])
@@ -201,8 +201,8 @@ def snapshot(db):
         node('app', 'app (FastAPI)', 'app', f'{rpm} requests/min' + (f', {err[-1]} errors' if err and err[-1] else ''),
              metrics={'requests_per_min': rpm, 'errors_per_min': err[-1] if err else 0, 'series': req}),
         node('worker', 'worker (RQ)', 'worker', ((f'running {worker_jobs} job' + ('s' if worker_jobs != 1 else '')) if worker_jobs else 'idle')
-             + (f' · {stale} stale' if stale else ''),
-             metrics={'jobs_running': worker_jobs, 'jobs_queued': queued, 'queue_length': qlen, 'stale_jobs': stale}),
+             + (f' · {stale_jobs} stale' if stale_jobs else ''),
+             metrics={'jobs_running': worker_jobs, 'jobs_queued': queued, 'queue_length': qlen, 'stale_jobs': stale_jobs}),
         node('db', 'PostgreSQL', 'db', f'{active} active · {conns} open' if conns is not None else 'connections unknown',
              metrics={'connections': conns, 'active': active, 'size_mb': round(dbsize / 1e6, 1) if dbsize else None}),
         node('redis', 'Redis', 'redis', f'queue {qlen}' if qlen is not None else 'queue unknown', metrics={'queue_length': qlen, 'memory': redis_mem}),

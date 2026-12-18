@@ -144,7 +144,7 @@ def _run_ai(job_id):
         try:
             result, model = KINDS[job.kind](db, job)
             _finish(db, job, result=result, model=model)
-        except (ai.AIUnavailable, ValueError, KeyError, TypeError) as e:
+        except Exception as e:                       # 2.6.3: any error is recorded on the job; it never stays "running"
             db.rollback()
             job = db.get(AIJob, job_id)
             _finish(db, job, error=str(e)[:500])
@@ -229,16 +229,35 @@ def _grounding(q, material):
         key = quizfmt.answer_text(q)
     except Exception:
         return []
-    words = [w for w in _re.findall(r'[a-z]{4,}', str(key).lower()) if w not in ('true', 'false', 'none', 'that', 'this', 'with', 'from')]
+    # generic subject words prove nothing ("Factory Pattern" is not supported by the word "pattern" alone): live audit, 2.6.2
+    generic = {'true', 'false', 'none', 'that', 'this', 'with', 'from', 'pattern', 'patterns', 'design', 'software', 'system', 'systems',
+               'principle', 'principles', 'code', 'data', 'model', 'models', 'process', 'method', 'approach', 'example', 'using', 'which',
+               'only', 'used', 'uses', 'use', 'across', 'each', 'other', 'more', 'most', 'less', 'make', 'makes', 'made', 'have', 'into',
+               'than', 'they', 'them', 'their', 'there', 'when', 'what', 'where', 'will', 'would', 'should', 'could', 'about', 'also',
+               'between', 'within', 'without', 'some', 'many', 'very', 'such', 'both', 'like', 'over', 'under', 'part', 'parts', 'type', 'types'}
+    words = [w for w in _re.findall(r'[a-z]{4,}', str(key).lower()) if w not in generic]
     if q.get('type') == 'true_false' or not words:
         return []
-    found = sum(1 for w in words if w in material)
-    return [] if found >= max(1, len(words) // 2) else ['check this answer against the material: its key words are not in the source']
+    vocab = set(_re.findall(r'[a-z]{3,}', str(material).lower()))              # whole words only ("port" is not in "report")
+    found = sum(1 for w in words if w in vocab or w.rstrip('s') in vocab or (w + 's') in vocab)
+    return [] if found >= max(1, (len(words) + 1) // 2) else ['check this answer against the material: its key words are not in the source']
 
 
 def _questions(db, job):
+    """Question drafts from published course material (not restricted data). 2.6.3: the teacher's own free AI first, through the
+    orchestrator (strict $0); the institution's model on the server as the fallback."""
     p = job.params
-    data, model = ai.question_drafts(p['material'], p['week'], p['n'], p['types'])
+    data = model = None
+    actor = _actor(db, job)
+    if actor is not None and p.get('personal') and not p.get('pasted'):
+        from .assist import gateway as G
+        if G.ready(db, actor, 'drafts')[0] and G.course_policy(db, job.course_id, 'drafts'):
+            ctx_ = {'week': p['week'], 'n': p['n'], 'types': p['types'], 'material': (p.get('material') or '')[:6000]}
+            r = G.run(db, actor, 'drafts', job.course_id, 'FACULTY', ctx_, use_cache=False)
+            if r.get('ok'):
+                data, model = {'questions': r['data']['questions']}, f'{r["model"]} (your own AI, {r["cost_status"]})'
+    if data is None:                     # the institution's model (raises AIUnavailable, recorded on the job, if it is not set up)
+        data, model = ai.question_drafts(p['material'], p['week'], p['n'], p['types'])
     qs = data.get('questions') if isinstance(data, dict) else None
     if not isinstance(qs, list):
         raise ValueError('the model did not return a list of questions')
@@ -255,7 +274,10 @@ def _questions(db, job):
             if q.get('type') and q.get('type') not in (p.get('types') or [q.get('type')]):
                 errors = list(errors) + [f'type {q.get("type")} was not asked for']
             checked.append({'question': q, 'errors': errors, 'check': [] if errors else _grounding(q, material)})
-    draft = {'format': 2, 'kind': 'practice', 'week': p['week'], 'set': 2, 'title': f'Week {p["week"]} practice set (AI draft, review before use)',
+    for c in checked:                                                # 2.6.3: every key is the teacher's to confirm
+        if not c['errors']:
+            c['check'] = c['check'] + ['check the answer key before unlocking']
+    draft = {'format': 2, 'kind': 'practice', 'week': p['week'], 'set': 2, 'title': 'Practice set (AI draft, review before use)',
              'questions': [c['question'] for c in checked if not c['errors']]}
     return {'checked': checked, 'draft': draft}, model
 
@@ -312,7 +334,9 @@ def _reflection_feedback(db, job):
     for q in (t.questions or []):
         a = (r.answers or {}).get(q.get('id'))
         if a and q.get('type') != 'signatures':
-            parts.append(f'{q.get("label")}:\n{a if isinstance(a, str) else a}')
+            text = a if isinstance(a, str) else ('; '.join(str(x) for x in a) if isinstance(a, list) else
+                                                  '; '.join(f'{k}: {v}' for k, v in a.items()) if isinstance(a, dict) else str(a))
+            parts.append(f'{q.get("label")}:\n{text}')
     if not parts:
         raise ValueError('This response has no written answers to give feedback on.')
     text, model = ai.reflection_feedback(f'{t.title}\n\n' + '\n\n'.join(parts))

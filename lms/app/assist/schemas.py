@@ -21,7 +21,8 @@ RUBRIC = {'type': 'object', 'additionalProperties': False, 'required': ['criteri
                                                                  'required': ['id', 'mark', 'evidence', 'feedback'],
                                                                  'properties': {'id': _S, 'mark': {'type': 'number'}, 'evidence': _S,
                                                                                 'feedback': _S}}}}}
-BY_FEATURE = {'summary': SUMMARY, 'explain': EXPLAIN, 'planner': EXPLAIN, 'chat': CHAT, 'rubric': RUBRIC}
+DRAFTS = {'type': 'object', 'required': ['questions'], 'properties': {'questions': {'type': 'array', 'items': {'type': 'object'}}}}
+BY_FEATURE = {'drafts': DRAFTS, 'summary': SUMMARY, 'explain': EXPLAIN, 'planner': EXPLAIN, 'chat': CHAT, 'rubric': RUBRIC}
 
 BN_DIGITS = str.maketrans('০১২৩৪৫৬৭৮৯', '0123456789')
 NUM = re.compile(r'\d+(?:[.,:]\d+)*')
@@ -80,6 +81,12 @@ def validate(feature, data, facts, ids=(), criteria=None):
             problems.append('headline or summary failed validation')
             return None, problems
         return {'headline': head, 'summary': summ, 'items': items}, problems
+    if feature == 'drafts':
+        # questions are checked one by one by quizfmt.validate_question (and the grounding check) in tasks._questions
+        qs = data.get('questions')
+        if not isinstance(qs, list) or not qs or not all(isinstance(q, dict) for q in qs):
+            return None, ['no list of questions']
+        return {'questions': qs[:20]}, problems
     if feature in ('explain', 'planner'):
         head = clean_text(data.get('headline'), 200, allowed)
         pts = [p for p in (clean_text(x, 300, allowed) for x in (data.get('points') or [])[:6]) if p]

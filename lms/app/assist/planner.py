@@ -21,7 +21,9 @@ def build(tasks, availability, session=45, t=None, start_hour=18):
         cap = int(availability.get(key) or 0)
         clock = start_hour * 60
         while cap >= 15:
-            pick = next((x for x in tasks if left[x['id']] > 0 and (x['due'] is None or x['due'].astimezone(tz()).date() >= d)), None)
+            # 2.6.1: overdue work that still accepts late submissions is planned first, from today
+            pick = next((x for x in tasks if left[x['id']] > 0 and (x['due'] is None or x['due'].astimezone(tz()).date() >= d
+                                                                     or (x.get('late_ok') and x['due'] < t))), None)
             if not pick:
                 break
             mins = min(session, cap, left[pick['id']])

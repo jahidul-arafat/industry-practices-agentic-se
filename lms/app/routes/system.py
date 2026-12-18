@@ -23,8 +23,16 @@ def _sections():
             md = open(os.path.join(ARCH_DIR, f), encoding='utf-8').read()
             title = next((line[2:].strip() for line in md.splitlines() if line.startswith('# ')), f)
             body = '\n'.join(line for line in md.splitlines() if not line.startswith('# '))
-            out.append({'id': f[:-3], 'title': title, 'html': markdown.markdown(body, extensions=['tables', 'fenced_code'])})
+            out.append({'id': f[:-3], 'title': title, 'html': markdown.markdown(body, extensions=['tables', 'fenced_code']),
+                        'diagrams': _diagrams(f[:-3])})
     return out
+
+
+def _diagrams(section_id):
+    """2.6.3: the low-level design drawn (components, main flow, tables), from app/architecture/specs.py and the models."""
+    from ..architecture import diagrams
+    from ..models import Base
+    return diagrams.render(section_id, Base.metadata)
 
 
 def _facts(db):
@@ -47,8 +55,19 @@ def _facts(db):
 
 
 @router.get('/admin/architecture')
-def architecture(request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
-    return render(request, 'admin/architecture.html', user=user, sections=_sections(), facts=_facts(db))
+def architecture(request: Request, s: str = '', view: str = 'all', user=Depends(require_admin), db: Session = Depends(get_db)):
+    """2.6.3: one subsystem at a time, chosen in a drop-down (s = section id, or 'facts'); view = all / component / sequence / data / notes."""
+    sections = _sections()
+    ids = [x['id'] for x in sections] + ['facts']
+    s = s if s in ids else ids[0]
+    view = view if view in VIEWS else 'all'
+    current = next((x for x in sections if x['id'] == s), None)
+    return render(request, 'admin/architecture.html', user=user, sections=sections, current=current, sel=s, view=view,
+                  views=VIEWS, facts=_facts(db))
+
+
+VIEWS = {'all': 'All diagrams and notes', 'component': 'Component diagram', 'sequence': 'Sequence diagram',
+         'data': 'Data diagram', 'notes': 'Notes only'}
 
 
 @router.get('/admin/system/grid')
