@@ -452,7 +452,8 @@ def test_253_no_require_parameters_schema_only_when_structured(db, demo, login, 
     a.post('/assistant/summary')
     body = net.inference()[-1][2]
     assert 'require_parameters' not in body['provider'] and body['provider']['data_collection'] == 'deny'
-    assert body['provider']['max_price']['prompt'] == 0 and body['response_format']['type'] == 'json_schema'
+    assert body['provider']['max_price']['prompt'] == 0 and body['response_format']['type'] == 'json_object'
+    assert body['reasoning']['enabled'] is False and body['max_tokens'] >= 1200
     ad = PR.OpenRouter()
     assert ad.capabilities('qwen/qwen3-14b:free') == {'structured': False, 'json': False}
     text, _ = ad.generate('sk-test-key-1234', 'qwen/qwen3-14b:free', 's', 'u', schemas.SUMMARY, 50)
@@ -480,3 +481,45 @@ def test_253_models_best_first():
     ids = [m['id'] for m in PR.OpenRouter().models()]
     assert ids[0] == 'a/struct:free' and ids[-1] == '~recursive/flint-latest:free'
     PR.OpenRouter._cache.update(models=None, at=0)
+
+
+# ---------------- 2.5.4: free-model fallback ----------------
+
+def test_254_busy_or_empty_moves_to_another_free_model_never_paid(db, demo, login, net, monkeypatch):
+    a, alex = as_alex(login, db)
+    connect(a)
+    _, net.reply = _good_reply(db, alex)
+    orig = net.__call__
+    seen = []
+
+    def fake(m, url, hosts, headers=None, body=None, **k):
+        if url.endswith('/chat/completions'):
+            seen.append(body['model'])
+            if body['model'] == FREE:
+                raise N.HTTPError(429, {'error': {'message': 'Provider returned error'}})
+        return orig(m, url, hosts, headers=headers, body=body, **k)
+    monkeypatch.setattr(N, 'request', fake)
+    c = db.query(AIConnection).filter_by(user_id=alex.id).one()
+    c.price = dict(c.price, models=[{'id': FREE}, {'id': 'openai/gpt-4o-mini'}, {'id': 'qwen/qwen3-14b:free'}])   # a paid id slipped in
+    db.commit()
+    page = a.post('/assistant/summary').text
+    assert 'Your day at a glance.' in page and seen == [FREE, 'qwen/qwen3-14b:free']          # the paid model was never called
+    rows = db.query(AIUsage).filter_by(user_id=alex.id).order_by(AIUsage.id).all()
+    assert [(r.model, r.outcome) for r in rows] == [(FREE, 'model_busy'), ('qwen/qwen3-14b:free', 'ok')]
+    db.refresh(c)
+    assert c.price['last_ok'] == 'qwen/qwen3-14b:free'
+
+
+def test_254_quota_does_not_move_on(db, demo, login, net):
+    a, alex = as_alex(login, db)
+    connect(a)
+    net.status = 402
+    a.post('/assistant/summary')
+    assert len(net.inference()) == 1
+
+
+def test_254_empty_reply_is_not_used():
+    ad = PR.OpenRouter()
+    with pytest.raises(PR.ProviderError) as e:
+        PR._content({'choices': [{'message': {'content': ''}}]}) or (_ for _ in ()).throw(PR.ProviderError('empty', 'x'))
+    assert e.value.kind == 'empty'

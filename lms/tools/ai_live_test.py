@@ -31,21 +31,25 @@ SUB = ('Components: Web UI, Booking API, Room Service, Notification Service (RES
        'Quality: availability (stateless API behind two instances).')
 
 
-def one(ad, key, model, feature, ctx, ids=(), criteria=None, req=''):
+def one(ad, key, models, feature, ctx, ids=(), criteria=None, req=''):
+    """models: the model to use, or a list (the chosen one first, then at most 2 other verified-free ones, as the gateway does)."""
     schema = schemas.BY_FEATURE[feature]
     system, user = prompts.compose(feature, 'STUDENT' if feature != 'rubric' else 'FACULTY', ctx, schema, req)
     t0 = time.time()
+    attempts = []
     try:
-        text, usage = ad.generate(key, model, system, user, schema, 400 if feature != 'rubric' else 700)
+        text, usage, model = ad.generate_free(key, models if isinstance(models, list) else [models], system, user, schema,
+                                              400 if feature != 'rubric' else 700, lambda m, k, u: attempts.append((m, k)))
     except PR.ProviderError as e:
-        return {'feature': feature, 'ok': False, 'error': f'{e.kind}: {vault.redact(str(e), key)}'}
+        return {'feature': feature, 'ok': False, 'error': f'{e.kind}: {vault.redact(str(e), key)}', 'attempts': attempts}
     try:
         from app.ai import parse_json
         data = parse_json(text)
     except Exception:
         data = None
     clean, problems = schemas.validate(feature, data, ctx, ids, criteria)
-    out = {'feature': feature, 'ok': clean is not None, 'secs': round(time.time() - t0, 1), 'usage': usage, 'problems': problems, 'validated': clean}
+    out = {'feature': feature, 'ok': clean is not None, 'model': model, 'attempts': attempts, 'secs': round(time.time() - t0, 1),
+           'usage': usage, 'problems': problems, 'validated': clean}
     if feature == 'rubric' and clean:
         out['total'] = sum(c['mark'] for c in clean['criteria'])
     return out
@@ -60,15 +64,19 @@ def main(username, second=None):
     ad = PR.OpenRouter()
     report = {'provider': 'OpenRouter', 'user': username, 'auth': 'personal API key (entered by its owner in the LMS)',
               'key_before': ad.check(key)['quota'], 'runs': []}
+    listed = [m['id'] for m in ((c.price or {}).get('models') or [])]
     for model in [c.model] + ([second] if second else []):
         free, status, evidence = ad.zero_cost(key, model)
         run = {'model': model, 'preflight': {'free': free, 'status': status, 'evidence': evidence}}
         if not free:
             run['skipped'] = 'not verifiably free: no request sent'
         else:
-            run['B'] = one(ad, key, model, 'summary', TASKS, ids=['T1', 'T2'])
-            run['C'] = one(ad, key, model, 'chat', SOURCE, ids=['S1'], req=SOURCE['question'])
-            run['D'] = one(ad, key, model, 'rubric', {'assignment': 'Architecture', 'criteria': CRIT, 'submission': SUB, 'maxPoints': 20}, criteria=CRIT)
+            # B may move on to at most 2 other verified-free models (busy or empty reply); C and D then use the model that answered
+            run['B'] = one(ad, key, [model] + listed, 'summary', TASKS, ids=['T1', 'T2'])
+            m2 = run['B'].get('model') or model
+            if run['B']['ok'] or run['B'].get('model'):
+                run['C'] = one(ad, key, m2, 'chat', SOURCE, ids=['S1'], req=SOURCE['question'])
+                run['D'] = one(ad, key, m2, 'rubric', {'assignment': 'Architecture', 'criteria': CRIT, 'submission': SUB, 'maxPoints': 20}, criteria=CRIT)
         report['runs'].append(run)
     report['key_after'] = ad.check(key)['quota']
     print(json.dumps(report, indent=1, default=str))

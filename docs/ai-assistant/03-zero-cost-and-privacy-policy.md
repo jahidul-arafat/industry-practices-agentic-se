@@ -18,7 +18,10 @@
   `usage.cost` must be 0; anything above zero switches that user's AI off and nothing more is sent.
 - **Approved endpoint** (administrator list): https only, public addresses only, and the administrator records why it costs
   users nothing (for example, hosted by the university). Its requests are labelled "approved as free", never "verified $0".
-- **Free allowance used up** (402/429): no retry, no other model, a clear message; the built-in assistant stays.
+- **Free allowance used up** (402, or OpenRouter's own free-request limit): no retry, no other model, a clear message; the
+  built-in assistant stays.
+- **Free model busy at its provider, or no text returned** (2.5.4): at most two other models from the user's own verified-free
+  list are tried, each checked against the price list again; never a paid model; every attempt is recorded on the usage page.
 - The usage page says "Verified $0" only when the price list said free **and** the provider reported $0 for that request.
 - Not offered: GitHub Models (retired 30 July 2026), GitHub Copilot (bills the user's plan; no $0 price), Gemini and Groq
   (no price API; a billing-linked key is charged silently), Ollama on a laptop (the server cannot reach it; a browser-side

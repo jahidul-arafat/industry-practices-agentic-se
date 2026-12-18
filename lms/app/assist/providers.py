@@ -38,9 +38,13 @@ def _call(method, url, hosts, key=None, body=None, headers=None):
         if isinstance(e.body, dict):
             err = e.body.get('error')
             msg = (err.get('message') if isinstance(err, dict) else err) or e.body.get('message') or ''
-            raw = str(((err or {}).get('metadata') or {}).get('raw') or '') if isinstance(err, dict) else ''
-            if e.status == 429 and 'upstream' in raw.lower():
-                kind, msg = 'busy', 'The free model is busy at its provider right now (rate-limited upstream).'
+            meta = ((err or {}).get('metadata') or {}) if isinstance(err, dict) else {}
+            raw = str(meta.get('raw') or '')
+            # 2.5.4: OpenRouter's own limit (free requests per day/minute) is 'quota'; any other 429 is the free model's
+            # provider being busy (often just "Provider returned error"), which another free model may not be
+            if e.status == 429 and meta.get('error_type') != 'rate_limit_exceeded' and 'free-models-per' not in str(msg).lower():
+                kind, msg = 'busy', 'The free model is busy at its provider right now (rate-limited upstream).' if 'upstream' in raw.lower() \
+                    else 'The free model\'s provider returned an error (busy).'
         raise ProviderError(kind, f'{e.status} {str(msg)[:200]}'.strip()) from e
     except (TimeoutError, OSError) as e:
         raise ProviderError('timeout' if isinstance(e, TimeoutError) or 'timed out' in str(e) else 'unavailable', 'The provider did not answer.') from e
@@ -128,18 +132,20 @@ class OpenRouter:
         return True, 'priced_zero', {k: m['pricing'].get(k) for k in m['pricing']}
 
     def generate(self, key, model, system, user, schema, max_tokens):
-        body = {'model': model, 'temperature': 0.2, 'max_tokens': max_tokens,
+        body = {'model': model, 'temperature': 0.2, 'max_tokens': max(max_tokens, 1200),
                 'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}],
+                # 2.5.4: reasoning models spent the whole budget thinking and returned empty content
+                'reasoning': {'enabled': False, 'exclude': True},
                 # no 'models' fallback list (a free model can fall back to a paid one and be billed); never pay: max_price 0;
                 # no provider that logs or trains on prompts. Not 'require_parameters': with a JSON schema it filtered out every
                 # endpoint serving free models (404 "No endpoints found", live test 18 Dec 2026); the reply is validated here anyway.
                 'provider': {'allow_fallbacks': False, 'data_collection': 'deny',
                              'max_price': {'prompt': 0, 'completion': 0, 'request': 0, 'image': 0}}}
         cap = self.capabilities(model)
-        if schema and cap['structured']:
-            body['response_format'] = {'type': 'json_schema', 'json_schema': {'name': 'reply', 'strict': True, 'schema': schema}}
-        elif schema and cap['json']:
-            body['response_format'] = {'type': 'json_object'}       # the prompt carries the schema; the LMS validates it
+        if schema and (cap['json'] or cap['structured']):
+            # 2.5.4: JSON mode only, never the strict schema (with free endpoints it produced "No endpoints found"); the
+            # prompt carries the schema and the LMS validates every reply against it
+            body['response_format'] = {'type': 'json_object'}
         _, out, _ = _call('POST', f'{OPENROUTER}/chat/completions', self.hosts, key, body)
         got = str((out or {}).get('model') or '') if isinstance(out, dict) else ''
         if got and got != model and got != model.removesuffix(':free'):
@@ -147,7 +153,33 @@ class OpenRouter:
         if isinstance(out, dict) and (out.get('choices') or [{}])[0].get('finish_reason') == 'error':
             raise ProviderError('unavailable', 'OpenRouter reported an error during generation.')
         u = (out.get('usage') if isinstance(out, dict) else None) or {}
-        return _content(out), {'in': u.get('prompt_tokens'), 'out': u.get('completion_tokens'), 'cost': u.get('cost')}
+        text = _content(out)
+        if not text:
+            raise ProviderError('empty', 'The free model returned no text.')
+        return text, {'in': u.get('prompt_tokens'), 'out': u.get('completion_tokens'), 'cost': u.get('cost')}
+
+    def generate_free(self, key, models, system, user, schema, max_tokens, on_attempt=None):
+        """2.5.4: the chosen model first, then at most 2 other models from the user's verified-free list, each checked against
+        the current price list again (never a paid one; no OpenRouter-side fallback). Only 'busy' and 'empty' move on;
+        auth, quota, a charge or a blocked destination stop at once. Returns (text, usage, model_used)."""
+        tried, last = [], None
+        for m in [x for i, x in enumerate(models) if x and x not in models[:i]][:3]:
+            ok, _, _ = self.zero_cost(key, m)
+            if not ok:
+                continue
+            tried.append(m)
+            try:
+                text, usage = self.generate(key, m, system, user, schema, max_tokens)
+                if on_attempt:
+                    on_attempt(m, 'ok', usage)
+                return text, usage, m
+            except ProviderError as e:
+                if on_attempt:
+                    on_attempt(m, e.kind, {})
+                last = e
+                if e.kind not in ('busy', 'empty'):
+                    raise
+        raise last or ProviderError('blocked', 'No verified-free model was available.')
 
 
 class Custom:

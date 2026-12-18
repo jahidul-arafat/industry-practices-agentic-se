@@ -88,9 +88,9 @@ def quiz_active(db, user):
     return False
 
 
-def _record(db, user, course_id, conn, feature, outcome, cost_status, t0, usage=None):
+def _record(db, user, course_id, conn, feature, outcome, cost_status, t0, usage=None, model=None):
     u = usage or {}
-    db.add(AIUsage(user_id=user.id, course_id=course_id, provider=conn.provider if conn else 'none', model=conn.model if conn else None,
+    db.add(AIUsage(user_id=user.id, course_id=course_id, provider=conn.provider if conn else 'none', model=model or (conn.model if conn else None),
                    feature=feature, ok=outcome == 'ok', outcome=outcome, in_tokens=u.get('in'), out_tokens=u.get('out'),
                    cost_status=cost_status, reported_cost=None if u.get('cost') is None else str(u.get('cost'))[:20],
                    duration_ms=int((time.time() - t0) * 1000)))
@@ -139,11 +139,24 @@ def run(db, user, feature, course_id, role, context, ids=(), request='', criteri
             return {'ok': False, 'reason': 'unverified', 'text': FAIL_TEXT['unverified'], 'detail': evidence}
         schema = schemas.BY_FEATURE[feature if feature in schemas.BY_FEATURE else 'chat']
         system, prompt = prompts.compose(feature if feature in prompts.FEATURE else 'chat', role, context, schema, request, c.language)
+        used = c.model
         try:
-            text, usage = ad.generate(secret, c.model, system, prompt, schema, MAX_TOKENS.get(feature, 500))
+            if hasattr(ad, 'generate_free'):
+                listed = [m['id'] for m in ((c.price or {}).get('models') or [])]
+                order = [c.model, (c.price or {}).get('last_ok')] + listed
+
+                def attempt(m, kind, u):                       # every attempt is recorded (not the prompt or the answer)
+                    if kind != 'ok':
+                        db.add(AIUsage(user_id=user.id, course_id=course_id, provider=c.provider, model=m, feature=feature, ok=False,
+                                       outcome={'busy': 'model_busy', 'empty': 'empty_reply'}.get(kind, kind), cost_status='none'))
+                text, usage, used = ad.generate_free(secret, order, system, prompt, schema, MAX_TOKENS.get(feature, 500), attempt)
+            else:
+                text, usage = ad.generate(secret, c.model, system, prompt, schema, MAX_TOKENS.get(feature, 500))
         except ProviderError as e:
-            reason = {'auth': 'auth', 'quota': 'quota', 'timeout': 'timeout', 'model': 'model', 'blocked': 'blocked', 'busy': 'model_busy'}.get(e.kind, 'unavailable')
-            _record(db, user, course_id, c, feature, reason, 'none' if reason != 'quota' else 'quota', t0)
+            reason = {'auth': 'auth', 'quota': 'quota', 'timeout': 'timeout', 'model': 'model', 'blocked': 'blocked', 'busy': 'model_busy',
+                      'empty': 'model_busy'}.get(e.kind, 'unavailable')
+            if not hasattr(ad, 'generate_free'):
+                _record(db, user, course_id, c, feature, reason, 'none' if reason != 'quota' else 'quota', t0)
             if reason in ('auth', 'model', 'quota'):
                 c.status = {'auth': 'invalid', 'model': 'model', 'quota': 'quota'}[reason]
                 c.last_error = vault.redact(str(e), secret)[:300]
@@ -159,7 +172,7 @@ def run(db, user, feature, course_id, role, context, ids=(), request='', criteri
                 c.enabled = False
                 c.status = 'error'
                 c.last_error = f'The provider reported a cost of {reported}; personal AI was switched off.'
-                _record(db, user, course_id, c, feature, 'charged', 'charged', t0, usage)
+                _record(db, user, course_id, c, feature, 'charged', 'charged', t0, usage, model=used)
                 db.commit()
                 return {'ok': False, 'reason': 'charged', 'text': FAIL_TEXT['charged']}
         if cost_status == 'priced_zero' and reported is not None:
@@ -171,16 +184,18 @@ def run(db, user, feature, course_id, role, context, ids=(), request='', criteri
             data = None
         clean, problems = schemas.validate(feature if feature in schemas.BY_FEATURE else 'chat', data, context, ids, criteria)
         if clean is None:
-            _record(db, user, course_id, c, feature, 'invalid_output', cost_status, t0, usage)
+            _record(db, user, course_id, c, feature, 'invalid_output', cost_status, t0, usage, model=used)
             db.commit()
             return {'ok': False, 'reason': 'invalid_output', 'text': FAIL_TEXT['invalid_output'], 'problems': problems}
         clean['_problems'] = problems
-        _record(db, user, course_id, c, feature, 'ok', cost_status, t0, usage)
+        _record(db, user, course_id, c, feature, 'ok', cost_status, t0, usage, model=used)
+        if used != c.model or (c.price or {}).get('last_ok') != used:
+            c.price = dict(c.price or {}, last_ok=used)          # prefer a model that recently answered
         if c.status != 'connected':
             c.status, c.last_error = 'connected', None
         if use_cache:
             db.add(AICache(user_id=user.id, course_id=course_id, feature=feature, version=version, payload=clean, model=c.model))
         db.commit()
-        return {'ok': True, 'data': clean, 'model': c.model, 'cost_status': cost_status, 'cached': False, 'at': now()}
+        return {'ok': True, 'data': clean, 'model': used, 'cost_status': cost_status, 'cached': False, 'at': now()}
     finally:
         _inflight.pop(key_, None)
