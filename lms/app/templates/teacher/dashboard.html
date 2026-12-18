@@ -3,6 +3,7 @@
 {% block content %}
 <div class="hello" data-tour="home"><h1>{{ greet }}</h1>
 <p class="muted">{{ course.code }} · {{ n_students }} active student{{ 's' if n_students != 1 }}{% if team_counts %} · {{ team_counts.teams }} team{{ 's' if team_counts.teams != 1 }}, {{ team_counts.unassigned }} student{{ 's' if team_counts.unassigned != 1 }} without one{% endif %}.</p></div>
+{% include 'assist/_bar.html' %}
 <div class="grid two">
 <section class="card attention" data-tour="attention"><h2>Requires attention</h2>
 <ul class="todo">

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% set title = 'AI policy' %}
+{% block content %}
+<h1>AI in this course</h1>
+<p class="muted">What students' and staff members' own AI providers may do in this course. The built-in assistant (no AI) always works. AI help is always blocked during graded quiz attempts, and AI never releases a grade.</p>
+<form method="post" action="/teacher/ai-policy"><input type="hidden" name="csrf" value="{{ csrf }}">
+<fieldset>{% for k, label in switches %}<label class="check"><input type="checkbox" name="{{ k }}" value="1" {{ 'checked' if p.get(k, k != 'external_grading') }}{{ ' disabled' if not user.is_staff }}> {{ label }}</label>{% endfor %}</fieldset>
+<p class="small muted">With outside-provider grading off (the default), grading suggestions use the institution's own model on this server.</p>
+{% if tasks %}<h2 class="h3">Per assessment</h2><table><tr><th>Assessment</th><th>AI use</th></tr>
+{% for t in tasks %}<tr><td>{{ t.title }}</td><td><select name="task_{{ t.id }}"{{ ' disabled' if not user.is_staff }}>{% for k, label in task_policies %}<option value="{{ k }}" {{ 'selected' if t.ai_policy == k }}>{{ label }}</option>{% endfor %}</select></td></tr>{% endfor %}</table>
+<p class="small muted">"AI prohibited" stops the assistant explaining that assessment; a personal AI key never overrides these rules.</p>{% endif %}
+{% if user.is_staff %}<p><button class="btn">Save</button></p>{% endif %}</form>
+{% endblock %}

@@ -1,0 +1,30 @@
+{# the Layer 1 summary: every fact, link and date comes from the LMS #}
+{% if role == 'STUDENT' %}
+<p class="big"><b>{{ s.headline }}</b></p>
+{% set wl = s.workload %}
+<dl class="an-kpis">
+<div class="an-kpi"><dt>Today (estimate)</dt><dd class="an-num">{{ E.human_range(*wl.today) if wl.today[1] else '–' }}</dd></div>
+<div class="an-kpi"><dt>This week (estimate)</dt><dd class="an-num">{{ E.human_range(*wl.week) if wl.week[1] else '–' }}</dd></div>
+<div class="an-kpi"><dt>Due in 3 days</dt><dd class="an-num">{{ wl.approaching }}</dd></div>
+{% if wl.peak %}<div class="an-kpi"><dt>Busiest day</dt><dd class="an-num">{{ wl.peak.strftime('%A') }}</dd></div>{% endif %}
+</dl>
+{% if wl.heavy_days %}<p class="note">Two or more assignments are due on {% for d in wl.heavy_days %}{{ d.strftime('%A') }}{% if not loop.last %}, {% endif %}{% endfor %}: start the bigger one early.</p>{% endif %}
+<ol class="prio">
+{% for x in s.tasks[:8] %}{% set aid = 'T' ~ loop.index %}
+<li class="p-{{ x.priority|lower }}"><span class="badge p-{{ x.priority|lower }}">{{ E.LABEL[x.priority] }}</span>
+<b>{{ x.title }}</b> <span class="muted small">{{ x.course }}{% if x.status %} · {{ x.status }}{% endif %}</span><br>
+<span class="small">{% if x.due %}Due {{ x.due|dt }} · {% endif %}estimate {{ E.human_range(*x.est_range) }}{% if x.weight %} · {{ x.weight }}{% endif %}</span><br>
+<span class="small muted">Why: {{ x.why }}</span>
+{% if ai and ai.ok %}{% for it in ai.data['items'] if it.taskId == aid %}<br><span class="small aitext">✨ {{ it.explanation }}</span>{% endfor %}{% endif %}
+<br><a class="btn small secondary" href="{{ x.url }}">Open</a></li>
+{% else %}<li>Nothing needs your attention right now.</li>{% endfor %}
+</ol>
+{% for n in s.notes %}<p class="small">{{ n }}</p>{% endfor %}
+{% else %}
+<p class="big"><b>{{ s.headline }}</b></p>
+{% if s.minutes is defined and s.minutes %}<p class="muted">Estimated review workload: {{ E.human_range(s.minutes, s.minutes + s.minutes // 3) }}.</p>{% endif %}
+<ul class="prio">{% for p, text, url in s['items'] %}{% set aid = 'I' ~ loop.index %}
+<li class="p-{{ p|lower }}"><span class="badge p-{{ p|lower }}">{{ p|title }}</span> {{ text }}
+{% if ai and ai.ok %}{% for it in ai.data['items'] if it.taskId == aid %}<br><span class="small aitext">✨ {{ it.explanation }}</span>{% endfor %}{% endif %}
+<a href="{{ url }}">Open</a></li>{% endfor %}</ul>
+{% endif %}

@@ -1,6 +1,7 @@
 {% extends 'base.html' %}{% set title = 'Course setup' %}
 {% block content %}
 <h1>Course setup</h1>
+<p class="small"><a href="/teacher/ai-policy">AI in this course</a>: what personal AI providers may do here (summaries, chat, planning, analytics, grading suggestions; per assessment).</p>
 <p class="muted">{{ course.code }} · {{ course.name }} · {{ course.semester_label }}{% if course.join_code %} · students join with code <code>{{ course.join_code }}</code>{% endif %}.
 Weighting is on <a href="/teacher/weights">Weighting</a>; quizzes on <a href="/teacher/quizzes">Quizzes</a>.</p>
 <h2 id="structure">Structure</h2>

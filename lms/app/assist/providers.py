@@ -1,0 +1,188 @@
+"""Provider adapters behind one contract (providers verified against official docs on 2026-12-18). Only the gateway calls these; pages never talk to a provider.
+
+Adapter contract:
+  info()                         -> {name, host, docs, auth}
+  check(key)                     -> {ok, detail, quota}             (connection test; no inference)
+  models(key)                    -> [{id, name, zero (bool), price (dict), structured (bool), context}]
+  zero_cost(key, model)          -> (ok, cost_status, evidence)     (fail closed: unknown price = not ok)
+  generate(key, model, system, user, schema, max_tokens) -> (json_text, usage {in, out, cost})
+"""
+import time
+
+from . import netguard as N
+
+OPENROUTER = 'https://openrouter.ai/api/v1'
+PRICE_FIELDS = ('prompt', 'completion', 'request', 'image', 'web_search', 'internal_reasoning', 'input_cache_read', 'input_cache_write',
+                'audio', 'input_audio_cache')
+
+
+class ProviderError(Exception):
+    """kind: auth | quota | unavailable | timeout | blocked | bad_reply | model"""
+
+    def __init__(self, kind, message):
+        super().__init__(message)
+        self.kind = kind
+
+
+def _call(method, url, hosts, key=None, body=None, headers=None):
+    h = dict(headers or {})
+    if key:
+        h['Authorization'] = f'Bearer {key}'
+    try:
+        return N.request(method, url, hosts, headers=h, body=body)
+    except N.Blocked as e:
+        raise ProviderError('blocked', str(e)) from e
+    except N.HTTPError as e:
+        kind = {401: 'auth', 403: 'auth', 402: 'quota', 429: 'quota', 404: 'model'}.get(e.status, 'unavailable')
+        msg = ''
+        if isinstance(e.body, dict):
+            err = e.body.get('error')
+            msg = (err.get('message') if isinstance(err, dict) else err) or e.body.get('message') or ''
+        raise ProviderError(kind, f'{e.status} {str(msg)[:200]}'.strip()) from e
+    except (TimeoutError, OSError) as e:
+        raise ProviderError('timeout' if isinstance(e, TimeoutError) or 'timed out' in str(e) else 'unavailable', 'The provider did not answer.') from e
+
+
+def _content(out):
+    try:
+        msg = out['choices'][0]['message']
+        return (msg.get('content') or '').strip()
+    except (KeyError, IndexError, TypeError, AttributeError) as e:
+        raise ProviderError('bad_reply', 'The provider sent an unexpected reply.') from e
+
+
+class OpenRouter:
+    name, hosts = 'OpenRouter', ('openrouter.ai',)
+    docs = 'https://openrouter.ai/docs'
+    _cache = {'at': 0, 'models': None}
+
+    def info(self):
+        return {'name': self.name, 'host': self.hosts[0], 'docs': self.docs, 'auth': 'Personal API key (openrouter.ai/keys)'}
+
+    def check(self, key):
+        _, out, _ = _call('GET', f'{OPENROUTER}/key', self.hosts, key)
+        d = (out.get('data') if isinstance(out, dict) else None) or {}
+        d = d if isinstance(d, dict) else {}
+        fm = d.get('free_model_daily_requests') if isinstance(d.get('free_model_daily_requests'), dict) else {}
+        q = {'is_free_tier': d.get('is_free_tier'), 'limit': d.get('limit'), 'limit_remaining': d.get('limit_remaining'),
+             'usage': d.get('usage'), 'free_daily_limit': fm.get('limit'), 'free_daily_used': fm.get('used'),
+             'free_daily_remaining': fm.get('remaining')}
+        return {'ok': True, 'detail': 'Key accepted by OpenRouter.', 'quota': q}
+
+    def _all(self):
+        if self._cache['models'] is None or time.time() - self._cache['at'] > 600:      # official price list, refreshed every 10 min
+            _, out, _ = _call('GET', f'{OPENROUTER}/models', self.hosts)
+            rows = out.get('data') if isinstance(out, dict) else None
+            if not isinstance(rows, list):
+                raise ProviderError('bad_reply', 'OpenRouter sent an unexpected model list.')
+            self._cache.update(models=[m for m in rows if isinstance(m, dict)], at=time.time())
+        return self._cache['models']
+
+    @staticmethod
+    def priced_zero(m):
+        """Free only if the id is a ':free' variant AND every price item is exactly zero (verified 2026-12-18 against
+        openrouter.ai/docs: '-1' means 'no fixed price' for routers and is refused; overrides must be absent or zero)."""
+        if not str(m.get('id') or '').endswith(':free'):
+            return False
+        p = m.get('pricing')
+        if not isinstance(p, dict) or 'prompt' not in p or 'completion' not in p:
+            return False                                   # unknown price = not free
+        items = [(k, v) for k, v in p.items() if k != 'overrides']
+        ov = p.get('overrides')
+        if ov not in (None, {}, []):
+            items += [(f'override.{k}', v) for k, v in (ov.items() if isinstance(ov, dict) else [])] or [('overrides', 'x')]
+        for k, v in items:
+            try:
+                if float(v) != 0.0:
+                    return False
+            except (TypeError, ValueError):
+                return False
+        return True
+
+    def models(self, key=None):
+        out = []
+        for m in self._all():
+            sp = m.get('supported_parameters') or []
+            out.append({'id': m.get('id'), 'name': m.get('name') or m.get('id'), 'zero': self.priced_zero(m),
+                        'price': m.get('pricing'), 'structured': 'response_format' in sp or 'structured_outputs' in sp,
+                        'context': m.get('context_length')})
+        return out
+
+    def zero_cost(self, key, model):
+        m = next((x for x in self._all() if x.get('id') == model), None)
+        if m is None:
+            return False, 'blocked', 'The model is not in OpenRouter\'s current model list.'
+        if not self.priced_zero(m):
+            return False, 'blocked', 'OpenRouter does not list this model at $0 for every price item.'
+        return True, 'priced_zero', {k: m['pricing'].get(k) for k in m['pricing']}
+
+    def generate(self, key, model, system, user, schema, max_tokens):
+        body = {'model': model, 'temperature': 0.2, 'max_tokens': max_tokens,
+                'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}],
+                # no 'models' fallback list (a free model can fall back to a paid one and be billed); never pay: max_price 0;
+                # no provider that logs or trains on prompts
+                'provider': {'allow_fallbacks': False, 'require_parameters': True, 'data_collection': 'deny',
+                             'max_price': {'prompt': 0, 'completion': 0, 'request': 0, 'image': 0}}}
+        if schema:
+            body['response_format'] = {'type': 'json_schema', 'json_schema': {'name': 'reply', 'strict': True, 'schema': schema}}
+        _, out, _ = _call('POST', f'{OPENROUTER}/chat/completions', self.hosts, key, body)
+        got = str((out or {}).get('model') or '') if isinstance(out, dict) else ''
+        if got and got != model and got != model.removesuffix(':free'):
+            raise ProviderError('model', f'OpenRouter answered with another model ({got}); the answer was not used.')
+        if isinstance(out, dict) and (out.get('choices') or [{}])[0].get('finish_reason') == 'error':
+            raise ProviderError('unavailable', 'OpenRouter reported an error during generation.')
+        u = (out.get('usage') if isinstance(out, dict) else None) or {}
+        return _content(out), {'in': u.get('prompt_tokens'), 'out': u.get('completion_tokens'), 'cost': u.get('cost')}
+
+
+class Custom:
+    """An OpenAI-compatible endpoint an administrator approved. The administrator records why it is free (for example an
+    institution-hosted model); no per-request price can be verified, so the cost status is 'approved_free'."""
+    name = 'Approved endpoint'
+
+    def __init__(self, endpoint):
+        self.ep = endpoint
+        self.hosts = (endpoint.host,)
+        self.docs = endpoint.base_url
+
+    def info(self):
+        return {'name': self.ep.name, 'host': self.ep.host, 'docs': self.ep.base_url, 'auth': 'API key for that endpoint'}
+
+    def check(self, key):
+        self.models(key)
+        return {'ok': True, 'detail': f'{self.ep.name} answered.', 'quota': None}
+
+    def models(self, key=None):
+        _, out, _ = _call('GET', self.ep.base_url.rstrip('/') + '/models', self.hosts, key)
+        rows = out.get('data') if isinstance(out, dict) else out
+        rows = rows if isinstance(rows, list) else []
+        return [{'id': m.get('id'), 'name': m.get('id'), 'zero': True, 'price': None, 'structured': False, 'context': None}
+                for m in (rows or []) if isinstance(m, dict) and m.get('id')]
+
+    def zero_cost(self, key, model):
+        if not self.ep.active or not self.ep.zero_cost_note:
+            return False, 'blocked', 'This endpoint is not approved as free.'
+        return True, 'approved_free', f'Approved by an administrator: {self.ep.zero_cost_note}'
+
+    def generate(self, key, model, system, user, schema, max_tokens):
+        body = {'model': model, 'temperature': 0.2, 'max_tokens': max_tokens, 'response_format': {'type': 'json_object'},
+                'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}]}
+        _, out, _ = _call('POST', self.ep.base_url.rstrip('/') + '/chat/completions', self.hosts, key, body)
+        u = (out.get('usage') if isinstance(out, dict) else None) or {}
+        return _content(out), {'in': u.get('prompt_tokens'), 'out': u.get('completion_tokens'), 'cost': None}
+
+
+def adapter(conn, db=None):
+    if conn.provider == 'openrouter':
+        return OpenRouter()
+    if conn.provider == 'custom' and db is not None and conn.endpoint_id:
+        from ..models import AIEndpoint
+        ep = db.get(AIEndpoint, conn.endpoint_id)
+        if ep and ep.active:
+            return Custom(ep)
+    raise ProviderError('blocked', 'This provider is not available.')
+
+
+CHOICES = [('openrouter', 'OpenRouter (free models only)'), ('custom', 'Endpoint approved by the university')]
+# Not offered (docs/ai-assistant/02-provider-feasibility.md): GitHub Models (retired 30 July 2026), GitHub Copilot (the SDK bills
+# the user's plan and exposes no $0 price), Gemini and Groq (no price API), Ollama on a laptop (unreachable from the server).

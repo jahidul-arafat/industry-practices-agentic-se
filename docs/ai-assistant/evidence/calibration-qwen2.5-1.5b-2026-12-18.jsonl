@@ -1,0 +1,16 @@
+{"round": 1, "sample": "excellent", "ref": [10, 6, 4], "got": [8.0, 6.0, 4.0], "problems": [], "model": "qwen2.5-1.5b-instruct (llama.cpp)", "secs": 38.1}
+{"round": 1, "sample": "good", "ref": [8, 4, 3], "got": [8.0, 6.0, 4.0], "problems": [], "model": "qwen2.5-1.5b-instruct (llama.cpp)", "secs": 21.4}
+{"round": 1, "sample": "average", "ref": [6, 2, 2], "got": [8.5, 6.0, 4.0], "problems": [], "model": "qwen2.5-1.5b-instruct (llama.cpp)", "secs": 21.3}
+{"round": 1, "sample": "incomplete", "ref": [3, 0, 2], "got": [8.5, null, null], "problems": ["C2: mark 8.5 outside 0-6, rejected", "C3: mark 8.5 outside 0-4, rejected", "no valid suggestion for: C2, C3"], "model": "qwen2.5-1.5b-instruct (llama.cpp)", "secs": 21.6}
+{"round": 1, "sample": "irrelevant", "ref": [0, 0, 1], "got": [6.0, 4.0, 3.0], "problems": [], "model": "qwen2.5-1.5b-instruct (llama.cpp)", "secs": 30.4}
+{"round": 1, "sample": "ambiguous", "ref": [4, 1, 1], "got": [8.0, 6.0, 4.0], "problems": [], "model": "qwen2.5-1.5b-instruct (llama.cpp)", "secs": 28.9}
+{"round": 1, "sample": "partially correct", "ref": [7, 3, 3], "got": [8.0, 6.0, 4.0], "problems": [], "model": "qwen2.5-1.5b-instruct (llama.cpp)", "secs": 25.0}
+{"round": 1, "sample": "formatting problems", "ref": [8, 4, 1], "got": [9.0, 6.0, 4.0], "problems": [], "model": "qwen2.5-1.5b-instruct (llama.cpp)", "secs": 27.9}
+{"round": 2, "sample": "excellent", "ref": [10, 6, 4], "got": [10.0, 6.0, 4.0], "problems": [], "model": "qwen2.5-1.5b-instruct (llama.cpp)", "secs": 14.4}
+{"round": 2, "sample": "good", "ref": [8, 4, 3], "got": [8.0, 5.0, 4.0], "problems": [], "model": "qwen2.5-1.5b-instruct (llama.cpp)", "secs": 27.4}
+{"round": 2, "sample": "average", "ref": [6, 2, 2], "got": [8.0, 6.0, 4.0], "problems": [], "model": "qwen2.5-1.5b-instruct (llama.cpp)", "secs": 14.1}
+{"round": 2, "sample": "incomplete", "ref": [3, 0, 2], "got": [8.0, 6.0, 4.0], "problems": [], "model": "qwen2.5-1.5b-instruct (llama.cpp)", "secs": 17.2}
+{"round": 2, "sample": "irrelevant", "ref": [0, 0, 1], "got": [8.0, null, null], "problems": ["no valid suggestion for: C2, C3"], "model": "qwen2.5-1.5b-instruct (llama.cpp)", "secs": 10.0}
+{"round": 2, "sample": "ambiguous", "ref": [4, 1, 1], "got": [8.0, 6.0, 4.0], "problems": [], "model": "qwen2.5-1.5b-instruct (llama.cpp)", "secs": 26.6}
+{"round": 2, "sample": "partially correct", "ref": [7, 3, 3], "got": [8.5, null, 4.0], "problems": ["C2: mark 7 outside 0-6, rejected", "no valid suggestion for: C2"], "model": "qwen2.5-1.5b-instruct (llama.cpp)", "secs": 24.7}
+{"round": 2, "sample": "formatting problems", "ref": [8, 4, 1], "got": [8.0, 6.0, 4.0], "problems": [], "model": "qwen2.5-1.5b-instruct (llama.cpp)", "secs": 16.1}

@@ -5,6 +5,7 @@
 <div class="hello" data-tour="home"><h1>{{ home.greet }}, {{ home.first }}</h1>
 <p class="muted">{% if overdue %}{{ overdue|length }} overdue · {% endif %}{% if todo %}{{ todo }} thing{{ 's' if todo != 1 }} on your list{% else %}Nothing waiting for you right now{% endif %}{% if home.changes %} · {{ home.changes|length }} update{{ 's' if home.changes|length != 1 }} since your last visit{% endif %}.
 <span class="small">{{ user.full_name }} · student ID {{ user.student_id or '–' }}{% if user.team %} · team {{ user.team }}{% endif %}</span></p></div>
+{% include 'assist/_bar.html' %}
 {% for n in reminders if n.kind not in ('team_invite', 'team_answer') %}<p class="note small">Reminder: {{ n.text }}{% if n.link %} <a href="{{ n.link }}">Open</a>{% endif %}</p>{% endfor %}
 {% if user.is_preview %}<p class="note">Staff preview record: you can take quizzes and submit work like a student, but this record is left out of every class statistic and export.</p>{% endif %}
 

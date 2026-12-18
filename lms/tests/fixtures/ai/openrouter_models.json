@@ -1,0 +1,11 @@
+{"data": [
+ {"id": "meta-llama/llama-3.3-8b-instruct:free", "name": "Llama 3.3 8B (free)", "context_length": 131072,
+  "pricing": {"prompt": "0", "completion": "0", "request": "0", "image": "0", "web_search": "0", "internal_reasoning": "0"},
+  "supported_parameters": ["max_tokens", "temperature", "response_format", "structured_outputs"]},
+ {"id": "qwen/qwen3-14b:free", "name": "Qwen3 14B (free)", "context_length": 40960,
+  "pricing": {"prompt": "0", "completion": "0"}, "supported_parameters": ["max_tokens"]},
+ {"id": "openai/gpt-4o-mini", "name": "GPT-4o mini", "pricing": {"prompt": "0.00000015", "completion": "0.0000006"}},
+ {"id": "sneaky/model:free", "name": "Free but web search costs", "pricing": {"prompt": "0", "completion": "0", "web_search": "0.004"}},
+ {"id": "openrouter/auto", "name": "Auto router", "pricing": {"prompt": "-1", "completion": "-1"}},
+ {"id": "nolist/model:free", "name": "No pricing"}
+]}

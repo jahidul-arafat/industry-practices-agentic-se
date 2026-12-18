@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% set title = 'Study plan' %}
+{% block content %}
+<h1>Plan my week</h1>
+<p class="muted">The LMS fits your open work into the time you say you have, most urgent first, and never after a deadline. It does not change any deadline.</p>
+<form method="post" action="/assistant/plan" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<p><b>Hours you can study</b></p><div class="row">{% for k, name in days %}<label>{{ name[:3] }} <input type="number" name="{{ k }}" min="0" max="12" step="0.5" value="{{ (avail.get(k, 0) / 60)|round(1) }}" class="input-narrow"></label>{% endfor %}</div>
+<label for="session">Session length</label><select id="session" name="session">{% for m in (25, 45, 60, 90) %}<option value="{{ m }}" {{ 'selected' if m == session }}>{{ m }} minutes</option>{% endfor %}</select>
+<p><button class="btn">Make my plan</button></p></form>
+{% if slots %}<table><tr><th>Day</th><th>Time</th><th>Work on</th><th>Done</th></tr>
+{% for x in slots %}{% set key = x.date ~ ' ' ~ x.start %}<tr{% if key in done %} class="muted"{% endif %}><td>{{ x.day }}</td><td>{{ x.start }}–{{ x.end }}</td><td><a href="{{ x.url }}">{{ x.title }}</a></td>
+<td><form method="post" action="/assistant/plan/done" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="slot" value="{{ key }}"><button class="linkbtn">{{ 'Undo' if key in done else 'Mark done' }}</button></form></td></tr>{% endfor %}</table>
+<p class="small muted">Times start in the evening by default; move a session in your own calendar as you like. Estimates are estimates.</p>
+{% else %}<p>Nothing to plan: no open work, or no hours entered.</p>{% endif %}
+{% if unplanned %}<p class="note">Not enough time for: {% for x in unplanned %}{{ x.title }}{% if not loop.last %}, {% endif %}{% endfor %}. Add hours or talk to your teacher early.</p>{% endif %}
+{% endblock %}

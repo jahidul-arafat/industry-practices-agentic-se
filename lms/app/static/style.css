@@ -307,3 +307,15 @@ ol.guide li{margin:3px 0}
 /* 2.4 graded quiz timer and autosave (LMS-019) */
 .quizbar{position:sticky;top:0;z-index:5;background:var(--card,#fff);border:1px solid var(--line,#d6d9de);border-radius:8px;padding:.4rem .7rem;font-size:.92rem}
 .quizbar .urgent b{color:#b42318}
+
+/* 2.5 the LMS assistant: AI buttons are navy (orange stays only on "AI Assessment") */
+.btn.ai{background:#1F2F4D;border-color:#1F2F4D;color:#fff}.btn.ai:hover{background:#152238}
+.assistbar{margin:.2rem 0 1rem;gap:8px}
+.aicard{border-left:4px solid #1F2F4D}.aitext{color:#1F2F4D}
+ol.prio,ul.prio{padding-left:1.2rem}ol.prio li,ul.prio li{margin:.6rem 0}
+.badge.p-critical{background:#b42318;color:#fff}.badge.p-high{background:#d1495b;color:#fff}.badge.p-medium{background:#e9c46a;color:#222}
+.badge.p-low{background:#dfe4ea;color:#222}.badge.p-optional{background:#eef0f2;color:#555}
+.chat .msg{border:1px solid var(--line,#d6d9de);border-radius:8px;padding:.5rem .7rem;margin:.5rem 0;white-space:pre-line}
+.chat .msg.user{background:#f4f6f8;margin-left:15%}.chat .msg.assistant{margin-right:15%}.chat .who{font-size:.8rem;color:#555;display:block}
+.suggest form{margin:0 6px 6px 0}.askform textarea{width:100%}
+@media (max-width:600px){.chat .msg.user{margin-left:0}.chat .msg.assistant{margin-right:0}}

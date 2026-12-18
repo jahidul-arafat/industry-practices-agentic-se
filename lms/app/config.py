@@ -66,3 +66,10 @@ OWNER_ADMIN_EMAIL = os.environ.get('OWNER_ADMIN_EMAIL', 'jahidapon@gmail.com').s
 HOST_BACKUPS_DIR = os.environ.get('HOST_BACKUPS_DIR', '/host/backups')    # the server's backup folder, mounted into the app
 HOST_STATUS_FILE = os.environ.get('HOST_STATUS_FILE', '/host/status/status.json')   # container stats written by the host every few minutes
 ARCHIVE_DIR = os.environ.get('ARCHIVE_DIR', '/data/archives')            # semester archives (read-only ZIPs)
+
+# 2.5 personal AI providers (Master Prompt 05). AI_KEY_KEK: a Fernet key (32 url-safe base64 bytes) generated ON THE SERVER and kept
+# only in its .env; without it nobody can save a personal API key (fail closed). Never in git or the image.
+AI_KEY_KEK = os.environ.get('AI_KEY_KEK', '')
+AI_PROVIDER_TIMEOUT = int(os.environ.get('AI_PROVIDER_TIMEOUT', '30'))      # seconds per outbound request
+AI_MAX_RESPONSE_BYTES = int(os.environ.get('AI_MAX_RESPONSE_BYTES', str(2 * 1024 * 1024)))
+AI_OUTBOUND = os.environ.get('AI_OUTBOUND', 'on') != 'off'                   # 'off' = no external AI requests at all (tests, CI)

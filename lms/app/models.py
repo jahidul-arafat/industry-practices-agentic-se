@@ -397,6 +397,7 @@ class Task(Base):
     late_penalty: Mapped[int] = mapped_column(Integer, default=0)          # percent off when late_policy = penalty
     max_points: Mapped[float] = mapped_column(Float, default=10)
     allow_files: Mapped[bool] = mapped_column(Boolean, default=True)
+    ai_policy: Mapped[str] = mapped_column(String(20), default='course')   # 2.5: course | prohibited | clarify | brainstorm | language | disclose | open
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_by: Mapped[int | None] = mapped_column(ForeignKey('users.id'))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
@@ -850,3 +851,97 @@ class DemoSnapshot(Base):
     data: Mapped[bytes] = mapped_column(LargeBinary)
     created_by: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+# ---------------- 2.5 the LMS assistant (Master Prompt 05) ----------------
+
+class AIEndpoint(Base):
+    """An OpenAI-compatible endpoint an administrator approved (https, public address; checked again on every request)."""
+    __tablename__ = 'ai_endpoints'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(80))
+    base_url: Mapped[str] = mapped_column(String(300))
+    host: Mapped[str] = mapped_column(String(200))
+    zero_cost_note: Mapped[str | None] = mapped_column(String(300))
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    approved_by: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class AIConnection(Base):
+    """One user's own AI provider. The key is encrypted (assist.vault); only a masked hint is ever shown."""
+    __tablename__ = 'ai_connections'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), unique=True)
+    provider: Mapped[str] = mapped_column(String(20))                    # openrouter | github | custom
+    endpoint_id: Mapped[int | None] = mapped_column(ForeignKey('ai_endpoints.id', ondelete='SET NULL'))
+    model: Mapped[str | None] = mapped_column(String(200))
+    key_enc: Mapped[bytes | None] = mapped_column(LargeBinary)
+    key_hint: Mapped[str | None] = mapped_column(String(20))
+    language: Mapped[str] = mapped_column(String(8), default='en')       # en | bn
+    features: Mapped[dict | None] = mapped_column(JSON)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    strict: Mapped[bool] = mapped_column(Boolean, default=True)          # strict zero-cost: always on in 2.5 (the form cannot turn it off)
+    consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(String(20), default='new')       # new | connected | invalid | quota | unverified | error
+    last_error: Mapped[str | None] = mapped_column(String(300))
+    price: Mapped[dict | None] = mapped_column(JSON)                     # the pricing the provider reported when last checked
+    price_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class AIUsage(Base):
+    """One attempted AI request: outcome, tokens, cost evidence. Never the key, never the prompt or the answer."""
+    __tablename__ = 'ai_usage'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), index=True)
+    course_id: Mapped[int | None] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'))
+    provider: Mapped[str] = mapped_column(String(20))
+    model: Mapped[str | None] = mapped_column(String(200))
+    feature: Mapped[str] = mapped_column(String(30))
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+    ok: Mapped[bool] = mapped_column(Boolean, default=False)
+    outcome: Mapped[str] = mapped_column(String(30))                     # ok | invalid_output | blocked_* | quota | auth | unavailable | timeout
+    in_tokens: Mapped[int | None] = mapped_column(Integer)
+    out_tokens: Mapped[int | None] = mapped_column(Integer)
+    cost_status: Mapped[str] = mapped_column(String(20))                 # verified_zero | priced_zero | unknown | blocked
+    reported_cost: Mapped[str | None] = mapped_column(String(20))
+    duration_ms: Mapped[int | None] = mapped_column(Integer)
+
+
+class AICache(Base):
+    """An AI-phrased text, reused while the facts it phrased are unchanged (keyed by user, course, feature, data version)."""
+    __tablename__ = 'ai_cache'
+    __table_args__ = (UniqueConstraint('user_id', 'course_id', 'feature', 'version', name='uq_ai_cache'),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))
+    course_id: Mapped[int | None] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'))
+    feature: Mapped[str] = mapped_column(String(30))
+    version: Mapped[str] = mapped_column(String(64))
+    payload: Mapped[dict] = mapped_column(JSON)
+    model: Mapped[str | None] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class AIMessage(Base):
+    __tablename__ = 'ai_messages'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), index=True)
+    course_id: Mapped[int | None] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'))
+    role: Mapped[str] = mapped_column(String(10))                        # user | assistant
+    text: Mapped[str] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(String(20), default='builtin')   # builtin | ai | blocked
+    links: Mapped[list | None] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class StudyPlan(Base):
+    __tablename__ = 'study_plans'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), unique=True)
+    availability: Mapped[dict | None] = mapped_column(JSON)               # {"mon": 120, ...} minutes
+    session_minutes: Mapped[int] = mapped_column(Integer, default=45)
+    plan: Mapped[list | None] = mapped_column(JSON)
+    done: Mapped[list | None] = mapped_column(JSON)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

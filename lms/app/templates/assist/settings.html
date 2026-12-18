@@ -1,0 +1,42 @@
+{% extends 'base.html' %}{% set title = 'AI settings' %}
+{% block content %}
+<h1>My AI assistant</h1>
+<section class="card">
+<p><b>Built-in academic assistant</b> <span class="badge ok">Active</span><br><span class="small muted">Tasks, deadlines, priorities, workload, summaries and the study planner. No AI, no outside service, no cost.</span></p>
+<p><b>Personal AI provider</b> {% if c and c.enabled and c.model %}<span class="badge ok">On</span>{% elif c %}<span class="badge">Connected, off</span>{% else %}<span class="badge">Not connected</span>{% endif %}
+{% if c %}<br><span class="small">{{ dict(providers).get(c.provider, c.provider) }} · key {{ c.key_hint }}{% if c.model %} · model {{ c.model }}{% endif %} · status {{ c.status }}{% if c.last_error %} · {{ c.last_error }}{% endif %}</span>{% endif %}</p>
+<p class="small">🔒 <b>Strict zero-cost mode: on</b> (cannot be switched off). Only models the provider lists at $0 for every price item are used, checked before each request; nothing falls back to a paid model; a reported charge switches your AI off. Paid model fallback: <b>disabled</b>. Requests today: {{ n_today }}.
+{% if c and c.price and c.price.quota and c.price.quota.free_daily_remaining is not none %} Free requests left today (reported by the provider): {{ c.price.quota.free_daily_remaining }}.{% else %} Remaining provider allowance unavailable.{% endif %}
+<a href="/assistant/usage">My AI usage</a></p>
+</section>
+
+{% if not vault_ok %}<p class="note">Personal AI keys cannot be stored on this server yet (the administrator has not set the key-encryption key). The built-in assistant works fully.</p>
+{% else %}
+<section class="card"><h2 class="h3">{{ 'Replace the key or provider' if c else 'Connect your own AI provider' }}</h2>
+<details class="note" open><summary><b>Before you connect: what is shared</b></summary>
+<p class="small">Your provider will process what is needed to answer you: task titles, course codes, deadlines, priorities and estimates, your question, and short excerpts of published course material. The LMS never sends your name, student ID, e-mail, password, marks, submissions, private reflections, peer feedback or staff notes. Your provider's own usage limits and privacy terms apply; some free models are run by providers that may log prompts, and the LMS asks OpenRouter to exclude them. AI help pauses during graded quizzes, and your course's AI rules always apply.</p></details>
+<form method="post" action="/assistant/settings/connect" autocomplete="off"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="prov">Provider</label><select id="prov" name="provider">{% for k, label in providers %}{% if k != 'custom' or endpoints %}<option value="{{ k }}" {{ 'selected' if c and c.provider == k }}>{{ label }}</option>{% endif %}{% endfor %}</select>
+{% if endpoints %}<label for="ep">Approved endpoint (only for "Endpoint approved by the university")</label><select id="ep" name="endpoint_id"><option value="">–</option>{% for e in endpoints %}<option value="{{ e.id }}" {{ 'selected' if c and c.endpoint_id == e.id }}>{{ e.name }} ({{ e.host }})</option>{% endfor %}</select>{% endif %}
+<label for="key">API key</label><input id="key" name="key" type="password" autocomplete="off" spellcheck="false" required placeholder="{{ c.key_hint if c else 'Paste your key here, never in a chat' }}">
+<p class="small muted">OpenRouter: create a key at openrouter.ai (Settings › Keys). You do not need to buy credits; only free models are offered. The key is encrypted on the server and never shown again.</p>
+<label class="check"><input type="checkbox" name="consent" value="1" required> I have read what is shared and connect my own provider.</label>
+<p><button class="btn ai">Check key and connect</button></p></form></section>
+{% endif %}
+
+{% if c and c.key_enc %}
+<section class="card"><h2 class="h3">Model, language and features</h2>
+<form method="post" action="/assistant/settings/save"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="model">Verified free model</label>
+{% if models %}<select id="model" name="model">{% for m in models %}<option value="{{ m.id }}" {{ 'selected' if c.model == m.id }}>{{ m.name }} – free{% if m.structured %}, structured output{% endif %}</option>{% endfor %}</select>
+{% else %}<p class="note">No free model could be verified. AI stays off.</p>{% endif %}
+<label for="lang">Response language</label><select id="lang" name="language">{% for k, label in langs %}<option value="{{ k }}" {{ 'selected' if c.language == k }}>{{ label }}</option>{% endfor %}</select>
+<fieldset><legend>Available AI features</legend>{% for k, label in features %}<label class="check"><input type="checkbox" name="f_{{ k }}" value="1" {{ 'checked' if (c.features or {}).get(k, True) }}> {{ label }}</label>{% endfor %}</fieldset>
+<label class="check"><input type="checkbox" name="enabled" value="1" {{ 'checked' if c.enabled }}> Use my AI when I click an AI button</label>
+<p class="small muted">Nothing runs on its own: the AI is asked only when you press a ✨ button. A summary is reused until your records change.</p>
+<p><button class="btn ai">Save</button></p></form>
+<div class="row"><form method="post" action="/assistant/settings/test" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn secondary">Test connection</button></form>
+<form method="post" action="/assistant/settings/disconnect" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn secondary">Disconnect and delete my key</button></form></div>
+<p class="small muted">Test connection checks the key and that the model is still listed at $0; it does not use your free allowance.</p></section>
+{% endif %}
+{% endblock %}

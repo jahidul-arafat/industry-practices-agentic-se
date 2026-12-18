@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% set title = 'My AI usage' %}
+{% block content %}
+<h1>My AI usage</h1>
+<p>Provider: {{ c.provider if c else 'none' }} · model {{ c.model if c and c.model else '–' }} · strict zero-cost: on · requests listed: {{ rows|length }} · input tokens {{ tokens[0] }} · output tokens {{ tokens[1] }}.</p>
+<p class="small">Verified $0 charge: {{ verified }} request{{ 's' if verified != 1 }} (the model was free in the provider's price list <i>and</i> the provider reported $0 for that request). Other requests show what could be established; the LMS never shows "$0.00" without that evidence. Your key, questions and answers are not recorded here.</p>
+{% if by %}<p class="small">{% for f, n in by.items() %}{{ features.get(f, f) }}: {{ n }}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+<table><tr><th>When</th><th>Feature</th><th>Model</th><th>Outcome</th><th>Tokens in/out</th><th>Cost evidence</th><th>Time</th></tr>
+{% for r in rows %}<tr><td>{{ r.at|dt }}</td><td>{{ features.get(r.feature, r.feature) }}</td><td class="small">{{ r.model or '' }}</td><td>{{ r.outcome }}</td>
+<td>{{ r.in_tokens if r.in_tokens is not none else '–' }}/{{ r.out_tokens if r.out_tokens is not none else '–' }}</td><td class="small">{{ cost_text.get(r.cost_status, r.cost_status) }}{% if r.reported_cost is not none %} (reported {{ r.reported_cost }}){% endif %}</td>
+<td>{{ (r.duration_ms / 1000)|round(1) if r.duration_ms else '' }} s</td></tr>{% else %}<tr><td colspan="7">No AI requests yet.</td></tr>{% endfor %}</table>
+<p><a href="/assistant/settings">← AI settings</a></p>
+{% endblock %}

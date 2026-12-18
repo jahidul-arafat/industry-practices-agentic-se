@@ -16,6 +16,9 @@ STEPS = [  # persona key, path, title, what to show
     ('coord', '/teacher/analysis?scope=team&view=teams', 'Team analytics', 'Team formation and progress per team.'),
     ('coord', '/teacher/analysis?scope=course', 'Course analytics', 'The whole class, one view at a time.'),
     ('admin', '/demo/admin', 'Administrator operations', 'Enrolments, staff, tutorial groups and course information (synthetic data).'),
+    ('alex', '/assistant/summary', 'Summarise my day (built-in)', 'Priorities, deadlines, estimates and reasons, calculated by the LMS without any AI.'),
+    ('alex', '/assistant', 'Assistant chat', 'Ask "What should I do first?" or in Bengali; connect a personal AI (optional) in AI settings.'),
+    ('coord', '/assistant/summary', 'Faculty summary', 'Marking queue, approvals, reflections without feedback, team exceptions, quizzes opening.'),
 ]
 
 SCENARIOS = [  # label, persona key, path
@@ -24,4 +27,7 @@ SCENARIOS = [  # label, persona key, path
     ('Faculty grading submissions', 'coord', '/teacher/grading'), ('Teaching assistant reviewing work', 'ta1', '/teacher/grading'),
     ('Individual student analytics', 'coord', '/teacher/analysis?scope=student'), ('Team formation matrix', 'noah', '/student/team#allteams'),
     ('Quiz attempt management', 'coord', '/teacher/analysis?scope=student'), ('Reflection and feedback', 'alex', '/reflections'),
+    ('AI: student summary', 'alex', '/assistant/summary'), ('AI: faculty summary', 'coord', '/assistant/summary'),
+    ('AI: grading suggestion', 'coord', '/teacher/grading'), ('AI: analytics explanation', 'coord', '/teacher/analysis?scope=student'),
+    ('AI: without any provider', 'emma', '/assistant/settings'),
 ]

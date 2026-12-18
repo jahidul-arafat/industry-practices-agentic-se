@@ -281,7 +281,17 @@ def _digest_summary(db, job):
     return {'summary': data['summary'], 'source': data['summary_source']}, None
 
 
-KINDS = {'assess_answer': _assess_answer, 'assess_submission': _assess_submission, 'draft_feedback': _draft_feedback,
+def _rubric_suggest(db, job):
+    """2.5: criterion-level grading suggestion (assist.grading). A suggestion only: nothing is written to the submission."""
+    from .assist import grading
+    sub = db.get(Submission, job.params['submission_id'])
+    r = grading.suggest(db, _actor(db, job), sub, job.params.get('role') or 'FACULTY')
+    if not r.get('ok'):
+        raise ValueError(r.get('text') or 'no suggestion')
+    return r, r.get('model')
+
+
+KINDS = {'rubric_suggest': _rubric_suggest, 'assess_answer': _assess_answer, 'assess_submission': _assess_submission, 'draft_feedback': _draft_feedback,
          'explain': _explain, 'questions': _questions, 'similarity': _similarity, 'at_risk': _at_risk_explain,
          'digest': _digest_summary}
 

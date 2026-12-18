@@ -2,6 +2,7 @@
 {% block content %}
 <div class="hello" data-tour="home"><h1>Academic operations</h1>
 <p class="muted">Current term{{ 's' if ops.overview.terms != 1 }}: {{ ops.term_names }} · {{ ops.overview.courses }} active course offering{{ 's' if ops.overview.courses != 1 }}{% if ops.overview.drafts %} and {{ ops.overview.drafts }} draft{{ 's' if ops.overview.drafts != 1 }}{% endif %}.</p></div>
+{% set assist_scope = 'admin' %}{% include 'assist/_bar.html' %}
 <div class="grid two">
 <section class="card attention" data-tour="attention"><h2>Requires attention</h2>
 <ul class="todo">{% for n, text, url, action in ops.alerts %}<li>{% if n is not none %}<b>{{ n }}</b> {% endif %}{{ text }}. <a class="btn small" href="{{ url }}">{{ action }}</a></li>

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% set title = 'Grading suggestion' %}
+{% block content %}
+<h1>AI grading suggestion</h1>
+<p class="muted">{{ sub.task.title }} · submission {{ sub.id }}. A suggestion only: no mark or feedback has been saved. You decide, in the marking form.</p>
+{% if not r.ok %}<p class="note">{{ r.text }}</p>{% if r.pending %}<p><a class="btn secondary" href="/teacher/submission/{{ sub.id }}/ai-rubric">Reload</a></p>{% endif %}{% if r.problems %}<p class="small">{{ r.problems|join('; ') }}</p>{% endif %}
+{% else %}
+<table><tr><th>Criterion</th><th>Suggested</th><th>Evidence in the submission</th><th>Suggested feedback</th></tr>
+{% for c in r.criteria %}<tr><td>{{ c.name }}</td><td>{{ c.mark|num }} / {{ c.max|num }}</td><td class="small">{{ c.evidence or '–' }}</td><td class="small">{{ c.feedback or '–' }}</td></tr>{% endfor %}
+</table>
+{% if r.missing %}<p class="note">No valid suggestion for: {{ r.missing|join(', ') }}. Mark these yourself.</p>{% endif %}
+<p><b>Suggested total (calculated by the LMS): {{ r.got|num }} / {{ r.full|num }}{% if r.full != r.max_points %} = {{ r.scaled|num }} / {{ r.max_points|num }}{% endif %}</b></p>
+{% if r.overall %}<p>Overall: {{ r.overall }}</p>{% endif %}
+{% if r.uncertainties %}<p class="small">Needs your judgement: {{ r.uncertainties|join('; ') }}</p>{% endif %}
+<p class="small muted">Asked {{ job.created_at|dt }} · from {{ r.where }} · model {{ r.model }} · rubric version {{ r.rubric_version }}{% if r.problems %} · dropped by the LMS checks: {{ r.problems|join('; ') }}{% endif %}. The student's name and ID were not sent.</p>
+<p class="row"><a class="btn" href="/teacher/submission/{{ sub.id }}?ai_grade={{ r.scaled }}&amp;ai_feedback={{ r.overall|urlencode }}#grade">Apply to the marking form (not saved yet)</a> <a class="btn secondary" href="/teacher/submission/{{ sub.id }}">Discard</a></p>
+{% endif %}
+{% endblock %}

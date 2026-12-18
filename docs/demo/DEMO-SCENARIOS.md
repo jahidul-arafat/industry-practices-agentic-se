@@ -2,7 +2,7 @@
 
 Every scenario uses the real pages and the real rules; nothing is a slide. Start each from the Demo Centre (`/admin/demo`).
 
-## Guided demonstration (16 steps, in the Centre)
+## Guided demonstration (19 steps, in the Centre)
 
 Each step switches to the persona and opens the page; the banner shows "Next: …".
 
@@ -24,12 +24,16 @@ Each step switches to the persona and opens the page; the banner shows "Next: �
 | 14 | Dr Amelia Rahman | Analytics, Team | Formation and progress per team |
 | 15 | Dr Amelia Rahman | Analytics, Course | One view at a time |
 | 16 | Morgan Ellis | Demo administration | Enrolments, staff, groups, course information |
+| 17 | Alex Morgan | Summarise my day | Built-in priorities, deadlines, estimates and reasons (2.5, no AI) |
+| 18 | Alex Morgan | Assistant | Ask in English or Bengali; personal AI is optional |
+| 19 | Dr Amelia Rahman | Faculty summary | Marking, approvals, reflections, teams, quizzes opening |
 
 ## Featured scenarios (one click each)
 
 New student onboarding (Ava) · Student without a team (Sofia) · Student receiving an invitation (Olivia) · Student needing
 support (Liam) · Faculty grading submissions · Teaching assistant reviewing work · Individual student analytics · Team
-formation matrix (Noah) · Quiz attempt management · Reflection and feedback (Alex).
+formation matrix (Noah) · Quiz attempt management · Reflection and feedback (Alex) · 2.5 assistant (Master Prompt 05 §33): student summary,
+faculty summary, grading suggestion, analytics explanation, and the experience without any AI provider.
 
 ## Where things are (Week 6)
 

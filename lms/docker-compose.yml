@@ -18,6 +18,8 @@ x-app-env: &appenv
   SMTP_PASSWORD: not-a-real-password-mailpit-accepts-anything
   LLM_URL: http://llm:8080
   EMBED_URL: http://embed:8080
+  # 2.5 personal AI keys: export AI_KEY_KEK in your shell for a local key-encryption key (never write one into a file in git)
+  AI_KEY_KEK: ${AI_KEY_KEK:-}
 services:
   db:
     image: postgres:17.12-alpine@sha256:af0fdbc877fc571fd90e131fc083cd84b6ab35e2123a34192592c016cffb8428   # PostgreSQL 17.12
