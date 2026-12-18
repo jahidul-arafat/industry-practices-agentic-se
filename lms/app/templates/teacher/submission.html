@@ -1,5 +1,5 @@
 {% extends 'base.html' %}{% set title = 'Submission' %}
-{% block content %}
+{% block content %}{% from '_macros.html' import run_again %}
 <h1>{{ s.task.title }}</h1>
 <p class="muted"><a href="/teacher/student/{{ s.user.id }}">{{ s.user.full_name }} ({{ s.user.student_id or s.user.username }})</a> · submitted {{ s.submitted_at|dt }}{% if s.is_late %} · <span class="badge late">late</span>{% endif %} · <a href="/teacher/task/{{ s.task.id }}">all submissions</a></p>
 <h2>Answer</h2>
@@ -9,9 +9,9 @@
 {% if s.ai_score is not none %}<div class="ai"><b>AI score:</b> {{ s.ai_score|num }} / {{ s.task.max_points|num }} · <b>AI feedback:</b> {{ s.ai_feedback }}
 <div class="muted small">{{ s.ai_model }} · {{ s.ai_at|dt }} · mode: {{ 'final' if s.task.ai_mode == 'final' else 'draft (you confirm)' }}</div>
 {% if s.grade != s.ai_score %}<form method="post" action="/teacher/submission/{{ s.id }}/ai-accept"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">Accept the AI score</button></form>{% endif %}</div>{% endif %}
-{% if ai_job and ai_job.status in ('queued', 'running') %}<p data-ai-pending>The AI is assessing…</p>{% elif ai_job and ai_job.status == 'failed' %}<p class="error small">AI assessment failed: {{ ai_job.error }}</p>{% endif %}
+{% if ai_job and ai_job.status in ('queued', 'running') %}<p data-ai-pending>The AI is assessing…</p>{% elif ai_job and ai_job.status == 'failed' %}<p class="error small">AI assessment failed: {{ ai_job.error }}</p>{{ run_again(ai_job, csrf) }}{% endif %}
 {% if fb_job and fb_job.status == 'done' %}<div class="ai"><b>AI feedback draft</b> (edit before you save it):<div class="prewrap">{{ fb_job.result.feedback }}</div><div class="muted small">{{ fb_job.model }}</div></div>
-{% elif fb_job and fb_job.status in ('queued', 'running') %}<p data-ai-pending>Drafting feedback…</p>{% elif fb_job and fb_job.status == 'failed' %}<p class="error small">{{ fb_job.error }}</p>{% endif %}
+{% elif fb_job and fb_job.status in ('queued', 'running') %}<p data-ai-pending>Drafting feedback…</p>{% elif fb_job and fb_job.status == 'failed' %}<p class="error small">{{ fb_job.error }}</p>{{ run_again(fb_job, csrf) }}{% endif %}
 {% if ai_ok %}<div class="row">{% if s.task.ai_enabled %}<form class="inline" method="post" action="/teacher/submission/{{ s.id }}/ai"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">AI Assessment</button></form>{% else %}<span class="muted small">AI assessment is off for this assignment (turn it on on the assignment page).</span>{% endif %}
 <form class="inline" method="post" action="/teacher/submission/{{ s.id }}/ai-feedback"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Draft feedback with AI</button></form></div>{% endif %}
 <h2>Grade and feedback</h2>

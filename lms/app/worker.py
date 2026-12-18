@@ -63,6 +63,12 @@ def scheduler(q):
 def main():
     conn = Redis.from_url(config.REDIS_URL)
     q = Queue('lms', connection=conn)
+    try:                                              # 2.6.4: jobs cut off by the last restart are closed, with "Run again"
+        cut = tasks.mark_interrupted()
+        if cut:
+            log.warning('marked %d interrupted AI job(s): %s', len(cut), cut)
+    except Exception:
+        log.exception('could not check for interrupted jobs')
     threading.Thread(target=scheduler, args=(q,), daemon=True).start()
     # SimpleWorker runs each job in this process (no fork), so jobs never share database connections
     # with the scheduler thread; jobs still run strictly one at a time.

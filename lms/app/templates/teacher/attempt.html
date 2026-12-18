@@ -1,5 +1,5 @@
 {% extends 'base.html' %}{% set title = 'Script' %}
-{% from '_macros.html' import figure %}
+{% from '_macros.html' import figure, run_again, run_again_form %}
 {% block content %}
 <h1>Script: {{ a.user.full_name }}</h1>
 <p class="muted"><a href="/teacher/student/{{ a.user.id }}">{{ a.user.student_id or a.user.username }}</a> · <a href="/teacher/quiz/{{ a.quiz.id }}">{{ a.quiz.title }}</a> · attempt {{ a.number }} · started {{ a.started_at|dt }} · submitted {{ a.submitted_at|dt or 'not yet' }}
@@ -37,12 +37,13 @@
 {% if r.type != 'open' and ans.manual_points is not none %}<label class="plain"><input type="checkbox" name="auto_{{ ans.id }}" value="1"> back to automatic mark ({{ ans.auto_points|num }})</label>{% endif %}</div>
 {% if r.type == 'open' %}{% set j = ai_jobs.get(ans.id) %}<div id="ans{{ ans.id }}">
 {% if ans.ai_points is not none %}<div class="ai"><b>AI score:</b> {{ ans.ai_points|num }} / {{ ans.max_points|num }} · {{ ans.ai_feedback }}<div class="muted small">{{ ans.ai_model }} · {{ ans.ai_at|dt }} · {{ 'final' if a.quiz.ai_mode == 'final' else 'draft' }}</div></div>{% endif %}
-{% if j and j.status in ('queued', 'running') %}<p data-ai-pending class="small">The AI is assessing…</p>{% elif j and j.status == 'failed' %}<p class="error small">{{ j.error }}</p>{% endif %}</div>{% endif %}
+{% if j and j.status in ('queued', 'running') %}<p data-ai-pending class="small">The AI is assessing…</p>{% elif j and j.status == 'failed' %}<p class="error small">{{ j.error }} {{ run_again(j, csrf, True) }}</p>{% endif %}</div>{% endif %}
 <label class="small" for="fb_{{ ans.id }}">Feedback on this answer</label><input type="text" id="fb_{{ ans.id }}" name="fb_{{ ans.id }}" value="{{ ans.feedback or '' }}">
 </div>{% endfor %}
 <label for="ofb">Overall feedback</label><textarea id="ofb" name="feedback">{{ a.feedback or '' }}</textarea>
 {% if a.status == 'submitted' %}<p><button class="btn">Save marks and feedback</button></p>{% endif %}
 </form>
+{% for jj in ai_jobs.values() %}{{ run_again_form(jj, csrf) }}{% endfor %}
 {% if a.status == 'submitted' and ai_ok %}{% set opens = items|selectattr('type', 'equalto', 'open')|list %}{% if opens %}
 <div class="card"><h3>AI Assessment of written answers</h3>{% if not a.quiz.ai_enabled %}<p class="small muted">Off for this quiz: turn it on on the <a href="/teacher/quiz/{{ a.quiz.id }}">quiz page</a>.</p>{% else %}
 <p class="small">Mode: {{ 'AI score is final' if a.quiz.ai_mode == 'final' else 'AI score is a draft; you confirm it' }}.</p>

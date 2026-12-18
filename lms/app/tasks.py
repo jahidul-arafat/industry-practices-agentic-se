@@ -373,6 +373,39 @@ def start_ai(db, kind, target, user, **params):
     return job
 
 
+INTERRUPTED = 'Interrupted: the worker restarted while this was running. Use "Run again" to start it once more.'
+
+
+def mark_interrupted():
+    """2.6.4: called when the worker starts. There is one worker and it runs one job at a time, and jobs run in the web process
+    only when there is no Redis (and then no worker), so a job still 'running' at this moment was cut off by a restart.
+    Queued jobs are left alone: their queue entries survive in Redis (append-only file) and run next."""
+    db = SessionLocal()
+    try:
+        jobs = list(db.scalars(select(AIJob).where(AIJob.status == 'running')))
+        for j in jobs:
+            j.status, j.error, j.finished_at = 'failed', INTERRUPTED, now()
+        db.commit()
+        return [j.id for j in jobs]
+    finally:
+        db.close()
+
+
+def run_again(db, job, user):
+    """A new job with the same kind, target and settings as a failed one (the failed row stays as the record)."""
+    if job.kind not in KINDS or job.status != 'failed':
+        raise ValueError('only a failed AI request can be run again')
+    if job.kind == 'questions' and (job.params or {}).get('personal'):
+        new = AIJob(kind=job.kind, course_id=job.course_id, target=job.target, requested_by=user.id, params=dict(job.params))
+        db.add(new)
+        db.commit()
+        from .jobs import enqueue
+        enqueue('app.tasks.run_ai', new.id)
+        db.refresh(new)
+        return new
+    return start_ai(db, job.kind, job.target, user, **(job.params or {}))
+
+
 def latest_job(db, kind, target):
     return db.scalar(select(AIJob).where(AIJob.course_id == cid(), AIJob.kind == kind, AIJob.target == target).order_by(AIJob.id.desc()).limit(1))
 

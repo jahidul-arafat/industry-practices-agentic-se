@@ -660,3 +660,20 @@ async def task_ai_review_save(tid: int, request: Request, user=Depends(require_s
     audit(db, request, user, 'ai_review_publish' if publish else 'ai_review_edit', f'task:{tid}', changes=changes[:200])
     db.commit()
     return back(f'/teacher/task/{tid}/ai-review', request, f'{len(changes)} grades saved; students now see them.')
+
+
+@router.post('/ai/job/{jid}/again')
+def job_again(jid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    """2.6.4: start a failed AI request again (an interrupted one, or one that failed for another reason)."""
+    from urllib.parse import urlparse
+    job = scoped(db, AIJob, jid)
+    if not job or job.status != 'failed' or job.kind not in tasks.KINDS:
+        raise HTTPException(404)
+    new = tasks.run_again(db, job, user)
+    audit(db, request, user, 'ai_run_again', f'ai_job:{job.id}', new=new.id, kind=job.kind)
+    db.commit()
+    if job.kind == 'questions':
+        return back(f'/teacher/ai/questions/{new.id}', request, 'Started again.')
+    ref = urlparse(request.headers.get('referer') or '')
+    to = ref.path if ref.path.startswith('/teacher/') and ref.netloc in ('', request.url.netloc) else '/teacher'
+    return back(to + (f'?{ref.query}' if ref.query and to != '/teacher' else ''), request, 'Started again. The page refreshes when it is done.')

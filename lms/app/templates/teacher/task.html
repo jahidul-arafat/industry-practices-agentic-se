@@ -1,5 +1,5 @@
 {% extends 'base.html' %}{% set title = t.title %}
-{% block content %}
+{% block content %}{% from '_macros.html' import run_again %}
 <h1>{{ t.title }}</h1>
 {% with target_kind='task', target_id=t.id %}{% include 'teacher/_ai_batch.html' %}{% endwith %}
 <p class="muted">{% if t.week %}{{ unit(t.week) }} · {% endif %}for {% if t.target == 'all' %}everyone{% elif t.target == 'team' %}team {{ t.target_team }}{% else %}{{ t.target_user.full_name if t.target_user else '?' }}{% endif %}
@@ -20,7 +20,7 @@
 <p class="muted small">Counts towards: {{ categories.get(t.category, t.category) }}. You can mark a student here even without a portal submission (participation, viva, Demo Day).</p>
 <h2 id="similarity">Similarity check (local embeddings)</h2>
 <p class="muted small">Compares the text of every submission. A high similarity is a reason to look closer, never proof of copying.</p>
-{% if sim %}{% if sim.status in ('queued', 'running') %}<p data-ai-pending>Checking…</p>{% elif sim.status == 'failed' %}<p class="error small">{{ sim.error }}</p>
+{% if sim %}{% if sim.status in ('queued', 'running') %}<p data-ai-pending>Checking…</p>{% elif sim.status == 'failed' %}<p class="error small">{{ sim.error }}</p>{{ run_again(sim, csrf) }}
 {% else %}<p class="small muted">{{ sim.result.checked }} submissions compared · {{ sim.model }} · {{ sim.finished_at|dt }} · flag at {{ sim.result.threshold }}</p>
 {% if sim.result.pairs %}<table><tr><th>Student A</th><th>Student B</th><th>Similarity</th></tr>{% for p in sim.result.pairs %}<tr><td><a href="/teacher/submission/{{ p.a_id }}">{{ p.a }}</a></td><td><a href="/teacher/submission/{{ p.b_id }}">{{ p.b }}</a></td><td>{{ p.similarity }}{% if p.flag %} <span class="badge bad">look closer</span>{% endif %}</td></tr>{% endfor %}</table>
 {% else %}<p class="muted">No similar pairs.</p>{% endif %}{% endif %}{% endif %}

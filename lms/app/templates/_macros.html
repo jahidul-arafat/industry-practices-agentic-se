@@ -54,3 +54,6 @@
   {% endif %}
 </div>
 {% endmacro %}
+
+{% macro run_again(j, csrf, outside=False) %}{% if j and j.status == 'failed' %}{% if outside %}<button class="btn small secondary" form="again{{ j.id }}">Run again</button>{% else %}<form class="inline" method="post" action="/teacher/ai/job/{{ j.id }}/again"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Run again</button></form>{% endif %}{% endif %}{% endmacro %}
+{% macro run_again_form(j, csrf) %}{% if j and j.status == 'failed' %}<form id="again{{ j.id }}" method="post" action="/teacher/ai/job/{{ j.id }}/again" hidden><input type="hidden" name="csrf" value="{{ csrf }}"></form>{% endif %}{% endmacro %}
