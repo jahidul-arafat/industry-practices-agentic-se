@@ -17,7 +17,7 @@
   const PAPER = '238,240,242', INKC = '34,38,43', NAVY = '31,58,95';
   const PAL = ['31,58,95', '70,96,120', '96,118,104', '110,104,124', '84,110,132', '34,38,43'];
   const INK = ['rgba(34,38,43,', 'rgba(34,38,43,', 'rgba(34,38,43,', 'rgba(31,58,95,', 'rgba(96,118,104,'];
-  let W = 0, H = 0, DPR = Math.min(2, devicePixelRatio || 1), t = 0, small = false;
+  let W = 0, H = 0, DPR = Math.min(2, devicePixelRatio || 1), t = 0, small = false, mapOn = true;
   const mouse = { x: -9999, y: -9999, on: false };
   const P = new Uint8Array(512); { const p = [...Array(256).keys()]; let s = 7; for (let i = 255; i > 0; i--) { s = (s * 16807) % 2147483647; const j = s % (i + 1); [p[i], p[j]] = [p[j], p[i]]; } for (let i = 0; i < 512; i++) P[i] = p[i & 255]; }
   const fade = (x) => x * x * x * (x * (x * 6 - 15) + 10), lerp = (a, b, k) => a + (b - a) * k;
@@ -36,15 +36,27 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0); g.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.fillStyle = 'rgb(' + PAPER + ')'; ctx.fillRect(0, 0, W, H);
     const wide = W >= 980;
-    // on wide screens put the map in the free space right of the sign-in card; otherwise centre it behind the page
-    const card = document.querySelector('main.narrow'), cr = card ? card.getBoundingClientRect().right : W / 2, room = W - cr - 48;
-    if (wide && room >= 300) { M.s = Math.min((H * 0.86) / BD.h, room / BD.w); M.ox = cr + 24 + (room - BD.w * M.s) / 2; }
-    else { M.s = Math.min((H * 0.86) / BD.h, (W * (wide ? 0.46 : 0.92)) / BD.w); M.ox = (wide ? W * 0.72 : W / 2) - (BD.w * M.s) / 2; }
-    M.oy = (H - BD.h * M.s) / 2;
+    // 2.2.2: the map goes where there is real free space and never under the form or the header: right of the card when at
+    // least 180 px are free there, else below the card when 170 px are free there, else not at all (the ink and the
+    // pointer drawings remain). Measured from the page itself, so it follows the card at every width.
+    const card = document.querySelector('main.narrow'), bar = document.querySelector('nav') || document.querySelector('.brandbar');
+    const cr = card ? card.getBoundingClientRect() : { left: W / 2 - 260, right: W / 2 + 260, top: 120, bottom: H / 2 };
+    const top = Math.max(16, bar ? bar.getBoundingClientRect().bottom + 12 : 16), gap = 28;
+    const foot = document.querySelector('footer'), low = Math.max(cr.bottom, foot ? foot.getBoundingClientRect().bottom : 0);
+    const right = W - cr.right - 2 * gap, below = H - low - gap - 16;
+    mapOn = true;
+    if (right >= 180) {
+      M.s = Math.min((H - top - 16) / BD.h, right / BD.w);
+      M.ox = cr.right + gap + (right - BD.w * M.s) / 2; M.oy = Math.max(top, (H - BD.h * M.s) / 2);
+    } else if (below >= 170) {
+      M.s = Math.min(below / BD.h, (W * 0.8) / BD.w);
+      M.ox = (W - BD.w * M.s) / 2; M.oy = low + gap;
+    } else mapOn = false;
+    cv.dataset.map = mapOn ? [M.ox, M.oy, BD.w * M.s, BD.h * M.s].map(Math.round).join(',') : 'none';   // where the map sits (layout checks)
     const n = Math.round(Math.min(small ? 260 : 900, (W * H) / (small ? 2400 : 1800)));
     parts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, c: INK[(Math.random() * INK.length) | 0], life: 80 + Math.random() * 220 }));
-    const D = toS(BD.dhaka.x, BD.dhaka.y), N = small ? 32 : 75, NEAR = small ? 12 : 26;
-    nodes = [{ x: D.x, y: D.y, r: 9, base: 9, glow: 0, load: 0, ph: 0, hub: true }];
+    const D = toS(BD.dhaka.x, BD.dhaka.y), N = !mapOn ? 0 : (small || M.s < 0.7 ? 32 : 75), NEAR = small || M.s < 0.7 ? 12 : 26;
+    nodes = mapOn ? [{ x: D.x, y: D.y, r: 9, base: 9, glow: 0, load: 0, ph: 0, hub: true }] : [];
     let guard = 0;
     while (nodes.length < N && guard++ < 20000) {
       const near = nodes.length < NEAR;
@@ -150,7 +162,7 @@
   function frame() {
     t += 1;
     ctx.fillStyle = 'rgba(' + PAPER + ',0.06)'; ctx.fillRect(0, 0, W, H);
-    if (t % 3 === 0 || t < 175) drawMap();
+    if (mapOn && (t % 3 === 0 || t < 175)) drawMap();
     const sc = .0022, tt = t * .0016;
     ctx.lineWidth = .8;
     for (const p of parts) { // ink drifting on a noise flow field; the pointer swirls it

@@ -2,14 +2,15 @@
 {% block mainclass %}narrow{% endblock %}
 {% block bodyclass %} class="has-sketch"{% endblock %}
 {% block backdrop %}{% include '_sketch.html' %}{% endblock %}
+{% block footer %}{% include '_signin_footer.html' %}{% endblock %}
 {% block content %}
 <h1>Log in</h1>
 <p class="muted">{{ site.name }}: courses for students and teachers.</p>
 {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
 <form method="post" action="/login">
   <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="next" value="{{ next }}">
-  <label for="u">Email or username</label><input type="text" id="u" name="username" value="{{ username or '' }}" autocomplete="username" required autofocus>
-  <label for="p">Password</label><input type="password" id="p" name="password" autocomplete="current-password" required>
+  <div class="fl"><input type="text" id="u" name="username" value="{{ username or '' }}" autocomplete="username" required autofocus placeholder=" "><label for="u">Email or username</label></div>
+  <div class="fl"><input type="password" id="p" name="password" autocomplete="current-password" required placeholder=" "><label for="p">Password</label></div>
   <p><button class="btn">Log in</button></p>
 </form>
 <p class="small"><a href="/forgot">Forgot your password?</a> · New student? <a href="/signup">Sign up</a> with your gmail, orangebd or mbstu email.</p>

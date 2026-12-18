@@ -43,3 +43,29 @@ def test_sketch_script_content():
         r, g, b = int(r), int(g), int(b)
         assert not (r > g + 25 and r > b + 25), (r, g, b)
     assert "prefers-reduced-motion: reduce" in JS and 'visibilitychange' in JS
+
+
+CSS = open(os.path.join(STATIC, 'style.css'), encoding='utf-8').read()
+
+
+@pytest.mark.parametrize('path', ['/login', '/signup', '/forgot'])
+def test_signin_panel_footer_and_flush_banner(client, path):
+    """2.2.2: floating-label fields (same fields), the author credit footer, no empty navigation band, banner flush at the top."""
+    html = client.get(path).text
+    assert 'Developed by <a href="https://www.linkedin.com/in/jahidul-arafat-791a7490/" target="_blank" rel="noopener">Jahidul Arafat</a>' in html
+    assert 'Rockefeller' not in html and 'OpenAI' not in html
+    assert '<nav aria-label="Main">' not in html                       # signed out: no empty band under the banner
+    for m in re.finditer(r'<div class="fl"><input ([^>]*)><label for="(\w+)">', html):
+        assert 'placeholder=" "' in m.group(1) and f'id="{m.group(2)}"' in m.group(1)
+
+
+def test_signin_css_lower_left_frosted_and_quiet_motion():
+    assert '@media (min-width:600px)' in CSS and 'margin:auto 0 16px clamp(16px,4vw,56px)' in CSS          # lower left on wide screens
+    assert 'backdrop-filter:blur(14px)' in CSS and '@keyframes signin-in' in CSS
+    rm = CSS[CSS.index('@media (prefers-reduced-motion:reduce){body.has-sketch main.narrow'):]
+    assert 'animation:none' in rm.split('}}')[0] + '}'
+    assert 'body.has-sketch .skip{position:relative' not in CSS        # the skip link no longer pushes the banner down
+    sign = CSS[CSS.index('/* sign-in pages 2.2.1 + 2.2.2'):]
+    for r, g, b in re.findall(r'rgba?\((\d+),\s*(\d+),\s*(\d+)', sign):
+        r, g, b = int(r), int(g), int(b)
+        assert not (r > g + 25 and r > b + 25), (r, g, b)              # no orange or rust

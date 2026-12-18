@@ -174,13 +174,48 @@ fieldset.seats{border:1px solid var(--line);border-radius:6px;padding:12px}
 ol.steps{padding-left:0;list-style:none}ol.steps li{padding:8px 0;border-bottom:1px solid var(--line)}ol.steps .tick{display:inline-block;width:1.4em;font-weight:700;color:var(--muted)}ol.steps li.done .tick{color:var(--ok)}
 
 fieldset{min-width:0;max-width:100%}  /* a fieldset is min-content wide by default: wide tables inside it pushed phones sideways */
-/* sign-in backdrop 2.2.1: the sketch sits behind the page; header, form card and footer stay opaque and unchanged */
-body.has-sketch{background:#EEF0F2}
+/* sign-in pages 2.2.1 + 2.2.2: the sketch sits behind the page; the banner is flush at the top; the sign-in panel is a frosted,
+   translucent surface anchored lower left on screens from 600 px, form-first on phones. Ash, slate, navy and graphite only. */
+body.has-sketch{background:#EEF0F2;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 canvas.sketch{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 body.has-sketch .grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.3;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.32  0 0 0 0 0.35  0 0 0 .5 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
-body.has-sketch .brandbar,body.has-sketch nav,body.has-sketch main,body.has-sketch footer,body.has-sketch .skip{position:relative;z-index:1}
-body.has-sketch main.narrow{box-shadow:0 18px 50px rgba(34,38,43,.14);transition:transform .25s ease-out}
-body.has-sketch footer{width:fit-content;max-width:calc(100% - 32px);margin:0 auto 30px;padding:4px 12px;background:rgba(238,240,242,.92)}
-.where{position:fixed;z-index:1;left:16px;bottom:10px;margin:0;font:italic 14px Georgia,serif;color:var(--muted);pointer-events:none}
+body.has-sketch .brandbar,body.has-sketch main,body.has-sketch footer{position:relative;z-index:1}
+body.has-sketch .skip{z-index:2}
+body.has-sketch main.narrow{align-self:stretch;width:auto;max-width:none;margin:0;border-radius:0;background:rgba(250,251,252,.9);border:0;
+  border-bottom:1px solid rgba(31,58,95,.14)}
+@media (min-width:600px){
+  body.has-sketch main.narrow{align-self:flex-start;width:min(440px,calc(100% - 32px));margin:auto 0 16px clamp(16px,4vw,56px);padding:26px 28px 22px;
+    border-radius:14px;background:rgba(250,251,252,.74);-webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);
+    border:1px solid rgba(255,255,255,.72);box-shadow:0 0 0 1px rgba(31,58,95,.16),0 22px 54px rgba(34,38,43,.18),inset 0 1px 0 rgba(255,255,255,.85);
+    animation:signin-in .5s cubic-bezier(.2,.7,.2,1) backwards;transition:box-shadow .25s ease,transform .25s ease-out}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body.has-sketch main.narrow{background:rgba(250,251,252,.95)}}
+  body.has-sketch main.narrow::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+    background:linear-gradient(115deg,rgba(31,58,95,0) 20%,rgba(31,58,95,.5) 45%,rgba(132,152,172,.55) 55%,rgba(31,58,95,0) 80%) 0 0/250% 100%;
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.55;transition:opacity .25s}
+  body.has-sketch main.narrow:focus-within{box-shadow:0 0 0 1px rgba(31,58,95,.36),0 0 30px rgba(31,58,95,.16),0 22px 54px rgba(34,38,43,.2),inset 0 1px 0 rgba(255,255,255,.85)}
+  body.has-sketch main.narrow:focus-within::before{opacity:1;animation:signin-edge 3.2s linear infinite}
+}
+@keyframes signin-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes signin-edge{from{background-position:0 0}to{background-position:250% 0}}
+body.has-sketch main.narrow h1{margin-top:0;border-bottom-color:rgba(31,58,95,.16)}
+body.has-sketch .fl{position:relative;margin:14px 0 6px}
+body.has-sketch .fl input{display:block;width:100%;max-width:none;padding:21px 12px 7px;border:1px solid rgba(74,81,89,.5);border-radius:9px;
+  background:rgba(255,255,255,.86);font-size:16px;line-height:1.3;transition:border-color .18s,box-shadow .18s}
+body.has-sketch .fl label{position:absolute;left:13px;top:14px;margin:0;font-weight:500;font-size:15px;color:#454C54;pointer-events:none;
+  transform-origin:left top;transition:transform .18s ease,color .18s ease}
+body.has-sketch .fl input:focus+label,body.has-sketch .fl input:not(:placeholder-shown)+label{transform:translateY(-9px) scale(.78);color:var(--accent);font-weight:600}
+body.has-sketch .fl input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,58,95,.24)}
+body.has-sketch main .btn{border-radius:9px;padding:11px 22px;font-weight:600;letter-spacing:.01em;box-shadow:0 6px 16px rgba(31,58,95,.24);
+  transition:transform .15s ease,box-shadow .15s ease,background-color .15s ease}
+body.has-sketch form .btn{width:100%}
+body.has-sketch main .btn:hover{background:#26487A;transform:translateY(-1px);box-shadow:0 10px 22px rgba(31,58,95,.3)}
+body.has-sketch main .btn:active{transform:translateY(0) scale(.985);box-shadow:0 3px 8px rgba(31,58,95,.25)}
+body.has-sketch footer{align-self:flex-start;width:fit-content;max-width:calc(100% - 32px);margin:0 0 14px clamp(16px,4vw,56px);padding:4px 12px;
+  border-radius:8px;background:rgba(238,240,242,.9);color:#454C54;font-size:13px}
+body.has-sketch footer a{color:var(--accent)}
+@media (max-width:599px){body.has-sketch footer{margin:10px 16px 14px}}
+.where{position:fixed;z-index:1;right:16px;bottom:10px;margin:0;font:italic 14px Georgia,serif;color:var(--muted);pointer-events:none}
 @media (max-width:700px){.where{display:none}}
-@media (prefers-reduced-motion:reduce){body.has-sketch main.narrow{transition:none}}
+@media (prefers-reduced-motion:reduce){body.has-sketch main.narrow,body.has-sketch main.narrow::before{animation:none!important;transition:none}
+  body.has-sketch .fl label,body.has-sketch .fl input,body.has-sketch main .btn{transition:none}body.has-sketch main .btn:hover{transform:none}}
+.nowrap{white-space:nowrap}

@@ -9,7 +9,7 @@
 {% if course and user and not user.must_change_password %}<div class="coursebar">{% for l in course.logos %}<img src="/brand/course/{{ course.id }}/{{ l }}" alt="">{% endfor %}
 <span class="ctitle">{{ course.code }} · {{ course.name }}</span><span class="muted">{{ course.semester_label }}{% if course.department %} · {{ course.department }}{% endif %}</span>
 {% if course.read_only %}<span class="badge ro">read-only (past term)</span>{% endif %}<a href="/courses">Switch course</a></div>{% endif %}
-<nav aria-label="Main">
+{% if user %}<nav aria-label="Main">
 {% set path = request.url.path %}
 {% set portal = 'admin' if path.startswith('/admin') else ('teacher' if path.startswith('/teacher') else ('student' if path.startswith('/student') else
    ('student' if last_portal == 'student' and user and user.is_student else ('teacher' if last_portal in ('teacher', 'admin') and user and user.is_grader else
@@ -37,12 +37,12 @@
   {{ request.state.real_user.full_name if request.state.real_user is defined else user.full_name }} <a href="/account/password">Password</a>
   <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkbtn">Log out</button></form></span>
 {% endif %}
-</nav>
+</nav>{% endif %}
 {% if view_as %}<div class="viewas">Read-only view as <b>{{ user.full_name if path.startswith('/student') else 'a student' }}</b>: you see exactly what this student sees; nothing can be submitted or changed.
 <form class="inline" method="post" action="/admin/view-as-stop"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">Stop viewing</button></form></div>{% endif %}
 <main id="main" class="{% block mainclass %}{% endblock %}">
 {% for kind, text in flashes %}<div class="flash {{ kind }}">{{ text }}</div>{% endfor %}
 {% block content %}{% endblock %}
 </main>
-<footer>{% if course %}{{ course.name }} · {{ course.department }}{% if course.partner %}, with {{ course.partner }}{% endif %} · {% endif %}{{ site.name }} {{ version }}</footer>
+<footer>{% block footer %}{% if course %}{{ course.name }} · {{ course.department }}{% if course.partner %}, with {{ course.partner }}{% endif %} · {% endif %}{{ site.name }} {{ version }}{% endblock %}</footer>
 </body></html>
