@@ -2,28 +2,28 @@
 {% block content %}
 <h1>{{ s.full_name }}</h1>
 <p class="muted">Student ID {{ s.student_id or '–' }} · username {{ s.username }} · {{ s.email or 'no email' }} · team {{ s.team or '–' }} · last login {{ s.last_login_at|dt or 'never' }}
-{% if not s.active %} · <span class="badge bad">deactivated</span>{% endif %}</p>
+{% if not s.active %} · <span class="badge bad">account deactivated</span>{% endif %}{% if not in_course %} · <span class="badge bad">removed from this course</span>{% endif %}</p>
 <p class="row"><a class="btn secondary small" href="/teacher/student/{{ s.id }}/record.pdf">Download record (PDF)</a> <a class="btn secondary small" href="/teacher/student/{{ s.id }}/record.html">Download record (HTML)</a></p>
 
 <h2>Semester progress</h2>
 <div class="matrix"><table><tr><th></th>{% for w in units() %}<th>W{{ w }}</th>{% endfor %}</tr>
 <tr><td>Graded quiz</td>{% for w in units() %}{% set c = prog[w] %}<td class="{% if c.graded is not none %}{{ 'cell-pend' if c.graded_pending else ('cell-ok' if c.graded >= 60 else 'cell-low') }}{% endif %}">{{ (c.graded ~ '%') if c.graded is not none else '–' }}</td>{% endfor %}</tr>
 <tr><td>Practice (best)</td>{% for w in units() %}{% set c = prog[w] %}<td>{{ (c.practice_best ~ '% ×' ~ c.practice_n) if c.practice_n else '–' }}</td>{% endfor %}</tr>
-<tr><td>Tasks</td>{% for w in units() %}{% set c = prog[w] %}<td>{{ (c.submitted ~ '/' ~ c.tasks) if c.tasks else '–' }}</td>{% endfor %}</tr>
+<tr><td>Assignments</td>{% for w in units() %}{% set c = prog[w] %}<td>{{ (c.submitted ~ '/' ~ c.tasks) if c.tasks else '–' }}</td>{% endfor %}</tr>
 </table></div>
 
 <h2>Quiz attempts (scripts)</h2>
 {% if atts %}<table><tr><th>Quiz</th><th>Attempt</th><th>Status</th><th>Score</th><th>Submitted</th><th></th></tr>
-{% for a in atts %}<tr><td>{{ a.quiz.title }}</td><td>{{ a.number }}</td><td>{{ a.status }}{% if a.over_time %} <span class="badge late">over time</span>{% endif %}{% if a.needs_grading %} <span class="badge">to mark</span>{% endif %}</td>
-<td>{% if a.status == 'submitted' %}{{ a.score|num }} / {{ a.max_score|num }} ({{ a.percent }}%){% endif %}</td><td>{{ a.submitted_at|dt }}</td><td><a href="/teacher/attempt/{{ a.id }}">Script</a></td></tr>{% endfor %}
+{% for a in atts %}<tr><td>{{ a.quiz.title }}</td><td>{{ a.number }}</td><td>{% if a.status == 'voided' %}<span class="badge voided">Voided</span>{% else %}{{ attempt_status(a) }}{% endif %}{% if a.over_time %} <span class="badge late">over time</span>{% endif %}{% if a.needs_grading %} <span class="badge">to mark</span>{% endif %}</td>
+<td>{% if a.status == 'submitted' %}{{ a.score|num }} / {{ a.max_score|num }} ({{ a.percent }}%){% endif %}</td><td>{{ a.submitted_at|dt }}</td><td><a href="/teacher/attempt/{{ a.id }}">Open script</a>{% if a.status != 'voided' and may_void(user) %} · <a href="/teacher/attempt/{{ a.id }}?void=1#void">Void…</a>{% endif %}</td></tr>{% endfor %}
 </table>{% else %}<p class="muted">No attempts yet.</p>{% endif %}
 
-<h2>Home tasks</h2>
-{% if tasks %}<table><tr><th>Task</th><th>Due</th><th>Status</th><th>Grade</th></tr>
+<h2>Assignments</h2>
+{% if tasks %}<table><tr><th>Assignment</th><th>Due</th><th>Status</th><th>Grade</th></tr>
 {% for t in tasks %}{% set sub = (subs|selectattr('task_id', 'equalto', t.id)|list|first) %}
 <tr><td>{{ t.title }}</td><td>{{ t.due_at|dt }}</td><td>{% if sub %}<a href="/teacher/submission/{{ sub.id }}">submitted</a>{% if sub.is_late %} <span class="badge late">late</span>{% endif %}{% else %}not submitted{% endif %}</td>
 <td>{% if sub and sub.grade is not none %}{{ effective_grade(sub)|num }} / {{ t.max_points|num }}{% endif %}</td></tr>{% endfor %}
-</table>{% else %}<p class="muted">No tasks assigned.</p>{% endif %}
+</table>{% else %}<p class="muted">No assignments assigned.</p>{% endif %}
 
 <h2>Feedback</h2>
 <form method="post" action="/teacher/student/{{ s.id }}/feedback"><input type="hidden" name="csrf" value="{{ csrf }}">
@@ -39,10 +39,11 @@
 <label for="f_email">Email</label><input id="f_email" type="email" name="email" value="{{ s.email or '' }}">
 <label for="f_team">Team</label><input id="f_team" type="text" name="team" value="{{ s.team or '' }}">
 <p><button class="btn small">Save</button></p></form></div>
-<div class="card"><h3>Password</h3><p class="small">Makes a new random first password and signs the student out everywhere.</p>
+<div class="card">{% if can_account %}<h3>Password</h3><p class="small">Makes a new random first password and signs the student out everywhere.</p>
 <form method="post" action="/teacher/student/{{ s.id }}/reset-password"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">Reset password</button></form>
-<h3>Access</h3><form method="post" action="/teacher/student/{{ s.id }}/active"><input type="hidden" name="csrf" value="{{ csrf }}">
-<button class="btn small {{ 'danger' if s.active else '' }}">{{ 'Deactivate account' if s.active else 'Activate account' }}</button></form>
-<p class="muted small">Deactivating keeps all work and grades; the student cannot log in.</p></div>
+{% else %}<p class="small muted">This account is also used outside your courses: only an admin can change its password, name or email.</p>{% endif %}
+<h3>This course</h3><form method="post" action="/teacher/student/{{ s.id }}/active"><input type="hidden" name="csrf" value="{{ csrf }}">
+<button class="btn small {{ 'danger' if in_course else '' }}">{{ 'Remove from this course' if in_course else 'Bring back into this course' }}</button></form>
+<p class="muted small">Removing keeps all work and grades; the student no longer sees this course. Other courses are not affected.</p></div>
 </div>
 {% endblock %}

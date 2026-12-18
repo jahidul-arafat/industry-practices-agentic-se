@@ -230,14 +230,15 @@ class User(Base):
         cid = ctx.course_id()
         if role == 'admin' or not cid:
             return cls.roles.any(role)
-        return cls.id.in_(_select(CourseMember.user_id).where(CourseMember.course_id == cid, CourseMember.role == role))
+        return cls.id.in_(_select(CourseMember.user_id).where(CourseMember.course_id == cid, CourseMember.role == role,
+                                                             CourseMember.active.is_(True)))
 
     @classmethod
     def in_team(cls, team):
         from sqlalchemy import select as _select
         from . import ctx
         return cls.id.in_(_select(CourseMember.user_id).where(CourseMember.course_id == ctx.course_id(), CourseMember.role == 'student',
-                                                             CourseMember.team == team))
+                                                             CourseMember.team == team, CourseMember.active.is_(True)))
 
     @classmethod
     def staff_expr(cls):
@@ -314,7 +315,10 @@ class Attempt(Base):
     graded_by: Mapped[int | None] = mapped_column(ForeignKey('users.id'))
     graded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     feedback: Mapped[str | None] = mapped_column(Text)
-    void_reason: Mapped[str | None] = mapped_column(Text)
+    void_reason: Mapped[str | None] = mapped_column(Text)                # staff note: why it was voided (students do not see it by default)
+    voided_by: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    voided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    void_prev_status: Mapped[str | None] = mapped_column(String(12))     # the status before voiding, so a void can be undone
     ai_summary: Mapped[str | None] = mapped_column(Text)          # AI draft of the overall feedback (teacher reviews it)
     ai_summary_model: Mapped[str | None] = mapped_column(String(120))
 
@@ -525,3 +529,53 @@ class Archive(Base):
     path: Mapped[str] = mapped_column(String(300))
     size: Mapped[int] = mapped_column(BigInteger, default=0)
     counts: Mapped[dict | None] = mapped_column(JSON)
+
+
+class TeamInvite(Base):
+    """A student's invitation to a classmate to join their team (LMS-native team forming, 2.1)."""
+    __tablename__ = 'team_invites'
+    __table_args__ = (Index('ix_team_invites_course_to', 'course_id', 'to_user_id'),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    course_id: Mapped[int] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'))
+    team: Mapped[str] = mapped_column(String(60))
+    from_user_id: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))
+    to_user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))
+    kind: Mapped[str] = mapped_column(String(8), default='invite')       # invite (a member asks a classmate) | request (a student asks to join)
+    status: Mapped[str] = mapped_column(String(10), default='pending')    # pending | accepted | declined | cancelled | expired
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    from_user: Mapped[User | None] = relationship(foreign_keys=[from_user_id])
+    to_user: Mapped[User] = relationship(foreign_keys=[to_user_id])
+
+
+class Thread(Base):
+    """A discussion topic or question in a course (LMS-native discussions, 2.1)."""
+    __tablename__ = 'threads'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    course_id: Mapped[int] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'), index=True)
+    author_id: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    kind: Mapped[str] = mapped_column(String(10), default='question')    # question | discussion
+    title: Mapped[str] = mapped_column(String(200))
+    week: Mapped[int | None] = mapped_column(Integer)
+    team: Mapped[str | None] = mapped_column(String(60))                 # set: only that team and the teachers see it
+    pinned: Mapped[bool] = mapped_column(Boolean, default=False)
+    locked: Mapped[bool] = mapped_column(Boolean, default=False)
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False)
+    answered: Mapped[bool] = mapped_column(Boolean, default=False)       # a teacher answered (or marked it answered)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+    last_post_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    author: Mapped[User | None] = relationship()
+    posts: Mapped[list['Post']] = relationship(back_populates='thread', cascade='all, delete-orphan', order_by='Post.id')
+
+
+class Post(Base):
+    __tablename__ = 'posts'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    thread_id: Mapped[int] = mapped_column(ForeignKey('threads.id', ondelete='CASCADE'), index=True)
+    author_id: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    body: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False)         # hidden by a teacher (kept for the record)
+    thread: Mapped[Thread] = relationship(back_populates='posts')
+    author: Mapped[User | None] = relationship()

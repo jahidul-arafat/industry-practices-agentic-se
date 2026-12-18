@@ -3,7 +3,7 @@
 <h1>New term for this course</h1>
 <p>Semester <b>{{ label }}</b> holds {{ counts.attempts }} quiz attempts, {{ counts.submissions }} submissions, {{ counts.tasks }} tasks and {{ counts.students }} active students.</p>
 <div class="danger-zone"><h3>Archive this offering and start the course in a new term</h3>
-<ol class="small"><li>Writes a read-only ZIP of this offering: grade spreadsheet, grade book, every quiz's results and scripts, every task's submissions with files, feedback, announcements, people and the audit log.</li>
+<ol class="small"><li>Writes a read-only ZIP of this offering: grade spreadsheet, grade book, every quiz's results and scripts, every assignment's submissions with files, feedback, announcements, people and the audit log.</li>
 <li>Archives this offering. <b>Nothing is deleted</b>: its students and teachers can still read their released results, files and feedback.</li>
 <li>Starts a new offering in the new term (created if it does not exist) with the same quizzes (all locked), practice sets, structure, weighting, settings and teachers. Students are not carried over: enrol them or give them the new join code.</li></ol>
 <form method="post" action="/admin/rollover"><input type="hidden" name="csrf" value="{{ csrf }}">

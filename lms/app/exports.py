@@ -127,7 +127,7 @@ def record_pdf(db: Session, student: User, attempts=None, submissions=None):
             para(f'Teacher feedback: {a.feedback}', 10, color=(31, 58, 95))
         pdf.ln(3)
     for s in submissions:
-        para(f'Task: {s.task.title}', 13, True)
+        para(f'Assignment: {s.task.title}', 13, True)
         g = logic.effective_grade(s)
         para(f'Submitted {fmt_dt(s.submitted_at)}' + (' (late)' if s.is_late else '')
              + (f' · grade {g:g} / {s.task.max_points:g}' if g is not None else ' · not graded yet'), 9, color=(92, 99, 107))
@@ -217,9 +217,11 @@ def quiz_csv(db: Session, quiz: Quiz):
     w.writerow(['student_id', 'username', 'name', 'team', 'attempt', 'status', 'started', 'submitted', 'over_time',
                 'score', 'max', 'percent', 'needs_grading'] + qids)
     for a in attempts:
-        pts = {x.question_id: x.points for x in a.answers}
+        counts = logic.counts_for_grade(a)
+        pts = {x.question_id: x.points for x in a.answers} if counts else {}
         w.writerow([a.user.student_id, a.user.username, a.user.full_name, a.user.team or '', a.number, a.status,
-                    fmt_dt(a.started_at), fmt_dt(a.submitted_at), a.over_time, a.score, a.max_score, a.percent, a.needs_grading]
+                    fmt_dt(a.started_at), fmt_dt(a.submitted_at), a.over_time] +
+                   ([a.score, a.max_score, a.percent, a.needs_grading] if counts else ['', '', '', ''])   # a voided attempt does not count
                    + [pts.get(q, '') for q in qids])
     return buf.getvalue(), attempts
 
@@ -269,13 +271,15 @@ def gradebook_csv(db: Session):
     students = list(db.scalars(select(User).where(User.class_member()).order_by(User.student_id, User.username)))
     quizzes = list(db.scalars(select(Quiz).where(Quiz.course_id == cid(), Quiz.kind == 'graded', Quiz.present.is_(True)).order_by(Quiz.week)))
     tasks = list(db.scalars(select(Task).where(Task.course_id == cid(), Task.active.is_(True)).order_by(Task.week, Task.id)))
-    attempts = list(db.scalars(select(Attempt).where(Attempt.status == 'submitted')))
-    subs = {(s.task_id, s.user_id): s for s in db.scalars(select(Submission))}  # rows of preview students are never read: they are not in `students`
-    best = {}
+    ids = [x.id for x in students] or [-1]
+    attempts = list(db.scalars(select(Attempt).where(logic.graded_attempt_filter(), Attempt.quiz_id.in_([q.id for q in quizzes] or [-1]),
+                                                     Attempt.user_id.in_(ids))))
+    subs = {(s.task_id, s.user_id): s for s in db.scalars(select(Submission).where(Submission.task_id.in_([t.id for t in tasks] or [-1]),
+                                                                                   Submission.user_id.in_(ids)))}
+    by = {}
     for a in attempts:
-        k = (a.quiz_id, a.user_id)
-        if k not in best or a.percent > best[k].percent:
-            best[k] = a
+        by.setdefault((a.quiz_id, a.user_id), []).append(a)
+    best = {k: logic.best_for_grade(v)[0] for k, v in by.items()}      # the same attempt the grade book counts
     buf = io.StringIO()
     w = SafeWriter(buf)
     w.writerow(['student_id', 'username', 'name', 'team', 'active'] + [f'W{q.week:02d} quiz %' for q in quizzes]

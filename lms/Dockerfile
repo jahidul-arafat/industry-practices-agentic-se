@@ -12,6 +12,16 @@ COPY lms/migrations ./migrations
 COPY lms/app ./app
 # course content: the quiz files and their figures (the weeks folder is small)
 COPY weeks /content/weeks
+# learning materials (/materials): figures, journeys, interactive figures and the overview pages; no quiz or answer files
+COPY docs/figures /content/docs/figures
+COPY docs/journey /content/docs/journey
+COPY docs/interactive /content/docs/interactive
+COPY docs/assets /content/docs/assets
+COPY docs/course-overview.md docs/agentic-toolchain.md docs/claude-code-free-models.md docs/week-layout.md /content/docs/
+COPY templates /content/templates
+COPY policies /content/policies
+COPY docker/README.md docker/details.md /content/docker/
+COPY README.md /content/README.md
 ENV CONTENT_DIR=/content UPLOAD_DIR=/data/uploads PORT=8000
 USER lms
 EXPOSE 8000

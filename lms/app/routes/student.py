@@ -6,7 +6,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import config, logic, quizfmt
+from .. import config, logic, quizfmt, settings
 from .. import policy
 from ..db import get_db
 from ..models import Attempt, Feedback, Quiz, Submission, Task, now
@@ -37,12 +37,28 @@ def dashboard(request: Request, user=Depends(require_student), db: Session = Dep
     weeks_with_content = sorted({q.week for q in quizzes} | {w for w, c in prog.items() if c['tasks']})
     t = now()
     tasks = visible_tasks(db, user)
-    subs = {s.task_id: s for s in db.scalars(select(Submission).where(Submission.user_id == user.id))}
+    subs = {s.task_id: s for s in db.scalars(select(Submission).join(Task, Task.id == Submission.task_id)
+                                              .where(Submission.user_id == user.id, Task.course_id == cid()))}
     upcoming = [x for x in tasks if x.due_at and x.due_at > t and x.id not in subs][:8]
     closing = [q for q in open_quizzes if q.closes_at]
     feedback = list(db.scalars(select(Feedback).where(Feedback.course_id == cid(), Feedback.student_id == user.id).order_by(Feedback.created_at.desc()).limit(5)))
     graded_subs = [s for s in subs.values() if s.graded_at]
-    return render(request, 'student/dashboard.html', user=user, prog=prog, announcements=announcements_for(db, user), weeks=weeks_with_content, open_quizzes=open_quizzes,
+    # what to do next (LMS audit issue 7): one list, most urgent first
+    overdue = [x for x in tasks if x.due_at and x.due_at <= t and x.id not in subs and not logic.submission_blocked(x, None, t)]
+    quiz_todo = [q for q in open_quizzes if logic.attempts_used(db, q, user) < logic.attempts_allowed(db, q, user)]
+    from .. import teams as _teams
+    tr = _teams.rules(db)
+    my_team = _teams.team_of(db, user.id)
+    invites = _teams.pending(db, to_user_id=user.id, kind='invite') if not my_team else []
+    needs_team = not my_team and _teams.formation_state(tr) == 'open'
+    from datetime import date as _date
+    sem = settings.get(db, 'semester')
+    cur_week = None
+    if sem.get('start'):
+        n = (_date.today() - _date.fromisoformat(sem['start'])).days // 7 + 1
+        cur_week = n if 1 <= n <= policy.n_units() and policy.week_open(n) else None
+    return render(request, 'student/dashboard.html', user=user, prog=prog, overdue=overdue, quiz_todo=quiz_todo, invites=invites,
+                  needs_team=needs_team, team_deadline=_teams.deadline(tr), cur_week=cur_week, announcements=announcements_for(db, user), weeks=weeks_with_content, open_quizzes=open_quizzes,
                   upcoming=upcoming, closing=closing, feedback=feedback, unread=sum(1 for f in feedback if not f.read_at),
                   graded_subs=sorted(graded_subs, key=lambda s: s.graded_at, reverse=True)[:5], effective_grade=logic.effective_grade)
 
@@ -54,8 +70,8 @@ def week_page(week: int, request: Request, user=Depends(require_student), db: Se
     quizzes = week_quizzes(db, week)
     rows = []
     for q in quizzes:
-        atts = logic.attempts_of(db, q, user)
-        rows.append({'quiz': q, 'state': logic.quiz_state(q), 'used': len(atts), 'allowed': logic.attempts_allowed(db, q, user),
+        atts = logic.attempts_of(db, q, user, include_void=True)          # voided ones are shown, marked "Voided"
+        rows.append({'quiz': q, 'state': logic.quiz_state(q), 'used': logic.attempts_used(db, q, user), 'allowed': logic.attempts_allowed(db, q, user),
                      'best': logic.best_attempt(atts), 'attempts': atts, 'visible': logic.results_visible(q)})
     tasks = [t for t in visible_tasks(db, user) if t.week == week]
     subs = {s.task_id: s for s in db.scalars(select(Submission).where(Submission.user_id == user.id))}
@@ -75,10 +91,11 @@ def get_quiz(db, quiz_id):
 def quiz_page(quiz_id: int, request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
     quiz = get_quiz(db, quiz_id)
     state = logic.quiz_state(quiz)
-    atts = logic.attempts_of(db, quiz, user)
+    atts = logic.attempts_of(db, quiz, user, include_void=True)
     allowed = logic.attempts_allowed(db, quiz, user)
-    ctx = dict(user=user, quiz=quiz, state=state, attempts=atts, used=len(atts), allowed=allowed, visible=logic.results_visible(quiz))
-    if quiz.kind == 'practice' and state == 'open' and len(atts) < allowed:
+    used = logic.attempts_used(db, quiz, user)
+    ctx = dict(user=user, quiz=quiz, state=state, attempts=atts, used=used, allowed=allowed, visible=logic.results_visible(quiz))
+    if quiz.kind == 'practice' and state == 'open' and used < allowed:
         seed = secrets.randbelow(10 ** 6)
         ctx.update(questions=quizfmt.public_quiz(quiz.content, seed), action=f'/student/practice/{quiz.id}', attempt=None)
     return render(request, 'student/quiz.html', **ctx)
@@ -114,7 +131,8 @@ def attempt_page(attempt_id: int, request: Request, user=Depends(require_student
                       questions=quizfmt.public_quiz(a.snapshot, a.seed), action=f'/student/attempt/{a.id}/submit',
                       attempts=[], used=0, allowed=0, visible=False)
     visible = logic.results_visible(quiz) and a.status == 'submitted'
-    answers = visible and logic.answers_visible(quiz)
+    left = logic.attempts_allowed(db, quiz, user) - logic.attempts_used(db, quiz, user)
+    answers = visible and logic.answers_visible(quiz, attempts_left=left)
     qs = {q['id']: q for q in a.snapshot['questions']} if answers else {}
     explains = {}
     if a.quiz.kind == 'practice':
@@ -124,13 +142,14 @@ def attempt_page(attempt_id: int, request: Request, user=Depends(require_student
             if j:
                 explains[x.question_id] = j
     from .. import config as _c
-    return render(request, 'student/result.html', user=user, quiz=quiz, attempt=a, visible=visible, answers_ok=answers, qs=qs, explains=explains, ai_ok=policy.ai_on("explain"),
+    return render(request, 'student/result.html', user=user, quiz=quiz, attempt=a, visible=visible, rules=logic.attempt_rules(), has_discussions=True, answers_ok=answers, qs=qs, explains=explains, ai_ok=policy.ai_on("explain"),
                   public={q['id']: quizfmt.public_question(q, a.seed) for q in a.snapshot['questions']})
 
 
 @router.post('/attempt/{attempt_id}/submit')
 async def submit(attempt_id: int, request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
     a = own_attempt(db, attempt_id, user)
+    db.refresh(a, with_for_update=True)          # two submits at once (double click, two tabs): the second sees it submitted
     ok, why = logic.can_submit(a, a.quiz)
     if not ok:
         raise HTTPException(403, why)
@@ -243,7 +262,7 @@ def announcements_for(db, user, limit=5):
 
 
 def class_medians(db):
-    cached = jobs.cache_get('student:medians')
+    cached = jobs.cache_get(f'student:medians:{cid()}')
     if cached:
         return {int(k): v for k, v in _json.loads(cached).items()}
     studs = list(db.scalars(select(User).where(User.class_member(), User.active.is_(True))))
@@ -253,7 +272,7 @@ def class_medians(db):
         vals = [p[w]['graded'] for p in prog.values() if p[w]['graded'] is not None]
         pvals = [p[w]['practice_best'] for p in prog.values() if p[w]['practice_best'] is not None]
         med[w] = {'graded': _st.median(vals) if vals else None, 'practice': _st.median(pvals) if pvals else None}
-    jobs.cache_set('student:medians', _json.dumps(med), 120)
+    jobs.cache_set(f'student:medians:{cid()}', _json.dumps(med), 120)
     return med
 
 
@@ -267,8 +286,8 @@ def progress_page(request: Request, user=Depends(require_student), db: Session =
                                             {'name': 'Class median %', 'values': [med[w]['graded'] or 0 for w in weeks]}]}
     practice_chart = {'max': 100, 'labels': lab, 'series': [{'name': 'My best practice %', 'values': [prog[w]['practice_best'] or 0 for w in weeks]},
                                                 {'name': 'Class median %', 'values': [med[w]['practice'] or 0 for w in weeks]}]}
-    task_chart = {'labels': lab, 'series': [{'name': 'Tasks submitted', 'values': [prog[w]['submitted'] for w in weeks]},
-                                            {'name': 'Tasks assigned', 'values': [prog[w]['tasks'] for w in weeks]}]}
+    task_chart = {'labels': lab, 'series': [{'name': 'Assignments submitted', 'values': [prog[w]['submitted'] for w in weeks]},
+                                            {'name': 'Assignments set', 'values': [prog[w]['tasks'] for w in weeks]}]}
     weights, res = grades.compute(db, [user], for_student=True)
     awaiting = [q.title for q in db.scalars(select(Quiz).where(Quiz.course_id == cid(), Quiz.kind == 'graded', Quiz.present.is_(True)).order_by(Quiz.week))
                 if not logic.results_visible(q) and db.scalar(select(Attempt.id).where(Attempt.quiz_id == q.id, Attempt.user_id == user.id,

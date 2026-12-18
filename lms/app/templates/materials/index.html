@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Learning materials</h1>
+{% if not has %}
+<p class="muted">Your teacher has not added learning materials here yet. Course information is on the <a href="{{ course_page }}">Course page</a>.</p>
+{% else %}
+<p class="muted">Each week's overview, homework, details and the two streams. Start with the week's overview.</p>
+{% if extra %}<p class="mat-extra">{% for e in extra %}<a class="btn secondary small" href="{{ e.url }}">{{ e.label }}</a> {% endfor %}</p>{% endif %}
+<h2>{{ unit(1, titled=False).rsplit(' ', 1)[0] }}s</h2>
+{% for u in units %}
+<div class="card mat-unit">
+  <h3><a href="{{ u.url }}">{{ u.title }}</a>{% if staff and not u.open %} <span class="badge">hidden from students</span>{% endif %}</h3>
+  {% if u.pages %}<p class="small mat-pages">{% for p in u.pages %}<a href="{{ p.url }}">{{ p.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+</div>
+{% else %}
+<p class="muted">No weeks are open yet.</p>
+{% endfor %}
+{% endif %}
+{% endblock %}

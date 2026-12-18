@@ -501,7 +501,7 @@ bash weeks/week-01/stream-b/scripts/check-setup.sh | tee my-setup-check.txt
 | Aider says it cannot connect to the model | Check `OLLAMA_API_BASE` is set (open a new terminal), and that `ollama list` works. |
 | Aider gives strange or cut-off answers | The context window is too small. Repeat Track 2 step 3 and restart Ollama. |
 
-Still stuck? Post the exact error message and the output of the setup check in your team channel, and tell your mentor.
+Still stuck? Post the exact error message and the output of the setup check as a Question in **Discussions** in the LMS (your mentor and teachers see it there), and tell your mentor.
 
 ---
 

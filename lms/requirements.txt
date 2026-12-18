@@ -11,3 +11,4 @@ fpdf2==2.8.2
 openpyxl==3.1.5
 redis==5.2.1
 rq==2.1.0
+markdown==3.7

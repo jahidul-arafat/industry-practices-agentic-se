@@ -2,14 +2,23 @@
 {% from '_macros.html' import badge %}
 {% block content %}
 <h1>Teacher dashboard</h1>
+<h2>Needs your attention</h2>
+<ul class="todo">
+{% if pending_attempts %}<li><b>{{ pending_attempts }}</b> quiz script{{ 's' if pending_attempts != 1 }} with written answers to mark. <a href="/teacher/grading">Mark them</a></li>{% endif %}
+{% if pending_subs %}<li><b>{{ pending_subs }}</b> assignment submission{{ 's' if pending_subs != 1 }} to grade. <a href="/teacher/grading">Grade them</a></li>{% endif %}
+{% if questions %}<li><b>{{ questions }}</b> student question{{ 's' if questions != 1 }} without an answer. <a href="/discussions?kind=question&amp;open=1">Answer</a></li>{% endif %}
+{% if no_team %}<li><b>{{ no_team }}</b> student{{ 's' if no_team != 1 }} without a team. <a href="/teacher/teams">Teams</a></li>{% endif %}
+{% if not (pending_attempts or pending_subs or questions or no_team) %}<li class="muted">Nothing is waiting for you.</li>{% endif %}
+</ul>
+{% if user.is_staff and not course.read_only %}<p class="row"><a class="btn small" href="/teacher/tasks">New assignment</a> <a class="btn small secondary" href="/teacher/announcements">Post an announcement</a> <a class="btn small secondary" href="/materials">Materials</a> <a class="btn small secondary" href="/teacher/author/new">Write a quiz</a></p>{% elif not user.is_staff %}<p class="small muted">You are a teaching assistant here: you can read everything and mark work; changes are made by the faculty.</p>{% endif %}
 <div class="stats">
   <div class="stat"><b>{{ n_students }}</b><a href="/teacher/students">active students</a></div>
-  <div class="stat"><b>{{ pending_attempts }}</b><a href="/teacher/grading">quiz scripts to mark</a></div>
-  <div class="stat"><b>{{ pending_subs }}</b><a href="/teacher/grading">submissions to grade</a></div>
+  <div class="stat"><b>{{ pending_attempts }}</b><a href="/teacher/grading">quiz script{{ 's' if pending_attempts != 1 }} to mark</a></div>
+  <div class="stat"><b>{{ pending_subs }}</b><a href="/teacher/grading">submission{{ 's' if pending_subs != 1 }} to grade</a></div>
   <div class="stat"><b>{{ open_quizzes|length }}</b><a href="/teacher/quizzes">quizzes open now</a></div>
   <div class="stat"><b>{{ storage|size }}</b>uploaded files stored</div>
 </div>
-<p class="row"><a class="btn secondary small" href="/teacher/grades.xlsx">Grade spreadsheet (.xlsx)</a> <a class="btn secondary small" href="/teacher/overall">Overall grades</a> <a class="btn secondary small" href="/teacher/grades.csv">Grade book (CSV)</a> <a class="btn secondary small" href="/teacher/analysis">Analysis</a> <a class="btn secondary small" href="/teacher/ai/questions">AI question drafts</a> <a class="btn secondary small" href="/teacher/tasks">Assign a home task</a></p>
+<p class="row"><a class="btn secondary small" href="/teacher/grades.xlsx">Grade spreadsheet (.xlsx)</a> <a class="btn secondary small" href="/teacher/overall">Overall grades</a> <a class="btn secondary small" href="/teacher/grades.csv">Grade book (CSV)</a> <a class="btn secondary small" href="/teacher/analysis">Analysis</a> <a class="btn secondary small" href="/teacher/ai/questions">AI question drafts</a> </p>
 
 <h2>Graded quizzes</h2>
 <table><tr><th>Week</th><th>Quiz</th><th>State</th><th>Students</th><th>Mean</th><th>Median</th><th>To mark</th></tr>
@@ -18,7 +27,7 @@
 {% else %}<tr><td colspan="7" class="muted">No quizzes yet. Run a content sync.</td></tr>{% endfor %}</table>
 
 <h2>Class overview</h2>
-<p class="muted small">Each cell: graded quiz % · practice attempts · home tasks submitted/assigned. Green is 60% or more; amber means written answers wait for marking.</p>
+<p class="muted small">Each cell: graded quiz % · practice attempts · assignments submitted/assigned. Green is 60% or more; amber means written answers wait for marking.</p>
 <div class="matrix"><table>
 <tr><th>Student</th>{% for w in weeks %}<th>W{{ w }}</th>{% endfor %}</tr>
 {% for s in students %}<tr><td><a href="/teacher/student/{{ s.id }}">{{ s.student_id or s.username }}</a> <span class="muted">{{ s.full_name|truncate(22) }}</span></td>

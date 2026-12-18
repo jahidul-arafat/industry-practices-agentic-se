@@ -1,0 +1,266 @@
+"""Teams (students form their own, teachers manage) and course Discussions: the LMS-native replacements for registering a
+team in a repo README or asking questions outside the LMS (2.1)."""
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi.responses import RedirectResponse
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from .. import discussions as disc, policy, teams
+from ..db import get_db
+from ..models import Post, Task, User
+from ..security import NoCourse, audit, csrf_protect, flash, read_only_guard, require_staff, require_student, require_user
+from ..web import render
+from ..ctx import course_id as cid
+
+router = APIRouter(dependencies=[Depends(csrf_protect)])
+
+
+def go(url, request, msg=None, kind='ok'):
+    if msg:
+        flash(request, msg, kind)
+    return RedirectResponse(url, status_code=303)
+
+
+# ---------------- students: my team ----------------
+
+@router.get('/student/team')
+def my_team(request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
+    teams.expire_if_closed(db)
+    db.commit()
+    r = teams.rules(db)
+    if policy.get('course').get('read_only'):
+        r['locked'] = True                     # a past term's course: show it, change nothing
+    mine = teams.team_of(db, user.id)
+    team_tasks = list(db.scalars(select(Task).where(Task.course_id == cid(), Task.active.is_(True), Task.target == 'team')))
+    sizes = teams.sizes(db)
+    return render(request, 'student/team.html', user=user, rules=r, state=teams.formation_state(r), state_text=teams.STATE_TEXT,
+                  deadline=teams.deadline(r), team=mine, members=teams.members(db, mine) if mine else [],
+                  invites_to_me=teams.pending(db, to_user_id=user.id, kind='invite'),
+                  my_requests=teams.pending(db, from_user_id=user.id, kind='request'),
+                  sent=teams.pending(db, team=mine, kind='invite') if mine else [],
+                  requests_to_team=teams.pending(db, team=mine, kind='request') if mine else [],
+                  classmates=teams.classmates_without_team(db, exclude_id=user.id) if mine else [],
+                  open_teams=[(n, sizes.get(n, 0)) for n in teams.names(db) if 0 < sizes.get(n, 0) < r['max_size']] if not mine else [],
+                  team_tasks=team_tasks)
+
+
+def _student_action(request, db, user, fn, ok, action, **detail):
+    try:
+        res = fn()
+    except teams.TeamError as e:
+        db.rollback()
+        return go('/student/team', request, str(e), 'error')
+    audit(db, request, user, action, 'team', **detail)
+    db.commit()
+    return go('/student/team', request, ok(res) if callable(ok) else ok)
+
+
+@router.post('/student/team/create')
+def team_create(request: Request, name: str = Form(''), user=Depends(require_student), db: Session = Depends(get_db)):
+    return _student_action(request, db, user, lambda: teams.create(db, user, name), lambda n: f'Team "{n}" created. Now invite your classmates.',
+                           'team_create', name=name.strip()[:60])
+
+
+@router.post('/student/team/invite')
+def team_invite(request: Request, to: int = Form(0), user=Depends(require_student), db: Session = Depends(get_db)):
+    target = db.get(User, to)
+    return _student_action(request, db, user, lambda: teams.invite(db, user, to),
+                           f'Invitation sent to {target.full_name if target else "your classmate"}. They join when they accept it.',
+                           'team_invite', to=to)
+
+
+@router.post('/student/team/request')
+def team_request(request: Request, team: str = Form(''), user=Depends(require_student), db: Session = Depends(get_db)):
+    return _student_action(request, db, user, lambda: teams.request_join(db, user, team),
+                           f'Request sent. You join "{team}" when one of its members accepts.', 'team_request', team=team[:60])
+
+
+@router.post('/student/team/answer/{inv_id}')
+def team_answer(inv_id: int, request: Request, accept: str = Form(''), user=Depends(require_student), db: Session = Depends(get_db)):
+    yes = accept == '1'
+    return _student_action(request, db, user, lambda: teams.answer(db, user, inv_id, yes),
+                           lambda inv: (f'You are now in team "{inv.team}".' if inv.kind == 'invite' else f'{inv.to_user.full_name} is now in your team.')
+                           if yes else 'Declined.', 'team_accept' if yes else 'team_decline', invite=inv_id)
+
+
+@router.post('/student/team/cancel/{inv_id}')
+def team_cancel(inv_id: int, request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
+    return _student_action(request, db, user, lambda: teams.cancel(db, user, inv_id), 'Cancelled.', 'team_cancel', invite=inv_id)
+
+
+@router.post('/student/team/leave')
+def team_leave(request: Request, confirm: str = Form(''), user=Depends(require_student), db: Session = Depends(get_db)):
+    if not confirm:
+        return go('/student/team', request, 'Tick the box to confirm that you want to leave your team.', 'error')
+    return _student_action(request, db, user, lambda: teams.leave(db, user), lambda t: f'You left "{t}".', 'team_leave')
+
+
+# ---------------- teachers: manage teams ----------------
+
+@router.get('/teacher/teams')
+def teacher_teams(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    teams.expire_if_closed(db)
+    db.commit()
+    r = teams.rules(db)
+    rows, loose = teams.overview(db)
+    from ..web import local_input
+    return render(request, 'teacher/teams.html', user=user, rules=r, state=teams.formation_state(r), state_text=teams.STATE_TEXT,
+                  deadline_input=local_input(teams.deadline(r)), rows=rows, loose=loose, names=teams.names(db),
+                  pending=teams.pending(db))
+
+
+def _teacher_action(request, db, user, fn, ok, action, **detail):
+    try:
+        res = fn()
+    except teams.TeamError as e:
+        db.rollback()
+        return go('/teacher/teams', request, str(e), 'error')
+    audit(db, request, user, action, 'team', **detail)
+    db.commit()
+    policy.clear()
+    return go('/teacher/teams', request, ok(res) if callable(ok) else ok)
+
+
+@router.post('/teacher/teams/rules')
+def teacher_rules(request: Request, self_formation: str = Form(''), min_size: str = Form('1'), max_size: str = Form('6'),
+                  deadline: str = Form(''), locked: str = Form(''), user=Depends(require_staff), db: Session = Depends(get_db)):
+    before = teams.rules(db)
+    return _teacher_action(request, db, user, lambda: teams.save_rules(db, user, self_formation, min_size, max_size, deadline, locked),
+                           'Team rules saved.', 'team_rules', before=before)
+
+
+@router.post('/teacher/teams/create')
+def teacher_create(request: Request, name: str = Form(''), user=Depends(require_staff), db: Session = Depends(get_db)):
+    return _teacher_action(request, db, user, lambda: teams.teacher_create(db, user, name), lambda n: f'Team "{n}" created.',
+                           'team_create', name=name.strip()[:60])
+
+
+@router.post('/teacher/teams/assign')
+def teacher_assign(request: Request, student: int = Form(0), team: str = Form(''), user=Depends(require_staff), db: Session = Depends(get_db)):
+    s = db.get(User, student)
+    return _teacher_action(request, db, user, lambda: teams.teacher_assign(db, user, student, team),
+                           lambda ba: f'{s.full_name if s else "Student"}: ' + (f'now in "{ba[1]}".' if ba[1] else 'no team now.'),
+                           'team_assign', student=student, team=team.strip()[:60] or None)
+
+
+@router.post('/teacher/teams/delete')
+def teacher_delete(request: Request, name: str = Form(''), user=Depends(require_staff), db: Session = Depends(get_db)):
+    return _teacher_action(request, db, user, lambda: teams.teacher_delete(db, user, name), f'Team "{name}" removed.', 'team_delete', name=name[:60])
+
+
+# ---------------- discussions (students and teaching staff of the course) ----------------
+
+def require_member(request: Request, user=Depends(require_user), db: Session = Depends(get_db)):
+    if not request.state.course_id:
+        raise NoCourse()
+    if not (user.is_student or user.is_grader):
+        raise HTTPException(403, 'Discussions are for the students and teachers of this course.')
+    read_only_guard(request, db)
+    return user
+
+
+def _team(db, user):
+    return teams.team_of(db, user.id) if user.is_student else None
+
+
+@router.get('/discussions')
+def discussions(request: Request, kind: str = '', week: int = 0, open: int = 0, user=Depends(require_member), db: Session = Depends(get_db)):
+    team = _team(db, user)
+    rows = disc.threads(db, user, team, kind or None, week or None, bool(open))
+    return render(request, 'discussions/index.html', user=user, rows=rows, counts=disc.reply_counts(db, [t.id for t in rows]),
+                  kinds=disc.KINDS, kind=kind, week=week, only_open=open, team=team, staff=disc.is_staff(user),
+                  unanswered=disc.unanswered_count(db) if disc.is_staff(user) else None)
+
+
+@router.post('/discussions/new')
+def discussion_new(request: Request, title: str = Form(''), body: str = Form(''), kind: str = Form('question'), week: str = Form(''),
+                   team_only: str = Form(''), user=Depends(require_member), db: Session = Depends(get_db)):
+    try:
+        w = int(week) if week.strip() else None
+        if w is not None and not 1 <= w <= policy.n_units():
+            raise ValueError
+    except ValueError:
+        return go('/discussions', request, 'Choose a week from the list.', 'error')
+    try:
+        t = disc.create(db, user, _team(db, user), title, body, kind, w, bool(team_only))
+    except disc.PostError as e:
+        db.rollback()
+        return go('/discussions', request, str(e), 'error')
+    audit(db, request, user, 'thread_new', f'thread:{t.id}', kind=t.kind, team_only=bool(t.team))
+    db.commit()
+    return go(f'/discussions/{t.id}', request, 'Posted.' + (' Your teachers will see it.' if t.kind == 'question' else ''))
+
+
+def _thread(db, user, tid):
+    from ..models import Thread
+    from ..security import enter_course
+    raw = db.get(Thread, tid)
+    if raw is not None and raw.course_id != cid():          # a link from another course of yours: switch to it, as quiz links do
+        try:
+            enter_course(db, raw.course_id, 'grader')
+        except HTTPException:
+            try:
+                enter_course(db, raw.course_id, 'student')
+            except HTTPException:
+                raise HTTPException(404)
+        user.__dict__.pop('_mcache', None)
+    t = disc.get(db, user, _team(db, user), tid)
+    if t is None:
+        raise HTTPException(404)
+    return t
+
+
+@router.get('/discussions/{tid}')
+def discussion_page(tid: int, request: Request, user=Depends(require_member), db: Session = Depends(get_db)):
+    t = _thread(db, user, tid)
+    staff = disc.is_staff(user)
+    posts = [p for p in t.posts if staff or not p.hidden]
+    staff_ids = {u.id for u in db.scalars(select(User).where(User.id.in_([p.author_id for p in posts if p.author_id] or [-1])))
+                 if u.is_grader}
+    return render(request, 'discussions/thread.html', user=user, t=t, posts=posts, staff=staff, staff_ids=staff_ids,
+                  edit=int(request.query_params.get('edit') or 0))
+
+
+@router.post('/discussions/{tid}/reply')
+def discussion_reply(tid: int, request: Request, body: str = Form(''), user=Depends(require_member), db: Session = Depends(get_db)):
+    t = _thread(db, user, tid)
+    try:
+        p = disc.reply(db, user, t, body)
+    except disc.PostError as e:
+        db.rollback()
+        return go(f'/discussions/{tid}', request, str(e), 'error')
+    audit(db, request, user, 'thread_reply', f'post:{p.id}', thread=tid)
+    db.commit()
+    return go(f'/discussions/{tid}#p{p.id}', request, 'Reply posted.')
+
+
+@router.post('/discussions/{tid}/post/{pid}/edit')
+def discussion_edit(tid: int, pid: int, request: Request, body: str = Form(''), user=Depends(require_member), db: Session = Depends(get_db)):
+    t = _thread(db, user, tid)
+    p = db.get(Post, pid)
+    if p is None or p.thread_id != t.id or (p.hidden and not disc.is_staff(user)):
+        raise HTTPException(404)
+    try:
+        disc.edit(db, user, p, body)
+    except disc.PostError as e:
+        db.rollback()
+        return go(f'/discussions/{tid}', request, str(e), 'error')
+    audit(db, request, user, 'post_edit', f'post:{p.id}', thread=tid)
+    db.commit()
+    return go(f'/discussions/{tid}#p{p.id}', request, 'Saved.')
+
+
+@router.post('/discussions/{tid}/moderate')
+def discussion_moderate(tid: int, request: Request, action: str = Form(''), post: int = Form(0), user=Depends(require_member),
+                        db: Session = Depends(get_db)):
+    t = _thread(db, user, tid)
+    p = db.get(Post, post) if post else None
+    if post and (p is None or p.thread_id != t.id):
+        raise HTTPException(404)
+    try:
+        disc.moderate(db, user, t, action, p)
+    except disc.PostError as e:
+        raise HTTPException(403, str(e))           # nothing was changed; no rollback (the error page still needs the user)
+    audit(db, request, user, 'thread_moderate', f'thread:{tid}', op=action, post=post or None)
+    db.commit()
+    return go(f'/discussions/{tid}', request, 'Done.')

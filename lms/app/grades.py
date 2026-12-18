@@ -21,7 +21,9 @@ def compute(db: Session, students, for_student=False):
     ids = [s.id for s in students]
     subs = {(x.task_id, x.user_id): x for x in db.scalars(select(Submission).where(Submission.user_id.in_(ids)))} if ids else {}
     best = {}
-    for a in (db.scalars(select(Attempt).where(Attempt.status == 'submitted', Attempt.user_id.in_(ids))) if ids else []):
+    qids = [q.id for q in quizzes]
+    for a in (db.scalars(select(Attempt).where(logic.graded_attempt_filter(), Attempt.user_id.in_(ids), Attempt.quiz_id.in_(qids or [-1])))
+              if ids else []):
         k = (a.quiz_id, a.user_id)
         if a.needs_grading:
             continue

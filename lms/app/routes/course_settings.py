@@ -33,7 +33,7 @@ def course_page(request: Request, user=Depends(require_staff), db: Session = Dep
     return render(request, 'teacher/course.html', user=user, st=st, cal=settings.get(db, 'calendar'), weeks=settings.get(db, 'weeks'),
                   sem=settings.get(db, 'semester'), ins=settings.get(db, 'insights'), insights=INSIGHTS, d=settings.get(db, 'defaults'),
                   ca=settings.get(db, 'course_ai'), admin_ai=policy.get('ai'), features=policy.AI_FEATURES, dg=settings.get(db, 'digest'),
-                  teams=settings.get(db, 'teams'), pol=policy.get('policies'))
+                  teams=settings.get(db, 'teams'), pol=policy.get('policies'), ar=settings.get(db, 'attempt_rules'))
 
 
 @router.post('/teacher/course/structure')
@@ -71,7 +71,6 @@ async def structure_save(request: Request, user=Depends(require_staff), db: Sess
     settings.put(db, 'calendar', cal, user)
     settings.put(db, 'weeks', weeks, user)
     settings.put(db, 'semester', {'start': start, 'end': end}, user)
-    settings.put(db, 'teams', sorted(set(_list(form.get('teams')))), user)
     audit(db, request, user, 'course_structure', 'structure', before=before)
     db.commit()
     policy.clear()
@@ -110,6 +109,22 @@ async def defaults_save(request: Request, user=Depends(require_staff), db: Sessi
     return back(request, 'Defaults and AI settings saved.', anchor='#defaults')
 
 
+ATTEMPT_RULES = ('void_counts_toward_limit', 'void_excluded_from_grade', 'void_reason_required', 'student_sees_void_note', 'ta_may_void')
+
+
+@router.post('/teacher/course/attempts')
+async def attempt_rules_save(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    form = await request.form()
+    before = settings.get(db, 'attempt_rules')
+    after = {k: bool(form.get(k)) for k in ATTEMPT_RULES}
+    settings.put(db, 'attempt_rules', after, user)
+    audit(db, request, user, 'attempt_rules', 'attempt_rules', before=before, after=after)
+    db.commit()
+    policy.clear()
+    return back(request, 'Rules for voided attempts saved. They apply to every quiz in this course, including attempts voided earlier.',
+                anchor='#attempts')
+
+
 @router.post('/teacher/course/digest')
 def digest_save(request: Request, time: str = Form('08:00'), recipients: str = Form(''), enabled: str = Form(''),
                 user=Depends(require_staff), db: Session = Depends(get_db)):
@@ -133,5 +148,11 @@ def digest_save(request: Request, time: str = Form('08:00'), recipients: str = F
 
 @router.get('/student/course')
 def student_course(request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
+    from sqlalchemy import select
+    from ..ctx import course_id as _cid
+    from ..models import CourseMember, User
+    staff = [(u, r) for u, r in db.execute(select(User, CourseMember.role).join(CourseMember, CourseMember.user_id == User.id).where(
+        CourseMember.course_id == _cid(), CourseMember.role.in_(('faculty', 'ta')), CourseMember.active.is_(True), User.active.is_(True))
+        .order_by(CourseMember.role, User.full_name))]
     return render(request, 'student/course.html', user=user, ins=settings.get(db, 'insights'), insights=INSIGHTS,
-                  st=settings.get(db, 'structure'), sem=settings.get(db, 'semester'))
+                  st=settings.get(db, 'structure'), sem=settings.get(db, 'semester'), staff=staff)

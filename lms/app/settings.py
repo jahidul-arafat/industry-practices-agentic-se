@@ -28,10 +28,15 @@ DEFAULTS = {
     'defaults': {'graded_attempts': 1, 'late_penalty': 10},
     'course_ai': {'enabled': True, 'features': {}},
     'structure': {'unit': 'Week', 'titles': {}, 'streams': []},
+    # 2.1 voiding a quiz attempt (decisions LMS-D1..D5 in docs/lms-audit): a voided attempt is kept for the record, never deleted
+    'attempt_rules': {'void_counts_toward_limit': False, 'void_excluded_from_grade': True, 'void_reason_required': True,
+                      'student_sees_void_note': False, 'ta_may_void': False},
+    # 2.1 LMS-native team forming
+    'team_rules': {'self_formation': True, 'min_size': 1, 'max_size': 6, 'deadline': None, 'locked': False},
 }
 # settings that belong to a course (2.0): inside a course they live in courses.settings
 COURSE_KEYS = ('weights', 'weights_locked', 'digest', 'semester', 'weeks', 'calendar', 'teams', 'course', 'insights', 'defaults',
-               'course_ai', 'structure')
+               'course_ai', 'structure', 'attempt_rules', 'team_rules')
 
 
 def course_value(course, key):
@@ -42,10 +47,9 @@ def course_value(course, key):
                 'logos': list((course.branding or {}).get('logos') or []), 'status': course.status, 'read_only': course.read_only(),
                 'join_code': course.join_code, 'website': s.get('website') or (_site() if s.get('sync_repo') else '')}
     if key == 'semester':
-        sem = s.get('semester') or {}
+        # 2.1: the term's dates are the course's dates (one source: read-only, My courses, Course page, digest and weeks agree)
         t = course.term
-        return {'start': sem.get('start') or (t.start.isoformat() if t and t.start else None),
-                'end': sem.get('end') or (t.end.isoformat() if t and t.end else None)}
+        return {'start': t.start.isoformat() if t and t.start else None, 'end': t.end.isoformat() if t and t.end else None}
     default = copy.deepcopy(DEFAULTS.get(key))
     value = copy.deepcopy(s.get(key))
     if isinstance(default, dict) and isinstance(value, dict):
@@ -61,6 +65,8 @@ def _site():
 
 def course_put(course, key, value):
     from sqlalchemy.orm.attributes import flag_modified
+    if key == 'semester':
+        return                                   # read-only: dates belong to the term (Admin > Terms)
     if key == 'course':
         course.title = value.get('name') or course.title
         course.code = value.get('code') or course.code
@@ -112,4 +118,5 @@ def put(db: Session, key, value, user=None):
 
 def categories(db: Session):
     """(key, label) of every weighted category, plus 'other' (not counted)."""
-    return [(w['key'], w['label']) for w in get(db, 'weights')] + [('other', 'Other (not counted in the grade)')]
+    # 'quizzes' is filled by graded quizzes only (grades.compute): a task put there would never count
+    return [(w['key'], w['label']) for w in get(db, 'weights') if w['key'] != 'quizzes'] + [('other', 'Other (not counted in the grade)')]

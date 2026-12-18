@@ -5,8 +5,8 @@
 {% if atts %}<table><tr><th>Student</th><th>Quiz</th><th>Attempt</th><th>Submitted</th><th></th></tr>
 {% for a in atts %}<tr><td>{{ a.user.student_id or a.user.username }} · {{ a.user.full_name }}</td><td>{{ a.quiz.title }}</td><td>{{ a.number }}</td><td>{{ a.submitted_at|dt }}</td><td><a href="/teacher/attempt/{{ a.id }}">Mark</a></td></tr>{% endfor %}
 </table>{% else %}<p class="muted">Nothing to mark.</p>{% endif %}
-<h2>Home task submissions</h2>
-{% if subs %}<table><tr><th>Student</th><th>Task</th><th>Submitted</th><th></th></tr>
+<h2>Assignment submissions</h2>
+{% if subs %}<table><tr><th>Student</th><th>Assignment</th><th>Submitted</th><th></th></tr>
 {% for s in subs %}<tr><td>{{ s.user.student_id or s.user.username }} · {{ s.user.full_name }}</td><td>{{ s.task.title }}</td><td>{{ s.submitted_at|dt }}{% if s.is_late %} <span class="badge late">late</span>{% endif %}</td><td><a href="/teacher/submission/{{ s.id }}">Grade</a></td></tr>{% endfor %}
 </table>{% else %}<p class="muted">Nothing to grade.</p>{% endif %}
 {% endblock %}

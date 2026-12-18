@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="crumbs small" role="navigation" aria-label="Breadcrumb">{% for c in crumbs %}{% if c.url %}<a href="{{ c.url }}">{{ c.label }}</a>{% else %}<span>{{ c.label }}</span>{% endif %}{% if not loop.last %} <span class="muted">›</span> {% endif %}{% endfor %}</div>
+{% if not has_h1 %}<h1>{{ title }}</h1>{% endif %}
+{% if body is not none %}<article class="md">{{ body|safe }}</article>{% endif %}
+{% if files is not none %}
+{% if files %}<ul class="mat-files">{% for f in files %}<li><a href="{{ f.url }}">{{ f.name }}</a></li>{% endfor %}</ul>
+{% else %}<p class="muted">Nothing to show in this folder.</p>{% endif %}
+{% endif %}
+{% if prev or next %}<p class="mat-weeknav">{% if prev %}<a class="btn secondary small" href="{{ prev.url }}">← {{ prev.label }}</a>{% endif %}
+{% if next %}<a class="btn secondary small" href="{{ next.url }}">{{ next.label }} →</a>{% endif %}</p>{% endif %}
+{% endblock %}

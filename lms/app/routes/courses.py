@@ -44,12 +44,13 @@ def student_summary(db: Session, user: User, course: Course):
         rows = []
         for q in quizzes:
             atts = [a for a in db.scalars(select(Attempt).where(Attempt.quiz_id == q.id, Attempt.user_id == user.id,
-                                                              Attempt.status == 'submitted'))]
+                                                              logic.graded_attempt_filter()))]
             if not atts:
                 continue
             if logic.results_visible(q):
-                best = max(atts, key=lambda a: a.percent)
-                rows.append({'title': q.title, 'result': 'awaiting marking' if best.needs_grading else f'{best.percent}%'})
+                marked = [a for a in atts if not a.needs_grading]       # same rule as the grade book: best MARKED attempt
+                best = max(marked, key=lambda a: a.percent) if marked else None
+                rows.append({'title': q.title, 'result': f'{best.percent}%' if best else 'awaiting marking'})
             else:
                 rows.append({'title': q.title, 'result': 'awaiting release'})
         tasks = []
@@ -68,7 +69,8 @@ def my_courses_page(request: Request, user=Depends(require_user), db: Session = 
     items = courses.my_courses(db, user)
     staff_ids = [c.id for c, roles in items if {'faculty', 'ta'} & set(roles)]
     return render(request, 'courses.html', user=user, groups=courses.grouped(items), pending=pending_counts(db, staff_ids),
-                  current=ctx.course_id(), is_admin=user.has('admin'), n_all=db.query(Course).count())
+                  current=ctx.course_id(), is_admin=user.has('admin'), n_all=db.query(Course).count(),
+                  can_join=courses.join_blocked(db, user) is None)
 
 
 @router.get('/c/{cid}')
@@ -79,6 +81,8 @@ def enter(cid: int, request: Request, to: str = '', user=Depends(require_user), 
     roles = user.course_roles(cid)
     if not roles and not user.has('admin'):
         raise HTTPException(403, 'You are not part of this course.')
+    if c.status == 'draft' and not ({'faculty', 'ta'} & roles or user.has('admin')):
+        raise HTTPException(403, 'This course is not open to students yet.')
     switch_course(request, db, cid)
     request.session.pop('view_as', None)
     if to == 'student' and 'student' in roles:
@@ -92,6 +96,9 @@ def enter(cid: int, request: Request, to: str = '', user=Depends(require_user), 
 def join(request: Request, code: str = Form(''), user=Depends(require_user), db: Session = Depends(get_db)):
     code = re.sub(r'[^A-Za-z0-9]', '', code).upper()[:16]
     c = db.scalar(select(Course).where(Course.join_code == code)) if code else None
+    why = courses.join_blocked(db, user, c if c and c.status == 'active' else None)
+    if why:
+        raise HTTPException(403, why)
     if not c or c.status != 'active' or c.read_only():
         flash(request, 'That join code is not right, or the course is not open. Ask your teacher.', 'error')
         return RedirectResponse('/courses', status_code=303)

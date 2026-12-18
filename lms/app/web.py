@@ -62,7 +62,8 @@ templates.env.filters.update(dt=fmt_dt, isodt=iso_dt, date=lambda d: fmt_dt(d, F
                              num=lambda x: ('%g' % round(x, 2)) if x is not None else '–')
 templates.env.globals.update(version=__version__, course_site=config.COURSE_SITE, state_text=logic.STATE_TEXT,
                              type_labels=quizfmt.TYPE_LABELS, answer_text=quizfmt.answer_text, response_text=quizfmt.response_text,
-                             owner_email=config.OWNER_ADMIN_EMAIL, units=_policy.units, unit=_policy.unit_label)
+                             owner_email=config.OWNER_ADMIN_EMAIL, units=_policy.units, unit=_policy.unit_label,
+                             attempt_status=logic.attempt_status_text, may_void=logic.may_void)
 
 
 def render(request: Request, name, status_code=200, **ctx):
@@ -78,4 +79,9 @@ def render(request: Request, name, status_code=200, **ctx):
     ctx.setdefault('course', policy.get('course') if getattr(request.state, 'course_id', None) else None)
     ctx.setdefault('site', policy.get('site'))
     ctx.setdefault('view_as', request.session.get('view_as') if hasattr(request, 'session') else None)
+    if 'session' in request.scope:      # shared pages (Materials, Discussions) keep the navigation of the portal you came from
+        for pre in ('student', 'teacher', 'admin'):
+            if request.url.path == '/' + pre or request.url.path.startswith('/' + pre + '/'):
+                request.session['portal'] = pre
+        ctx.setdefault('last_portal', request.session.get('portal'))
     return templates.TemplateResponse(request, name, ctx, status_code=status_code)

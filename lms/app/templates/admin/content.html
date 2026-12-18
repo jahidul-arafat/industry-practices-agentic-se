@@ -19,8 +19,8 @@ New graded quizzes arrive through <code>tools/sync_assessments.sh</code>; practi
 <label for="vr">Reason</label><input type="text" id="vr" name="reason" required minlength="5">
 {% with id='vo', phrase='VOID <quiz key, e.g. week-01/graded>' %}{% include 'admin/_danger.html' %}{% endwith %}
 <p><button class="btn small danger">Void attempts</button></p></form></div>
-<h2>Home tasks</h2>
-<table><tr><th>Task</th><th>Week</th><th>For</th><th>Due</th><th>Submitted</th><th>Active</th></tr>
+<h2>Assignments</h2>
+<table><tr><th>Assignment</th><th>Week</th><th>For</th><th>Due</th><th>Submitted</th><th>Active</th></tr>
 {% for t in tasks %}<tr><td><a href="/teacher/task/{{ t.id }}">{{ t.title }}</a></td><td>{{ t.week or '–' }}</td><td>{{ t.target }}{% if t.target_team %} {{ t.target_team }}{% endif %}</td><td>{{ t.due_at|dt }}</td><td>{{ tcounts.get(t.id, 0) }}</td><td>{{ 'yes' if t.active else 'no' }}</td></tr>
-{% else %}<tr><td colspan="6" class="muted">No tasks.</td></tr>{% endfor %}</table>
+{% else %}<tr><td colspan="6" class="muted">No assignments.</td></tr>{% endfor %}</table>
 {% endblock %}

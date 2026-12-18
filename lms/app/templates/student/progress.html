@@ -7,8 +7,8 @@
 {% if awaiting %}<p class="note">Awaiting release (not counted anywhere until your teacher releases it): {{ awaiting|join(', ') }}.</p>{% endif %}
 <h2>Practice</h2>
 <div class="chart" data-chart="bar" data-title="My best practice scores against the class median"><script type="application/json">{{ practice_chart|tojson }}</script></div>
-<h2>Home tasks</h2>
-<div class="chart" data-chart="bar" data-title="Home tasks submitted and assigned"><script type="application/json">{{ task_chart|tojson }}</script></div>
+<h2>Assignments</h2>
+<div class="chart" data-chart="bar" data-title="Assignments submitted and assigned"><script type="application/json">{{ task_chart|tojson }}</script></div>
 <h2>My grade so far</h2>
 <table><tr><th>Part of the course</th><th>Weight</th><th>My score so far</th></tr>
 {% for w in weights %}{% set c = mine.cats[w.key] %}<tr><td>{{ w.label }}</td><td>{{ '%g' % w.weight }}%</td><td>{{ (c.to_date ~ '%') if c.to_date is not none else 'not marked yet' }}</td></tr>{% endfor %}

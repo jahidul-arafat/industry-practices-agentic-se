@@ -10,8 +10,11 @@
 <label for="ct">Title</label><input type="text" id="ct" name="title" value="{{ c.title }}" maxlength="200">
 <label for="cd">Department</label><input type="text" id="cd" name="department" value="{{ c.department or '' }}">
 <label for="ci">Institution</label><input type="text" id="ci" name="institution" value="{{ c.institution or '' }}">
+<label for="cp">Partner (optional, shown in the footer)</label><input type="text" id="cp" name="partner" value="{{ (c.settings or {}).get('partner') or '' }}" maxlength="80">
 <label for="cterm">Term</label><select id="cterm" name="term_id">{% for t in terms %}<option value="{{ t.id }}" {{ 'selected' if t.id == c.term_id }}>{{ t.name }}</option>{% endfor %}</select>
 <label for="cs">Status</label><select id="cs" name="status">{% for s in ('draft', 'active', 'archived') %}<option {{ 'selected' if s == c.status }}>{{ s }}</option>{% endfor %}</select>
+<p class="small muted">This is the one place where a course's code, title, department, institution and term are set; every page reads them from here.
+The term's dates are the course dates (edit them on <a href="/admin/terms">Terms</a>). Weeks, release dates and course information are set by the faculty in Course setup.</p>
 <p><button class="btn">Save</button></p></form>
 <h2>Faculty and TAs</h2>
 <table><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr>

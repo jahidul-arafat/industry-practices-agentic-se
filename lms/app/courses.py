@@ -18,6 +18,26 @@ def join_code():
     return ''.join(secrets.choice(string.ascii_uppercase.replace('O', '').replace('I', '') + '23456789') for _ in range(8))
 
 
+def join_blocked(db: Session, user: User, course=None):
+    """Why this person may not join a course with a student join code (None = may join). The single rule for the
+    My courses page and for POST /courses/join. Join codes are for students: admins manage enrolments on Admin > Courses,
+    and teaching staff are added by an admin. A teacher who is also a student somewhere may still join as a student,
+    but never a course they teach."""
+    if user.has('admin'):
+        return 'Join codes are for students. As an admin, add people to a course on Admin > Courses.'
+    held = {m.role: m.course_id for m in db.scalars(select(CourseMember).where(CourseMember.user_id == user.id, CourseMember.active.is_(True)))}
+    roles = set(held)
+    if roles and 'student' not in roles:
+        return 'Join codes are for students. To teach another course, ask the admin to add you to it.'
+    if course is not None and db.scalar(select(func.count()).select_from(CourseMember).where(
+            CourseMember.user_id == user.id, CourseMember.course_id == course.id, CourseMember.role.in_(('faculty', 'ta')))):
+        return 'You teach this course, so you cannot join it as a student.'
+    if course is not None and db.scalar(select(func.count()).select_from(CourseMember).where(
+            CourseMember.user_id == user.id, CourseMember.course_id == course.id, CourseMember.role == 'student', CourseMember.active.is_(False))):
+        return 'Your teacher removed you from this course. Ask them if you should be in it again.'
+    return None
+
+
 def new_course(db: Session, **kw):
     c = Course(**kw)
     if not c.join_code:

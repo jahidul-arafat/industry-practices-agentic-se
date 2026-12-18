@@ -314,7 +314,9 @@ def test_digest_schedule_and_test_send(content, monkeypatch):
     from app.web import TZ
     today = now().astimezone(TZ).date()
     assert not digest.due(content)                                   # no semester set
-    settings.put(content, 'semester', {'start': (today - timedelta(days=10)).isoformat(), 'end': (today + timedelta(days=60)).isoformat()})
+    from app.models import Course
+    term = content.get(Course, 1).term                               # 2.1: the term's dates are the course dates
+    term.start, term.end = today - timedelta(days=10), today + timedelta(days=60)
     settings.put(content, 'digest', {'time': '00:00', 'recipients': ['shamim@orangebd.com'], 'enabled': True, 'last_sent': None})
     content.commit()
     assert digest.due(content) and digest.semester_week(content) == 2
@@ -325,7 +327,7 @@ def test_digest_schedule_and_test_send(content, monkeypatch):
     assert settings.get(content, 'digest')['last_sent'] is None
     html = mailer.OUTBOX[0].get_body(('html',)).get_content()
     assert 'Daily course digest' in html and 'cid:' in html
-    settings.put(content, 'semester', {'start': (today + timedelta(days=1)).isoformat(), 'end': (today + timedelta(days=60)).isoformat()})
+    term.start = today + timedelta(days=1)
     content.commit()
     assert not digest.due(content)                                   # before the semester
 
@@ -337,7 +339,8 @@ def test_admin_settings_page(db, login):
     assert 'shamim@orangebd.com' in page and '08:00' in page
     b.post('/teacher/settings', {'start': '2027-01-10', 'end': '2027-05-30', 'time': '07:30', 'recipients': 'shamim@orangebd.com', 'enabled': '1'})
     db.expire_all()
-    assert settings.get(db, 'semester') == {'start': '2027-01-10', 'end': '2027-05-30'} and settings.get(db, 'digest')['time'] == '07:30'
+    assert settings.get(db, 'digest')['time'] == '07:30'
+    assert settings.get(db, 'semester') == {'start': None, 'end': None}     # 2.1: dates belong to the term, not to this form
     assert 'Daily course digest' in b.get('/admin/email/preview/digest').text
     assert not mailer.OUTBOX                                         # previewing sends nothing
 

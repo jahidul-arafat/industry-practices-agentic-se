@@ -4,7 +4,12 @@
 <h1>{{ quiz.title }}</h1>
 <p class="muted">Attempt {{ attempt.number }}{% if visible %} · submitted {{ attempt.submitted_at|dt }}{% endif %}</p>
 {% if attempt.status == 'voided' %}
-  <p class="flash error">This attempt was voided by your teacher: {{ attempt.void_reason }}. It does not count.</p>
+  <div class="card"><p><span class="badge voided">Voided</span> Your teacher voided this attempt{% if attempt.voided_at %} on {{ attempt.voided_at|dt }}{% endif %}.
+  {% if rules.void_excluded_from_grade %}It does not count toward your grade.{% else %}It still counts toward your grade.{% endif %}
+  {% if rules.void_counts_toward_limit %}It still uses one of your attempts.{% else %}It does not use up one of your attempts.{% endif %}</p>
+  {% if rules.student_sees_void_note and attempt.void_reason %}<p class="small"><b>Note from your teacher:</b> {{ attempt.void_reason }}</p>{% endif %}
+  <p class="small">Questions about this? Ask your teacher{% if has_discussions %} in <a href="/discussions">Discussions</a>{% endif %}.</p>
+  <p><a class="btn secondary" href="/student/quiz/{{ quiz.id }}">Open the quiz</a></p></div>
 {% elif visible %}
   <div class="card"><div class="score">{{ attempt.score|num }} / {{ attempt.max_score|num }} ({{ attempt.percent }}%)</div>
   {% if attempt.needs_grading %}<div>Your written answers are not marked yet, so this score may go up.</div>

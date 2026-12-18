@@ -351,9 +351,10 @@ def _notify_release(quiz_id):
         quiz = db.get(Quiz, quiz_id)
         if not quiz or quiz.release_notified_at or not _l.results_visible(quiz) or not config.email_configured():
             return 0
-        latest = {}
+        by = {}
         for a in db.scalars(select(Attempt).where(Attempt.quiz_id == quiz.id, Attempt.status == 'submitted').order_by(Attempt.number)):
-            latest[a.user_id] = a
+            by.setdefault(a.user_id, []).append(a)
+        latest = {uid: _l.best_for_grade(v)[0] for uid, v in by.items()}     # the attempt that counts, as in the grade book
         sent = 0
         for uid, a in latest.items():
             u = db.get(User, uid)

@@ -2,12 +2,13 @@
 import os
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import __version__, config, ctx
-from .routes import admin, admin_courses, auth, authoring, common, course_settings, courses, manage, student, teacher
+from .routes import admin, admin_courses, auth, authoring, common, community, course_settings, courses, manage, materials, student, teacher
 from .security import LoginRequired, NoCourse, PasswordChangeRequired
 from .web import render
 
@@ -31,7 +32,7 @@ async def guard(request: Request, call_next):
     response.headers.setdefault('Referrer-Policy', 'same-origin')
     response.headers.setdefault('Content-Security-Policy',
                                 "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
-    if request.url.path.startswith(('/student', '/teacher', '/account')):
+    if request.url.path.startswith(('/student', '/teacher', '/account', '/discussions')):
         response.headers.setdefault('Cache-Control', 'no-store')
     if config.COOKIE_SECURE:
         response.headers.setdefault('Strict-Transport-Security', 'max-age=31536000')
@@ -43,7 +44,7 @@ app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, session_cook
                    max_age=14 * 24 * 3600,   # the admin's session timeout is checked on every request (security.current_user)
                    same_site='lax', https_only=config.COOKIE_SECURE)
 app.mount('/static', StaticFiles(directory=os.path.join(os.path.dirname(__file__), 'static')), name='static')
-for r in (auth.router, common.router, courses.router, admin_courses.router, course_settings.router, authoring.router, student.router, teacher.router, manage.router, admin.router):
+for r in (auth.router, common.router, courses.router, admin_courses.router, course_settings.router, authoring.router, student.router, teacher.router, manage.router, admin.router, materials.router, community.router):
     app.include_router(r)
 
 
@@ -60,6 +61,13 @@ async def _nocourse(request: Request, exc):
 @app.exception_handler(PasswordChangeRequired)
 async def _pw(request: Request, exc):
     return RedirectResponse('/account/password', status_code=303)
+
+
+@app.exception_handler(RequestValidationError)
+async def _invalid(request: Request, exc):
+    """A form field of the wrong type (a letter where a number belongs): a readable page, not raw JSON."""
+    return render(request, 'error.html', status_code=400, title='Something is wrong with the form',
+                  detail='A field has a value of the wrong kind (for example text where a number belongs). Go back, correct it and send it again.')
 
 
 @app.exception_handler(HTTPException)

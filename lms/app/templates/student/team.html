@@ -1,0 +1,46 @@
+{% extends 'base.html' %}{% set title = 'My team' %}
+{% block content %}
+<h1>My team</h1>
+<p class="muted">{{ state_text[state] }}{% if deadline and state == 'open' %} · form your team by <b>{{ deadline|dt }}</b> (course time){% endif %} · teams of {{ rules.min_size }}{% if rules.max_size != rules.min_size %} to {{ rules.max_size }}{% endif %} students.</p>
+{% if team_tasks %}<p class="small">Team assignments in this course: {% for t in team_tasks %}{{ t.title }}{{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
+
+{% if team %}
+<div class="card"><h2>{{ team }}</h2>
+<ul>{% for m in members %}<li>{{ m.full_name }}{% if m.id == user.id %} (you){% endif %}</li>{% endfor %}</ul>
+{% if members|length < rules.min_size %}<p class="note">Your team needs at least {{ rules.min_size }} members.</p>{% endif %}
+<p class="small">Talk to your team in <a href="/discussions">Discussions</a> (choose "Only my team" when you post).</p></div>
+
+{% if requests_to_team %}<h2>Students asking to join</h2>
+{% for r in requests_to_team %}<div class="row">{{ r.to_user.full_name }}
+<form class="inline" method="post" action="/student/team/answer/{{ r.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accept" value="1"><button class="btn small">Accept</button></form>
+<form class="inline" method="post" action="/student/team/answer/{{ r.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Decline</button></form></div>{% endfor %}{% endif %}
+
+{% if state == 'open' %}
+<h2>Invite a classmate</h2>
+{% if classmates %}<form method="post" action="/student/team/invite" class="inline-form"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="to">Classmate without a team</label> <select id="to" name="to" required>{% for c in classmates %}<option value="{{ c.id }}">{{ c.full_name }}</option>{% endfor %}</select>
+<button class="btn">Send invitation</button></form>{% else %}<p class="muted">Every classmate is already in a team.</p>{% endif %}
+{% if sent %}<p class="small">Waiting for an answer: {% for s in sent %}{{ s.to_user.full_name }}
+<form class="inline" method="post" action="/student/team/cancel/{{ s.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkbtn">cancel</button></form>{{ '; ' if not loop.last }}{% endfor %}</p>{% endif %}
+<details class="card"><summary>Leave this team</summary>
+<form method="post" action="/student/team/leave"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label class="plain"><input type="checkbox" name="confirm" value="1" required> I want to leave "{{ team }}"</label>
+<p><button class="btn small danger">Leave team</button></p></form></details>
+{% else %}<p class="small">Team changes are closed. Ask your teacher if something is wrong.</p>{% endif %}
+
+{% else %}
+<div class="card"><p><b>You are not in a team yet.</b>{% if state == 'open' %} Create a team and invite classmates, accept an invitation, or ask to join a team below.{% else %} Your teacher will put you in a team.{% endif %}</p></div>
+{% if invites_to_me %}<h2>Invitations for you</h2>
+{% for i in invites_to_me %}<div class="row">{{ i.from_user.full_name if i.from_user else 'A classmate' }} invites you to <b>{{ i.team }}</b>
+<form class="inline" method="post" action="/student/team/answer/{{ i.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accept" value="1"><button class="btn small">Accept</button></form>
+<form class="inline" method="post" action="/student/team/answer/{{ i.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Decline</button></form></div>{% endfor %}{% endif %}
+{% if state == 'open' %}
+<h2>Create a team</h2>
+<form method="post" action="/student/team/create" class="inline-form"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="tn">Team name</label> <input type="text" id="tn" name="name" maxlength="60" required> <button class="btn">Create team</button></form>
+{% if open_teams %}<h2>Ask to join a team</h2>
+<table><tr><th>Team</th><th>Members</th><th></th></tr>{% for n, size in open_teams %}<tr><td>{{ n }}</td><td>{{ size }} of {{ rules.max_size }}</td>
+<td>{% if my_requests|selectattr('team', 'equalto', n)|list %}asked{% else %}<form class="inline" method="post" action="/student/team/request"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="team" value="{{ n }}"><button class="btn small secondary">Ask to join</button></form>{% endif %}</td></tr>{% endfor %}</table>{% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}

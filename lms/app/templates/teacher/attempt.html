@@ -5,10 +5,27 @@
 <p class="muted"><a href="/teacher/student/{{ a.user.id }}">{{ a.user.student_id or a.user.username }}</a> · <a href="/teacher/quiz/{{ a.quiz.id }}">{{ a.quiz.title }}</a> · attempt {{ a.number }} · started {{ a.started_at|dt }} · submitted {{ a.submitted_at|dt or 'not yet' }}
 {% if a.over_time %} · <span class="badge late">over time</span>{% endif %}</p>
 <p class="row"><a class="btn secondary small" href="/teacher/attempt/{{ a.id }}/script.pdf">Download PDF</a> <a class="btn secondary small" href="/teacher/attempt/{{ a.id }}/script.html">Download HTML</a></p>
-{% if a.status == 'voided' %}<p class="flash error">Voided: {{ a.void_reason }}</p>{% endif %}
+{% if a.status == 'voided' %}<div class="card voided-card" id="void"><p><span class="badge voided">Voided</span>
+ {% if a.voided_at %}on {{ a.voided_at|dt }}{% endif %}{% if a.voided_by and voider %} by {{ voider.full_name }}{% endif %}.
+ Before voiding it was {{ 'submitted' if a.void_prev_status == 'submitted' else 'in progress' }}.</p>
+ <p><b>Staff note:</b> {{ a.void_reason or '(none)' }} <span class="muted small">{{ 'Students see this note.' if rules.student_sees_void_note else 'The student does not see this note; they see the status "Voided".' }}</span></p>
+ {% if can_void %}<form method="post" action="/teacher/attempt/{{ a.id }}/restore"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Undo void (the attempt counts again)</button></form>{% endif %}
+</div>{% endif %}
+{% if a.status != 'voided' and can_void %}
+<details class="card" id="void"{% if open_void %} open{% endif %}><summary><b>Void this attempt</b></summary>
+<p class="small">Voiding keeps the attempt and its answers for the record and writes an audit entry. With this course's rules:</p>
+<ul class="small"><li>{{ 'It no longer counts toward the grade.' if rules.void_excluded_from_grade else 'It still counts toward the grade.' }}</li>
+<li>{{ 'It does not use up one of the student\'s attempts, so they may attempt again while the quiz is open.' if not rules.void_counts_toward_limit else 'It still uses one of the student\'s attempts.' }}</li>
+<li>The student sees the status "Voided"{{ ' and your reason.' if rules.student_sees_void_note else ', not your reason.' }}</li>
+<li>You can undo it later.</li></ul>
+<form method="post" action="/teacher/attempt/{{ a.id }}/void"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="f_reason">Reason (staff note{{ ', required' if rules.void_reason_required }})</label><input id="f_reason" type="text" name="reason" {{ 'required minlength=5' if rules.void_reason_required }} maxlength="2000">
+<label class="plain"><input type="checkbox" name="confirm" value="1" required> I understand what voiding does</label>
+<p><button class="btn small danger">Void attempt</button></p></form></details>
+{% endif %}
 {% if a.status == 'submitted' %}<div class="card"><div class="score">{{ a.score|num }} / {{ a.max_score|num }} ({{ a.percent }}%)</div>{% if a.needs_grading %}Written answers are waiting for your marks.{% endif %}{% if a.graded_at %}<div class="muted small">Last marked {{ a.graded_at|dt }}</div>{% endif %}</div>{% endif %}
 
-{% if a.status == 'in_progress' %}<p class="note">The student has not submitted yet.</p>{% else %}
+{% if a.status == 'in_progress' or (a.status == 'voided' and a.void_prev_status != 'submitted') %}<p class="note">The student has not submitted this attempt.</p>{% else %}
 <form method="post" action="/teacher/attempt/{{ a.id }}/grade"><input type="hidden" name="csrf" value="{{ csrf }}">
 {% for r in items %}{% set ans = r.ans %}
 <div class="q"><h3>{{ loop.index }}. {{ r.q.question }}</h3>
@@ -32,11 +49,6 @@
 {% for r in opens %}<div class="row small">Q: {{ r.q.question|truncate(70) }}
 <form class="inline" method="post" action="/teacher/answer/{{ r.ans.id }}/ai"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">AI Assessment</button></form>
 {% if r.ans.ai_points is not none and r.ans.manual_points != r.ans.ai_points %}<form class="inline" method="post" action="/teacher/answer/{{ r.ans.id }}/ai-accept"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">Accept AI score {{ r.ans.ai_points|num }}</button></form>{% endif %}</div>{% endfor %}{% endif %}</div>{% endif %}{% endif %}
-{% endif %}
-{% if a.status != 'voided' %}
-<div class="card"><h3>Void this attempt</h3><p class="small">A voided attempt does not count: the student may attempt again while the quiz is open.</p>
-<form method="post" action="/teacher/attempt/{{ a.id }}/void"><input type="hidden" name="csrf" value="{{ csrf }}">
-<label for="f_reason">Reason</label><input id="f_reason" type="text" name="reason" required minlength="5"><p><button class="btn small danger">Void attempt</button></p></form></div>
 {% endif %}
 <script src="/static/app.js"></script>
 {% endblock %}

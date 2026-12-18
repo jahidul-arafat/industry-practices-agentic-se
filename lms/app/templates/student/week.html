@@ -7,7 +7,7 @@
 {% for r in graded %}
 <div class="card"><h3>{{ r.quiz.title }}</h3>
 {{ badge(r.state) }} · attempts used {{ r.used }} of {{ r.allowed }}{% if r.quiz.closes_at %} · closes {{ r.quiz.closes_at|dt }}{% endif %}
-{% for a in r.attempts %}<br><a href="/student/attempt/{{ a.id }}">Attempt {{ a.number }}</a>: {% if a.status == 'in_progress' %}in progress{% elif r.visible %}{{ a.score|num }} / {{ a.max_score|num }} ({{ a.percent }}%){% if a.needs_grading %}, written answers not marked yet{% endif %}{% else %}submitted, awaiting release{% endif %}{% endfor %}
+{% for a in r.attempts %}<br><a href="/student/attempt/{{ a.id }}">Attempt {{ a.number }}</a>: {% if a.status == 'voided' %}<span class="badge voided">Voided</span>{% elif a.status == 'in_progress' %}in progress{% elif r.visible %}{{ a.score|num }} / {{ a.max_score|num }} ({{ a.percent }}%){% if a.needs_grading %}, written answers not marked yet{% endif %}{% else %}submitted, awaiting release{% endif %}{% endfor %}
 {% if r.state == 'open' %}<p><a class="btn small" href="/student/quiz/{{ r.quiz.id }}">Open the quiz</a></p>{% endif %}
 </div>
 {% else %}<p class="muted">No graded quiz for this week yet.</p>{% endfor %}
@@ -19,15 +19,15 @@
 <div class="card"><h3>Set {{ r.quiz.set_no }}</h3>{% if r.quiz.is_sample %}<span class="sample">sample</span> {% endif %}{{ badge(r.state) }}<br>
 <span class="small">{{ r.quiz.title }}</span><br>
 Attempts {{ r.used }} of {{ r.allowed }}{% if r.best %} · best {{ r.best.percent }}%{% endif %}
-{% for a in r.attempts %}<br><a class="small" href="/student/attempt/{{ a.id }}">Attempt {{ a.number }}: {{ a.percent }}%</a>{% endfor %}
+{% for a in r.attempts %}<br><a class="small" href="/student/attempt/{{ a.id }}">Attempt {{ a.number }}: {{ 'Voided' if a.status == 'voided' else (a.percent ~ '%') }}</a>{% endfor %}
 {% if r.state == 'open' and r.used < r.allowed %}<p><a class="btn small" href="/student/quiz/{{ r.quiz.id }}">Practise</a></p>{% endif %}
 </div>
 {% else %}<p class="muted">No practice sets for this week yet.</p>{% endfor %}
 </div>
 
-<h2>Home tasks</h2>
+<h2>Assignments</h2>
 {% if tasks %}<ul>{% for t in tasks %}<li><a href="/student/task/{{ t.id }}">{{ t.title }}</a>{% if t.due_at %} · due {{ t.due_at|dt }}{% endif %} · {{ 'submitted' if t.id in subs else 'not submitted' }}</li>{% endfor %}</ul>
-{% else %}<p class="muted">No home tasks for this week.</p>{% endif %}
+{% else %}<p class="muted">No assignments for this week.</p>{% endif %}
 
 {% if feedback %}<h2>Feedback this week</h2>{% for f in feedback %}<div class="card prewrap">{{ f.text }}<div class="muted small">{{ f.author.full_name if f.author else '' }} · {{ f.created_at|dt }}</div></div>{% endfor %}{% endif %}
 {% endblock %}

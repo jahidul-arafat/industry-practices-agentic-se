@@ -392,7 +392,7 @@ def test_faculty_sets_up_own_course(db, login):
     db.expire_all()
     s = db.get(Course, b.id).settings
     assert s['structure']['unit'] == 'Module' and s['structure']['titles'] == {'1': 'Intro'} and s['calendar']['weeks'] == 6
-    assert s['teams'] == ['Blue', 'Red'] and s['insights']['description'] == 'A course about X' and s['defaults']['graded_attempts'] == 2
+    assert s['insights']['description'] == 'A course about X' and s['defaults']['graded_attempts'] == 2
     assert s['course_ai']['enabled'] is False and s['digest']['recipients'] == ['prof@example.edu']
     db.expire_all()
     assert db.get(Course, 1).settings['digest']['recipients'] == ['shamim@orangebd.com']     # course 1 unchanged

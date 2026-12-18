@@ -45,7 +45,7 @@ def active_admins(db):
 @router.get('')
 def dashboard(request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
     users = list(db.scalars(select(User)))
-    counts = {r: sum(1 for u in users if u.has(r) and u.active) for r in ROLE_NAMES}
+    counts = {r: sum(1 for u in users if u.has(r) and u.active and not (r == 'student' and u.is_preview)) for r in ROLE_NAMES}
     pending = sum(1 for u in users if u.approval == 'pending')
     backups = backup_list()
     sem = settings.get(db, 'semester')
@@ -59,46 +59,10 @@ def dashboard(request: Request, user=Depends(require_admin), db: Session = Depen
 
 @router.get('/course')
 def course_page(request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
-    cal, weeks = policy.get('calendar'), policy.get('weeks')
-    sem = settings.get(db, 'semester')
-    start = date.fromisoformat(sem['start']) if sem.get('start') else None
-    rows = []
-    for w in range(1, int(cal['weeks']) + 1):
-        cfg = weeks.get(str(w)) or {}
-        rows.append({'week': w, 'visible': cfg.get('visible', True), 'release': cfg.get('release') or '',
-                     'dates': f'{start + timedelta(days=7 * (w - 1)):%d %b} – {start + timedelta(days=7 * w - 1):%d %b}' if start else '',
-                     'open': policy.week_open(w)})
-    return render(request, 'admin/course.html', user=user, c=policy.get('course'), cal=cal, sem=sem, rows=rows,
-                  holidays='\n'.join(f'{h["date"]} {h.get("name", "")}'.strip() for h in cal.get('holidays', [])))
-
-
-@router.post('/course')
-def course_save(request: Request, name: str = Form(''), code: str = Form(''), department: str = Form(''), partner: str = Form(''),
-                semester_label: str = Form(''), start: str = Form(''), end: str = Form(''), weeks: int = Form(14), holidays: str = Form(''),
-                user=Depends(require_admin), db: Session = Depends(get_db)):
-    if not name.strip() or not 1 <= weeks <= 20:
-        return back('/admin/course', request, 'Give the course a name and 1–20 weeks.', 'error')
-    try:
-        s = date.fromisoformat(start).isoformat() if start else None
-        e = date.fromisoformat(end).isoformat() if end else None
-        hol = []
-        for line in holidays.splitlines():
-            if line.strip():
-                d, _, label = line.strip().partition(' ')
-                hol.append({'date': date.fromisoformat(d).isoformat(), 'name': label.strip()[:80]})
-    except ValueError:
-        return back('/admin/course', request, 'Dates must look like 2027-01-10 (holidays: one per line, date then name).', 'error')
-    if s and e and e < s:
-        return back('/admin/course', request, 'The semester must end after it starts.', 'error')
-    before = {'course': policy.get('course'), 'calendar': policy.get('calendar'), 'semester': settings.get(db, 'semester')}
-    course = dict(name=name.strip()[:200], code=code.strip()[:40], department=department.strip()[:120], partner=partner.strip()[:80],
-                  semester_label=semester_label.strip()[:40] or before['course'].get('semester_label'))
-    policy.put(db, 'course', course, user)
-    policy.put(db, 'calendar', {'weeks': weeks, 'holidays': sorted(hol, key=lambda h: h['date'])}, user)
-    settings.put(db, 'semester', {'start': s, 'end': e}, user)
-    audit(db, request, user, 'course_settings', 'course', before=before, after={'course': course, 'weeks': weeks, 'semester': [s, e], 'holidays': hol})
-    db.commit()
-    return back('/admin/course', request, 'Course settings saved.')
+    """2.1: the course's identity is edited on Admin > Courses > the course, and weeks and calendar in Course setup.
+    This old duplicate page now leads there (LMS audit: one source of truth for course details)."""
+    from ..ctx import course_id as _cid
+    return RedirectResponse(f'/admin/courses/{_cid()}' if _cid() else '/admin/courses', status_code=303)
 
 
 @router.post('/weeks')
@@ -536,7 +500,8 @@ def person_edit(uid: int, request: Request, full_name: str = Form(''), email: st
         return back(f'/admin/people/{uid}', request, 'Give a name and an email at an allowed domain.', 'error')
     if email and db.scalar(select(User).where(func.lower(User.email) == email, User.id != u.id)):
         return back(f'/admin/people/{uid}', request, 'Someone else uses that email.', 'error')
-    if student_id and db.scalar(select(User).where(User.student_id == student_id, User.id != u.id)):
+    if student_id and (db.scalar(select(User).where(User.student_id == student_id, User.id != u.id))
+                       or db.scalar(select(User).where(User.student_id_default == student_id, User.id != u.id))):
         return back(f'/admin/people/{uid}', request, 'Someone else has that student ID.', 'error')
     before = {'full_name': u.full_name, 'email': u.email, 'student_id': u.student_id, 'username': u.username}
     if email and email != (u.email or ''):
@@ -748,9 +713,9 @@ def content_void(request: Request, quiz_id: int = Form(0), reason: str = Form(''
     if err:
         return back('/admin/content', request, err, 'error')
     n = 0
-    for a in db.scalars(select(Attempt).where(Attempt.quiz_id == q.id, Attempt.status != 'voided')):
-        a.status, a.void_reason = 'voided', f'Voided by admin: {reason.strip()}'
-        n += 1
+    for aid in list(db.scalars(select(Attempt.id).where(Attempt.quiz_id == q.id, Attempt.status != 'voided'))):
+        if logic.void_attempt(db, aid, user, f'Voided by admin: {reason.strip()}')[0]:
+            n += 1
     audit(db, request, user, 'bulk_void', f'quiz:{q.key}', reason=reason.strip(), voided=n)
     db.commit()
     return back('/admin/content', request, f'{n} attempts on {q.key} voided.')

@@ -17,6 +17,7 @@ from ..sync import sync as run_sync
 from ..web import parse_local, render
 from ..ctx import course_id as cid
 from ..scope import scoped
+from .. import discussions as _disc, teams as _teams
 
 router = APIRouter(prefix='/teacher', dependencies=[Depends(csrf_protect)])
 USERNAME = re.compile(r'[a-z0-9][a-z0-9._-]{2,59}')
@@ -56,21 +57,24 @@ def dashboard(request: Request, user=Depends(require_staff), db: Session = Depen
     prog = logic.progress(db, studs)
     quizzes = list(db.scalars(select(Quiz).where(Quiz.course_id == cid(), Quiz.present.is_(True)).order_by(Quiz.week, Quiz.kind, Quiz.set_no)))
     weeks = sorted({q.week for q in quizzes} | {t.week for t in db.scalars(select(Task).where(Task.course_id == cid(), Task.active.is_(True))) if t.week})
-    pending_attempts = db.scalar(select(func.count()).select_from(Attempt).join(User, User.id == Attempt.user_id)
-                                 .where(Attempt.needs_grading.is_(True), Attempt.status == 'submitted', User.is_preview.is_(False)))
-    pending_subs = db.scalar(select(func.count()).select_from(Submission).join(User, User.id == Submission.user_id)
-                             .where(Submission.graded_at.is_(None), User.is_preview.is_(False)))
+    pending_attempts = db.scalar(select(func.count()).select_from(Attempt).join(User, User.id == Attempt.user_id).join(Quiz, Quiz.id == Attempt.quiz_id)
+                                 .where(Quiz.course_id == cid(), Attempt.needs_grading.is_(True), Attempt.status == 'submitted', User.is_preview.is_(False)))
+    pending_subs = db.scalar(select(func.count()).select_from(Submission).join(User, User.id == Submission.user_id).join(Task, Task.id == Submission.task_id)
+                             .where(Task.course_id == cid(), Submission.graded_at.is_(None), User.is_preview.is_(False)))
     graded = [q for q in quizzes if q.kind == 'graded']
     stats = [(q, logic.quiz_state(q), logic.quiz_stats(db, q)) for q in graded]
     return render(request, 'teacher/dashboard.html', user=user, students=studs, prog=prog, weeks=weeks, stats=stats,
                   pending_attempts=pending_attempts, pending_subs=pending_subs, storage=logic.storage_used(db),
-                  n_students=len(studs), open_quizzes=[q for q in quizzes if logic.quiz_state(q) == 'open'])
+                  n_students=len(studs), open_quizzes=[q for q in quizzes if logic.quiz_state(q) == 'open'],
+                  questions=_disc.unanswered_count(db), no_team=len(_teams.classmates_without_team(db)))
 
 
 @router.get('/grading')
 def grading(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
-    atts = list(db.scalars(select(Attempt).where(Attempt.needs_grading.is_(True), Attempt.status == 'submitted').order_by(Attempt.submitted_at)))
-    subs = list(db.scalars(select(Submission).where(Submission.graded_at.is_(None)).order_by(Submission.submitted_at)))
+    atts = list(db.scalars(select(Attempt).join(Quiz, Quiz.id == Attempt.quiz_id)
+                           .where(Quiz.course_id == cid(), Attempt.needs_grading.is_(True), Attempt.status == 'submitted').order_by(Attempt.submitted_at)))
+    subs = list(db.scalars(select(Submission).join(Task, Task.id == Submission.task_id)
+                           .where(Task.course_id == cid(), Submission.graded_at.is_(None)).order_by(Submission.submitted_at)))
     return render(request, 'teacher/grading.html', user=user, atts=atts, subs=subs)
 
 
@@ -79,7 +83,10 @@ def grading(request: Request, user=Depends(require_staff), db: Session = Depends
 @router.get('/students')
 def students_page(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
     pending = list(db.scalars(select(User).where(User.approval == 'pending', User.with_role('student')).order_by(User.created_at)))
-    return render(request, 'teacher/students.html', user=user, students=[s for s in students(db) if s.approval != 'pending'], pending=pending)
+    removed = list(db.scalars(select(User).join(CourseMember, CourseMember.user_id == User.id).where(
+        CourseMember.course_id == cid(), CourseMember.role == 'student', CourseMember.active.is_(False)).order_by(User.full_name)))
+    return render(request, 'teacher/students.html', user=user, students=[s for s in students(db) if s.approval != 'pending'], pending=pending,
+                  removed=removed)
 
 
 def check_new_user(db, username, email, student_id, full_name, role='student'):
@@ -172,9 +179,23 @@ async def import_students(request: Request, file: UploadFile = File(...), user=D
 
 def get_student(db, sid):
     s = db.get(User, sid)
-    if not s or not s.is_student:
+    if not s or s.membership('student') is None:     # a student of this course (also one removed from it, so they can be restored)
         raise HTTPException(404)
     return s
+
+
+def account_control(db, actor, s):
+    """May this teacher change the person's ACCOUNT (password, email, name)? Admins: yes. Faculty: only for a student-only account
+    whose every course is one this teacher teaches. Anything else is an admin's job (a teacher must never control a colleague's
+    or an admin's account, or a student's account in other teachers' courses)."""
+    if actor.has('admin'):
+        return True
+    if set(s.roles or []) - {'student'}:
+        return False
+    theirs = {m.course_id for m in db.scalars(select(CourseMember).where(CourseMember.user_id == s.id))}
+    mine = {m.course_id for m in db.scalars(select(CourseMember).where(CourseMember.user_id == actor.id, CourseMember.role == 'faculty',
+                                                                       CourseMember.active.is_(True)))}
+    return theirs <= mine
 
 
 @router.get('/student/{sid}')
@@ -187,6 +208,7 @@ def student_page(sid: int, request: Request, user=Depends(require_staff), db: Se
     fb = list(db.scalars(select(Feedback).where(Feedback.course_id == cid(), Feedback.student_id == s.id).order_by(Feedback.created_at.desc())))
     tasks = logic.tasks_for(db, s)
     return render(request, 'teacher/student.html', user=user, s=s, prog=logic.progress(db, [s])[s.id], atts=atts, subs=subs, fb=fb,
+                  in_course=s.membership('student').active, can_account=account_control(db, user, s),
                   tasks=tasks, submitted={x.task_id for x in subs}, effective_grade=logic.effective_grade)
 
 
@@ -195,6 +217,9 @@ def edit_student(sid: int, request: Request, full_name: str = Form(''), email: s
                  user=Depends(require_staff), db: Session = Depends(get_db)):
     s = get_student(db, sid)
     email = email.strip()
+    if not account_control(db, user, s) and (email != (s.email or '') or (full_name.strip() and full_name.strip() != s.full_name)):
+        return back(f'/teacher/student/{sid}', request, 'This account is also used in other courses, so only an admin can change its name or email. '
+                    'The team was not changed either; try again without editing the name or email.', 'error')
     if email and (not EMAIL.fullmatch(email) or db.scalar(select(User).where(func.lower(User.email) == email.lower(), User.id != s.id))):
         return back(f'/teacher/student/{sid}', request, 'That email is not valid or is used by someone else.', 'error')
     s.full_name = full_name.strip() or s.full_name
@@ -208,6 +233,8 @@ def edit_student(sid: int, request: Request, full_name: str = Form(''), email: s
 @router.post('/student/{sid}/reset-password')
 def reset_student_password(sid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
     s = get_student(db, sid)
+    if not account_control(db, user, s):
+        raise HTTPException(403, 'This account is also used outside your courses, so only an admin can reset its password.')
     return _reset(request, db, user, s)
 
 
@@ -223,12 +250,15 @@ def _reset(request, db, actor, target):
 
 @router.post('/student/{sid}/active')
 def toggle_active(sid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    """Remove the student from THIS course, or bring them back. The account and the work are kept; other courses are untouched."""
     s = get_student(db, sid)
-    s.active = not s.active
-    s.session_version += 1
-    audit(db, request, user, 'student_activate' if s.active else 'student_deactivate', f'user:{s.id}')
+    m = s.membership('student')
+    m.active = not m.active
+    s.__dict__.pop('_mcache', None)
+    audit(db, request, user, 'student_course_restore' if m.active else 'student_course_remove', f'user:{s.id}')
     db.commit()
-    return back(f'/teacher/student/{sid}', request, 'Account is now ' + ('active.' if s.active else 'deactivated: the student cannot log in.'))
+    return back(f'/teacher/student/{sid}', request, 'The student is back in this course.' if m.active else
+                'The student is removed from this course: they no longer see it. Their work and grades are kept; other courses are not affected.')
 
 
 @router.post('/student/{sid}/feedback')
@@ -349,12 +379,14 @@ def quiz_reseal(qid: int, request: Request, reason: str = Form(''), void_attempt
         return back(f'/teacher/quiz/{qid}', request, 'Give a reason for resealing (it is kept in the audit log).', 'error')
     q.locked = True
     q.results_released = False
+    q.release_at = None                 # a scheduled release must not bring the results back
+    q.show_results = 'after_release'
+    q.notify_on_release = False
     voided = 0
     if void_attempts:
-        for a in db.scalars(select(Attempt).where(Attempt.quiz_id == q.id, Attempt.status != 'voided')):
-            a.status = 'voided'
-            a.void_reason = f'Quiz resealed: {reason.strip()}'
-            voided += 1
+        for aid in list(db.scalars(select(Attempt.id).where(Attempt.quiz_id == q.id, Attempt.status != 'voided'))):
+            if logic.void_attempt(db, aid, user, f'Quiz resealed: {reason.strip()}')[0]:
+                voided += 1
     q.updated_at = now()
     audit(db, request, user, 'quiz_reseal', f'quiz:{q.key}', reason=reason.strip(), voided=voided)
     db.commit()
@@ -454,12 +486,16 @@ def get_attempt(db, aid):
 def attempt_page(aid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
     a = get_attempt(db, aid)
     return render(request, 'teacher/attempt.html', user=user, a=a, items=exports.script_items(a), ai_ok=policy.ai_on(),
+                  rules=logic.attempt_rules(), can_void=logic.may_void(user) and not policy.get('course').get('read_only'), voider=db.get(User, a.voided_by) if a.voided_by else None,
+                  open_void=request.query_params.get('void') == '1',
                   ai_jobs={x.id: ai_tasks.latest_job(db, 'assess_answer', f'answer:{x.id}') for x in a.answers})
 
 
 @router.post('/attempt/{aid}/grade')
 async def attempt_grade(aid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
     a = get_attempt(db, aid)
+    if a.user_id == user.id:
+        raise HTTPException(403, 'You cannot mark your own attempt.')
     if a.status != 'submitted':
         return back(f'/teacher/attempt/{aid}', request, 'Only submitted attempts can be graded.', 'error')
     form = await request.form()
@@ -495,14 +531,47 @@ async def attempt_grade(aid: int, request: Request, user=Depends(require_staff),
 
 
 @router.post('/attempt/{aid}/void')
-def attempt_void(aid: int, request: Request, reason: str = Form(''), user=Depends(require_staff), db: Session = Depends(get_db)):
+def attempt_void(aid: int, request: Request, reason: str = Form(''), confirm: str = Form(''), next: str = Form(''),
+                 user=Depends(require_staff), db: Session = Depends(get_db)):
     a = get_attempt(db, aid)
-    if len(reason.strip()) < 5:
-        return back(f'/teacher/attempt/{aid}', request, 'Give a reason (it is kept in the audit log).', 'error')
-    a.status, a.void_reason = 'voided', reason.strip()
-    audit(db, request, user, 'attempt_void', f'attempt:{a.id}', student=a.user.username, quiz=a.quiz.key, reason=reason.strip())
+    back_to = next if next.startswith('/teacher/') else f'/teacher/attempt/{aid}'
+    if not logic.may_void(user):
+        raise HTTPException(403, 'Only the course faculty can void attempts in this course.')
+    if not confirm:
+        return back(back_to, request, 'Tick "I understand" to confirm voiding this attempt.', 'error')
+    student, quiz = a.user, a.quiz
+    done, msg = logic.void_attempt(db, aid, user, reason)
+    if not done:
+        db.rollback()
+        return back(back_to, request, msg, 'error')
+    audit(db, request, user, 'attempt_void', f'attempt:{aid}', student=student.username, quiz=quiz.key, number=done.number,
+          before=done.void_prev_status, reason=done.void_reason)
     db.commit()
-    return back(f'/teacher/attempt/{aid}', request, 'Attempt voided. It no longer counts, so the student may attempt again.')
+    rules = logic.attempt_rules()
+    left = logic.attempts_allowed(db, quiz, student) - logic.attempts_used(db, quiz, student)
+    state = logic.quiz_state(quiz)
+    if left > 0 and state == 'open':
+        after = f'{student.full_name} may start a new attempt now ({left} left).'
+    elif left > 0:
+        after = f'{student.full_name} has {left} attempt(s) left, usable when the quiz is open (it is {logic.STATE_TEXT[state].lower()} now).'
+    else:
+        after = f'{student.full_name} has no attempts left; grant an extra attempt on the quiz page if they should try again.'
+    grade = 'It no longer counts toward the grade.' if rules.get('void_excluded_from_grade', True) else 'It still counts toward the grade (course rule).'
+    return back(back_to, request, f'Attempt {done.number} of {student.full_name} voided. {grade} {after}')
+
+
+@router.post('/attempt/{aid}/restore')
+def attempt_restore(aid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    a = get_attempt(db, aid)
+    if not logic.may_void(user):
+        raise HTTPException(403, 'Only the course faculty can undo a void in this course.')
+    done, msg = logic.restore_attempt(db, aid, user)
+    if not done:
+        db.rollback()
+        return back(f'/teacher/attempt/{aid}', request, msg, 'error')
+    audit(db, request, user, 'attempt_restore', f'attempt:{aid}', student=a.user.username, quiz=a.quiz.key, status=done.status)
+    db.commit()
+    return back(f'/teacher/attempt/{aid}', request, msg)
 
 
 @router.get('/attempt/{aid}/script.{fmt}')
@@ -558,7 +627,7 @@ def create_task(request: Request, title: str = Form(''), description: str = Form
     db.flush()
     audit(db, request, user, 'task_create', f'task:{t.id}', title=t.title, assigned_to=target)
     db.commit()
-    return back(f'/teacher/task/{t.id}', request, 'Task assigned.')
+    return back(f'/teacher/task/{t.id}', request, 'Assignment created.')
 
 
 def get_task(db, tid):
@@ -586,7 +655,7 @@ def edit_task(tid: int, request: Request, due_at: str = Form(''), active: str = 
     t.due_at, t.active = d, bool(active)
     audit(db, request, user, 'task_edit', f'task:{t.id}', due_at=str(d), active=t.active)
     db.commit()
-    return back(f'/teacher/task/{tid}', request, 'Task updated.')
+    return back(f'/teacher/task/{tid}', request, 'Assignment updated.')
 
 
 @router.get('/task/{tid}/submissions.zip')
@@ -609,6 +678,8 @@ def grade_submission(sid: int, request: Request, grade: str = Form(''), feedback
     s = scoped(db, Submission, sid)
     if not s:
         raise HTTPException(404)
+    if s.user_id == user.id:
+        raise HTTPException(403, 'You cannot mark your own work.')
     g = None
     if grade.strip():
         try:

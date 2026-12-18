@@ -1,7 +1,7 @@
 {% extends 'base.html' %}{% set title = 'My courses' %}
 {% block content %}
 <h1>My courses</h1>
-{% if not groups %}<p>You are not in a course yet. If your teacher gave you a join code, enter it below.</p>{% endif %}
+{% if not groups %}<p>{% if can_join %}You are not in a course yet. If your teacher gave you a join code, enter it below.{% elif is_admin %}You are not teaching or studying in a course. Manage courses on <a href="/admin/courses">Admin › Courses</a>.{% else %}You are not in a course yet. Ask the admin to add you to the course you teach.{% endif %}</p>{% endif %}
 {% for label, terms in groups %}
 <h2>{{ label }}</h2>
 {% for term, rows in terms %}
@@ -21,8 +21,8 @@
 </div>
 {% endfor %}
 {% endfor %}
-<h2>Join a course</h2>
+{% if can_join %}<h2>Join a course</h2>
 <form method="post" action="/courses/join" class="inline-form"><input type="hidden" name="csrf" value="{{ csrf }}">
-<label for="code">Join code from your teacher</label> <input type="text" id="code" name="code" maxlength="16" autocomplete="off" required> <button class="btn">Join</button></form>
+<label for="code">Join code from your teacher</label> <input type="text" id="code" name="code" maxlength="16" autocomplete="off" required> <button class="btn">Join</button></form>{% endif %}
 <p class="small">{% if 'student' in user.roles %}<a href="/record">My record across all terms</a>{% endif %}{% if is_admin %} · <a href="/admin/courses">All {{ n_all }} courses (admin)</a>{% endif %}</p>
 {% endblock %}

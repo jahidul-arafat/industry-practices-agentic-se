@@ -116,7 +116,7 @@ Before the lab:
 In class:
 
 - [ ] Stream A: mapped "who does what" with an AI assistant, found its mistakes and explained one part
-- [ ] Joined a team of 4 or 5 and agreed a starting role
+- [ ] Joined a team of 4 or 5 in the LMS (Team page) and agreed a starting role
 - [ ] Read the problem pack with your team
 - [ ] Cloned the team repository and asked the agent to explain it
 - [ ] Opened your first agent-made pull request, read the diff, and reviewed a teammate's

@@ -138,6 +138,8 @@ def enter_course(db: Session, cid, need='staff'):
     user = getattr(request.state, 'user', None) if request is not None else None
     if user is None:
         raise HTTPException(403)
+    if need == 'grader' and request.method not in ('GET', 'HEAD') and not GRADING_POSTS.match(request.url.path):
+        need = 'staff'                        # only marking is open to TAs; every other change needs faculty in THAT course
     if cid != ctx.course_id():
         roles = user.course_roles(cid)
         ok = user.has('admin') if need != 'student' else False
@@ -145,6 +147,7 @@ def enter_course(db: Session, cid, need='staff'):
         if not ok:
             raise HTTPException(403, 'This belongs to a course you are not part of.')
         switch_course(request, db, cid)
+        read_only_guard(request, db)          # the object's course decides whether it may change, not the course we came from
 
 
 def current_user(request: Request, db: Session = Depends(get_db)):
@@ -219,7 +222,7 @@ def require_student(request: Request, user: User = Depends(require_user), db: Se
     return user
 
 
-GRADING_POSTS = re.compile(r'^/teacher/(attempt/\d+/grade|submission/\d+/grade|answer/\d+/ai|submission/\d+/ai(-feedback)?)$')
+GRADING_POSTS = re.compile(r'^/teacher/(attempt/\d+/(grade|void|restore)|submission/\d+/grade|answer/\d+/ai|submission/\d+/ai(-feedback)?)$')
 
 
 def require_staff(request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):

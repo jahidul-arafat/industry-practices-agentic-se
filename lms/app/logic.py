@@ -1,6 +1,7 @@
 """The rules of the course: who may open which quiz, attempt limits, grading, tasks and progress.
 Every rule is checked here on the server; pages only display the outcome."""
 import hashlib
+import statistics
 import os
 import re
 import secrets
@@ -46,6 +47,84 @@ def attempts_of(db: Session, quiz: Quiz, user: User, include_void=False):
     return list(db.scalars(q.order_by(Attempt.number)))
 
 
+def attempt_rules():
+    """The course's rules for voided attempts (faculty setting, defaults in settings.DEFAULTS['attempt_rules'])."""
+    return policy.get('attempt_rules')
+
+
+def attempts_used(db: Session, quiz: Quiz, user: User):
+    """Attempts that use up the student's allowance. Voided ones do not, unless the course says they do."""
+    return len(attempts_of(db, quiz, user, include_void=bool(attempt_rules().get('void_counts_toward_limit'))))
+
+
+def counts_for_grade(a: Attempt):
+    """A submitted attempt counts toward grades; a voided one only if the course chose to keep voided attempts in the grade."""
+    if a.status == 'submitted':
+        return True
+    return a.status == 'voided' and a.void_prev_status == 'submitted' and not attempt_rules().get('void_excluded_from_grade', True)
+
+
+def graded_attempt_filter():
+    """SQL version of counts_for_grade."""
+    if attempt_rules().get('void_excluded_from_grade', True):
+        return Attempt.status == 'submitted'
+    return or_(Attempt.status == 'submitted', (Attempt.status == 'voided') & (Attempt.void_prev_status == 'submitted'))
+
+
+def may_void(user: User):
+    """Faculty and admins void attempts; a TA only when the course allows it."""
+    return user.is_staff or (user.has('ta') and bool(attempt_rules().get('ta_may_void')))
+
+
+def void_attempt(db: Session, attempt_id: int, user: User, reason: str):
+    """Void one attempt. Returns (attempt, message); attempt is None when nothing changed. The attempt and its answers are kept."""
+    reason = (reason or '').strip()[:2000]
+    rules = attempt_rules()
+    if rules.get('void_reason_required', True) and len(reason) < 5:
+        return None, 'Give a reason of at least 5 characters (it is kept in the audit log).'
+    a = db.scalar(select(Attempt).where(Attempt.id == attempt_id).with_for_update())   # two teachers at once: one wins
+    if a is None:
+        return None, 'This attempt does not exist.'
+    if a.status == 'voided':
+        return None, 'This attempt was already voided. Nothing changed.'
+    a.void_prev_status, a.status = a.status, 'voided'
+    a.void_reason, a.voided_by, a.voided_at = reason or None, user.id, now()
+    return a, 'Attempt voided.'
+
+
+def restore_attempt(db: Session, attempt_id: int, user: User):
+    """Undo a void: the attempt counts again exactly as before. Refused if it would give the student two attempts in progress."""
+    a = db.scalar(select(Attempt).where(Attempt.id == attempt_id).with_for_update())
+    if a is None or a.status != 'voided':
+        return None, 'Only a voided attempt can be restored.'
+    prev = a.void_prev_status or ('submitted' if a.submitted_at else 'in_progress')
+    if prev == 'in_progress' and db.scalar(select(func.count()).select_from(Attempt).where(
+            Attempt.quiz_id == a.quiz_id, Attempt.user_id == a.user_id, Attempt.status == 'in_progress')):
+        return None, 'The student has another attempt in progress, so this one cannot be restored now.'
+    if not attempt_rules().get('void_counts_toward_limit'):
+        from .models import Quiz as _Q
+        q, u = db.get(_Q, a.quiz_id), db.get(User, a.user_id)
+        if attempts_used(db, q, u) + 1 > attempts_allowed(db, q, u):
+            return None, ('The student has used their attempts since this void, so undoing it would give them more attempts than '
+                          'allowed. Grant an extra attempt on the quiz page first if both should count, or void the newer attempt.')
+    a.status, a.void_prev_status = prev, None
+    a.voided_by = a.voided_at = None
+    if prev == 'submitted':
+        recompute(a)
+    return a, 'Void undone: the attempt counts again.'
+
+
+def attempt_status_text(a: Attempt, for_student=False):
+    """One wording for an attempt's state everywhere (teacher tables, student pages, exports)."""
+    if a.status == 'voided':
+        return 'Voided'
+    if a.status == 'in_progress':
+        return 'In progress'
+    if a.needs_grading:
+        return 'Submitted, awaiting marking'
+    return 'Submitted'
+
+
 def released(quiz: Quiz, t=None):
     """A graded quiz's results are out: released now, or its scheduled release time has passed."""
     return bool(quiz.results_released or (quiz.release_at and (t or now()) >= quiz.release_at))
@@ -56,9 +135,14 @@ def results_visible(quiz: Quiz, t=None):
     return quiz.kind == 'practice' or quiz.show_results == 'immediate' or released(quiz, t)
 
 
-def answers_visible(quiz: Quiz, t=None):
-    """Students may see correct answers, explanations and per-question marks and feedback."""
-    return quiz.kind == 'practice' or quiz.show_results == 'immediate' or (released(quiz, t) and quiz.release_level == 'full')
+def answers_visible(quiz: Quiz, t=None, attempts_left=0):
+    """Students may see correct answers, explanations and per-question marks and feedback. A graded quiz shown 'immediately'
+    keeps the answers back while the student may still attempt it (they would see the key before their next attempt)."""
+    if quiz.kind == 'practice':
+        return True
+    if quiz.show_results == 'immediate':
+        return attempts_left <= 0 or quiz_state(quiz, t) != 'open'
+    return released(quiz, t) and quiz.release_level == 'full'
 
 
 def _lock_user(db: Session, user: User):
@@ -75,7 +159,7 @@ def start_attempt(db: Session, quiz: Quiz, user: User):
     for a in current:
         if a.status == 'in_progress':
             return a
-    if len(current) >= attempts_allowed(db, quiz, user):
+    if attempts_used(db, quiz, user) >= attempts_allowed(db, quiz, user):
         raise HTTPException(403, 'You have used all your attempts for this quiz.')
     number = (db.scalar(select(func.max(Attempt.number)).where(Attempt.quiz_id == quiz.id, Attempt.user_id == user.id)) or 0) + 1
     a = Attempt(quiz_id=quiz.id, user_id=user.id, number=number, snapshot=quiz.content, seed=secrets.randbelow(10 ** 6))
@@ -91,6 +175,9 @@ def can_submit(attempt: Attempt, quiz: Quiz, t=None):
     state = quiz_state(quiz, t)
     grace = timedelta(minutes=config.SUBMIT_GRACE_MIN)
     if state == 'closed' and quiz.closes_at and t <= quiz.closes_at + grace:
+        state = 'open'
+    # locked while the student was writing (the teacher pressed Lock at the end of class): the attempt may still be handed in
+    if state == 'locked' and quiz.updated_at and attempt.started_at <= quiz.updated_at and t <= quiz.updated_at + grace:
         state = 'open'
     if state != 'open':
         return False, 'This quiz is no longer open, so the attempt cannot be submitted.'
@@ -134,17 +221,28 @@ def submit_practice(db: Session, quiz: Quiz, user: User, form):
     if quiz_state(quiz) != 'open':
         raise HTTPException(403, 'This practice set is not open.')
     _lock_user(db, user)
-    used = attempts_of(db, quiz, user)
-    if len(used) >= attempts_allowed(db, quiz, user):
+    if attempts_used(db, quiz, user) >= attempts_allowed(db, quiz, user):
         raise HTTPException(403, 'You have used all your practice attempts for this set.')
-    a = Attempt(quiz_id=quiz.id, user_id=user.id, number=len(used) + 1, snapshot=quiz.content)
+    number = (db.scalar(select(func.max(Attempt.number)).where(Attempt.quiz_id == quiz.id, Attempt.user_id == user.id)) or 0) + 1
+    a = Attempt(quiz_id=quiz.id, user_id=user.id, number=number, snapshot=quiz.content)
     db.add(a)
     db.flush()
     return record_answers(db, a, form)
 
 
+def best_for_grade(attempts):
+    """THE attempt that counts for a graded quiz (grade book, CSV, record, release email): the best fully marked attempt.
+    If none is fully marked yet, the best attempt so far is returned with pending=True. Returns (attempt or None, pending)."""
+    done = [a for a in attempts if counts_for_grade(a)]
+    marked = [a for a in done if not a.needs_grading]
+    pick = lambda xs: max(xs, key=lambda a: (a.percent, -a.number))
+    if marked:
+        return pick(marked), False
+    return (pick(done), True) if done else (None, False)
+
+
 def best_attempt(attempts):
-    done = [a for a in attempts if a.status == 'submitted']
+    done = [a for a in attempts if counts_for_grade(a)]
     return max(done, key=lambda a: (a.score / a.max_score if a.max_score else 0, -a.number)) if done else None
 
 
@@ -279,7 +377,7 @@ def progress(db: Session, students, for_student=False):
     if not ids:
         return {}
     quizzes = {q.id: q for q in db.scalars(select(Quiz).where(Quiz.course_id == cid(), Quiz.present.is_(True)))}
-    attempts = [a for a in db.scalars(select(Attempt).where(Attempt.user_id.in_(ids), Attempt.status == 'submitted',
+    attempts = [a for a in db.scalars(select(Attempt).where(Attempt.user_id.in_(ids), graded_attempt_filter(),
                                                             Attempt.quiz_id.in_(list(quizzes) or [-1])))]
     tasks = list(db.scalars(select(Task).where(Task.course_id == cid(), Task.active.is_(True))))
     subs = list(db.scalars(select(Submission).where(Submission.user_id.in_(ids), Submission.task_id.in_([t.id for t in tasks] or [-1]))))
@@ -318,7 +416,7 @@ def progress(db: Session, students, for_student=False):
 
 def quiz_stats(db: Session, quiz: Quiz):
     attempts = list(db.scalars(select(Attempt).join(User, User.id == Attempt.user_id)
-                               .where(Attempt.quiz_id == quiz.id, Attempt.status == 'submitted', User.is_preview.is_(False))))
+                               .where(Attempt.quiz_id == quiz.id, graded_attempt_filter(), User.is_preview.is_(False))))
     pcts = sorted(a.percent for a in attempts)
     per_q = {}
     for a in attempts:
@@ -329,7 +427,7 @@ def quiz_stats(db: Session, quiz: Quiz):
     return {
         'n': len(attempts), 'students': len({a.user_id for a in attempts}),
         'mean': round(sum(pcts) / len(pcts)) if pcts else None,
-        'median': pcts[len(pcts) // 2] if pcts else None,
+        'median': round(statistics.median(pcts), 1) if pcts else None,     # the same median students see
         'pending': sum(1 for a in attempts if a.needs_grading),
         'per_question': {k: round(100 * v[0] / v[1]) if v[1] else 0 for k, v in per_q.items()},
     }
@@ -337,7 +435,7 @@ def quiz_stats(db: Session, quiz: Quiz):
 
 # ---------------- students who may need help ----------------
 
-AT_RISK_RULES = ('a graded quiz below 50%', 'two or more home tasks missing after their deadline', 'no login for 7 days')
+AT_RISK_RULES = ('a graded quiz below 50%', 'two or more assignments missing after their deadline', 'no login for 7 days')
 
 
 def at_risk(db: Session, students, t=None):
@@ -351,7 +449,7 @@ def at_risk(db: Session, students, t=None):
     subs = {(x.task_id, x.user_id) for x in db.scalars(select(Submission).where(Submission.user_id.in_(ids)))}
     low = {}
     for a in db.scalars(select(Attempt).join(Quiz, Quiz.id == Attempt.quiz_id).where(
-            Attempt.user_id.in_(ids), Attempt.status == 'submitted', Quiz.kind == 'graded', Quiz.course_id == cid(),
+            Attempt.user_id.in_(ids), graded_attempt_filter(), Quiz.kind == 'graded', Quiz.course_id == cid(),
             Attempt.needs_grading.is_(False))):
         if a.percent < 50:
             low.setdefault(a.user_id, []).append(f'{a.quiz.title.split(":")[0]} {a.percent}%')
@@ -363,7 +461,7 @@ def at_risk(db: Session, students, t=None):
             reasons.append('low graded quiz: ' + ', '.join(low[s.id]))
         missing = [x.title for x in tasks if task_visible(x, s) and (x.id, s.id) not in subs]
         if len(missing) >= 2:
-            reasons.append(f'{len(missing)} home tasks missing after the deadline')
+            reasons.append(f'{len(missing)} assignments missing after the deadline')
         if not s.last_login_at or s.last_login_at < t - timedelta(days=7):
             reasons.append('no login for 7 days' if s.last_login_at else 'has never logged in')
         if reasons:

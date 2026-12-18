@@ -13,7 +13,7 @@ The agent does the work; you read every diff, explain it and decide.
 
 1. Set up before the lab: [macOS](setup/macos.md), [Windows](setup/windows.md) or [Linux](setup/linux.md) (start with the course image).
 2. Run the setup check until it says `RESULT: PASS` ([Experiment 1](experiments.md#experiment-1-check-your-setup-and-let-the-agent-explain-it-individual-10-min)).
-3. Form your team and rank the [problem pack](examples/problem-pack.md).
+3. Form your team and register it in the LMS (open **Team**, create the team and invite your teammates; they accept there). Then rank the [problem pack](examples/problem-pack.md).
 4. Create the team repository from the [starter files](examples/team-repo-starter/).
 5. Do the seven [experiments](experiments.md), each with an explain-back and a log row.
 

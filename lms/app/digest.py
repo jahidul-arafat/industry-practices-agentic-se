@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import ai, logic, settings
-from .models import Attempt, AuditLog, Quiz, Submission, User, now
+from .models import Attempt, AuditLog, Quiz, Submission, Task, User, now
 from .web import fmt_dt, tz
 from .ctx import course_id as cid
 
@@ -34,12 +34,14 @@ def build(db: Session, use_ai=True):
     students = list(db.scalars(select(User).where(User.class_member(), User.active.is_(True))))
     ids = [s.id for s in students] or [-1]
     logins = db.scalar(select(func.count(func.distinct(AuditLog.actor_id))).where(AuditLog.action == 'login', AuditLog.at > since, AuditLog.actor_id.in_(ids)))
-    attempts = list(db.scalars(select(Attempt).where(Attempt.submitted_at > since, Attempt.user_id.in_(ids), Attempt.status == 'submitted')))
-    subs_new = db.scalar(select(func.count()).select_from(Submission).where(Submission.submitted_at > since, Submission.user_id.in_(ids)))
-    pend_a = list(db.scalars(select(Attempt).where(Attempt.needs_grading.is_(True), Attempt.status == 'submitted', Attempt.user_id.in_(ids)).order_by(Attempt.submitted_at)))
-    pend_s = list(db.scalars(select(Submission).where(Submission.graded_at.is_(None), Submission.user_id.in_(ids)).order_by(Submission.submitted_at)))
+    in_q = Attempt.quiz_id.in_(select(Quiz.id).where(Quiz.course_id == cid()))          # this course only
+    in_t = Submission.task_id.in_(select(Task.id).where(Task.course_id == cid()))
+    attempts = list(db.scalars(select(Attempt).where(in_q, Attempt.submitted_at > since, Attempt.user_id.in_(ids), Attempt.status == 'submitted')))
+    subs_new = db.scalar(select(func.count()).select_from(Submission).where(in_t, Submission.submitted_at > since, Submission.user_id.in_(ids)))
+    pend_a = list(db.scalars(select(Attempt).where(in_q, Attempt.needs_grading.is_(True), Attempt.status == 'submitted', Attempt.user_id.in_(ids)).order_by(Attempt.submitted_at)))
+    pend_s = list(db.scalars(select(Submission).where(in_t, Submission.graded_at.is_(None), Submission.user_id.in_(ids)).order_by(Submission.submitted_at)))
     pending = [{'what': f'Quiz: {a.quiz.title}', 'who': a.user.full_name, 'when': fmt_dt(a.submitted_at)} for a in pend_a] + \
-              [{'what': f'Task: {s.task.title}', 'who': s.user.full_name, 'when': fmt_dt(s.submitted_at)} for s in pend_s]
+              [{'what': f'Assignment: {s.task.title}', 'who': s.user.full_name, 'when': fmt_dt(s.submitted_at)} for s in pend_s]
     risk = logic.at_risk(db, students, t)
     quizzes = []
     for q in db.scalars(select(Quiz).where(Quiz.course_id == cid(), Quiz.kind == 'graded', Quiz.present.is_(True)).order_by(Quiz.week)):

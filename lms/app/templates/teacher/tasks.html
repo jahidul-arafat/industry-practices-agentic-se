@@ -1,13 +1,13 @@
-{% extends 'base.html' %}{% set title = 'Home tasks' %}
+{% extends 'base.html' %}{% set title = 'Assignments' %}
 {% block content %}
-<h1>Home tasks</h1>
-{% if tasks %}<table><tr><th>Task</th><th>Week</th><th>For</th><th>Due</th><th>Submitted</th><th></th></tr>
+<h1>Assignments</h1>
+{% if tasks %}<table><tr><th>Assignment</th><th>Week</th><th>For</th><th>Due</th><th>Submitted</th><th></th></tr>
 {% for t in tasks %}<tr><td><a href="/teacher/task/{{ t.id }}">{{ t.title }}</a>{% if not t.active %} <span class="badge">closed</span>{% endif %}</td><td>{{ t.week or '–' }}</td>
 <td>{% if t.target == 'all' %}everyone{% elif t.target == 'team' %}team {{ t.target_team }}{% else %}{{ t.target_user.full_name if t.target_user else '?' }}{% endif %}</td>
 <td>{{ t.due_at|dt if t.due_at else '–' }}</td><td>{{ counts.get(t.id, 0) }} / {{ expected[t.id] }}</td><td><a href="/teacher/task/{{ t.id }}/submissions.zip">ZIP</a></td></tr>{% endfor %}
-</table>{% else %}<p class="muted">No tasks yet.</p>{% endif %}
+</table>{% else %}<p class="muted">No assignments yet.</p>{% endif %}
 
-<h2>Assign a new task</h2>
+<h2>Assign a new assignment</h2>
 <form method="post" action="/teacher/tasks"><input type="hidden" name="csrf" value="{{ csrf }}">
 <div class="grid">
 <div><label for="f_title">Title</label><input id="f_title" type="text" name="title" required maxlength="300">
@@ -25,9 +25,9 @@
 <label for="f_description">Instructions</label><textarea id="f_description" name="description"></textarea>
 <label for="f_rubric">Rubric (for teachers and the AI assessment; students do not see it)</label><textarea id="f_rubric" name="rubric"></textarea>
 <fieldset><legend>AI assessment (local model)</legend>
-<label class="plain"><input type="checkbox" name="ai_enabled" value="1"> Allow "AI assessment" on this task's submissions</label><br>
+<label class="plain"><input type="checkbox" name="ai_enabled" value="1"> Allow "AI assessment" on this assignment's submissions</label><br>
 <label class="plain"><input type="radio" name="ai_mode" value="draft" checked> AI score is a draft; a teacher confirms it (recommended)</label><br>
 <label class="plain"><input type="radio" name="ai_mode" value="final"> AI score is final (a teacher can still change it)</label>
 {% if not ai_ok %}<p class="muted small">The local AI is not configured on this server yet.</p>{% endif %}</fieldset>
-<p><button class="btn">Assign task</button></p></form>
+<p><button class="btn">Assign assignment</button></p></form>
 {% endblock %}

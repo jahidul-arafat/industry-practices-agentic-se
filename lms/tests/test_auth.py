@@ -85,15 +85,20 @@ def test_password_reset_by_teacher_signs_student_out(db, login):
     assert db.query(AuditLog).filter_by(action='password_reset').count() == 1
 
 
-def test_deactivated_student_cannot_log_in(db, login):
+def test_teacher_removes_student_from_course_only(db, login):
+    """2.1 (LMS audit A1/A8): a teacher removes a student from THEIR course; the account stays usable elsewhere.
+    Deactivating a whole account is an admin action."""
     stu = make_user(db, 'stu')
     make_user(db, 'teach', role='faculty')
     s = login('stu')
     t = login('teach')
     t.get(f'/teacher/student/{stu.id}')
     t.post(f'/teacher/student/{stu.id}/active')
-    assert s.get('/student', follow_redirects=False).status_code == 303
-    assert Client().login('stu').status_code == 401
+    assert s.get('/student', follow_redirects=False).status_code in (303, 403)     # no longer in the course
+    assert Client().login('stu').status_code == 303                                # the account still works
+    assert 'Removed from this course' in t.get('/teacher/students').text
+    t.post(f'/teacher/student/{stu.id}/active')                                    # and back
+    assert s.get('/student', follow_redirects=False).status_code == 200
 
 
 def test_open_redirect_blocked(db, client):

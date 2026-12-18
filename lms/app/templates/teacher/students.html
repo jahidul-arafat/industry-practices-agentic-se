@@ -28,4 +28,5 @@ Students can also sign up themselves with the same email: that links them to thi
 <input type="file" name="file" accept=".csv,text/csv" required>
 <p><button class="btn">Import</button></p></form></div>
 </div>
+{% if removed %}<h2>Removed from this course</h2><p class="small">{% for s in removed %}<a href="/teacher/student/{{ s.id }}">{{ s.full_name }}</a>{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
 {% endblock %}

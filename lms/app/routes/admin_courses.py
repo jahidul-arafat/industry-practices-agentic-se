@@ -115,8 +115,10 @@ def courses_page(request: Request, term: int = 0, user=Depends(require_admin), d
         rows = [c for c in cs if c.term_id == t.id]
         if rows:
             by_term.append((t, rows))
+    preview = {u.id for u in db.scalars(select(User).where((User.is_preview.is_(True)) | (User.active.is_(False))))}
+    n_students = {c: sum(1 for m in ms if m.role == 'student' and m.active and m.user_id not in preview) for c, ms in members.items()}
     return render(request, 'admin/courses.html', user=user, by_term=by_term, terms=terms, term=term, members=members,
-                  phase=courses.course_phase)
+                  phase=courses.course_phase, n_students=n_students)
 
 
 @router.post('/courses')
@@ -147,7 +149,9 @@ def course_detail(cid: int, request: Request, user=Depends(require_admin), db: S
     c = get_course(db, cid)
     staff = list(db.scalars(select(CourseMember).where(CourseMember.course_id == cid, CourseMember.role.in_(('faculty', 'ta')))
                             .order_by(CourseMember.role)))
-    n_students = db.query(CourseMember).filter_by(course_id=cid, role='student').count()
+    n_students = (db.query(CourseMember).join(User, User.id == CourseMember.user_id)
+                  .filter(CourseMember.course_id == cid, CourseMember.role == 'student', CourseMember.active.is_(True),
+                          User.active.is_(True), User.is_preview.is_(False)).count())     # same rule as the teacher dashboard
     terms = list(db.scalars(select(Term).order_by(Term.position.desc(), Term.id.desc())))
     return render(request, 'admin/course_detail.html', user=user, c=c, staff=staff, n_students=n_students, terms=terms,
                   phase=courses.course_phase(c))
@@ -155,7 +159,7 @@ def course_detail(cid: int, request: Request, user=Depends(require_admin), db: S
 
 @router.post('/courses/{cid}/edit')
 def course_edit(cid: int, request: Request, code: str = Form(''), title: str = Form(''), department: str = Form(''),
-                institution: str = Form(''), term_id: int = Form(0), status: str = Form('active'),
+                institution: str = Form(''), term_id: int = Form(0), status: str = Form('active'), partner: str = Form(''),
                 user=Depends(require_admin), db: Session = Depends(get_db)):
     c = get_course(db, cid)
     t = db.get(Term, term_id) or c.term
@@ -166,6 +170,9 @@ def course_edit(cid: int, request: Request, code: str = Form(''), title: str = F
     before = {'code': c.code, 'title': c.title, 'term': c.term.name, 'status': c.status}
     c.code, c.title, c.term_id, c.status = code, title, t.id, status
     c.department, c.institution = department.strip()[:120] or None, institution.strip()[:120] or None
+    from sqlalchemy.orm.attributes import flag_modified
+    c.settings = dict(c.settings or {}, partner=partner.strip()[:80])
+    flag_modified(c, 'settings')
     audit(db, request, user, 'course_edit', f'course:{c.id}', before=before, after={'code': code, 'title': title, 'term': t.name, 'status': status})
     db.commit()
     policy.clear()

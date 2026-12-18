@@ -2,6 +2,7 @@
 {% block content %}
 <h1>{{ course.name }}</h1>
 <p class="muted">{{ course.code }} · {{ course.semester_label }}{% if sem.start %} · {{ sem.start }} to {{ sem.end or '' }}{% endif %}{% if course.department %} · {{ course.department }}{% endif %}</p>
+{% if staff %}<h2>Teaching staff</h2><ul>{% for u, r in staff %}<li>{{ u.full_name }} · {{ 'Teaching assistant' if r == 'ta' else 'Teacher' }}</li>{% endfor %}</ul>{% endif %}
 {% set any = namespace(v=false) %}
 {% for k, label in insights %}{% if ins.get(k) %}{% set any.v = true %}<h2>{{ label }}</h2>{% for p in ins[k].split('\n\n') %}<p class="pre">{{ p }}</p>{% endfor %}{% endif %}{% endfor %}
 {% if not any.v %}<p class="muted">Your teacher has not written the course information yet.</p>{% endif %}

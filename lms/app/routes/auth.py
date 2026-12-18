@@ -187,7 +187,7 @@ def signup(request: Request, email: str = Form(''), full_name: str = Form(''), s
     from ..models import Course
     if join_code:
         course = db.scalar(select(Course).where(Course.join_code == join_code, Course.status == 'active'))
-        if not course:
+        if not course or course.read_only():          # a past term's course takes no new students
             return fail('That course join code is not right. Ask your teacher for it.')
     else:      # no code: the course that takes open sign-ups (course 1 after the move to 2.0)
         course = next((c for c in db.scalars(select(Course).where(Course.status == 'active').order_by(Course.id))

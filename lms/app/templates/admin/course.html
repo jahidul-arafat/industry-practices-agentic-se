@@ -16,7 +16,7 @@
 <label for="ho">Holidays (one per line: date, then a name)</label><textarea id="ho" name="holidays" placeholder="2027-02-21 International Mother Language Day">{{ holidays }}</textarea>
 <p><button class="btn">Save course settings</button></p></form>
 <h2 id="weeks">Weeks students see</h2>
-<p class="muted small">A hidden week, or one before its release date, is invisible to students: its page, quizzes, practice sets and home tasks. Teachers see everything. Quiz locks still apply.</p>
+<p class="muted small">A hidden week, or one before its release date, is invisible to students: its page, quizzes, practice sets and assignments. Teachers see everything. Quiz locks still apply.</p>
 <form method="post" action="/admin/weeks"><input type="hidden" name="csrf" value="{{ csrf }}">
 <table><tr><th>Week</th><th>Dates</th><th>Visible</th><th>Release date (optional)</th><th>Students see it now</th></tr>
 {% for r in rows %}<tr><td>{{ r.week }}</td><td class="small">{{ r.dates }}</td><td><label class="plain"><input type="checkbox" name="visible_{{ r.week }}" value="1" {{ 'checked' if r.visible }}> visible</label></td>

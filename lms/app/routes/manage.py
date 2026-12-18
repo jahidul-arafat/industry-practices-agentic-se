@@ -155,7 +155,7 @@ def announce_toggle(aid: int, request: Request, user=Depends(require_staff), db:
 @router.post('/student/{sid}/approve')
 def approve(sid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
     s = db.get(User, sid)
-    if not s or s.approval != 'pending':
+    if not s or s.approval != 'pending' or s.membership('student') is None:     # only sign-ups that joined THIS course
         raise HTTPException(404)
     if not s.email_verified:
         return back('/teacher/students', request, 'This person has not confirmed their email yet.', 'error')
@@ -168,10 +168,15 @@ def approve(sid: int, request: Request, user=Depends(require_staff), db: Session
 @router.post('/student/{sid}/reject')
 def reject(sid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
     s = db.get(User, sid)
-    if not s or s.approval != 'pending':
+    if not s or s.approval != 'pending' or s.membership('student') is None:     # only sign-ups that joined THIS course
         raise HTTPException(404)
     audit(db, request, user, 'signup_reject', f'user:{s.id}', email=s.email)
-    db.delete(s)
+    from ..models import CourseMember as _CM
+    others = db.scalar(select(func.count()).select_from(_CM).where(_CM.user_id == s.id, _CM.course_id != cid()))
+    if others:                       # the account is in another course too: only take it out of this one
+        db.delete(s.membership('student'))
+    else:
+        db.delete(s)
     db.commit()
     return back('/teacher/students', request, 'Sign-up removed.')
 
@@ -179,7 +184,7 @@ def reject(sid: int, request: Request, user=Depends(require_staff), db: Session 
 # ---------------- analysis ----------------
 
 def analysis_data(db):
-    cached = jobs.cache_get('analysis')
+    cached = jobs.cache_get(f'analysis:{cid()}')
     if cached:
         return json.loads(cached)
     studs = [s for s in grades.class_students(db) if s.active]
@@ -188,7 +193,7 @@ def analysis_data(db):
     trend = {'labels': [f'W{w}' for w in weeks], 'series': [
         {'name': 'Graded quiz median %', 'values': [statistics.median([p[w]['graded'] for p in prog.values() if p[w]['graded'] is not None] or [0]) for w in weeks]},
         {'name': 'Practice attempts per student', 'values': [round(sum(p[w]['practice_n'] for p in prog.values()) / max(1, len(prog)), 1) for w in weeks]},
-        {'name': 'Tasks submitted %', 'values': [round(100 * sum(p[w]['submitted'] for p in prog.values()) / max(1, sum(p[w]['tasks'] for p in prog.values())))
+        {'name': 'Assignments submitted %', 'values': [round(100 * sum(p[w]['submitted'] for p in prog.values()) / max(1, sum(p[w]['tasks'] for p in prog.values())))
                                                 if sum(p[w]['tasks'] for p in prog.values()) else 0 for w in weeks]}]}
     quizzes = []
     for q in db.scalars(select(Quiz).where(Quiz.course_id == cid(), Quiz.kind == 'graded', Quiz.present.is_(True)).order_by(Quiz.week)):
@@ -210,7 +215,7 @@ def analysis_data(db):
         obins[min(9, int(v // 10))] += 1
     data = {'trend': trend, 'quizzes': quizzes, 'overall': {'labels': [f'{i * 10}–{i * 10 + 9}' if i < 9 else '90–100' for i in range(10)],
                                                          'series': [{'name': 'Students (overall to date)', 'values': obins}]}, 'n': len(studs)}
-    jobs.cache_set('analysis', json.dumps(data), 60)
+    jobs.cache_set(f'analysis:{cid()}', json.dumps(data), 60)
     return data
 
 
@@ -606,7 +611,10 @@ async def task_ai_review_save(tid: int, request: Request, user=Depends(require_s
         fb = (form.get(f'fb_{s.id}') or '').strip()
         if not publish and not raw:
             continue
-        g = float(raw) if raw else s.ai_score
+        try:
+            g = float(raw.replace(',', '.')) if raw else s.ai_score
+        except ValueError:
+            return back(f'/teacher/task/{tid}/ai-review', request, f'"{raw[:20]}" is not a number. Nothing was saved; correct it and save again.', 'error')
         if g is None or not 0 <= g <= t.max_points:
             continue
         if g != s.grade or fb != (s.feedback or ''):

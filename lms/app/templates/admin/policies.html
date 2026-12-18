@@ -3,7 +3,7 @@
 <h1>Policies</h1>
 <form method="post" action="/admin/policies" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
 <label for="ga">Default attempts for a new graded quiz</label><select id="ga" name="graded_attempts">{% for n in (1, 2) %}<option value="{{ n }}" {{ 'selected' if p.graded_attempts == n }}>{{ n }}</option>{% endfor %}</select>
-<label for="lp">Default late penalty for new tasks (%)</label><input type="number" id="lp" name="late_penalty" min="0" max="100" value="{{ p.late_penalty }}">
+<label for="lp">Default late penalty for new assignments (%)</label><input type="number" id="lp" name="late_penalty" min="0" max="100" value="{{ p.late_penalty }}">
 <label for="mf">Largest file (MB)</label><input type="number" id="mf" name="max_file_mb" min="1" max="30" value="{{ p.max_file_mb }}">
 <label for="mn">Files per submission</label><input type="number" id="mn" name="max_files" min="1" max="5" value="{{ p.max_files }}">
 <p class="muted small">Files × size must stay within {{ budget }} MB: the server's web proxy accepts at most {{ nginx }} MB per upload.</p>
