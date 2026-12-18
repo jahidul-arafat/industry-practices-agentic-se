@@ -1,18 +1,30 @@
 {% extends 'base.html' %}{% set title = 'My progress' %}
+{% from 'teacher/analytics/_chart.html' import chart, datatable %}
 {% block content %}
 <h1>My progress</h1>
-<p class="muted">Your results week by week, next to the class median. Hover a bar for its value; click a legend entry to hide it.{% if hidden_any %} Quiz scores your teacher has not released yet are not shown.{% endif %}</p>
-<h2>Graded quizzes</h2>
-<div class="chart" data-chart="bar" data-title="My graded quiz scores against the class median"><script type="application/json">{{ quiz_chart|tojson }}</script></div>
-{% if awaiting %}<p class="note">Awaiting release (not counted anywhere until your teacher releases it): {{ awaiting|join(', ') }}.</p>{% endif %}
-<h2>Practice</h2>
-<div class="chart" data-chart="bar" data-title="My best practice scores against the class median"><script type="application/json">{{ practice_chart|tojson }}</script></div>
-<h2>Assignments</h2>
-<div class="chart" data-chart="bar" data-title="Assignments submitted and assigned"><script type="application/json">{{ task_chart|tojson }}</script></div>
-<h2>My grade so far</h2>
+<p class="muted small">Your own results, one view at a time. Only marked work your teacher has released is counted; nothing here compares you with a named classmate.</p>
+<form method="get" action="/student/progress" class="an-controls" aria-label="Choose what to show" data-tour="my-analytics">
+{% if courses|length > 1 %}<div class="an-field"><label for="mp-course">Course</label><select id="mp-course" name="course">{% for c in courses %}<option value="{{ c.id }}"{% if course and c.id == course.id %} selected{% endif %}>{{ c.code }}</option>{% endfor %}</select></div>{% endif %}
+<div class="an-field an-primary"><label for="mp-view">View</label><select id="mp-view" name="view">{% for k, lab in cats %}<option value="{{ k }}"{% if k == view %} selected{% endif %}>{{ lab }}</option>{% endfor %}</select></div>
+<div class="an-field"><label for="mp-period">Period</label><select id="mp-period" name="period">{% for k, lab in periods %}<option value="{{ k }}"{% if k == period %} selected{% endif %}>{{ lab }}</option>{% endfor %}</select></div>
+<div class="an-field an-actions"><button class="btn">Show</button></div></form>
+<dl class="an-kpis">
+<div class="an-kpi"><dt>My grade so far</dt><dd class="an-num">{{ (head.overall ~ '%') if head.overall is not none else '–' }}</dd><dd class="muted small">released, marked work in the course weighting</dd></div>
+<div class="an-kpi"><dt>Submitted</dt><dd class="an-num">{{ head.due_submitted }}/{{ head.due }}</dd><dd class="muted small">assignments already due</dd></div>
+<div class="an-kpi"><dt>Still open for me</dt><dd class="an-num">{{ head.outstanding|length }}</dd></div>
+</dl>
+<section class="an-view" aria-labelledby="mp-title"><h2 id="mp-title">{{ dict(cats)[view] }}</h2>
+{% if P.kpis %}<p class="small">{% for k, v in P.kpis %}<b>{{ k }}:</b> {{ v }}{{ ' · ' if not loop.last }}{% endfor %}</p>{% endif %}
+{{ chart(P.chart) }}
+<p class="small an-def">{{ P.explain }}</p>
+{% if nxt %}<p><a class="btn" href="{{ nxt[1] }}">{{ nxt[0] if nxt[0]|length < 60 else 'Do the next open item' }}</a></p>{% endif %}
+{% if head.outstanding %}<details class="card"><summary>Still open for me ({{ head.outstanding|length }})</summary><ul>{% for t, u in head.outstanding %}<li>{% if u %}<a href="{{ u }}">{{ t }}</a>{% else %}{{ t }}{% endif %}</li>{% endfor %}</ul></details>{% endif %}
+{{ datatable(P.table) }}
+{% if weights %}<details class="an-table"><summary>How my grade so far is made up</summary>
 <table><tr><th>Part of the course</th><th>Weight</th><th>My score so far</th></tr>
 {% for w in weights %}{% set c = mine.cats[w.key] %}<tr><td>{{ w.label }}</td><td>{{ '%g' % w.weight }}%</td><td>{{ (c.to_date ~ '%') if c.to_date is not none else 'not marked yet' }}</td></tr>{% endfor %}
 <tr><th>Overall so far</th><th>100%</th><th>{{ (mine.to_date ~ '%') if mine.to_date is not none else '–' }}</th></tr></table>
-<p class="muted small">"So far" counts only work that has been marked and released. Quizzes awaiting release are left out, not counted as 0.</p>
-<script src="/static/charts.js"></script>
+<p class="muted small">"So far" counts only work that has been marked and released.</p></details>{% endif %}
+</section>
+<script src="/static/analytics.js"></script>
 {% endblock %}

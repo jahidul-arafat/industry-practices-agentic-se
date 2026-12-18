@@ -67,7 +67,42 @@ def dashboard(request: Request, user=Depends(require_staff), db: Session = Depen
                   pending_attempts=pending_attempts, pending_subs=pending_subs, storage=logic.storage_used(db),
                   n_students=len(studs), open_quizzes=[q for q in quizzes if logic.quiz_state(q) == 'open'],
                   questions=_disc.unanswered_count(db) if policy.feature('discussions') else 0,
-                  no_team=len(_teams.classmates_without_team(db)) if policy.feature('teams') else 0, attention=_attention(db))
+                  no_team=len(_teams.classmates_without_team(db)) if policy.feature('teams') else 0, attention=_attention(db),
+                  week=_teaching_week(db), greet=_greeting(user), team_counts=_teams.overview_counts(db) if policy.feature('teams') else None)
+
+
+def _greeting(user):
+    from ..web import tz
+    h = now().astimezone(tz()).hour
+    return ('Good morning' if h < 12 else 'Good afternoon' if h < 17 else 'Good evening') + ', ' + user.full_name
+
+
+def _teaching_week(db):
+    """2.3: what falls due in this course over the next 7 days (deadlines, quiz windows, reflections, peer feedback, team deadline)."""
+    from datetime import timedelta
+    from .. import forms as _F, peer as _peer
+    t, end = now(), now() + timedelta(days=7)
+    out = []
+    for x in db.scalars(select(Task).where(Task.course_id == cid(), Task.active.is_(True), Task.due_at >= t, Task.due_at <= end)):
+        out.append((x.due_at, f'Assignment due: {x.title}', f'/teacher/task/{x.id}'))
+    for q in db.scalars(select(Quiz).where(Quiz.course_id == cid(), Quiz.present.is_(True), Quiz.closes_at >= t, Quiz.closes_at <= end)):
+        out.append((q.closes_at, f'Quiz closes: {q.title}', f'/teacher/quiz/{q.id}'))
+    if policy.feature('reflections') or policy.feature('templates'):
+        for tp in _F.templates_for(db):
+            for w in _F.open_weeks(tp) or []:
+                d = _F.due_of(tp, w)
+                if d and t <= d <= end:
+                    out.append((d, f'Due: {tp.title}' + (f' (week {w})' if w else ''), f'/teacher/forms/{tp.id}?week={w}'))
+    if policy.feature('peer_feedback'):
+        for f in _peer.forms(db):
+            if f.closes_at and t <= f.closes_at <= end:
+                out.append((f.closes_at, f'Peer feedback closes: {f.title}', f'/teacher/feedback-forms/{f.id}'))
+    if policy.feature('teams'):
+        d = _teams.deadline(_teams.rules(db))
+        if d and t <= d <= end:
+            out.append((d, 'Team formation closes', '/teacher/teams'))
+    out.sort(key=lambda x: x[0])
+    return out[:10]
 
 
 def _attention(db):

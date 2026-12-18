@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% set title = 'Help' %}
+{% block content %}
+<h1>Help</h1>
+<h2>Guided tours</h2>
+<p class="muted small">A short walk through your home page. It only points at things; it never changes your work.</p>
+<table><tr><th>Tour</th><th>Status</th><th></th></tr>
+{% for t, title, p in mine %}<tr><td>{{ title|capitalize }}</td>
+<td class="small">{% if not p %}not taken yet{% elif p.status == 'completed' %}finished {{ p.completed_at|dt }}{% elif p.status == 'skipped' %}skipped{% else %}paused at step {{ p.step + 1 }}{% endif %}</td>
+<td><form method="post" action="/tours/{{ t }}" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="reset"><button class="btn small">{{ 'Replay the tour' if p else 'Start the tour' }}</button></form></td></tr>{% endfor %}</table>
+<h2>Finding things</h2>
+<ul>
+<li><b>Search</b> (top right, or Ctrl+K / Cmd+K): pages, activities and actions you are allowed to open.</li>
+<li><b>Notifications</b>: team invitations, answers and reminders. "Action required" lists only what still needs you.</li>
+{% if user.is_student %}<li><b>Home</b> shows your next activity and what is coming up; <b>Timeline</b> lists every date from all your courses; <b>My progress</b> shows your own results, one view at a time.</li>
+<li><b>Team</b>: choose a free place, create a team or invite classmates. Invitations also arrive by email; opening the email never accepts anything by itself.</li>{% endif %}
+{% if user.is_grader %}<li><b>Analytics</b>: choose the scope first (Course, Individual student, Team, Assessment). Individual student lists everyone, with or without a team.</li>{% endif %}
+{% if user.has('admin') %}<li><b>Admin home</b>: the operational alerts link straight to where each one is fixed.</li>{% endif %}
+</ul>
+<p class="small">Something not working? {% if user.is_student and feature('discussions') %}Ask in <a href="/discussions">Discussions</a> or tell your teacher.{% else %}Contact the LMS administrator.{% endif %}</p>
+{% endblock %}

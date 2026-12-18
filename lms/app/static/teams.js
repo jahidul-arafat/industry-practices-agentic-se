@@ -1,6 +1,24 @@
-/* Team seat matrix: show the chosen team, hide full teams on request, and refresh seat states every 8 s.
-   The server re-checks everything when the student presses "Confirm and join team"; this script only keeps the view fresh. */
+/* Team seat matrix (2.2, 2.3): search and "only free" filters on every matrix; on the choosing form, the selected team and a
+   refresh of seat states every 8 s. The server re-checks everything when the student presses "Confirm and join team". */
 (function () {
+  document.querySelectorAll('.seatgrid').forEach(function (grid) {
+    var scope = grid.parentElement;
+    var search = scope.querySelector('.teamsearch'), only = scope.querySelector('#onlyfree');
+    function filter() {
+      var q = (search && search.value || '').trim().toLowerCase(), shown = 0;
+      grid.querySelectorAll('.seatrow').forEach(function (row) {
+        var hit = !q || row.getAttribute('data-team').toLowerCase().indexOf(q) >= 0;
+        var free = !(only && only.checked) || !(row.classList.contains('full') || row.classList.contains('lockedrow'));
+        row.hidden = !(hit && free);
+        if (!row.hidden) shown++;
+      });
+      var nm = grid.querySelector('.nomatch');
+      if (nm) nm.hidden = shown > 0 || !grid.querySelector('.seatrow');
+    }
+    if (search) search.addEventListener('input', filter);
+    if (only) only.addEventListener('change', filter);
+  });
+
   var form = document.getElementById('seatform');
   if (!form) return;
   var out = document.getElementById('seatchoice');
@@ -14,8 +32,6 @@
     out.textContent = 'Selected team: ' + r.value + ' · ' + free + ' free place' + (free === 1 ? '' : 's') + '. Press "Confirm and join team".';
   }
   form.addEventListener('change', choice);
-  var only = document.getElementById('onlyfree');
-  if (only) only.addEventListener('change', function () { grid.classList.toggle('onlyfree', only.checked); });
   function refresh() {
     if (document.hidden) return;
     fetch(grid.getAttribute('data-live'), { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
@@ -25,8 +41,10 @@
       d.teams.forEach(function (t) {
         var row = grid.querySelector('.seatrow[data-team="' + CSS.escape(t.name) + '"]');
         if (!row) return;
+        var st = row.querySelector('.tstate');
+        var label = (t.locked ? 'locked' : (t.full ? 'full' : t.free + ' free')) + (t.pending ? ' · ' + t.pending + ' invitation' + (t.pending > 1 ? 's' : '') + ' pending' : '');
         var nowFree = row.querySelectorAll('label.seat').length;
-        if (nowFree === t.free && !t.locked) return;
+        if (nowFree === t.free && !t.locked) { st.textContent = label; return; }
         var spans = row.querySelector('.places');
         spans.innerHTML = '';
         t.places.forEach(function (p, i) {
@@ -44,7 +62,7 @@
           spans.appendChild(el);
         });
         row.classList.toggle('full', t.full);
-        row.querySelector('.tstate').textContent = t.locked ? 'locked' : (t.full ? 'full' : t.free + ' free');
+        st.textContent = label;
       });
       choice();
     }).catch(function () {});

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}{% set title = 'Analytics · individual student' %}
+{% from 'teacher/analytics/_chart.html' import chart, datatable %}
+{% block content %}
+<h1>Analytics</h1>
+<p class="muted small">One student's own record, independent of any team. Every active student of the course is listed, including the {{ A.n_noteam }} without a team.</p>
+<form method="get" action="/teacher/analysis" class="an-controls" aria-label="Choose what to show" data-tour="analytics-scope">
+<div class="an-field an-primary"><label for="an-scope">Analytics scope</label>
+<select id="an-scope" name="scope">{% for k, lab in A.scopes %}<option value="{{ k }}"{% if k == 'student' %} selected{% endif %}>{{ lab }}</option>{% endfor %}</select></div>
+<div class="an-field"><label for="an-find">Find a student</label><input type="search" id="an-find" placeholder="Name or student ID" autocomplete="off" aria-controls="an-student">
+<label for="an-student" class="sr-only">Student</label>
+<select id="an-student" name="student"><option value="">Choose a student…</option>
+{% for r in A.roster %}<option value="{{ r.id }}"{% if A.student and A.student.id == r.id %} selected{% endif %}>{{ r.name }} · {{ r.sid }} · {{ r.team or 'no team' }}</option>{% endfor %}</select></div>
+<div class="an-field"><label for="an-cat">Category</label><select id="an-cat" name="cat">{% for k, lab in A.cats %}<option value="{{ k }}"{% if k == A.cat %} selected{% endif %}>{{ lab }}</option>{% endfor %}</select></div>
+<div class="an-field"><label for="an-period">Period</label><select id="an-period" name="period">{% for k, lab in A.periods %}<option value="{{ k }}"{% if k == A.period %} selected{% endif %}>{{ lab }}</option>{% endfor %}</select></div>
+{% if A.student and A.head and A.head.team %}<input type="hidden" name="team" value="{{ A.head.team }}">{% endif %}
+<div class="an-field an-actions"><button class="btn">Show</button></div>
+</form>
+{% if not A.student %}
+<p class="note">Choose a student above. You do not need to choose a team first: students without a team are listed too ({{ A.n_noteam }} right now).</p>
+{% else %}{% set h = A.head %}{% set P = A.prof %}
+<section class="an-view" aria-labelledby="an-title">
+<div class="studenthead"><h2 id="an-title">{{ h.name }}</h2>
+<p class="muted">Student ID {{ h.sid }} · {% if h.team %}team {{ h.team }} · <a href="/teacher/analysis?scope=team&amp;view=progress&amp;team={{ h.team|urlencode }}">Switch to this team's analytics</a>{% else %}<b>no team yet</b>{% endif %}</p></div>
+<dl class="an-kpis">
+<div class="an-kpi"><dt>Overall so far</dt><dd class="an-num">{{ (h.overall ~ '%') if h.overall is not none else '–' }}</dd><dd class="muted small">marked work in the course weighting</dd></div>
+<div class="an-kpi"><dt>Submitted</dt><dd class="an-num">{{ h.due_submitted }}/{{ h.due }}</dd><dd class="muted small">of the assignments already due</dd></div>
+<div class="an-kpi"><dt>Outstanding</dt><dd class="an-num">{{ h.outstanding|length }}</dd><dd class="muted small">see the list below</dd></div>
+{% for k, v in P.kpis %}<div class="an-kpi"><dt>{{ k }}</dt><dd class="an-num">{{ v }}</dd></div>{% endfor %}
+</dl>
+<h3>{{ dict(A.cats)[A.cat] }}</h3>
+{{ chart(P.chart) }}
+<p class="small an-def">{{ P.explain }}</p>
+{{ datatable(P.table) }}
+<h3>Requires attention</h3>
+{% if h.outstanding %}<ul>{% for t, _ in h.outstanding %}<li>{{ t }}</li>{% endfor %}</ul>{% else %}<p class="muted">Nothing outstanding.</p>{% endif %}
+<p class="row"><a class="btn small" href="/teacher/student/{{ A.student.id }}">Full student record</a> <a class="btn small secondary" href="/teacher/student/{{ A.student.id }}#feedback">Write a note to the student</a> <a class="btn small secondary" href="/teacher/analysis.csv?{{ A.query }}">Download (CSV)</a></p>
+</section>{% endif %}
+<script src="/static/app.js"></script>
+<script src="/static/analytics.js"></script>
+{% endblock %}

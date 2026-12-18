@@ -43,6 +43,11 @@ USES = {'overview': ('team',), 'progress': ('week', 'team'), 'quizzes': ('quiz',
         'grades': ('team',), 'teams': (), 'reflections': ('template', 'week', 'team'), 'peer_feedback': ('team',),
         'meetings': ('team',), 'support': ('team',)}
 FILTER_KEYS = ('week', 'team', 'quiz', 'template')
+# 2.3: the explorer's first choice. Individual student is its own scope (any student, in a team or not; no team needed first).
+SCOPES = (('course', 'Course'), ('student', 'Individual student'), ('team', 'Team'), ('assessment', 'Assessment'))
+SCOPE_VIEWS = {'course': ('overview', 'progress', 'grades', 'reflections', 'peer_feedback', 'support'),
+               'team': ('teams', 'progress', 'grades', 'reflections', 'meetings', 'peer_feedback'),
+               'assessment': ('quizzes', 'assignments')}
 
 
 # ---------------- small helpers ----------------
@@ -713,9 +718,45 @@ FUNCS = {'overview': v_overview, 'progress': v_progress, 'quizzes': v_quizzes, '
          'teams': v_teams, 'reflections': v_reflections, 'peer_feedback': v_peer, 'meetings': v_meetings, 'support': v_support}
 
 
+def scope_of(params, view):
+    sc = params.get('scope')
+    if sc in dict(SCOPES):
+        return sc
+    for k in ('assessment', 'team', 'course'):
+        if view in SCOPE_VIEWS[k] and (k != 'team' or view in ('teams', 'meetings')):
+            return k
+    return 'course'
+
+
+def build_student(db, params):
+    """Scope = Individual student: pick any active student of the course, then one category."""
+    from . import learner
+    S = sorted(class_students(db), key=lambda x: x.full_name.lower())
+    uid = _int(params.get('student'))
+    s = next((x for x in S if x.id == uid), None)
+    cats = learner.categories(False)
+    cat = params.get('cat') if params.get('cat') in dict(cats) else cats[0][0]
+    period = params.get('period') if params.get('period') in dict(learner.PERIODS) else 'term'
+    roster = [{'id': x.id, 'name': x.full_name, 'sid': x.student_id or x.username, 'team': x.team} for x in S]
+    out = {'scope': 'student', 'scopes': SCOPES, 'roster': roster, 'student': s, 'cats': cats, 'cat': cat, 'periods': learner.PERIODS,
+           'period': period, 'n_noteam': sum(1 for r in roster if not r['team'])}
+    if s:
+        out['head'] = learner.header(db, s, False)
+        out['prof'] = learner.profile(db, s, cat, period, False)
+        out['query'] = urlencode({'scope': 'student', 'student': s.id, 'cat': cat, 'period': period})
+    return out
+
+
 def build(db: Session, params):
     """Everything the page needs: the views offered, the filters, and the chosen view's numbers."""
+    if params.get('scope') == 'student':
+        return build_student(db, params)
     view, f, views, opt = parse(db, params)
+    sc = scope_of(params, view)
+    allowed = [x for x in views if x[0] in SCOPE_VIEWS[sc]]
+    if allowed and view not in [k for k, _ in allowed]:
+        view = allowed[0][0]
+    views = allowed or views
     v = FUNCS[view](db, f, Charts())
     v.setdefault('extra', [])
     v.setdefault('drill', None)
@@ -725,7 +766,8 @@ def build(db: Session, params):
     if f['team'] and 'team' in USES[view]:
         scope.append(f'team {f["team"]}')
     v['scope'] = ' · '.join(scope)
-    return {'view': v, 'views': views, 'f': f, 'opt': opt, 'query': query(view, f), 'reset': query(view, {k: None for k in FILTER_KEYS})}
+    return {'scope': sc, 'scopes': SCOPES, 'view': v, 'views': views, 'f': f, 'opt': opt, 'query': query(view, f, scope=sc),
+            'reset': query(view, {k: None for k in FILTER_KEYS}, scope=sc)}
 
 
 def to_csv(data):
@@ -753,4 +795,26 @@ def to_csv(data):
         w.writerow([v['drill']['title']])
         w.writerow(v['drill']['head'])
         w.writerows(r['cells'] for r in v['drill']['rows'])
+    return out.getvalue()
+
+
+def student_csv(data):
+    """The individual view as CSV: who, the category, its figures and table (staff only, like the page)."""
+    out = io.StringIO()
+    from .exports import SafeWriter
+    w = SafeWriter(out)
+    if not data.get('student'):
+        w.writerow(['Choose a student first'])
+        return out.getvalue()
+    h, p = data['head'], data['prof']
+    w.writerow(['Student', h['name'], h['sid']])
+    w.writerow(['Team', h['team'] or 'none'])
+    w.writerow(['Category', dict(data['cats'])[data['cat']]])
+    w.writerow([])
+    for k, v in p['kpis']:
+        w.writerow([k, v])
+    w.writerow([])
+    w.writerow([p['table']['caption']])
+    w.writerow(p['table']['head'])
+    w.writerows(p['table']['rows'])
     return out.getvalue()

@@ -52,7 +52,51 @@ def dashboard(request: Request, user=Depends(require_admin), db: Session = Depen
     return render(request, 'admin/dashboard.html', user=user, counts=counts, pending=pending, n_users=len(users),
                   email_ok=config.email_configured(), ai_ok=policy.ai_on(), queue=queue_info(), backups=backups[:1], sem=sem,
                   sync=settings.get(db, 'sync_status') or {}, health=health(db, quick=True), course=policy.get('course'),
-                  archives=db.query(Archive).count(), weights_locked=policy.get('weights_locked'))
+                  archives=db.query(Archive).count(), weights_locked=policy.get('weights_locked'),
+                  ops=_operations(db, users, pending, backups), recent=_recent_admin(db))
+
+
+def _operations(db, users, pending, backups):
+    """2.3: the institution-level picture and the operational exceptions, each with why it matters and where to fix it."""
+    import time
+    from datetime import timedelta
+    from ..models import Course, CourseMember, EmailLog, TeamInvite, Term
+    t = now()
+    terms = [x for x in db.scalars(select(Term)) if x.phase() == 'current']
+    current = [c for c in db.scalars(select(Course).where(Course.term_id.in_([x.id for x in terms] or [-1])))]
+    staff = {c for c, in db.execute(select(CourseMember.course_id).where(CourseMember.role == 'faculty', CourseMember.active.is_(True)))}
+    alerts = []
+    if pending:
+        alerts.append((pending, 'self sign-up' + ('s wait' if pending != 1 else ' waits') + ' for approval: those students cannot use the LMS yet', '/admin/people?status=pending', 'Review'))
+    nofac = [c for c in current if c.status == 'active' and c.id not in staff]
+    if nofac:
+        alerts.append((len(nofac), 'current course offering' + ('s have' if len(nofac) != 1 else ' has') + ' no faculty assigned: ' + ', '.join(c.code for c in nofac[:4]), f'/admin/courses/{nofac[0].id}', 'Assign faculty'))
+    draft = [c for c in current if c.status == 'draft']
+    if draft:
+        alerts.append((len(draft), 'course offering' + ('s are' if len(draft) != 1 else ' is') + ' still a draft in the current term (students cannot see it): ' + ', '.join(c.code for c in draft[:4]), '/admin/courses', 'Review courses'))
+    failed = db.scalar(select(func.count()).select_from(EmailLog).where(EmailLog.status == 'failed', EmailLog.at >= t - timedelta(days=7))) or 0
+    if failed:
+        alerts.append((failed, 'email' + ('s' if failed != 1 else '') + ' failed to send in the last 7 days', '/admin/email', 'See the email log'))
+    inv = db.scalar(select(func.count()).select_from(TeamInvite).where(TeamInvite.status == 'pending', TeamInvite.email_status == 'failed')) or 0
+    if inv:
+        alerts.append((inv, 'open team invitation' + ('s' if inv != 1 else '') + ' could not be emailed (the invitation itself is in the LMS; the student can resend)', '/admin/email', 'See the email log'))
+    q = queue_info()
+    if q.get('ok') and q.get('failed'):
+        alerts.append((q['failed'], 'background job' + ('s' if q['failed'] != 1 else '') + ' failed', '/admin/system', 'Open System'))
+    if not backups or (time.time() - backups[0]['mtime']) > 2 * 86400:
+        alerts.append((None, 'No database backup in the last 2 days', '/admin/system', 'Open System'))
+    act = [u for u in users if u.active]
+    def held(u, r):                       # every role the account holds in any course (not just the current course)
+        return r in (u.roles or [])
+    overview = {'terms': len(terms), 'courses': sum(1 for c in current if c.status == 'active'), 'drafts': len(draft),
+                'students': sum(1 for u in act if held(u, 'student') and not u.is_preview), 'faculty': sum(1 for u in act if held(u, 'faculty')),
+                'admins': sum(1 for u in act if held(u, 'admin'))}
+    return {'alerts': alerts, 'overview': overview, 'term_names': ', '.join(x.name for x in terms) or 'none'}
+
+
+def _recent_admin(db, n=8):
+    from ..models import AuditLog
+    return list(db.scalars(select(AuditLog).where(AuditLog.action.notin_(('login', 'logout'))).order_by(AuditLog.at.desc()).limit(n)))
 
 
 # ---------------- course setup ----------------
@@ -269,7 +313,7 @@ def people_query(db, q='', role='', team='', status='', verified='', login=''):
         stmt = stmt.where(or_(func.lower(User.username).like(like), func.lower(User.email).like(like), func.lower(User.full_name).like(like),
                               func.lower(User.student_id).like(like)))
     if role in ROLE_NAMES:
-        stmt = stmt.where(User.with_role(role))
+        stmt = stmt.where(User.roles.any(role))            # 2.3: People is institution-wide: any course
     if role == 'preview':
         stmt = stmt.where(User.is_preview.is_(True))
     if team:

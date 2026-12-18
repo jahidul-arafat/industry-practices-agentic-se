@@ -101,6 +101,15 @@ def run(db, t=None):
 
 def still_needed(db, n, user):
     """A reminder disappears from Home as soon as the work is done."""
+    if n.kind == 'team_invite':
+        from .models import TeamInvite
+        try:
+            inv = db.get(TeamInvite, int(n.key.split(':')[1]))
+        except (ValueError, IndexError):
+            return False
+        return bool(inv and inv.status == 'pending')
+    if n.kind == 'team_answer':
+        return False                                    # information only: shown in the notification centre, not as a reminder
     if n.kind == 'team':
         return not teams.team_of(db, user.id) and policy.feature('teams')
     if n.kind == 'form':

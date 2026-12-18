@@ -54,7 +54,8 @@ SIMILARITY_FLAG = float(os.environ.get('SIMILARITY_FLAG', '0.92'))
 
 
 def email_configured():
-    return MAIL_BACKEND == 'memory' or bool(SMTP_USER and SMTP_PASSWORD)
+    # a local capture server (mailpit, SMTP_AUTH=0) needs no account; Gmail needs the user and App Password
+    return MAIL_BACKEND == 'memory' or bool(SMTP_HOST and (not SMTP_AUTH or (SMTP_USER and SMTP_PASSWORD)))
 
 
 def ai_configured():

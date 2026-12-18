@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% set title = 'Notifications' %}
+{% block content %}
+<h1>Notifications</h1>
+<p class="muted small">Invitations, answers and reminders from all your courses. Marking one as read does not complete the activity: what still needs doing stays under "Action required" until it is done.</p>
+<nav class="tabs" aria-label="Show">{% for k, lab in filters %}<a href="/notifications?show={{ k }}"{% if show == k %} aria-current="page" class="active"{% endif %}>{{ lab }}{% if k == 'action' and n_action %} ({{ n_action }}){% endif %}{% if k == 'unread' and notif_unread %} ({{ notif_unread }}){% endif %}</a>{% endfor %}</nav>
+{% if notif_unread %}<form method="post" action="/notifications/read-all" class="row"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Mark all as read</button></form>{% endif %}
+{% if rows %}<ul class="notiflist">
+{% for i in rows %}<li class="{{ 'unread' if not i.n.read_at }}{{ ' act' if i.action }}">
+<div><span class="badge">{{ i.title }}</span>{% if i.action %} <span class="badge late">Action required</span>{% endif %}{% if i.course %} <span class="small muted">{{ i.course }}</span>{% endif %}
+<p>{{ i.n.text }}</p>
+<p class="small muted">{{ i.n.created_at|dt }}{% if not i.n.read_at %} · unread{% endif %}</p></div>
+<div class="nacts">{% if i.n.link %}<a class="btn small" href="/notifications/{{ i.n.id }}/open">{{ 'Review' if i.n.kind == 'team_invite' else 'Open' }}</a>{% endif %}
+<form class="inline" method="post" action="/notifications/{{ i.n.id }}/read"><input type="hidden" name="csrf" value="{{ csrf }}">{% if i.n.read_at %}<input type="hidden" name="unread" value="1"><button class="linkbtn">Mark unread</button>{% else %}<button class="linkbtn">Mark read</button>{% endif %}</form></div>
+</li>{% endfor %}</ul>
+{% else %}<p class="muted">{{ {'all': 'No notifications yet. Team invitations, answers and reminders will appear here.', 'action': 'Nothing needs your action right now.', 'unread': 'Everything is read.', 'teams': 'No team notifications.', 'academic': 'No reminders about reflections or feedback.'}[show] }}</p>{% endif %}
+{% endblock %}

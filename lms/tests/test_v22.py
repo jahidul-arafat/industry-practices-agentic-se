@@ -300,7 +300,7 @@ def test_peer_feedback_anonymous_summary_after_release(content, login):
         r = who.post(f'/feedback/{f.id}/u:{ids["ana"]}', {'r_reliability': str(score), 'r_communication': '5',
                                                           'c_what-did-they-do-well': f'note from {score}', 'submit': '1'}, follow_redirects=True)
         assert 'Feedback submitted' in flashes(r)
-    assert '3.0' not in a.get('/feedback').text                                                    # nothing before release
+    assert '3.0' not in a.get('/feedback').text.split('<footer>')[0]                               # nothing before release (the footer holds the version)
     t.post(f'/teacher/feedback-forms/{f.id}/state', {'action': 'release'})
     page = a.get('/feedback').text
     assert '3.0' in page and 'note from 4' in page and 'Ben' not in page and 'Cai' not in page    # averages, no names
@@ -334,7 +334,7 @@ def test_next_activity_and_week_page(content, login):
     make_user(content, 'stu')
     s = login('stu')
     home = s.get('/student').text
-    assert 'Your next activity' in home and 'Join a team' in home
+    assert 'Project team required' in home and 'Choose a team' in home              # 2.3: the team card replaces the duplicate next step
     s.post('/student/team/join', {'team': 'Team 01'})
     home = s.get('/student').text
     assert 'Weekly reflection' in home.split('Your next activity')[1][:600]                       # then the reflection

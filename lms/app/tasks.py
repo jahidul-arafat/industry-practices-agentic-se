@@ -23,6 +23,18 @@ def send_email(to, subject, template, ctx):
     return mailer.send(to, subject, template, **ctx)
 
 
+def send_team_invite(inv_id):
+    """2.3: the email copy of a team invitation, inside the invitation's course."""
+    from . import ctx, invitations
+    from .models import TeamInvite
+    with ctx.using(_in_course_of(TeamInvite, inv_id)):
+        db = SessionLocal()
+        try:
+            return invitations.send(db, inv_id)
+        finally:
+            db.close()
+
+
 def _in_course_of(model, oid):
     """The course id of a row, for jobs that must run inside that course."""
     db = SessionLocal()

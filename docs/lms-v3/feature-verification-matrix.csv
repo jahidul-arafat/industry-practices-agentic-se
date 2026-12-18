@@ -1,0 +1,32 @@
+feature,reported done in,role,exists in code (before 2.3),backend works,UI reachable,correct role,found by clicking from home,click-through BEFORE 2.3 (audit 2026-12-18),click-through AFTER 2.3 (independent QA),final status,evidence
+Student team matrix,2.2.0,student,yes,yes,only while not in a team,yes,no once in a team,FAIL (hidden after joining or creating a team: the owner's case),PASS (Home card > Choose a team; read-only for members),working,evidence/team-formation; test_home_card_leads_to_matrix_and_members_still_see_it
+Team creation,2.1.0,student,yes,yes,collapsed section,yes,partly,PARTIAL (hidden in a collapsed section),PASS (Create a team on Home card and team page),working,evidence/invitations/01
+Classmate search,new,student,no,–,–,–,–,MISSING,PASS (search by name; statuses; names only),working,test_classmate_list_names_only_with_statuses
+Team invitations,2.1.0,student,yes,yes,collapsed dropdown,yes,partly,PARTIAL (dropdown of team-less classmates; empty on the live course),PASS (confirm step; message; cancel; resend),working,evidence/invitations
+Invitation email,new,student,no,–,–,–,–,MISSING,PARTIAL then fixed (QA D1 Reply-To leak fixed: opt-in only),working,evidence/email; test_email_failure_keeps_invitation_and_retry_sends_once
+Invitation acceptance,2.1.0,student,yes,yes,yes (team page),yes,yes,PASS (inside the LMS),PASS (review page from email link; explicit Accept),working,evidence/invitations/05-06
+Faculty individual analytics,new,faculty,record page only,yes,Students list only,yes,no,MISSING (not in Analytics),PASS (scope Individual student; all students incl. no team),working,evidence/analytics/faculty-individual-*
+Faculty team analytics,2.2.0,faculty,yes,yes,yes,yes,yes,PASS,PASS (scope Team),working,evidence/analytics/faculty-team-scope.png
+Student personal analytics,1.x / 2.2.0,student,yes,yes,yes,yes,yes,FAIL (three charts and tables at once),PASS (one view from a dropdown),working,evidence/analytics/student-*
+Analytics dropdown,2.2.0,faculty,yes,yes,yes,yes,yes,PASS,PASS (scope first),working,test_analytics
+Animated charts,2.2.0,all,yes,yes,yes,yes,yes,PASS,PASS (draw-in; none under reduced motion),working,
+Student guided tour,new,student,no,–,–,–,–,MISSING,PASS,working,evidence/onboarding/tour-student-*
+Faculty guided tour,new,faculty,no,–,–,–,–,MISSING,PASS,working,evidence/onboarding/tour-faculty-*
+Administrator guided tour,new,admin,no,–,–,–,–,MISSING,PASS,working,evidence/onboarding/tour-admin-*
+Student smart dashboard,2.2.0,student,yes,yes,yes,yes,yes,PARTIAL (next activity only; no team card or dates ahead),PASS,working,evidence/student
+Faculty smart dashboard,2.2.0,faculty,yes,yes,yes,yes,yes,PARTIAL (exceptions without reasons or actions),PASS,working,evidence/faculty/01-faculty-home.png
+Administrator smart dashboard,1.x,admin,yes,yes,via the Admin switch only,yes,no (admins landed on My courses),FAIL (not reached after sign-in; static list),PASS after QA fix D2 (counts are institution-wide),working,evidence/administrator/01-admin-home.png
+Login picture placement,2.2.1,all,map (no photograph),–,yes,–,–,PARTIAL (map could crowd the card at in-between widths),PASS (measured free space; 9 sizes) and 2.2.2 lower-left panel,working,evidence/login
+Notification centre,new,all,no,–,–,–,–,MISSING,PASS,working,test_marking_read_does_not_complete_the_action
+Next-action engine,2.2.0,student,yes,yes,yes,yes,yes,PASS,PASS,working,test_v22
+Personal timeline,new,student,no,–,–,–,–,MISSING,PASS,working,test_timeline_groups_by_day
+Search / command palette,new,all,no,–,–,–,–,MISSING,PASS (students never find classmates),working,test_search_respects_permissions
+Course weeks and materials (Week 1),2.0–2.2,student,yes,yes,yes,yes,yes,not re-audited,PASS,working,QA B
+Assignments (submit),1.x,student,yes,yes,yes,yes,yes,not re-audited,PASS,working,QA B
+Quizzes (open one),1.x,student,yes,yes,yes,yes,yes,not re-audited,not applicable (all quizzes locked in the synthetic course),working (tests),QA B
+Reflections (draft),2.2.0,student,yes,yes,yes,yes,yes,not re-audited,PASS,working,QA B
+Team workspace (members; tasks; meetings),2.2.0,student,yes,yes,yes,yes,yes,not re-audited,PASS,working,QA B
+Peer feedback page,2.2.0,student,yes,yes,yes,yes,yes,not re-audited,PASS,working,QA B
+Discussions (ask),2.1.0,student,yes,yes,yes,yes,yes,not re-audited,PASS,working,QA B
+Faculty: Students; Teams; Grading; Reflections; Discussions; Announcements; Course setup; Analytics scopes,1.x–2.2,faculty,yes,yes,yes,yes,yes,not re-audited,PASS (8 of 8),working,QA B
+Admin: People; Courses; Terms; Bulk setup; Email log; Audit log; System,1.x–2.1,admin,yes,yes,yes,yes,yes,not re-audited,PASS (7 of 7),working,QA B

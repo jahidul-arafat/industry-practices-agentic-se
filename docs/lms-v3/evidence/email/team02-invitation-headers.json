@@ -1,0 +1,15 @@
+{
+ "From": {
+  "Name": "Alex Rahman via Orangebd LMS",
+  "Address": "(the LMS sending account; local test value redacted)"
+ },
+ "To": [
+  {
+   "Name": "",
+   "Address": "v3.jamie@example.test"
+  }
+ ],
+ "ReplyTo": [],
+ "Subject": "Alex Rahman invited you to join Team 02 in Software Engineering (synthetic V3 audit)",
+ "Date": "2026-12-18T04:52:35.949Z"
+}

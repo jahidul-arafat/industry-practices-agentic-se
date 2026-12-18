@@ -1,15 +1,27 @@
 {% extends 'base.html' %}{% set title = 'Admin' %}
 {% block content %}
-<h1>Admin</h1>
-<p class="muted">{{ course.name }} · {{ course.code }} · term {{ course.semester_label }}{% if sem.start %} ({{ sem.start }} to {{ sem.end or '?' }}){% endif %}</p>
+<div class="hello" data-tour="home"><h1>Academic operations</h1>
+<p class="muted">Current term{{ 's' if ops.overview.terms != 1 }}: {{ ops.term_names }} · {{ ops.overview.courses }} active course offering{{ 's' if ops.overview.courses != 1 }}{% if ops.overview.drafts %} and {{ ops.overview.drafts }} draft{{ 's' if ops.overview.drafts != 1 }}{% endif %}.</p></div>
+<div class="grid two">
+<section class="card attention" data-tour="attention"><h2>Requires attention</h2>
+<ul class="todo">{% for n, text, url, action in ops.alerts %}<li>{% if n is not none %}<b>{{ n }}</b> {% endif %}{{ text }}. <a class="btn small" href="{{ url }}">{{ action }}</a></li>
+{% else %}<li class="muted">No operational issues right now.</li>{% endfor %}</ul></section>
+<section class="card" data-tour="overview"><h2>Institution overview</h2>
 <div class="stats">
-<div class="stat"><b>{{ counts.student }}</b><a href="/admin/people?role=student">active students</a></div>
-<div class="stat"><b>{{ counts.faculty }} · {{ counts.ta }}</b><a href="/admin/people?role=faculty">faculty · TAs</a></div>
-<div class="stat"><b>{{ counts.admin }}</b><a href="/admin/people?role=admin">admins</a></div>
+<div class="stat"><b>{{ ops.overview.students }}</b><a href="/admin/people?role=student">active students</a></div>
+<div class="stat"><b>{{ ops.overview.faculty }}</b><a href="/admin/people?role=faculty">faculty</a></div>
+<div class="stat"><b>{{ ops.overview.courses }}</b><a href="/admin/courses">active offerings</a></div>
 <div class="stat"><b>{{ pending }}</b><a href="/admin/people?status=pending">sign-ups to approve</a></div>
 <div class="stat"><b>{{ 'On' if email_ok else 'Off' }}</b><a href="/admin/email">email</a></div>
 <div class="stat"><b>{{ 'On' if ai_ok else 'Off' }}</b><a href="/admin/ai">local AI</a></div>
-</div>
+</div></section></div>
+<section data-tour="quick"><h2>Quick actions</h2>
+<p class="row quick"><a class="btn small" href="/admin/people">Manage users and roles</a> <a class="btn small" href="/admin/courses">Manage courses and faculty</a> <a class="btn small" href="/admin/terms">Academic terms</a> <a class="btn small" href="/admin/bulk">Enrol from a spreadsheet</a>
+<a class="btn small secondary" href="/admin/email">Email delivery</a> <a class="btn small secondary" href="/admin/system">System and backups</a> <a class="btn small secondary" href="/admin/audit">Audit history</a> <a class="btn small secondary" href="/admin/access">Sign-up and access</a> <a class="btn small secondary" href="/courses">My courses</a></p></section>
+<section><h2>Recent administrative activity</h2>
+{% if recent %}<table><tr><th>When</th><th>Who</th><th>What</th><th>Target</th></tr>{% for a in recent %}<tr><td class="small">{{ a.at|dt }}</td><td>{{ a.actor.full_name if a.actor else 'system' }}</td><td>{{ a.action|replace('_', ' ') }}</td><td class="small muted">{{ a.target or '' }}</td></tr>{% endfor %}</table>
+<p class="small"><a href="/admin/audit">The full audit log</a></p>{% else %}<p class="muted">No administrative actions yet.</p>{% endif %}</section>
+<details class="card"><summary>System status and every setting</summary>
 <h2>System</h2>
 <table class="kv">{% for k, v in health.items() %}<tr><td>{{ k }}</td><td class="{{ 'ok-t' if v.startswith('ok') or v.startswith('loaded') or v.startswith('asleep') else 'bad-t' }}">{{ v }}</td></tr>{% endfor %}
 <tr><td>queue</td><td>{% if queue.ok %}{{ queue.queued }} waiting · {{ queue.running }} running · {{ queue.failed }} failed{% else %}off{% endif %}</td></tr>
@@ -35,4 +47,5 @@
 <div class="card"><h3><a href="/admin/audit">Audit log</a></h3>Every sensitive action; filters and CSV.</div>
 <div class="card"><h3><a href="/admin/rollover">New term for this course</a></h3>Archive this offering (kept read-only) and start it again in a new term.</div>
 </div>
+</details>
 {% endblock %}

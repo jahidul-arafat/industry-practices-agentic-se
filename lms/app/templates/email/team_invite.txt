@@ -1,0 +1,19 @@
+Hello {{ name }},
+
+{{ inviter }} has invited you to join their project team in {{ course }}.
+
+Course: {{ course }}
+Team: {{ team }} ({{ members }} of {{ capacity }} places taken)
+Invited by: {{ inviter }}
+{% if expires %}Invitation expires: {{ expires }} (course time)
+{% endif %}{% if deadline %}Team deadline: {{ deadline }}
+{% endif %}{% if message %}
+Message from {{ inviter.split()[0] }}:
+{{ message }}
+{% endif %}
+Review the invitation: {{ site_url }}{{ path }}
+
+Opening the link does not accept anything: you decide on the invitation page. You can also answer from your LMS Home page.
+An invitation does not hold a place: if the team fills up first, you can still join another team.
+
+-- {{ site_name }} · {{ site_url }}

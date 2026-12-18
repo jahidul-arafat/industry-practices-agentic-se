@@ -98,6 +98,7 @@ class User(Base):
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    prev_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))      # 2.3: the sign-in before this one
 
     # ---- course-aware values: inside a course they come from the person's membership, else from the account ----
     def membership(self, role=None, cid=None):
@@ -545,6 +546,15 @@ class TeamInvite(Base):
     status: Mapped[str] = mapped_column(String(10), default='pending')    # pending | accepted | declined | cancelled | expired
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # 2.3: an optional note, an expiry, and the email copy's delivery state, kept apart from the invitation itself.
+    # email_status: none (no email) | queued | sent (handed to the mail server; Gmail reports no delivery) | failed | skipped
+    message: Mapped[str | None] = mapped_column(String(500))
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    email_status: Mapped[str] = mapped_column(String(10), default='none')
+    email_attempts: Mapped[int] = mapped_column(Integer, default=0)
+    email_error: Mapped[str | None] = mapped_column(String(300))
+    email_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    share_email: Mapped[bool] = mapped_column(Boolean, default=False)     # the inviter chose to let replies reach them
     from_user: Mapped[User | None] = relationship(foreign_keys=[from_user_id])
     to_user: Mapped[User] = relationship(foreign_keys=[to_user_id])
 
@@ -752,3 +762,19 @@ class ProgressMark(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))
     key: Mapped[str] = mapped_column(String(120))
     done_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class TourProgress(Base):
+    """2.3: where a person is in a guided tour (one row per person and tour: student | faculty | admin)."""
+    __tablename__ = 'tour_progress'
+    __table_args__ = (UniqueConstraint('user_id', 'tour', name='uq_tour_progress_user_tour'),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'), index=True)
+    tour: Mapped[str] = mapped_column(String(20))
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    step: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(10), default='started')     # started | completed | skipped
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    skipped_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

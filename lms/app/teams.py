@@ -110,6 +110,29 @@ def classmates_without_team(db, exclude_id=None):
     return list(db.scalars(q.order_by(User.full_name)))
 
 
+def classmates_for_invite(db, user, q=''):
+    """Students in this course offering the inviter may look for, with what can be done about each. Names only: no email
+    address or student ID of a classmate is ever shown. Staff preview records are left out (they are not students)."""
+    mine = team_of(db, user.id)
+    rows = db.execute(select(User, CourseMember.team).join(CourseMember, CourseMember.user_id == User.id).where(
+        CourseMember.course_id == cid(), CourseMember.role == 'student', CourseMember.active.is_(True), User.active.is_(True),
+        User.is_preview.is_(False), User.id != user.id).order_by(User.full_name)).all()
+    q = (q or '').strip().lower()
+    invited = {i.to_user_id for i in pending(db, team=mine, kind='invite')} if mine else set()
+    out = []
+    for u, team in rows:
+        if q and q not in u.full_name.lower():
+            continue
+        if team:
+            st, label = 'in_team', 'Already in a team' if team != mine else 'In your team'
+        elif u.id in invited:
+            st, label = 'pending', 'Invitation pending'
+        else:
+            st, label = 'available', 'Available'
+        out.append({'id': u.id, 'name': u.full_name, 'status': st, 'label': label})
+    return out
+
+
 def pending(db, **where):
     q = select(TeamInvite).where(TeamInvite.course_id == cid(), TeamInvite.status == 'pending')
     for k, v in where.items():
@@ -117,11 +140,17 @@ def pending(db, **where):
     return list(db.scalars(q.order_by(TeamInvite.created_at)))
 
 
+INVITE_DAYS = 7          # 2.3: an invitation lapses after a week, or at the team deadline if that comes first
+
+
 def expire_if_closed(db):
-    """Once students can no longer change teams, open invitations and requests can no longer be accepted."""
-    if formation_state(rules(db)) != 'open':
-        for inv in pending(db):
-            inv.status, inv.answered_at = 'expired', now()
+    """Once students can no longer change teams, open invitations and requests can no longer be accepted; an invitation
+    past its own expiry lapses too."""
+    closed = formation_state(rules(db)) != 'open'
+    t = now()
+    for inv in pending(db):
+        if closed or (inv.expires_at and inv.expires_at <= t):
+            inv.status, inv.answered_at = 'expired', t
 
 
 def _need_open(db):
@@ -189,7 +218,20 @@ def create(db, user, name):
     return name
 
 
-def invite(db, user, to_user_id):
+def clean_message(text):
+    text = re.sub(r'[ \t]+', ' ', (text or '').strip())
+    return re.sub(r'\n{3,}', '\n\n', text)[:500] or None
+
+
+def invite_expiry(r=None, t=None):
+    from datetime import timedelta
+    t = t or now()
+    e = t + timedelta(days=INVITE_DAYS)
+    d = deadline(r) if r else None
+    return min(e, d) if d and d > t else e
+
+
+def invite(db, user, to_user_id, message=None, share_email=False):
     lock_course(db)
     _need_open(db)
     if not rules(db).get('allow_invite', True):
@@ -208,7 +250,8 @@ def invite(db, user, to_user_id):
         raise TeamError('You already invited that classmate.')
     if _full(db, team, 1 + len(pending(db, team=team, kind='invite'))):
         raise TeamError(f'Your team would have more than {rules(db)["max_size"]} members with the invitations already sent.')
-    inv = TeamInvite(course_id=cid(), team=team, from_user_id=user.id, to_user_id=to_user_id, kind='invite')
+    inv = TeamInvite(course_id=cid(), team=team, from_user_id=user.id, to_user_id=to_user_id, kind='invite',
+                     message=clean_message(message), expires_at=invite_expiry(rules(db)), share_email=bool(share_email))
     db.add(inv)
     db.flush()
     return inv
@@ -436,6 +479,8 @@ def matrix(db, user_id=None, r=None):
     States: you | taken | free | locked. Occupied places are anonymous unless the course shows names (or it is your team)."""
     r = r or rules(db)
     mine = team_of(db, user_id) if user_id else None
+    waiting = dict(db.execute(select(TeamInvite.team, func.count()).where(TeamInvite.course_id == cid(), TeamInvite.status == 'pending',
+                                                                        TeamInvite.kind == 'invite').group_by(TeamInvite.team)).all())
     out = []
     for n_ in names(db):
         ms = members(db, n_)
@@ -449,7 +494,7 @@ def matrix(db, user_id=None, r=None):
         show = r.get('show_names') or n_ == mine
         out.append({'name': n_, 'n': len(ms), 'places': places, 'locked': locked, 'mine': n_ == mine,
                     'free': 0 if locked else max(0, r['max_size'] - len(ms)), 'full': len(ms) >= r['max_size'],
-                    'members': [x.full_name for x in ms] if show else []})
+                    'members': [x.full_name for x in ms] if show else [], 'pending': waiting.get(n_, 0)})
     return out
 
 

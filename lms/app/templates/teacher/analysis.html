@@ -1,9 +1,12 @@
 {% extends 'base.html' %}{% set title = 'Analytics' %}
 {% from 'teacher/analytics/_chart.html' import chart, datatable %}
 {% block content %}
-<h1>Class analytics</h1>
-<form method="get" action="/teacher/analysis" class="an-controls" aria-label="Choose what to show">
-<div class="an-field an-primary"><label for="an-view">Analytics view</label>
+<h1>Analytics</h1>
+<p class="muted small">Choose a scope first: the whole course, one student (in a team or not), one team, or one assessment. One view is shown at a time.</p>
+<form method="get" action="/teacher/analysis" class="an-controls" aria-label="Choose what to show" data-tour="analytics-scope">
+<div class="an-field an-primary"><label for="an-scope">Analytics scope</label>
+<select id="an-scope" name="scope">{% for k, lab in A.scopes %}<option value="{{ k }}"{% if k == A.scope %} selected{% endif %}>{{ lab }}</option>{% endfor %}</select></div>
+<div class="an-field"><label for="an-view">{{ {'team': 'Team view', 'assessment': 'Assessment view'}.get(A.scope, 'View') }}</label>
 <select id="an-view" name="view">{% for k, lab in A.views %}<option value="{{ k }}"{% if k == V.key %} selected{% endif %}>{{ lab }}</option>{% endfor %}</select></div>
 {% if 'quiz' in V.uses %}<div class="an-field"><label for="an-quiz">Quiz</label><select id="an-quiz" name="quiz">
 {% for i, t in A.opt.quizzes %}<option value="{{ i }}"{% if i == A.f.quiz %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>

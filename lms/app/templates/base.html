@@ -22,7 +22,7 @@
   {% elif portal in ('teacher', 'admin') and user.is_grader and course %}
   {{ nl('/teacher', 'Dashboard') }}{{ nl('/teacher/students', 'Students', '/teacher/student') }}{% if feature('teams') %}{{ nl('/teacher/teams', 'Teams', '/teacher/teams') }}{% endif %}{% if feature('quizzes') %}{{ nl('/teacher/quizzes', 'Quizzes', '/teacher/quiz') }}{% endif %}{% if feature('assignments') %}{{ nl('/teacher/tasks', 'Assignments', '/teacher/task') }}{% endif %}{% if feature('reflections') or feature('templates') or feature('peer_feedback') %}{{ nl('/teacher/forms', 'Reflections and feedback', '/teacher/f') }}{% endif %}{{ nl('/teacher/grading', 'Grading', '/teacher/grading') }}{% if feature('discussions') %}{{ nl('/discussions', 'Discussions', '/discussions') }}{% endif %}{{ nl('/teacher/announcements', 'Announcements') }}{% if feature('analytics') %}{{ nl('/teacher/analysis', 'Analytics') }}{% endif %}{{ nl('/teacher/course', 'Course setup') }}
   {% elif (user.is_student or view_as) and course %}
-  {{ nl('/student', 'Home') }}{% if feature('materials') %}{{ nl('/materials', 'Materials', '/materials') }}{% endif %}{% if feature('assignments') %}{{ nl('/student/tasks', 'Assignments', '/student/task') }}{% endif %}{% if feature('reflections') %}{{ nl('/reflections', 'Reflections', '/forms') }}{% endif %}{% if feature('teams') %}{{ nl('/student/team', 'Team', '/team') }}{% endif %}{{ nl('/feedback', 'Feedback', '/feedback') }}{% if feature('discussions') %}{{ nl('/discussions', 'Discussions', '/discussions') }}{% endif %}{{ nl('/student/progress', 'Grades', '/student/progress') }}{{ nl('/student/course', 'Course info') }}
+  {{ nl('/student', 'Home') }}{{ nl('/timeline', 'Timeline') }}{% if feature('materials') %}{{ nl('/materials', 'Materials', '/materials') }}{% endif %}{% if feature('assignments') %}{{ nl('/student/tasks', 'Assignments', '/student/task') }}{% endif %}{% if feature('reflections') %}{{ nl('/reflections', 'Reflections', '/forms') }}{% endif %}{% if feature('teams') %}{{ nl('/student/team', 'Team', '/team') }}{% endif %}{{ nl('/feedback', 'Feedback', '/feedback') }}{% if feature('discussions') %}{{ nl('/discussions', 'Discussions', '/discussions') }}{% endif %}{{ nl('/student/progress', 'My progress', '/student/progress') }}{{ nl('/student/course', 'Course info') }}
   {% endif %}
 {% endif %}
   {% if course and course.website and user and user.is_grader and portal != 'student' %}<a href="{{ course.website }}" class="external" rel="noopener">Public course website</a>{% endif %}
@@ -34,6 +34,9 @@
     {% if user.is_grader %}<a href="/teacher" class="{{ 'current' if portal == 'teacher' }}">Teacher</a>{% endif %}
     {% if user.is_student %}<a href="/student" class="{{ 'current' if portal == 'student' and not view_as }}">Student</a>{% endif %}
   </span>{% endif %}
+  {% if not user.must_change_password %}<button type="button" class="linkbtn searchbtn" id="searchbtn" data-tour="search" aria-keyshortcuts="Control+K Meta+K" title="Search (Ctrl+K or Cmd+K)">Search <kbd>Ctrl K</kbd></button>
+  <a class="bell" href="/notifications" data-tour="bell" aria-label="Notifications{{ ', ' ~ notif_unread ~ ' unread' if notif_unread }}">Notifications{% if notif_unread %}<span class="count">{{ notif_unread }}</span>{% endif %}</a>
+  <a href="/help" data-tour="help">Help</a>{% endif %}
   {{ request.state.real_user.full_name if request.state.real_user is defined else user.full_name }} <a href="/account/password">Password</a>
   <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkbtn">Log out</button></form></span>
 {% endif %}
@@ -44,5 +47,7 @@
 {% for kind, text in flashes %}<div class="flash {{ kind }}">{{ text }}</div>{% endfor %}
 {% block content %}{% endblock %}
 </main>
+{% if tour %}<script type="application/json" id="tour-data">{{ tour|tojson }}</script><script src="/static/tour.js" defer></script>{% endif %}
+{% if user and not user.must_change_password %}<script src="/static/search.js" defer></script>{% endif %}
 <footer>{% block footer %}{% if course %}{{ course.name }} · {{ course.department }}{% if course.partner %}, with {{ course.partner }}{% endif %} · {% endif %}{{ site.name }} {{ version }}{% endblock %}</footer>
 </body></html>

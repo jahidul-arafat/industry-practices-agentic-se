@@ -3,7 +3,7 @@ import secrets
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import RedirectResponse
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import config, logic, quizfmt, settings
@@ -74,10 +74,47 @@ def dashboard(request: Request, user=Depends(require_student), db: Session = Dep
                                .order_by(TeamTask.due_at.is_(None), TeamTask.due_at).limit(5))) if my_team and policy.feature('workspace') else []
     nxt = _next_activity(overdue, invites, needs_team and policy.feature('teams'), _teams.deadline(tr), quiz_todo, forms_todo, peer_todo, upcoming, my_tasks, meeting)
     return render(request, 'student/dashboard.html', user=user, prog=prog, overdue=overdue, quiz_todo=quiz_todo, invites=invites,
+                  home=_home_extras(db, user, tr, my_team, needs_team and policy.feature('teams')),
                   needs_team=needs_team and policy.feature('teams'), team_deadline=_teams.deadline(tr), cur_week=cur_week,
                   forms_todo=forms_todo, peer_todo=peer_todo, meeting=meeting, my_tasks=my_tasks, nxt=nxt, reminders=_auto.unread(db, user), announcements=announcements_for(db, user), weeks=weeks_with_content, open_quizzes=open_quizzes,
                   upcoming=upcoming, closing=closing, feedback=feedback, unread=sum(1 for f in feedback if not f.read_at),
                   graded_subs=sorted(graded_subs, key=lambda s: s.graded_at, reverse=True)[:5], effective_grade=logic.effective_grade)
+
+
+def _home_extras(db, user, tr, my_team, needs_team):
+    """2.3: what the redesigned Home adds: a greeting, the team card's facts, the next two weeks, what changed since the last
+    visit, and the student's other courses."""
+    from datetime import timedelta
+    from .. import courses as _courses, teams as _teams, timeline as TL
+    from ..models import Notification
+    from ..web import tz
+    t = now()
+    hour = t.astimezone(tz()).hour
+    greet = 'Good morning' if hour < 12 else ('Good afternoon' if hour < 17 else 'Good evening')
+    team = None
+    if needs_team:
+        mx = _teams.matrix(db, user.id, tr)
+        d = _teams.deadline(tr)
+        team = {'teams': len(mx), 'open_teams': sum(1 for x in mx if x['free'] > 0), 'free': sum(x['free'] for x in mx), 'deadline': d,
+                'days': (d - t).days if d else None, 'create': tr.get('allow_create', True), 'mode': tr.get('mode') or 'open'}
+    soon = [i for i in TL.items(db, user) if not i['done'] and i['when'] <= t + timedelta(days=14)][:8]
+    since = user.prev_login_at
+    changes = []
+    if since:
+        for n in db.scalars(select(Notification).where(Notification.user_id == user.id, Notification.created_at > since)
+                            .order_by(Notification.created_at.desc()).limit(5)):
+            changes.append({'text': n.text, 'url': f'/notifications/{n.id}/open', 'when': n.created_at})
+        for a in [a for a in announcements_for(db, user, limit=10) if a.created_at > since][:3]:     # targeting respected
+            changes.append({'text': f'New announcement: {a.title}', 'url': '/student#announcements', 'when': a.created_at})
+        n_fb = db.scalar(select(func.count()).select_from(Feedback).where(Feedback.course_id == cid(), Feedback.student_id == user.id,
+                                                                          Feedback.created_at > since)) or 0
+        if n_fb:
+            changes.append({'text': f'{n_fb} new feedback note{"s" if n_fb > 1 else ""} from your teacher', 'url': '/student/feedback', 'when': since})
+        changes.sort(key=lambda c: c['when'], reverse=True)
+    others = [c for c, roles in _courses.my_courses(db, user) if c.id != cid() and 'student' in roles]
+    full = {n for n, k in _teams.sizes(db).items() if k >= tr['max_size']}
+    return {'full_teams': full, 'greet': greet, 'first': user.full_name.split()[0], 'team': team, 'soon': soon, 'changes': changes[:6],
+            'since': since, 'others': others}
 
 
 def _next_activity(overdue, invites, needs_team, team_deadline, quiz_todo, forms_todo, peer_todo, upcoming, my_tasks, meeting):
@@ -408,23 +445,24 @@ def class_medians(db):
 
 
 @router.get('/progress')
-def progress_page(request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
-    prog = logic.progress(db, [user], for_student=True)[user.id]
-    med = class_medians(db)
-    weeks = [w for w in policy.units() if prog[w]['graded'] is not None or prog[w]['practice_n'] or prog[w]['tasks'] or med[w]['graded'] is not None]
-    lab = [f'W{w}' for w in weeks]
-    quiz_chart = {'max': 100, 'labels': lab, 'series': [{'name': 'My graded quiz %', 'values': [prog[w]['graded'] or 0 for w in weeks]},
-                                            {'name': 'Class median %', 'values': [med[w]['graded'] or 0 for w in weeks]}]}
-    practice_chart = {'max': 100, 'labels': lab, 'series': [{'name': 'My best practice %', 'values': [prog[w]['practice_best'] or 0 for w in weeks]},
-                                                {'name': 'Class median %', 'values': [med[w]['practice'] or 0 for w in weeks]}]}
-    task_chart = {'labels': lab, 'series': [{'name': 'Assignments submitted', 'values': [prog[w]['submitted'] for w in weeks]},
-                                            {'name': 'Assignments set', 'values': [prog[w]['tasks'] for w in weeks]}]}
-    weights, res = grades.compute(db, [user], for_student=True)
-    awaiting = [q.title for q in db.scalars(select(Quiz).where(Quiz.course_id == cid(), Quiz.kind == 'graded', Quiz.present.is_(True)).order_by(Quiz.week))
-                if not logic.results_visible(q) and db.scalar(select(Attempt.id).where(Attempt.quiz_id == q.id, Attempt.user_id == user.id,
-                                                                                         Attempt.status == 'submitted').limit(1))]
-    return render(request, 'student/progress.html', user=user, quiz_chart=quiz_chart, practice_chart=practice_chart, task_chart=task_chart, awaiting=awaiting,
-                  weights=weights, mine=res[user.id], hidden_any=any(prog[w].get('graded_hidden') for w in weeks))
+def progress_page(request: Request, view: str = '', period: str = '', course: int = 0, user=Depends(require_student), db: Session = Depends(get_db)):
+    """2.3: My progress, one view at a time (a dropdown), only this student's own released results."""
+    from .. import courses as _courses, learner
+    from ..security import switch_course
+    mine = [c for c, roles in _courses.my_courses(db, user) if 'student' in roles]
+    if course and course != cid() and course in [c.id for c in mine]:
+        switch_course(request, db, course)
+        user.__dict__.pop('_mcache', None)
+    cats = learner.categories(True)
+    view = view if view in dict(cats) else cats[0][0]
+    period = period if period in dict(learner.PERIODS) else 'term'
+    head = learner.header(db, user, True)
+    prof = learner.profile(db, user, view, period, True)
+    weights, res = grades.compute(db, [user], for_student=True) if view == 'assessments' else (None, None)
+    linked = [(t, u) for t, u in head['outstanding'] if u]
+    nxt = prof['actions'][0] if prof['actions'] else (linked[0] if linked else None)
+    return render(request, 'student/progress.html', user=user, cats=cats, view=view, period=period, periods=learner.PERIODS, head=head,
+                  P=prof, weights=weights, mine=res[user.id] if res else None, courses=mine, nxt=nxt)
 
 
 @router.post('/attempt/{attempt_id}/explain/{qid}')

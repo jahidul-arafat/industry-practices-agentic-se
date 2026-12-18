@@ -416,13 +416,13 @@ def test_student_navigation_is_lms_only(content, login):
     make_user(content, 'teach', role='faculty')
     page = login('stu').get('/student').text
     nav = page.split('<nav', 1)[1].split('</nav>', 1)[0]
-    for label in ('Home', 'Materials', 'Assignments', 'Grades', 'Discussions', 'Team', 'Course info'):
+    for label in ('Home', 'Materials', 'Assignments', 'My progress', 'Discussions', 'Team', 'Course info'):
         assert f'>{label}</a>' in nav
     assert 'github' not in nav.lower() and 'Course website' not in nav
     assert 'To do next' in page
     tnav = login('teach').get('/teacher').text.split('<nav', 1)[1].split('</nav>', 1)[0]
     assert 'Public course website' in tnav and 'aria-current="page"' in tnav
-    assert 'Needs your attention' in login('teach').get('/teacher').text
+    assert 'Requires attention' in login('teach').get('/teacher').text        # 2.3 wording
 
 
 def test_course_dates_come_from_the_term(db, login):

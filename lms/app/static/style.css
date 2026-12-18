@@ -219,3 +219,53 @@ body.has-sketch footer a{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){body.has-sketch main.narrow,body.has-sketch main.narrow::before{animation:none!important;transition:none}
   body.has-sketch .fl label,body.has-sketch .fl input,body.has-sketch main .btn{transition:none}body.has-sketch main .btn:hover{transform:none}}
 .nowrap{white-space:nowrap}
+/* 2.3: team page, matrix tools, invitations */
+.seat.you::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+.seatrow.mine{outline:2px solid var(--accent);outline-offset:1px}
+.matrixtools{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:4px 0 8px}
+.matrixtools input[type=search]{width:auto;min-width:12em;display:inline-block;margin:0}
+.seatrow[hidden]{display:none}
+table.invitelist td{vertical-align:middle}
+.card.invite{border-left:3px solid var(--accent)}
+section.card{margin:16px 0}
+/* 2.3: notification centre and timeline */
+nav.tabs{display:flex;flex-wrap:wrap;gap:4px 16px;border-bottom:1px solid var(--line);margin:8px 0 12px;padding:0;background:none}
+nav.tabs a{padding:6px 2px}
+ul.notiflist{list-style:none;padding:0;margin:0}
+ul.notiflist li{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px 12px;border-bottom:1px solid var(--line)}
+ul.notiflist li.unread{background:var(--card);border-left:3px solid var(--accent)}
+ul.notiflist li p{margin:4px 0}
+ul.notiflist .nacts{display:flex;gap:10px;align-items:center;flex-shrink:0}
+ul.timeline{list-style:none;padding:0;margin:0 0 8px}
+ul.timeline li{display:grid;grid-template-columns:11em 1fr auto;gap:4px 12px;padding:7px 0;border-bottom:1px solid var(--line)}
+ul.timeline li.done .tlwhat a{color:var(--muted)}
+.tlwhen{font-variant-numeric:tabular-nums;color:var(--muted)}
+.late-t{color:var(--bad)}
+@media (max-width:700px){ul.timeline li{grid-template-columns:1fr}ul.notiflist li{flex-direction:column}}
+.bell{position:relative;text-decoration:none}
+.bell .count{display:inline-block;min-width:1.4em;padding:0 5px;border-radius:9px;background:var(--accent);color:#fff;font-size:12px;text-align:center;margin-left:3px}
+/* 2.3: home dashboards */
+.hello h1{margin-bottom:2px}.hello p{margin-top:0}
+.card.teamneed{border-left:4px solid var(--accent)}
+.grid.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+ul.timeline.compact li{grid-template-columns:10.5em 1fr;padding:5px 0}
+ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:4px 0;border-bottom:1px solid var(--line)}
+kbd{font:12px/1 -apple-system,"Segoe UI",Arial,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 4px;background:var(--paper);color:var(--muted)}
+.searchbtn{white-space:nowrap}
+/* 2.3: guided tours: a highlighted target and a box beside it, in the house colours; no motion when reduced */
+.tourback{position:fixed;inset:0;background:rgba(34,38,43,.35);z-index:50}
+.tourbox{position:absolute;z-index:60;max-width:360px;width:calc(100% - 24px);background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--accent);
+  box-shadow:0 12px 32px rgba(34,38,43,.22);padding:14px 16px;font-size:15px}
+.tourbox h2{margin:2px 0 6px;font-size:19px;border:0}.tourbox p{margin:4px 0 10px}.tourbox .tourbtns{gap:6px;flex-wrap:wrap}
+.tourwelcome{position:fixed;top:18vh;left:50%;transform:translateX(-50%);max-width:460px}
+.tour-lit{position:relative;z-index:40;outline:3px solid var(--accent)!important;outline-offset:3px;box-shadow:0 0 0 9999px rgba(34,38,43,.18);transition:outline-offset .2s}
+@media (prefers-reduced-motion:reduce){.tour-lit{transition:none}}
+/* 2.3: command palette */
+.cpback{position:fixed;inset:0;background:rgba(34,38,43,.35);z-index:70;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
+.cpbox{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--accent);width:min(560px,calc(100% - 24px));box-shadow:0 16px 40px rgba(34,38,43,.25);padding:12px}
+.cpbox input{width:100%;font-size:17px;margin:0 0 8px}
+.cpbox ul{list-style:none;margin:0;padding:0;max-height:52vh;overflow:auto}
+.cpgroup{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:8px 6px 2px}
+.cpitem{padding:6px 8px;border-radius:4px}.cpitem a{text-decoration:none;color:var(--fg)}.cpitem.on{background:var(--card);outline:2px solid var(--accent)}
+.cphint{margin:8px 0 0}
+@media (max-width:600px){nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}nav .who{display:flex;gap:10px;align-items:center}}

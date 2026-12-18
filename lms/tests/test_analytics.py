@@ -52,9 +52,11 @@ def test_every_view_renders_for_staff_only(klass, login):
     db, s = klass
     add_everything(db, s)
     t, st, ta = login('teach'), login('ann'), login('helper')
-    page = t.get('/teacher/analysis').text
-    offered = re.findall(r'<option value="(\w+)"[^>]*>', page.split('id="an-view"')[1].split('</select>')[0])
-    assert offered == [k for k, _, _ in analytics.VIEWS]
+    offered = []                         # 2.3: views are grouped by scope; together the scopes offer every view
+    for sc in ('course', 'team', 'assessment'):
+        page = t.get(f'/teacher/analysis?scope={sc}').text
+        offered += re.findall(r'<option value="(\w+)"[^>]*>', page.split('id="an-view"')[1].split('</select>')[0])
+    assert set(offered) == {k for k, _, _ in analytics.VIEWS}
     for key, label, _ in analytics.VIEWS:
         r = t.get(f'/teacher/analysis?view={key}')
         assert r.status_code == 200 and f'<option value="{key}" selected>' in r.text and label in r.text
@@ -87,7 +89,7 @@ def test_views_hidden_when_feature_off_or_no_data(klass, login):
         f['teams'] = False                                                            # peer feedback and meetings need teams
         settings.put(db, 'features', f)
     db.commit()
-    page = t.get('/teacher/analysis').text
+    page = ''.join(t.get(f'/teacher/analysis?scope={sc}').text for sc in ('course', 'team', 'assessment'))   # 2.3: views by scope
     for k in ('reflections', 'teams', 'peer_feedback', 'meetings'):
         assert f'<option value="{k}"' not in page
     assert '<option value="assignments"' in page
@@ -195,8 +197,8 @@ def test_filters_persist_reset_and_csv_link(klass, login):
     page = t.get('/teacher/analysis?view=support&week=2&team=Alpha').text
     assert '<input type="hidden" name="week" value="2">' in page                  # kept when switching view
     assert '<option value="Alpha" selected>' in page
-    assert 'href="/teacher/analysis.csv?view=support&amp;week=2&amp;team=Alpha"' in page
-    assert 'href="/teacher/analysis?view=support">Reset filters' in page
+    assert 'href="/teacher/analysis.csv?view=support&amp;week=2&amp;team=Alpha&amp;scope=course"' in page
+    assert 'href="/teacher/analysis?view=support&amp;scope=course">Reset filters' in page
     assert kpis(page)['Students who may need help'] == '2 of 2'                    # team Alpha, never logged in
     css = t.get('/static/style.css').text.split('/* analytics 2.2 */')[1]
     assert 'prefers-reduced-motion:reduce' in css and 'an-grow' in css

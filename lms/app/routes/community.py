@@ -5,7 +5,7 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .. import discussions as disc, policy, teams
+from .. import config, discussions as disc, invitations, policy, teams
 from ..db import get_db
 from ..models import Post, Task, User
 from ..security import NoCourse, audit, csrf_protect, flash, read_only_guard, require_staff, require_student, require_user
@@ -24,7 +24,7 @@ def go(url, request, msg=None, kind='ok'):
 # ---------------- students: my team ----------------
 
 @router.get('/student/team')
-def my_team(request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
+def my_team(request: Request, q: str = '', user=Depends(require_student), db: Session = Depends(get_db)):
     policy.require_feature('teams')
     teams.expire_if_closed(db)
     db.commit()
@@ -38,14 +38,24 @@ def my_team(request: Request, user=Depends(require_student), db: Session = Depen
     return render(request, 'student/team.html', user=user, rules=r, state=teams.formation_state(r), state_text=teams.STATE_TEXT,
                   deadline=teams.deadline(r), opens=teams._when(r.get('opens_at')), team=mine,
                   members=teams.members(db, mine) if mine else [], roles=_roles(db, mine) if mine else {},
-                  matrix=teams.matrix(db, user.id, r) if not mine else [],
+                  matrix=teams.matrix(db, user.id, r),                       # 2.3: members see it too (their place is marked)
+                  invite_q=q.strip()[:60], email_text=invitations.EMAIL_TEXT, config_email=config.email_configured(), can_retry=invitations.can_retry,
                   invites_to_me=teams.pending(db, to_user_id=user.id, kind='invite'),
                   my_requests=teams.pending(db, from_user_id=user.id, kind='request'),
-                  sent=teams.pending(db, team=mine, kind='invite') if mine else [],
+                  sent=teams.pending(db, team=mine, kind='invite') if mine else [], answered=_answered(db, mine) if mine else [],
                   requests_to_team=teams.pending(db, team=mine, kind='request') if mine else [],
-                  classmates=teams.classmates_without_team(db, exclude_id=user.id) if mine else [],
+                  classmates=teams.classmates_for_invite(db, user, q) if mine else [],
                   open_teams=[(n, sizes.get(n, 0)) for n in teams.names(db) if 0 < sizes.get(n, 0) < r['max_size']] if not mine else [],
                   team_tasks=team_tasks, ws=ws, repo=(r.get('repos') or {}).get(mine) if mine else None)
+
+
+def _answered(db, team, days=14):
+    """Invitations from this team answered or closed in the last two weeks (so a decline is visible to the inviter)."""
+    from datetime import timedelta
+    from ..models import TeamInvite, now as _now
+    return list(db.scalars(select(TeamInvite).where(TeamInvite.course_id == cid(), TeamInvite.team == team, TeamInvite.kind == 'invite',
+                                                    TeamInvite.status != 'pending', TeamInvite.answered_at >= _now() - timedelta(days=days))
+                           .order_by(TeamInvite.answered_at.desc()).limit(10)))
 
 
 def _roles(db, team):
@@ -74,7 +84,7 @@ def team_matrix_json(request: Request, user=Depends(require_student), db: Sessio
     policy.require_feature('teams')
     r = teams.rules(db)
     return JSONResponse({'state': teams.formation_state(r), 'mine': teams.team_of(db, user.id),
-                         'teams': [{k: x[k] for k in ('name', 'n', 'free', 'full', 'locked', 'places')} for x in teams.matrix(db, user.id, r)]},
+                         'teams': [{k: x[k] for k in ('name', 'n', 'free', 'full', 'locked', 'places', 'pending')} for x in teams.matrix(db, user.id, r)]},
                         headers={'Cache-Control': 'no-store'})
 
 
@@ -132,12 +142,56 @@ def team_create(request: Request, name: str = Form(''), user=Depends(require_stu
                            'team_create', name=name.strip()[:60])
 
 
+@router.get('/student/team/invite')
+def team_invite_confirm(request: Request, to: int = 0, user=Depends(require_student), db: Session = Depends(get_db)):
+    """Step 2 of inviting: who, which team, an optional message, and what will happen. Nothing is sent from this page's GET."""
+    policy.require_feature('teams')
+    mine = teams.team_of(db, user.id)
+    pick = next((c for c in teams.classmates_for_invite(db, user) if c['id'] == to), None) if mine else None
+    if not mine or not pick:
+        return go('/student/team', request, 'Choose a classmate from your course first.', 'error')
+    r = teams.rules(db)
+    return render(request, 'student/team_invite.html', user=user, team=mine, pick=pick, rules=r, members=len(teams.members(db, mine)),
+                  expires=teams.invite_expiry(r), email_on=config.email_configured())
+
+
 @router.post('/student/team/invite')
-def team_invite(request: Request, to: int = Form(0), user=Depends(require_student), db: Session = Depends(get_db)):
+def team_invite(request: Request, to: int = Form(0), message: str = Form(''), share: str = Form(''), user=Depends(require_student), db: Session = Depends(get_db)):
+    policy.require_feature('teams')
     target = db.get(User, to)
-    return _student_action(request, db, user, lambda: teams.invite(db, user, to),
-                           f'Invitation sent to {target.full_name if target else "your classmate"}. They join when they accept it.',
-                           'team_invite', to=to)
+    try:
+        inv = teams.invite(db, user, to, message, share_email=share == '1')
+        db.flush()
+        invitations.notify_invited(db, inv)
+        send = invitations.prepare_email(db, inv)
+    except teams.TeamError as e:
+        db.rollback()
+        return go('/student/team', request, str(e), 'error')
+    audit(db, request, user, 'team_invite', 'team', to=to, invite=inv.id, email=inv.email_status)
+    db.commit()
+    if send:
+        invitations.queue_email(inv.id)                    # after the commit: the job reads the saved invitation
+    name = target.full_name if target else 'your classmate'
+    how = ' and by email' if send else ''
+    return go('/student/team', request, f'Invitation sent to {name} in the LMS{how}. They join only when they accept it.')
+
+
+@router.post('/student/team/invite/{inv_id}/resend')
+def team_invite_resend(inv_id: int, request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
+    """Send the email copy of the SAME invitation again (never a second invitation)."""
+    policy.require_feature('teams')
+    from ..models import TeamInvite
+    inv = db.scalar(select(TeamInvite).where(TeamInvite.id == inv_id, TeamInvite.course_id == cid()).with_for_update())
+    if not inv or inv.kind != 'invite' or teams.team_of(db, user.id) != inv.team:
+        return go('/student/team', request, 'You can resend only invitations from your team.', 'error')
+    if not invitations.can_retry(inv):
+        return go('/student/team', request, 'This email cannot be sent again.', 'error')
+    send = invitations.prepare_email(db, inv)
+    audit(db, request, user, 'team_invite_resend', 'team', invite=inv.id)
+    db.commit()
+    if send:
+        invitations.queue_email(inv.id)
+    return go('/student/team', request, 'The email copy is queued again. The invitation itself was not changed.')
 
 
 @router.post('/student/team/request')
@@ -149,9 +203,46 @@ def team_request(request: Request, team: str = Form(''), user=Depends(require_st
 @router.post('/student/team/answer/{inv_id}')
 def team_answer(inv_id: int, request: Request, accept: str = Form(''), user=Depends(require_student), db: Session = Depends(get_db)):
     yes = accept == '1'
-    return _student_action(request, db, user, lambda: teams.answer(db, user, inv_id, yes),
-                           lambda inv: (f'You are now in team "{inv.team}".' if inv.kind == 'invite' else f'{inv.to_user.full_name} is now in your team.')
-                           if yes else 'Declined.', 'team_accept' if yes else 'team_decline', invite=inv_id)
+
+    def act():
+        inv = teams.answer(db, user, inv_id, yes)
+        invitations.notify_answered(db, inv, yes)
+        return inv
+    return _student_action(request, db, user, act,
+                           lambda inv: (f'You are now in team "{inv.team}". Your team page is below.' if inv.kind == 'invite' else f'{inv.to_user.full_name} is now in your team.')
+                           if yes else 'Declined. You can still join any team with a free place.', 'team_accept' if yes else 'team_decline', invite=inv_id)
+
+
+@router.get('/invite/{inv_id}')
+def invite_review(inv_id: int, request: Request, user=Depends(require_user), db: Session = Depends(get_db)):
+    """The page an invitation email links to (works from any course). Showing it changes nothing: only the Accept or Decline
+    button (a POST) does."""
+    from ..models import TeamInvite
+    from ..security import switch_course
+    inv = db.get(TeamInvite, inv_id)
+    if inv is None or inv.kind != 'invite' or inv.to_user_id != user.id:
+        return render(request, 'message.html', status_code=404, title='Invitation not found',
+                      text='This invitation does not exist or is for someone else. Your own invitations are on your Home page.')
+    if request.state.course_id != inv.course_id:
+        switch_course(request, db, inv.course_id)
+    teams.expire_if_closed(db)
+    db.commit()
+    db.refresh(inv)
+    r = teams.rules(db)
+    mine = teams.team_of(db, user.id)
+    ms = teams.members(db, inv.team)
+    problem = None
+    if inv.status == 'pending':
+        if mine:
+            problem = f'You are already in team "{mine}". Leave it first if you want to join {inv.team}.'
+        elif teams.team_locked(db, inv.team, r):
+            problem = f'{inv.team} is locked by the teacher, so it cannot take new members now.'
+        elif len(ms) >= r['max_size']:
+            problem = f'{inv.team} is full. An invitation does not hold a place, so you can no longer accept it; choose another team.'
+        elif teams.formation_state(r) != 'open':
+            problem = 'Team changes are closed in this course.'
+    return render(request, 'student/invite_review.html', user=user, inv=inv, members=ms, rules=r, problem=problem,
+                  show_names=r.get('show_names'), state=teams.formation_state(r), deadline=teams.deadline(r))
 
 
 @router.post('/student/team/cancel/{inv_id}')

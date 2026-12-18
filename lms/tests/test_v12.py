@@ -203,7 +203,7 @@ def test_student_grade_summary_hides_unreleased_quizzes(content, login):
     q = unlock(content, 'week-01/graded', show_results='after_release')
     aid = int(s.post(f'/student/quiz/{q.id}/start').headers['location'].rsplit('/', 1)[1])
     s.post(f'/student/attempt/{aid}/submit', full_answers(q))
-    page = s.get('/student/progress').text
+    page = s.get('/student/progress?view=assessments').text            # 2.3: the grade summary is under My assessment results
     assert '100.0%' not in page and 'not marked yet' in page
     q = quiz(content, 'week-01/graded')
     q.results_released = True
@@ -486,10 +486,9 @@ def test_digest_ai_summary(content, fake_ai):
 
 def test_analysis_and_progress_pages_render_charts(content, login):
     s, p, aid = _practice_attempt(content, login)
-    page = s.get('/student/progress').text
-    assert page.count('type="application/json"') == 3 and '/static/charts.js' in page
-    data = json.loads(re.search(r'<script type="application/json">(.*?)</script>', page, re.S).group(1))
-    assert data['series'][0]['name'] == 'My graded quiz %'
+    page = s.get('/student/progress').text                             # 2.3: one view, one chart, a dropdown for the rest
+    assert page.count('class="an-chart"') == 1 and 'id="mp-view"' in page and 'My learning progress' in page
+    assert 'an-find' not in page and 'Choose a student' not in page    # no faculty controls
     make_user(content, 'teach', role='faculty')
     t = login('teach')
     page = t.get('/teacher/analysis').text

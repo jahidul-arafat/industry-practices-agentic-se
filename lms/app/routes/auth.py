@@ -19,7 +19,9 @@ def home_for(user):
     from .. import courses
     ms = courses.memberships(object_session(user), user) if object_session(user) else []
     cids = {m.course_id for m in ms}
-    if len(cids) == 1 and not user.has('admin'):
+    if user.has('admin'):
+        return '/admin'                 # 2.3: administrators start on the operations overview (My courses is one click away)
+    if len(cids) == 1:
         return '/teacher' if {m.role for m in ms} & {'faculty', 'ta'} else '/student'
     return '/courses'
 
@@ -57,7 +59,7 @@ def login(request: Request, username: str = Form(''), password: str = Form(''), 
             msg = 'Wrong username or password.' if not user or not ok else 'This account is not active. Ask your teacher.'
         return render(request, 'login.html', status_code=401, next=next, username=username, error=msg)
     clear_login_failures(db, username)
-    user.last_login_at = now()
+    user.prev_login_at, user.last_login_at = user.last_login_at, now()
     audit(db, request, user, 'login')
     db.commit()
     login_session(request, user)

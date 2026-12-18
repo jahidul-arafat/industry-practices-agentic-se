@@ -3,7 +3,7 @@
 <h1>{{ s.full_name }}</h1>
 <p class="muted">Student ID {{ s.student_id or '–' }} · username {{ s.username }} · {{ s.email or 'no email' }} · team {{ s.team or '–' }} · last login {{ s.last_login_at|dt or 'never' }}
 {% if not s.active %} · <span class="badge bad">account deactivated</span>{% endif %}{% if not in_course %} · <span class="badge bad">removed from this course</span>{% endif %}</p>
-<p class="row"><a class="btn secondary small" href="/teacher/student/{{ s.id }}/record.pdf">Download record (PDF)</a> <a class="btn secondary small" href="/teacher/student/{{ s.id }}/record.html">Download record (HTML)</a></p>
+<p class="row"><a class="btn small" href="/teacher/analysis?scope=student&amp;student={{ s.id }}">Analytics for this student</a> <a class="btn secondary small" href="/teacher/student/{{ s.id }}/record.pdf">Download record (PDF)</a> <a class="btn secondary small" href="/teacher/student/{{ s.id }}/record.html">Download record (HTML)</a></p>
 
 <h2>Semester progress</h2>
 <div class="matrix"><table><tr><th></th>{% for w in units() %}<th>W{{ w }}</th>{% endfor %}</tr>
@@ -25,7 +25,7 @@
 <td>{% if sub and sub.grade is not none %}{{ effective_grade(sub)|num }} / {{ t.max_points|num }}{% endif %}</td></tr>{% endfor %}
 </table>{% else %}<p class="muted">No assignments assigned.</p>{% endif %}
 
-<h2>Feedback</h2>
+<h2 id="feedback">Feedback</h2>
 <form method="post" action="/teacher/student/{{ s.id }}/feedback"><input type="hidden" name="csrf" value="{{ csrf }}">
 <label for="fb">New feedback for {{ s.full_name }}</label><textarea id="fb" name="text" required></textarea>
 <label for="wk">Week (optional)</label><select id="wk" name="week"><option value="">Whole course</option>{% for w in units() %}<option value="{{ w }}">{{ unit(w) }}</option>{% endfor %}</select>

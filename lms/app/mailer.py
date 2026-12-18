@@ -42,7 +42,7 @@ def allowed(to):
     return not config.MAIL_ALLOWLIST or to.lower() in config.MAIL_ALLOWLIST
 
 
-def build(to, subject, template, **ctx):
+def build(to, subject, template, from_name=None, reply_to=None, **ctx):
     ctx.setdefault('site_url', config.SITE_URL)
     ctx.setdefault('site_name', site_name())
     html_tpl = templates.get_template(f'email/{template}.html')
@@ -50,8 +50,12 @@ def build(to, subject, template, **ctx):
     cid_mbstu, cid_obd = make_msgid(domain='agentic-se')[1:-1], make_msgid(domain='agentic-se')[1:-1]
     msg = EmailMessage()
     msg['Subject'] = subject
-    msg['From'] = Address(config.MAIL_FROM_NAME, addr_spec=config.SMTP_USER or 'noreply@agentic-se.local')
+    # the sender is always the LMS's own account; a person can be named in the display name ("Alex via Orangebd LMS") and
+    # replies can go to them (Reply-To), but no one's address is ever put in From (no spoofing)
+    msg['From'] = Address(from_name or config.MAIL_FROM_NAME, addr_spec=config.SMTP_USER or 'noreply@agentic-se.local')
     msg['To'] = to
+    if reply_to:
+        msg['Reply-To'] = reply_to
     msg.set_content(text_tpl.render(**ctx))
     msg.add_alternative(html_tpl.render(cid_mbstu=cid_mbstu, cid_obd=cid_obd, subject=subject, **ctx), subtype='html')
     html_part = msg.get_payload()[1]

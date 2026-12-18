@@ -80,6 +80,24 @@ def render(request: Request, name, status_code=200, **ctx):
     ctx.setdefault('course', policy.get('course') if getattr(request.state, 'course_id', None) else None)
     ctx.setdefault('site', policy.get('site'))
     ctx.setdefault('view_as', request.session.get('view_as') if hasattr(request, 'session') else None)
+    u = ctx.get('user')
+    if u is not None and getattr(u, 'id', None) and 'notif_unread' not in ctx:      # 2.3: the bell's number on every page
+        try:
+            from sqlalchemy.orm import object_session
+            from .notifications import unread_count
+            s = object_session(u)
+            ctx['notif_unread'] = unread_count(s, u) if s is not None else 0
+        except Exception:
+            ctx['notif_unread'] = 0
+        try:                                                      # 2.3: the guided tour for this home page, when due
+            from sqlalchemy.orm import object_session
+            from . import tours
+            tour = tours.HOME.get(request.url.path)
+            s = object_session(u)
+            if tour and s is not None and not request.session.get('view_as'):
+                ctx.setdefault('tour', tours.payload(s, u, tour, request.query_params.get('tour')))
+        except Exception:
+            ctx.setdefault('tour', None)
     if 'session' in request.scope:      # shared pages (Materials, Discussions) keep the navigation of the portal you came from
         for pre in ('student', 'teacher', 'admin'):
             if request.url.path == '/' + pre or request.url.path.startswith('/' + pre + '/'):

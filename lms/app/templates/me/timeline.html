@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% set title = 'My timeline' %}
+{% block content %}
+<h1>My timeline</h1>
+<p class="muted small">Every deadline and date from {{ 'your course' if courses|length == 1 else 'all your courses' }}, in course time ({{ tzname }}).</p>
+<form method="get" action="/timeline" class="inline-form filters">
+{% if courses|length > 1 %}<label for="tc">Course</label> <select id="tc" name="course"><option value="0">All my courses</option>{% for c in courses %}<option value="{{ c.id }}"{% if f_course == c.id %} selected{% endif %}>{{ c.code }}</option>{% endfor %}</select>{% endif %}
+<label for="tk">Show</label> <select id="tk" name="kind"><option value="">Everything</option>{% for k, lab in kinds %}<option value="{{ k }}"{% if f_kind == k %} selected{% endif %}>{{ lab }}</option>{% endfor %}</select>
+<button class="btn small secondary">Apply</button></form>
+{% if groups %}{% for g, rows in groups %}<h2 class="tlgroup{{ ' late-t' if g == 'Overdue' }}">{{ g }}</h2>
+<ul class="timeline">{% for i in rows %}<li class="tl-{{ i.kind }}{{ ' done' if i.done }}"><span class="tlwhen">{{ i.when|dt }}</span>
+<span class="tlwhat"><a href="{{ i.url }}">{{ i.title }}</a>{% if courses|length > 1 %} <span class="small muted">{{ i.course }}</span>{% endif %}</span>
+<span class="small muted">{{ i.note }}</span></li>{% endfor %}</ul>{% endfor %}
+{% else %}<p class="muted">No dates yet. Deadlines, quiz windows, meetings and the team deadline appear here as your teachers set them.</p>{% endif %}
+{% endblock %}

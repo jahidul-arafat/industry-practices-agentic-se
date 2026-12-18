@@ -192,6 +192,8 @@ def analysis_data(db, params):
 @router.get('/analysis')
 def analysis(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
     data = analysis_data(db, request.query_params)
+    if data.get('scope') == 'student':
+        return render(request, 'teacher/analysis_student.html', user=user, A=data)
     risk = data['view'].get('risk') or []
     explains = {r['user'].id: tasks.latest_job(db, 'at_risk', f'user:{r["user"].id}') for r in risk}
     return render(request, 'teacher/analysis.html', user=user, A=data, V=data['view'], risk=risk, explains=explains,
@@ -202,6 +204,9 @@ def analysis(request: Request, user=Depends(require_staff), db: Session = Depend
 def analysis_csv(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
     from .. import analytics
     data = analysis_data(db, request.query_params)
+    if data.get('scope') == 'student':
+        return Response('\ufeff' + analytics.student_csv(data), media_type='text/csv; charset=utf-8',
+                        headers={'Content-Disposition': 'attachment; filename="analytics-student.csv"'})
     return Response('\ufeff' + analytics.to_csv(data), media_type='text/csv; charset=utf-8',
                     headers={'Content-Disposition': f'attachment; filename="analytics-{data["view"]["key"]}.csv"'})
 
