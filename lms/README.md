@@ -26,4 +26,6 @@ Image `jahidularafat/agentic-se-lms` on Docker Hub (amd64 + arm64); the server r
 | 2.0.2 | 2026-12-17 | Login, sign-up and password pages full width again (a small-input style no longer hits the page); Orangebd logo and favicon in the header; phones: wide tables scroll inside the page; layout test |
 | 2.0.1 | 2026-12-17 | AI marker is now Qwen3-1.7B with the compact prompt: 60 students × 2 written answers in 21 min (was about 40), mean error 0.41 points; the prompt follows the admin's model setting |
 
+Candidate, published but not deployed: **2.2.1-rc.1** (2026-12-18). The login, sign-up, forgot-password and new-password pages get a live pencil sketch of Bangladesh behind the unchanged form: a map with a vibrating graph, ink drifting on a flow field, figures the pointer draws (birds, butterflies, hilsa, rickshaws, boats, buses, elephants, bicycles, herons), click ripples and a gently tilting card. Still sketch under reduced motion, paused in hidden tabs, lighter on phones; one external script, no new dependencies. Map outline: geoBoundaries ADM1 (CC0 1.0).
+
 [← Course home](../README.md)

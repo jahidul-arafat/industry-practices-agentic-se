@@ -174,3 +174,13 @@ fieldset.seats{border:1px solid var(--line);border-radius:6px;padding:12px}
 ol.steps{padding-left:0;list-style:none}ol.steps li{padding:8px 0;border-bottom:1px solid var(--line)}ol.steps .tick{display:inline-block;width:1.4em;font-weight:700;color:var(--muted)}ol.steps li.done .tick{color:var(--ok)}
 
 fieldset{min-width:0;max-width:100%}  /* a fieldset is min-content wide by default: wide tables inside it pushed phones sideways */
+/* sign-in backdrop 2.2.1: the sketch sits behind the page; header, form card and footer stay opaque and unchanged */
+body.has-sketch{background:#EEF0F2}
+canvas.sketch{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+body.has-sketch .grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.3;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.3  0 0 0 0 0.32  0 0 0 0 0.35  0 0 0 .5 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+body.has-sketch .brandbar,body.has-sketch nav,body.has-sketch main,body.has-sketch footer,body.has-sketch .skip{position:relative;z-index:1}
+body.has-sketch main.narrow{box-shadow:0 18px 50px rgba(34,38,43,.14);transition:transform .25s ease-out}
+body.has-sketch footer{width:fit-content;max-width:calc(100% - 32px);margin:0 auto 30px;padding:4px 12px;background:rgba(238,240,242,.92)}
+.where{position:fixed;z-index:1;left:16px;bottom:10px;margin:0;font:italic 14px Georgia,serif;color:var(--muted);pointer-events:none}
+@media (max-width:700px){.where{display:none}}
+@media (prefers-reduced-motion:reduce){body.has-sketch main.narrow{transition:none}}
