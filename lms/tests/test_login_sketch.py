@@ -69,3 +69,21 @@ def test_signin_css_lower_left_frosted_and_quiet_motion():
     for r, g, b in re.findall(r'rgba?\((\d+),\s*(\d+),\s*(\d+)', sign):
         r, g, b = int(r), int(g), int(b)
         assert not (r > g + 25 and r > b + 25), (r, g, b)              # no orange or rust
+
+
+def test_country_view_divisions_random_colours_and_no_capital_label():
+    """2.3.1: the map is the whole country: no "Dhaka" label or hub; the eight divisions carry BBS 2022 census figures that add
+    up to the national total; the pointer drawings get random colours outside the orange band."""
+    assert "fillText('Dhaka'" not in JS and 'dhaka' not in JS.split('const BD = ')[1].split(';')[0].lower()
+    divs = re.search(r'const DIVS = (\[.*?\]\]);', JS, re.S).group(1)
+    rows = re.findall(r"\['(\w+)', (\d+), ([\d.]+), (\d+)\]", divs)
+    assert [r[0] for r in rows] == ['Chattogram', 'Dhaka', 'Mymensingh', 'Rajshahi', 'Rangpur', 'Sylhet', 'Khulna', 'Barishal']
+    assert sum(int(r[1]) for r in rows) == 165158616 and sum(int(r[3]) for r in rows) == 64
+    assert 'while (h > 12 && h < 52)' in JS
+
+
+@pytest.mark.parametrize('path', ['/login', '/signup'])
+def test_country_card_markup(client, path):
+    html = client.get(path).text
+    assert 'id="bdcard"' in html and 'Across the country' in html and 'aria-live="polite"' in html
+    assert 'Population and Housing Census 2022' in html and 'Signing in from Dhaka' not in html

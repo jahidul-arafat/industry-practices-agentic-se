@@ -269,3 +269,27 @@ kbd{font:12px/1 -apple-system,"Segoe UI",Arial,sans-serif;border:1px solid var(-
 .cpitem{padding:6px 8px;border-radius:4px}.cpitem a{text-decoration:none;color:var(--fg)}.cpitem.on{background:var(--card);outline:2px solid var(--accent)}
 .cphint{margin:8px 0 0}
 @media (max-width:600px){nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}nav .who{display:flex;gap:10px;align-items:center}}
+/* 2.3.1: "Across the country" on the sign-in pages: two discs that come together, the eight divisions, census figures */
+.bdcard{position:fixed;z-index:2;box-sizing:border-box;padding:14px 16px 12px;border-radius:14px;background:rgba(250,251,252,.8);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(31,58,95,.14),0 16px 40px rgba(34,38,43,.14);color:var(--fg)}
+.bdcard[hidden]{display:none}
+.bdduo{display:flex;justify-content:center;height:58px;margin:-2px 0 6px}
+.bddisc{width:56px;height:56px;border-radius:50%;box-shadow:0 6px 16px rgba(34,38,43,.25),0 0 0 3px #fff;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.bdflag{background:radial-gradient(circle at 45% 50%,#F42A41 0 34%,transparent 35%) #006A4E;transform:translateX(-46px)}
+.bdlogo{background:#fff url(/static/orangebd-globe.png) center/78% no-repeat;transform:translateX(46px);margin-left:-8px}
+.bdcard.meet .bdflag,.bdcard.meet .bdlogo{transform:none}
+.bdkicker{margin:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.bdcard h2{margin:2px 0 2px;font-size:20px;border:0;padding:0}
+.bdlead{margin:0 0 8px;font-size:13px;color:#454C54}
+.bdstats{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:0 0 10px}
+.bdstats dt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.bdstats dd{margin:0 0 2px;font-family:var(--serif);font-size:19px;color:var(--fg);font-variant-numeric:tabular-nums}
+.bdline{display:none;margin:0 0 8px;font-size:13px}
+.bdbar{display:flex;flex-wrap:wrap;gap:5px}
+.bdbar button{font:inherit;font-size:12.5px;padding:3px 9px;border-radius:999px;border:1px solid rgba(31,58,95,.28);background:rgba(255,255,255,.75);color:var(--accent);cursor:pointer}
+.bdbar button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.bdbar button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.bdsrc{margin:8px 0 0;font-size:11px;color:var(--muted)}
+.bdcard.compact{padding:10px 12px}.bdcard.compact .bdduo{height:36px;margin:0 0 2px}.bdcard.compact .bddisc{width:34px;height:34px}
+.bdcard.compact .bdstats,.bdcard.compact .bdlead{display:none}.bdcard.compact .bdline{display:block}.bdcard.compact h2{font-size:16px}
+@media (prefers-reduced-motion:reduce){.bddisc{transition:none}}
