@@ -150,7 +150,9 @@ def snapshot(db):
     req, err = requests_series(10)
     rpm = req[-1] if req else 0
     # app-side figures
-    running = db.execute(select(AIJob.kind, func.count()).where(AIJob.status == 'running').group_by(AIJob.kind)).all()
+    fresh = t - timedelta(seconds=config.AI_TIMEOUT + 120)          # older "running" rows were cut off (e.g. a worker restart)
+    running = db.execute(select(AIJob.kind, func.count()).where(AIJob.status == 'running', AIJob.created_at >= fresh).group_by(AIJob.kind)).all()
+    stale = db.scalar(select(func.count()).select_from(AIJob).where(AIJob.status == 'running', AIJob.created_at < fresh)) or 0
     queued = db.scalar(select(func.count()).select_from(AIJob).where(AIJob.status == 'queued')) or 0
     try:
         qlen = len(__import__('app.jobs', fromlist=['queue']).queue() or [])
@@ -198,8 +200,9 @@ def snapshot(db):
              'healthy' if nginx_state == 'active' else ('down' if nginx_state in ('inactive', 'failed') else 'unknown'), {'requests_per_min': rpm}),
         node('app', 'app (FastAPI)', 'app', f'{rpm} requests/min' + (f', {err[-1]} errors' if err and err[-1] else ''),
              metrics={'requests_per_min': rpm, 'errors_per_min': err[-1] if err else 0, 'series': req}),
-        node('worker', 'worker (RQ)', 'worker', (f'running {worker_jobs} job' + ('s' if worker_jobs != 1 else '')) if worker_jobs else 'idle',
-             metrics={'jobs_running': worker_jobs, 'jobs_queued': queued, 'queue_length': qlen}),
+        node('worker', 'worker (RQ)', 'worker', ((f'running {worker_jobs} job' + ('s' if worker_jobs != 1 else '')) if worker_jobs else 'idle')
+             + (f' · {stale} stale' if stale else ''),
+             metrics={'jobs_running': worker_jobs, 'jobs_queued': queued, 'queue_length': qlen, 'stale_jobs': stale}),
         node('db', 'PostgreSQL', 'db', f'{active} active · {conns} open' if conns is not None else 'connections unknown',
              metrics={'connections': conns, 'active': active, 'size_mb': round(dbsize / 1e6, 1) if dbsize else None}),
         node('redis', 'Redis', 'redis', f'queue {qlen}' if qlen is not None else 'queue unknown', metrics={'queue_length': qlen, 'memory': redis_mem}),
@@ -213,7 +216,7 @@ def snapshot(db):
         node('backup', 'backups', None, f'newest {newest["age_h"]} h · {newest["size_mb"]} MB' if newest else 'no backup found',
              'healthy' if newest and newest['age_h'] < 26 else ('degraded' if newest else 'unknown'), {'count': len(backups or []), 'newest_age_h': newest['age_h'] if newest else None}),
         node('host', 'host (all services)', None,
-             (f'load {host.get("load1")}/{host.get("cpus")} · RAM {host.get("mem_pct")}% · disk {host.get("disk_pct")}%') if host else 'host totals unavailable',
+             (f'load {round(host.get("load1") or 0, 1)}/{host.get("cpus")} · RAM {round(host.get("mem_pct") or 0)}% · disk {round(host.get("disk_pct") or 0)}%') if host else 'host totals unavailable',
              ('degraded' if (host.get('mem_pct') or 0) > 92 or (host.get('disk_pct') or 0) > 95 else 'healthy') if host else 'unknown', host),
     ]
 

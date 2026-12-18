@@ -318,6 +318,35 @@ def similarity(tid: int, request: Request, user=Depends(require_staff), db: Sess
     return back(f'/teacher/task/{tid}#similarity', request, 'Similarity check started.')
 
 
+def _course_week_material(db, week):
+    """2.6.1: a course with its own week content (e.g. the demo course) drafts from that, not from the repository's weeks."""
+    from .materials import week_content
+    w = week_content(db, cid()).get(str(week))
+    if not w:
+        return ''
+    parts = [w.get('title', '')]
+    for k in ('intro', 'objectives', 'lecture', 'reading', 'tutorial', 'practical', 'team'):
+        v = w.get(k)
+        parts.append('\n'.join(v) if isinstance(v, list) else str(v or ''))
+    return '\n\n'.join(x for x in parts if x.strip())
+
+
+@router.post('/ai/questions/{jid}/create')
+def questions_create(jid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    """2.6.1: turn a reviewed draft into a LOCKED practice set in the editor. Students see nothing until a teacher unlocks it."""
+    from .authoring import _create
+    job = scoped(db, AIJob, jid)
+    if not job or job.kind != 'questions' or job.status != 'done' or not (job.result or {}).get('draft'):
+        raise HTTPException(404)
+    content = json.loads(json.dumps(job.result['draft']))
+    if not content.get('questions'):
+        return back(f'/teacher/ai/questions/{jid}', request, 'No usable question in this draft.', 'error')
+    q = _create(db, content, 'portal', user, request)
+    audit(db, request, user, 'quiz_create_from_ai_draft', f'quiz:{q.key}', job=job.id, questions=len(content['questions']))
+    db.commit()
+    return back(f'/teacher/author/{q.id}', request, 'Practice set created from the AI draft. It is LOCKED: review and edit each question, then unlock it for students.')
+
+
 @router.get('/ai/questions')
 def questions_page(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
     recent = list(db.scalars(select(AIJob).where(AIJob.course_id == cid(), AIJob.kind == 'questions').order_by(AIJob.id.desc()).limit(10)))
@@ -330,7 +359,7 @@ def questions_start(request: Request, week: int = Form(1), n: int = Form(5), mat
     if not 1 <= week <= policy.n_units():
         raise HTTPException(400)
     types = [t for t in types if t in quizfmt.AUTO_TYPES] or ['single', 'true_false', 'short_answer']
-    text = material.strip() or tasks.week_material(week)
+    text = material.strip() or _course_week_material(db, week) or tasks.week_material(week)
     if not text:
         return back('/teacher/ai/questions', request, 'No material: paste some text, or choose a week that has pages.', 'error')
     job = tasks.start_ai(db, 'questions', f'week:{week}', user, week=week, n=max(1, min(10, n)), types=types, material=text[:7000])

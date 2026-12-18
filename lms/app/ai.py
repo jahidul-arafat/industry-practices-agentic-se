@@ -165,6 +165,16 @@ def draft_feedback(task, answer, grade=None, max_points=None):
     return chat(system, prompt, max_tokens=300, temperature=0.4)
 
 
+def reflection_feedback(prompts_and_answers):
+    """2.6.1: a draft of feedback on a reflection, for the teacher to edit. Formative: strengths, one improvement, a question
+    that deepens the reflection. Never writes the reflection for the student; never a mark."""
+    system = ('You draft formative feedback a teacher will edit before releasing it. Address the student directly in 3-5 sentences: '
+              'one specific strength, the most useful improvement (for example a concrete example, a link between theory and practice, '
+              'or a plan for next week), and one question that deepens the reflection. Do not rewrite the reflection, do not give a mark, '
+              'do not judge the person, only the writing.')
+    return chat(system, prompts_and_answers[:6000], max_tokens=300, temperature=0.4)
+
+
 SYSTEM_QUESTIONS = (
     'You write practice quiz questions for a university course in JSON. Use only facts from the material given. '
     'Reply with JSON only: {"questions": [ ... ]}. Each question has "id" (p01, p02, ...), "type", "question", "explanation" '

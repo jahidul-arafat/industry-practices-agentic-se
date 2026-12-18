@@ -243,7 +243,25 @@ def response_page(rid: int, request: Request, user=Depends(require_staff), db: S
     t = _template(db, r.template_id)
     history = list(db.scalars(select(FormVersion).where(FormVersion.response_id == r.id).order_by(FormVersion.submitted_at.desc())))
     who = db.get(User, r.submitted_by) if r.submitted_by else None
-    return render(request, 'forms/response.html', user=user, t=t, r=r, history=history, who=who, words=F.words)
+    from .. import policy, tasks
+    ai_job = tasks.latest_job(db, 'reflection_feedback', f'form_response:{r.id}')
+    return render(request, 'forms/response.html', user=user, t=t, r=r, history=history, who=who, words=F.words,
+                  ai_job=ai_job, ai_ok=policy.ai_on('feedback'))
+
+
+@router.post('/teacher/forms/response/{rid}/ai-feedback')
+def response_ai_feedback(rid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    """2.6.1: ask the institution's own model for a feedback DRAFT (never sent outside the server, never released by itself)."""
+    from .. import policy, tasks
+    r = db.get(FormResponse, rid)
+    if r is None or r.course_id != cid() or r.status != 'submitted':
+        raise HTTPException(404)
+    if not policy.ai_on('feedback'):
+        return go(f'/teacher/forms/response/{rid}', request, 'The institution\'s AI model is off on this server (Admin › AI).', 'error')
+    tasks.start_ai(db, 'reflection_feedback', f'form_response:{rid}', user, response_id=rid)
+    audit(db, request, user, 'ai_reflection_feedback_request', f'form_response:{rid}')
+    db.commit()
+    return go(f'/teacher/forms/response/{rid}', request, 'Asked the institution\'s AI for a feedback draft. It appears here in a minute; nothing is sent to the student.')
 
 
 @router.post('/teacher/forms/response/{rid}/feedback')

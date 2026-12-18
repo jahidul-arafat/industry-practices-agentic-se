@@ -68,7 +68,7 @@ def test_grid_only_this_lms_and_no_secrets(db, login, tmp_path, monkeypatch):
     assert set(nodes) == {'nginx', 'app', 'worker', 'db', 'redis', 'llm', 'embed', 'mail', 'ai', 'backup', 'host'}
     assert nodes['app']['cpu'] == 3.5 and nodes['app']['status'] in ('healthy', 'degraded')
     assert nodes['llm']['status'] == 'down' and nodes['nginx']['status'] == 'healthy'
-    assert nodes['host']['status'] == 'healthy' and 'load 1.2/6' in nodes['host']['activity']
+    assert nodes['host']['status'] == 'healthy' and 'load 1.2/6 · RAM 81% · disk 94%' in nodes['host']['activity']
     assert all(0 <= e['flow'] <= 1 for e in d['edges'])
     page = a.get('/admin/system/grid').text
     assert 'id="gridtable"' in page and 'grid.js' in page and 'onechat' not in page.lower()
@@ -126,3 +126,18 @@ def test_grid_polling_is_not_counted_and_errors_are(monkeypatch):
     assert seen == []
     telemetry.count_request(500, '/student')
     assert len(seen) == 2 and seen[1].startswith('lms:err:')
+
+
+def test_architecture_code_blocks_keep_their_lines(db, login):
+    """Every fenced block (lifecycle tree, scoring formula, breaker diagram) renders as <pre> with its line breaks."""
+    import os as _os
+    import re as _re
+    make_user(db, 'boss', role='admin')
+    page = login('boss').get('/admin/architecture').text
+    arch = _os.path.join(_os.path.dirname(_os.path.dirname(__file__)), 'app', 'architecture')
+    fences = sum(open(_os.path.join(arch, f)).read().count('```') // 2 for f in _os.listdir(arch) if f.endswith('.md'))
+    pres = _re.findall(r'<pre><code[^>]*>(.*?)</code></pre>', page, _re.S)
+    assert fences >= 3 and len(pres) == fences
+    tree = next(p for p in pres if 'gateway.ready' in p)
+    assert tree.count('\n') >= 14 and '├─ gateway.course_policy' in tree
+    assert '```' not in page

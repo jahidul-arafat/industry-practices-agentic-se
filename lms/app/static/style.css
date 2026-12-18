@@ -349,3 +349,5 @@ svg.grid .s-degraded rect{stroke:#D99A00}svg.grid .s-down rect{stroke:#C0392B;st
 @media (max-width:700px){.gridpanel{position:static;width:auto;margin-top:8px}}
 @media (prefers-reduced-motion:reduce){svg.grid .pulse{animation:none}}
 .archtoc ol{columns:2;max-width:820px}.archsec table{font-size:.92rem}
+.archsec pre{white-space:pre;overflow-x:auto;background:#F4F6F8;border:1px solid var(--line,#d6d9de);border-radius:8px;padding:10px 12px;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-width:100%}
+.archsec pre code{white-space:pre;background:none;padding:0}

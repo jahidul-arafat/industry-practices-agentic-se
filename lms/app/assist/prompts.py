@@ -23,6 +23,9 @@ FEATURE = {
                'explanation for each item you mention (refer to items by their id). Keep the LMS order of priority.',
     'explain': 'Explain what the analytics values in CONTEXT mean for the reader, in plain words. Do not predict, do not guess causes, '
                'use only the numbers given.',
+    'planner': 'Explain the study plan in CONTEXT to the student in a friendly, practical way: a headline and up to 5 short points '
+               '(what to do first and why, how the sessions fit the deadlines, what is left unplanned). Do not change times, tasks or '
+               'deadlines; use only those given.',
     'chat': 'Answer the question using only CONTEXT (the user\'s tasks and the course material excerpts given). Cite the source ids '
             'you used. If CONTEXT does not contain the answer, set "uncertain" to true and say what to check instead.',
     'rubric': 'Suggest a mark for each rubric criterion with the evidence from the submission that supports it and one feedback '

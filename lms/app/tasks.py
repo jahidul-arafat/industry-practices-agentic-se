@@ -222,18 +222,39 @@ def _explain(db, job):
     return {'text': text, 'question_id': q['id']}, model
 
 
+def _grounding(q, material):
+    """2.6.1: a warning (never a silent fix) when the keyed answer cannot be found in the material, so the teacher checks it."""
+    import re as _re
+    try:
+        key = quizfmt.answer_text(q)
+    except Exception:
+        return []
+    words = [w for w in _re.findall(r'[a-z]{4,}', str(key).lower()) if w not in ('true', 'false', 'none', 'that', 'this', 'with', 'from')]
+    if q.get('type') == 'true_false' or not words:
+        return []
+    found = sum(1 for w in words if w in material)
+    return [] if found >= max(1, len(words) // 2) else ['check this answer against the material: its key words are not in the source']
+
+
 def _questions(db, job):
     p = job.params
     data, model = ai.question_drafts(p['material'], p['week'], p['n'], p['types'])
     qs = data.get('questions') if isinstance(data, dict) else None
     if not isinstance(qs, list):
         raise ValueError('the model did not return a list of questions')
-    checked = []
+    checked, seen = [], set()
+    material = (p.get('material') or '').lower()
     for i, q in enumerate(qs[:20], 1):
         if isinstance(q, dict):
             q['id'] = f'p{i:02d}'
             errors, _ = quizfmt.validate_question(q)
-            checked.append({'question': q, 'errors': errors})
+            norm = ' '.join(str(q.get('question') or '').lower().split())
+            if norm and norm in seen:
+                errors = list(errors) + ['the same question appears twice']        # 2.6.1: no duplicates in a draft
+            seen.add(norm)
+            if q.get('type') and q.get('type') not in (p.get('types') or [q.get('type')]):
+                errors = list(errors) + [f'type {q.get("type")} was not asked for']
+            checked.append({'question': q, 'errors': errors, 'check': [] if errors else _grounding(q, material)})
     draft = {'format': 2, 'kind': 'practice', 'week': p['week'], 'set': 2, 'title': f'Week {p["week"]} practice set (AI draft, review before use)',
              'questions': [c['question'] for c in checked if not c['errors']]}
     return {'checked': checked, 'draft': draft}, model
@@ -281,6 +302,23 @@ def _digest_summary(db, job):
     return {'summary': data['summary'], 'source': data['summary_source']}, None
 
 
+def _reflection_feedback(db, job):
+    """2.6.1: a feedback draft for one reflection or team document, on the institution's own model (restricted data stays on
+    the server). The result is a draft only: nothing is saved as feedback or released until a teacher does so."""
+    from .models import FormResponse, FormTemplate
+    r = db.get(FormResponse, job.params['response_id'])
+    t = db.get(FormTemplate, r.template_id)
+    parts = []
+    for q in (t.questions or []):
+        a = (r.answers or {}).get(q.get('id'))
+        if a and q.get('type') != 'signatures':
+            parts.append(f'{q.get("label")}:\n{a if isinstance(a, str) else a}')
+    if not parts:
+        raise ValueError('This response has no written answers to give feedback on.')
+    text, model = ai.reflection_feedback(f'{t.title}\n\n' + '\n\n'.join(parts))
+    return {'feedback': text.strip()}, model
+
+
 def _rubric_suggest(db, job):
     """2.5: criterion-level grading suggestion (assist.grading). A suggestion only: nothing is written to the submission."""
     from .assist import grading
@@ -291,7 +329,7 @@ def _rubric_suggest(db, job):
     return r, r.get('model')
 
 
-KINDS = {'rubric_suggest': _rubric_suggest, 'assess_answer': _assess_answer, 'assess_submission': _assess_submission, 'draft_feedback': _draft_feedback,
+KINDS = {'reflection_feedback': _reflection_feedback, 'rubric_suggest': _rubric_suggest, 'assess_answer': _assess_answer, 'assess_submission': _assess_submission, 'draft_feedback': _draft_feedback,
          'explain': _explain, 'questions': _questions, 'similarity': _similarity, 'at_risk': _at_risk_explain,
          'digest': _digest_summary}
 

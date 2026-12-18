@@ -199,7 +199,7 @@ def plan_page(request: Request, user=Depends(require_user), db: Session = Depend
     session = sp.session_minutes if sp else 45
     slots, unplanned = P.build(tasks, avail, session)
     return render(request, 'assist/plan.html', user=user, days=P.DAYS, avail=avail, session=session, slots=slots, unplanned=unplanned,
-                  done=set((sp.done or []) if sp else []), saved=bool(sp and sp.plan), E=E)
+                  done=set((sp.done or []) if sp else []), saved=bool(sp and sp.plan), E=E, ai=None, ai_ready=G.ready(db, user, 'planner')[0])
 
 
 @router.post('/assistant/plan')
@@ -222,6 +222,35 @@ async def plan_save(request: Request, user=Depends(require_user), db: Session = 
     db.add(sp)
     db.commit()
     return go('/assistant/plan', request, 'Your study plan was updated. Official deadlines are unchanged.')
+
+
+@router.post('/assistant/plan/ai')
+def plan_ai(request: Request, user=Depends(require_user), db: Session = Depends(get_db)):
+    """2.6.1: the user's own AI words the plan the LMS made (times, tasks and deadlines stay the LMS's)."""
+    sp = db.scalar(select(StudyPlan).where(StudyPlan.user_id == user.id))
+    tasks_ = E.student_tasks(db, user)
+    avail = (sp.availability if sp else None) or {k: (120 if k in ('sun', 'mon', 'tue', 'wed', 'thu') else 60) for k, _ in P.DAYS}
+    session = sp.session_minutes if sp else 45
+    slots, unplanned = P.build(tasks_, avail, session)
+    allowed = {x['id'] for x in tasks_ if G.course_policy(db, x.get('cid'), 'planner') and x.get('ai_policy') != 'prohibited'}
+    slots_ai = [x for x in slots if x['task'] in allowed]
+    tasks_ = [x for x in tasks_ if x['id'] in allowed]
+    unplanned_ai = [x for x in unplanned if x['id'] in allowed]
+    facts = {'sessions': [{'day': x['day'], 'start': x['start'], 'end': x['end'], 'task': x['title']} for x in slots_ai[:14]],
+             'unplanned': [x['title'] for x in unplanned_ai[:6]],
+             'deadlines': [{'task': x['title'], 'due': E._fmt(x['due'])} for x in tasks_[:8] if x['due']]}
+    facts = _j_scrub(facts, db, user)
+    r = G.run(db, user, 'planner', None, 'STUDENT', facts) if slots_ai else {'ok': False, 'text': 'Nothing in this plan may go to an AI (course rules), or nothing to plan yet.'}
+    audit(db, request, user, 'ai_request', 'feature:planner', ok=r['ok'], reason=r.get('reason'), cost=r.get('cost_status'))
+    db.commit()
+    return render(request, 'assist/plan.html', user=user, days=P.DAYS, avail=avail, session=session, slots=slots, unplanned=unplanned,
+                  done=set((sp.done or []) if sp else []), saved=bool(sp and sp.plan), E=E, ai=r, cost_text=COST_TEXT,
+                  ai_ready=G.ready(db, user, 'planner')[0])
+
+
+def _j_scrub(obj, db, user):
+    import json as _j
+    return _j.loads(scrub(_j.dumps(obj, ensure_ascii=False), _people_names(db, user)))
 
 
 @router.post('/assistant/plan/done')
