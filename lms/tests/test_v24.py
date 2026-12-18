@@ -134,7 +134,8 @@ def test_demo_mail_is_captured_never_sent(db, demo, login):
     switch(a, db, 'noah.williams@demo.example')
     sofia = db.query(User).filter_by(email='sofia.ahmed@demo.example').one()
     assert 'Send a team invitation' in a.get(f'/student/team/invite?to={sofia.id}').text
-    a.post('/student/team/invite', {'to': sofia.id, 'message': 'Join us'})
+    r = a.post('/student/team/invite', {'to': sofia.id, 'message': 'Join us'}, follow_redirects=True)
+    assert 'in the LMS; the email is captured in the demo inbox (not sent)' in r.text and 'in the LMS and by email. They join' not in r.text
     inv = db.query(TeamInvite).filter_by(to_user_id=sofia.id, status='pending').one()
     db.refresh(inv)
     assert inv.email_status == 'captured' and not mailer.OUTBOX

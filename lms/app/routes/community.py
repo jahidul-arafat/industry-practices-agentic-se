@@ -172,7 +172,10 @@ def team_invite(request: Request, to: int = Form(0), message: str = Form(''), sh
     if send:
         invitations.queue_email(inv.id)                    # after the commit: the job reads the saved invitation
     name = target.full_name if target else 'your classmate'
-    how = ' and by email' if send else ''
+    if target is not None and target.demo_env_id:        # 2.5.1: demo mail is only ever captured, even when queued
+        how = '; the email is captured in the demo inbox (not sent)'
+    else:
+        how = ' and by email' if send else ''
     return go('/student/team', request, f'Invitation sent to {name} in the LMS{how}. They join only when they accept it.')
 
 
