@@ -1,6 +1,6 @@
 # LMS 2.2: final report (Master Prompt 02)
 
-**Candidate:** `jahidularafat/agentic-se-lms:2.2.0-rc.1` (amd64 + arm64). It is **not deployed**: the server keeps 2.1.0-rc.1 until Jahidul approves. `latest` was not moved.
+**Candidate:** `jahidularafat/agentic-se-lms:2.2.0-rc.1` (amd64 + arm64, index digest `sha256:e460c1aacb1badefe577b402a53f11702da1faeee354dce2befa8dfcf8c6cc4a`), built from commit d888244. It is **not deployed**: the server keeps 2.1.0-rc.1 until Jahidul approves. `latest` was not moved.
 
 Other documents in this folder:
 - [feature-matrix.md](feature-matrix.md): discovery and implementation matrix, plus the §18 answers
