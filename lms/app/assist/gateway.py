@@ -37,6 +37,7 @@ FAIL_TEXT = {
     'invalid_output': 'The AI reply did not pass the LMS checks, so the built-in text is shown.',
     'charged': 'The provider reported a charge, so personal AI was switched off. Nothing more will be sent.',
     'busy': 'An identical request is already running.',
+    'consent': 'The data-sharing notice for personal AI changed. Confirm it in AI settings to use your AI again; the built-in assistant works meanwhile.',
     'model_busy': 'Your free model is busy at its provider right now. Try again in a minute, or choose another free model in AI settings. Your built-in summary is ready.',
     'vault': 'Personal AI keys cannot be used on this server yet.',
     'blocked': 'This provider or endpoint is not allowed.',
@@ -48,11 +49,20 @@ def connection(db, user):
     return db.scalar(select(AIConnection).where(AIConnection.user_id == user.id))
 
 
+CONSENT_VERSION = 2       # 2.5.4: free models' providers may log or use prompts (restricted records are never sent)
+
+
+def consent_current(c):
+    return bool(c and c.consent_at and (c.features or {}).get('_consent') == CONSENT_VERSION)
+
+
 def ready(db, user, feature):
     """(True, conn) if a request may be attempted at all; else (False, reason). No network."""
     c = connection(db, user)
     if not c or not c.key_enc or not c.model or not c.consent_at:
         return False, 'not_connected'
+    if not consent_current(c):
+        return False, 'consent'
     if not c.enabled:
         return False, 'disabled'
     if c.features is not None and feature in dict(FEATURES) and not c.features.get(feature, True):
@@ -149,12 +159,14 @@ def run(db, user, feature, course_id, role, context, ids=(), request='', criteri
                     if kind != 'ok':
                         db.add(AIUsage(user_id=user.id, course_id=course_id, provider=c.provider, model=m, feature=feature, ok=False,
                                        outcome={'busy': 'model_busy', 'empty': 'empty_reply'}.get(kind, kind), cost_status='none'))
-                text, usage, used = ad.generate_free(secret, order, system, prompt, schema, MAX_TOKENS.get(feature, 500), attempt)
+                # restricted data (submissions, one student's analytics) never go to a provider that may keep prompts
+                text, usage, used = ad.generate_free(secret, order, system, prompt, schema, MAX_TOKENS.get(feature, 500), attempt,
+                                                     allow_training=not restricted)
             else:
                 text, usage = ad.generate(secret, c.model, system, prompt, schema, MAX_TOKENS.get(feature, 500))
         except ProviderError as e:
             reason = {'auth': 'auth', 'quota': 'quota', 'timeout': 'timeout', 'model': 'model', 'blocked': 'blocked', 'busy': 'model_busy',
-                      'empty': 'model_busy'}.get(e.kind, 'unavailable')
+                      'empty': 'model_busy', 'policy': 'model_busy'}.get(e.kind, 'unavailable')
             if not hasattr(ad, 'generate_free'):
                 _record(db, user, course_id, c, feature, reason, 'none' if reason != 'quota' else 'quota', t0)
             if reason in ('auth', 'model', 'quota'):

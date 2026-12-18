@@ -42,6 +42,8 @@ def _call(method, url, hosts, key=None, body=None, headers=None):
             raw = str(meta.get('raw') or '')
             # 2.5.4: OpenRouter's own limit (free requests per day/minute) is 'quota'; any other 429 is the free model's
             # provider being busy (often just "Provider returned error"), which another free model may not be
+            if e.status == 404 and 'data policy' in str(msg).lower():
+                kind = 'policy'                  # no endpoint for this model under the requested data policy: try another
             if e.status == 429 and meta.get('error_type') != 'rate_limit_exceeded' and 'free-models-per' not in str(msg).lower():
                 kind, msg = 'busy', 'The free model is busy at its provider right now (rate-limited upstream).' if 'upstream' in raw.lower() \
                     else 'The free model\'s provider returned an error (busy).'
@@ -131,7 +133,7 @@ class OpenRouter:
             return False, 'blocked', 'OpenRouter does not list this model at $0 for every price item.'
         return True, 'priced_zero', {k: m['pricing'].get(k) for k in m['pricing']}
 
-    def generate(self, key, model, system, user, schema, max_tokens):
+    def generate(self, key, model, system, user, schema, max_tokens, allow_training=False):
         body = {'model': model, 'temperature': 0.2, 'max_tokens': max(max_tokens, 1200),
                 'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}],
                 # 2.5.4: reasoning models spent the whole budget thinking and returned empty content
@@ -141,6 +143,10 @@ class OpenRouter:
                 # endpoint serving free models (404 "No endpoints found", live test 18 Dec 2026); the reply is validated here anyway.
                 'provider': {'allow_fallbacks': False, 'data_collection': 'deny',
                              'max_price': {'prompt': 0, 'completion': 0, 'request': 0, 'image': 0}}}
+        if allow_training and model.endswith(':free'):
+            # 2.5.4 decision (docs/ai-assistant/03): many free models are served only by providers that may log or train on
+            # prompts. Allowed for minimised, non-restricted context only; restricted requests keep 'deny'.
+            body['provider']['data_collection'] = 'allow'
         cap = self.capabilities(model)
         if schema and (cap['json'] or cap['structured']):
             # 2.5.4: JSON mode only, never the strict schema (with free endpoints it produced "No endpoints found"); the
@@ -158,7 +164,7 @@ class OpenRouter:
             raise ProviderError('empty', 'The free model returned no text.')
         return text, {'in': u.get('prompt_tokens'), 'out': u.get('completion_tokens'), 'cost': u.get('cost')}
 
-    def generate_free(self, key, models, system, user, schema, max_tokens, on_attempt=None):
+    def generate_free(self, key, models, system, user, schema, max_tokens, on_attempt=None, allow_training=False):
         """2.5.4: the chosen model first, then at most 2 other models from the user's verified-free list, each checked against
         the current price list again (never a paid one; no OpenRouter-side fallback). Only 'busy' and 'empty' move on;
         auth, quota, a charge or a blocked destination stop at once. Returns (text, usage, model_used)."""
@@ -169,7 +175,7 @@ class OpenRouter:
                 continue
             tried.append(m)
             try:
-                text, usage = self.generate(key, m, system, user, schema, max_tokens)
+                text, usage = self.generate(key, m, system, user, schema, max_tokens, allow_training)
                 if on_attempt:
                     on_attempt(m, 'ok', usage)
                 return text, usage, m
@@ -177,7 +183,7 @@ class OpenRouter:
                 if on_attempt:
                     on_attempt(m, e.kind, {})
                 last = e
-                if e.kind not in ('busy', 'empty'):
+                if e.kind not in ('busy', 'empty', 'policy'):
                     raise
         raise last or ProviderError('blocked', 'No verified-free model was available.')
 

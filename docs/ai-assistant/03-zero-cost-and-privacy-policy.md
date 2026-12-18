@@ -39,8 +39,15 @@
 | Quiz questions during a graded attempt | Never: AI is blocked while the attempt is open |
 | Answer keys, unreleased marks, other students' records | Never |
 
-Connecting needs explicit consent on the settings page, which says what is shared. OpenRouter is asked to exclude
-providers that store or train on prompts (`data_collection: deny`); the provider's own terms still apply.
+Connecting needs explicit consent on the settings page, which says what is shared; the provider's own terms still apply.
+
+**Decision, 18 December 2026 (under Jahidul Arafat's delegation, after the live test):** many OpenRouter free models are
+served only by providers that may log or train on prompts; with `data_collection: deny` they answered "No endpoints found
+matching your data policy". For **unrestricted, minimised** requests (summaries, chat, analytics of a whole class or team)
+to a `:free` model, the LMS now sends `data_collection: allow`; for anything **restricted** (a grading suggestion where the
+course allows it, one student's analytics) it keeps `deny`. The consent notice says so in one line: "Free models' providers
+may log or use prompts; restricted records are never sent." Users who connected before this change must confirm the
+updated notice once before their AI is used again (consent version 2).
 
 ## Keys
 

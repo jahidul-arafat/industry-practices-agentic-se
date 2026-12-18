@@ -451,7 +451,7 @@ def test_253_no_require_parameters_schema_only_when_structured(db, demo, login, 
     _, net.reply = _good_reply(db, alex)
     a.post('/assistant/summary')
     body = net.inference()[-1][2]
-    assert 'require_parameters' not in body['provider'] and body['provider']['data_collection'] == 'deny'
+    assert 'require_parameters' not in body['provider'] and body['provider']['data_collection'] == 'allow'   # unrestricted, :free (2.5.4)
     assert body['provider']['max_price']['prompt'] == 0 and body['response_format']['type'] == 'json_object'
     assert body['reasoning']['enabled'] is False and body['max_tokens'] >= 1200
     ad = PR.OpenRouter()
@@ -523,3 +523,30 @@ def test_254_empty_reply_is_not_used():
     with pytest.raises(PR.ProviderError) as e:
         PR._content({'choices': [{'message': {'content': ''}}]}) or (_ for _ in ()).throw(PR.ProviderError('empty', 'x'))
     assert e.value.kind == 'empty'
+
+
+def test_254_data_collection_allowed_only_for_unrestricted_free_requests(db, demo, login, net):
+    a, alex = as_alex(login, db)
+    connect(a)
+    _, net.reply = _good_reply(db, alex)
+    a.post('/assistant/summary')
+    assert net.inference()[-1][2]['provider']['data_collection'] == 'allow'
+    ad = PR.OpenRouter()
+    ad.generate('sk-test-key-1234', FREE, 's', 'u', schemas.RUBRIC, 50)                       # restricted path: default deny
+    assert net.inference()[-1][2]['provider']['data_collection'] == 'deny'
+    ad.generate('sk-test-key-1234', 'openai/gpt-4o-mini', 's', 'u', None, 50, allow_training=True)
+    assert net.inference()[-1][2]['provider']['data_collection'] == 'deny'                   # never for a non-free id
+
+
+def test_254_old_consent_must_be_confirmed(db, demo, login, net):
+    a, alex = as_alex(login, db)
+    connect(a)
+    c = db.query(AIConnection).filter_by(user_id=alex.id).one()
+    c.features = {k: v for k, v in c.features.items() if k != '_consent'}
+    db.commit()
+    assert 'notice for personal AI changed' in a.post('/assistant/summary').text and net.inference() == []
+    page = a.get('/assistant/settings').text
+    assert 'The data-sharing notice changed' in page
+    a.post('/assistant/settings/consent', {'consent': '1'})
+    db.refresh(c)
+    assert G.consent_current(c)

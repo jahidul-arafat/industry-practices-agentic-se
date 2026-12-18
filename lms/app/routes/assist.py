@@ -334,7 +334,7 @@ def settings_page(request: Request, user=Depends(require_user), db: Session = De
     eps = list(db.scalars(select(AIEndpoint).where(AIEndpoint.active.is_(True)).order_by(AIEndpoint.name)))
     today = now().replace(hour=0, minute=0, second=0, microsecond=0)
     n_today = db.scalar(select(func.count()).select_from(AIUsage).where(AIUsage.user_id == user.id, AIUsage.at >= today)) or 0
-    return render(request, 'assist/settings.html', user=user, c=c, providers=PR.CHOICES, endpoints=eps, langs=LANGS,
+    return render(request, 'assist/settings.html', user=user, c=c, providers=PR.CHOICES, consent_ok=G.consent_current(c), endpoints=eps, langs=LANGS,
                   features=G.FEATURES, vault_ok=vault.available(), n_today=n_today, models=((c.price or {}).get('models') if c else None) or [])
 
 
@@ -380,7 +380,7 @@ def connect(request: Request, provider: str = Form(''), endpoint_id: str = Form(
         c.model, c.enabled = None, False
     if not c.model and models:
         c.model = models[0]['id']          # 2.5.3: proposed default: a real model with structured output (the user still saves)
-    c.features = c.features or {k: True for k, _ in G.FEATURES}
+    c.features = dict(c.features or {k: True for k, _ in G.FEATURES}, _consent=G.CONSENT_VERSION)
     c.updated_at = now()
     db.add(c)
     _audit_conn(db, request, user, 'ai_connect', c, free_models=len(models))
@@ -401,7 +401,7 @@ async def save(request: Request, user=Depends(require_user), db: Session = Depen
         return go('/assistant/settings', request, 'Choose one of the verified free models.', 'error')
     c.model = model
     c.language = form.get('language') if form.get('language') in dict(LANGS) else 'en'
-    c.features = {k: bool(form.get(f'f_{k}')) for k, _ in G.FEATURES}
+    c.features = dict({k: bool(form.get(f'f_{k}')) for k, _ in G.FEATURES}, _consent=(c.features or {}).get('_consent'))
     c.enabled = bool(form.get('enabled'))
     c.strict = True                                   # strict zero-cost mode cannot be switched off in 2.5
     c.updated_at = now()
@@ -409,6 +409,19 @@ async def save(request: Request, user=Depends(require_user), db: Session = Depen
     _audit_conn(db, request, user, 'ai_settings', c, enabled=c.enabled, language=c.language)
     db.commit()
     return go('/assistant/settings', request, 'AI settings saved.' + (' Your AI is on.' if c.enabled else ' Your AI is off.'))
+
+
+@router.post('/assistant/settings/consent')
+def consent(request: Request, consent: str = Form(''), user=Depends(require_user), db: Session = Depends(get_db)):
+    """Confirm the current data-sharing notice (needed again when it changes)."""
+    c = G.connection(db, user)
+    if not c or not consent:
+        return go('/assistant/settings', request, 'Tick the box to confirm the notice.', 'error')
+    c.features = dict(c.features or {}, _consent=G.CONSENT_VERSION)
+    c.consent_at = now()
+    _audit_conn(db, request, user, 'ai_consent', c, version=G.CONSENT_VERSION)
+    db.commit()
+    return go('/assistant/settings', request, 'Thank you: the updated notice is confirmed.')
 
 
 @router.post('/assistant/settings/test')

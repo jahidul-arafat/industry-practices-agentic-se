@@ -31,7 +31,7 @@ SUB = ('Components: Web UI, Booking API, Room Service, Notification Service (RES
        'Quality: availability (stateless API behind two instances).')
 
 
-def one(ad, key, models, feature, ctx, ids=(), criteria=None, req=''):
+def one(ad, key, models, feature, ctx, ids=(), criteria=None, req='', allow_training=False):
     """models: the model to use, or a list (the chosen one first, then at most 2 other verified-free ones, as the gateway does)."""
     schema = schemas.BY_FEATURE[feature]
     system, user = prompts.compose(feature, 'STUDENT' if feature != 'rubric' else 'FACULTY', ctx, schema, req)
@@ -39,7 +39,8 @@ def one(ad, key, models, feature, ctx, ids=(), criteria=None, req=''):
     attempts = []
     try:
         text, usage, model = ad.generate_free(key, models if isinstance(models, list) else [models], system, user, schema,
-                                              400 if feature != 'rubric' else 700, lambda m, k, u: attempts.append((m, k)))
+                                              400 if feature != 'rubric' else 700, lambda m, k, u: attempts.append((m, k)),
+                                              allow_training=allow_training)
     except PR.ProviderError as e:
         return {'feature': feature, 'ok': False, 'error': f'{e.kind}: {vault.redact(str(e), key)}', 'attempts': attempts}
     try:
@@ -72,10 +73,11 @@ def main(username, second=None):
             run['skipped'] = 'not verifiably free: no request sent'
         else:
             # B may move on to at most 2 other verified-free models (busy or empty reply); C and D then use the model that answered
-            run['B'] = one(ad, key, [model] + listed, 'summary', TASKS, ids=['T1', 'T2'])
+            # summary and chat are unrestricted (free providers may keep prompts); the rubric is restricted: data_collection deny
+            run['B'] = one(ad, key, [model] + listed, 'summary', TASKS, ids=['T1', 'T2'], allow_training=True)
             m2 = run['B'].get('model') or model
             if run['B']['ok'] or run['B'].get('model'):
-                run['C'] = one(ad, key, m2, 'chat', SOURCE, ids=['S1'], req=SOURCE['question'])
+                run['C'] = one(ad, key, m2, 'chat', SOURCE, ids=['S1'], req=SOURCE['question'], allow_training=True)
                 run['D'] = one(ad, key, m2, 'rubric', {'assignment': 'Architecture', 'criteria': CRIT, 'submission': SUB, 'maxPoints': 20}, criteria=CRIT)
         report['runs'].append(run)
     report['key_after'] = ad.check(key)['quota']
