@@ -614,3 +614,11 @@ def test_256_budget_is_respected(db, demo, login, net, monkeypatch):
     monkeypatch.setattr(O, 'BUDGET_S', 2)                                                 # under 3 s left: no request at all
     assert 'busy right now' in a.post('/assistant/summary').text or 'cannot currently be verified' in a.post('/assistant/summary').text
     assert net.inference() == []
+
+
+def test_257_list_numbering_is_not_a_fact():
+    facts = {'sources': [{'text': 'a component diagram with at least four components and two design decisions'}]}
+    ok = schemas.validate('chat', {'answer': 'Include: 1. a diagram with 4 components; 2. two decisions; 3) the rationale.', 'sourceIds': [],
+                                   'uncertain': False}, facts, ids=[])[0]
+    assert ok is not None
+    assert schemas.validate('chat', {'answer': 'You need 3 diagrams.', 'sourceIds': [], 'uncertain': False}, facts, ids=[])[0] is None

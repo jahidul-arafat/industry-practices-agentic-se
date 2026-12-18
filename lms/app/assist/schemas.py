@@ -51,7 +51,9 @@ def clean_text(value, limit, allowed_numbers):
     v = ' '.join(value.split())
     if not v or len(v) > limit or URL.search(v) or '<' in v:
         return None
-    extra = {n for n in numbers(v) if n not in allowed_numbers and not (n.isdigit() and int(n) <= 1)}
+    # list numbering ("1. … 2) …") adds no fact: it is not checked (2.5.7, live chat test)
+    unlisted = re.sub(r'(^|[\s:;(])\d{1,2}[.)](?=\s)', r'\1', value.translate(BN_DIGITS))
+    extra = {n for n in numbers(unlisted) if n not in allowed_numbers and not (n.isdigit() and int(n) <= 1)}
     return None if extra else v
 
 
