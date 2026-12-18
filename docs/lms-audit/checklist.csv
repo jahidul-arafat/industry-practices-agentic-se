@@ -1,0 +1,221 @@
+item,check,status,evidence
+001,Global navigation is consistent across all pages.,Passed,one nav per role in base.html; browser all roles (LMS-001)
+002,Course navigation is consistent across courses.,Passed,same nav in every course; course-specific only content
+003,Active navigation items are highlighted correctly.,Passed,aria-current + .active; test_v21
+004,Breadcrumbs represent the correct hierarchy.,Partial,breadcrumbs on Learning materials only; other pages have one level
+005,Browser back navigation behaves correctly.,Partial,server-rendered pages; back navigation not separately tested
+006,Refreshing a page preserves appropriate state.,Passed,state is server-side; refresh keeps it
+007,Direct links open the intended page.,Passed,every route addressable; dead-link scan found none
+008,Users can return to their dashboard easily.,Passed,brand bar and My courses on every page
+009,Course switching preserves the correct context.,Passed,/c/{id} switches course; objects switch course by ID (scope.py)
+010,Mobile navigation exposes required actions.,Passed,"375 px nav wraps, all items reachable (browser)"
+011,No conflicting navigation menus exist.,Passed,one menu per portal; portal switcher only for multi-role
+012,No dead-end pages exist.,Passed,no dead-end found in crawl
+013,No circular navigation exists.,Passed,none found
+014,No obsolete navigation entries remain.,Passed,admin nav cut; legacy /admin/course redirects
+015,Page titles accurately reflect page contents.,Passed,<title> = page title · course code
+016,Login redirects users appropriately.,Passed,login → /courses or next=; test_auth
+017,Logout clears authenticated state.,Passed,logout clears session; test_auth
+018,Expired sessions are handled gracefully.,Passed,idle timeout → login redirect; test_auth
+019,Password recovery works where supported.,Passed,reset by email token; test_auth
+020,Inactive accounts receive appropriate handling.,Passed,inactive accounts refused; course removal per course (LMS-016)
+021,Multi-role accounts receive correct navigation.,Passed,multi-role nav + switcher; test_v20/test_v21
+022,User profile updates persist.,Passed,profile = name/email by admin; password page
+023,Authentication errors are understandable.,Passed,generic login errors; test_auth
+024,Protected pages require appropriate authentication.,Passed,require_user on every portal route
+025,Users return to intended destinations after login.,Passed,"next= honoured, open redirect blocked; test_auth"
+026,Student-only actions are limited to student contexts.,Passed,require_student; view-as read-only
+027,Teacher-only actions require teaching permissions.,Passed,require_staff + enter_course(staff) (LMS-010)
+028,Administrator-only actions require administrative permissions.,Passed,require_admin
+029,Course-specific teaching permissions are respected.,Passed,scope.scoped by object course; test_v20 isolation
+030,Unenrolled students receive appropriate access.,Passed,non-members 403
+031,Unpublished materials remain appropriately restricted.,Passed,"hidden weeks 404 for students (materials, week pages)"
+032,Students can view only authorised academic records.,Passed,own attempts/files only; test_v20
+033,Grading actions require appropriate permissions.,Passed,"GRADING_POSTS, self-marking refused (LMS-015)"
+034,Preview mode cannot modify academic records.,Passed,view-as blocks POST; staff preview records excluded from stats
+035,Permission changes propagate correctly.,Passed,roles read per request (no cache)
+036,Teacher assignment changes propagate correctly.,Passed,staff add/remove in Admin › Courses; immediate
+037,Backend permissions agree with frontend behaviour.,Passed,"UI hides what backend refuses (void/TA, join)"
+038,Archived courses follow documented permissions.,Passed,read-only guard re-checked after course switch (LMS-011)
+039,Restricted actions have clear feedback.,Passed,403 page with reason text
+040,Course join codes appear only where appropriate.,Passed,join code students only (LMS-004)
+041,Course titles match across all views.,Passed,Course.title everywhere
+042,Course codes match across all views.,Passed,Course.code everywhere
+043,Course descriptions are consistent.,Partial,description only in Course info (insights); cards show title only
+044,Academic terms are consistent.,Passed,term name from Term
+045,Teacher information is consistent.,Partial,staff listed in Admin › Courses; not yet on student Course info
+046,Course dates are consistent.,Passed,term dates only (LMS-003)
+047,Course images use consistent presentation.,Passed,"course logos via branding, one renderer"
+048,Course status is displayed accurately.,Passed,status/phase badges from course_phase
+049,Course progress is calculated consistently.,Partial,progress per week; no single % (by design)
+050,Course publication changes propagate correctly.,Passed,policy cache cleared on save
+051,Course enrolment counts are accurate.,Passed,counts from memberships (active)
+052,Course search returns appropriate results.,Not applicable,no course search (catalogue not part of the product)
+053,Archived courses are clearly distinguished.,Passed,Past group + read-only badge
+054,Duplicate courses are appropriately handled.,Passed,code unique per term (DB constraint)
+055,Course links use correct identifiers.,Passed,/c/{id} numeric ids
+056,All required learning materials are accessible.,Passed,"/materials serves weeks, figures, slides, templates, scripts (176 pages)"
+057,Modules appear in the correct order.,Passed,units in order
+058,Weekly content is consistent.,Passed,same layout for every week
+059,Previous and next navigation works.,Passed,previous/next on week overviews
+060,Files download correctly.,Passed,PDF/scripts download; crawl 200
+061,Images load correctly.,Passed,figures served (svg CSP)
+062,Videos load correctly.,Not applicable,no videos in the course
+063,Embedded resources work appropriately.,Passed,journey/interactive HTML served with own CSP
+064,Markdown renders correctly.,Passed,Python-Markdown tables/fenced code
+065,Tables are readable on mobile.,Passed,tables scroll on phones
+066,Mathematical notation renders where applicable.,Not applicable,no maths in content
+067,Code examples display correctly where applicable.,Passed,fenced code scrolls
+068,Required activities are clearly identified.,Partial,content marks required work in prose; no structured flags
+069,Optional activities are clearly identified.,Partial,as 68
+070,Completion tracking persists.,Missing,no per-activity completion tracking for reading
+071,Locked activities explain restrictions.,Passed,hidden weeks explained to staff; students do not see them
+072,Unpublished content is handled correctly.,Passed,week visibility respected
+073,Broken resource links are identified and repaired.,Passed,crawl: 0 broken internal links; 4 teacher notes 404 for students by design
+074,Obsolete instructions are removed.,Passed,week-01 team/help instructions updated (LMS-054)
+075,Learning content uses appropriate terminology.,Passed,Assignments wording
+076,Assignment instructions are complete.,Passed,task page shows description
+077,Due dates are accurate.,Passed,due shown in course time
+078,Assignment weights are correct.,Passed,category weights in Grades
+079,Submission requirements are clear.,Passed,task page
+080,Accepted file types are communicated.,Passed,allowed types listed on upload form
+081,File size limits are communicated.,Passed,size limit shown
+082,Valid file uploads succeed.,Passed,test_tasks_and_downloads
+083,Invalid uploads provide useful errors.,Passed,type/size errors; test_tasks_and_downloads
+084,Submission confirmation is reliable.,Passed,flash after commit
+085,Submission timestamps are correct.,Passed,"server time, aware datetimes"
+086,Submission history is preserved.,Partial,"latest submission kept; files replaced, no version history"
+087,Resubmissions follow configured rules.,Passed,blocked after grading; test
+088,Late submissions follow configured rules.,Passed,allow/penalty/block; test
+089,Extensions apply correctly.,Missing,no per-student extension feature
+090,Team submissions apply correctly.,Partial,"team-targeted tasks; one submission per student, no shared team submission"
+091,Duplicate submissions are prevented appropriately.,Passed,"unique (task,user)"
+092,Students can review submitted work.,Passed,task page shows own submission
+093,Teachers can access authorised submissions.,Passed,scoped by course
+094,Submission feedback is visible when released.,Passed,feedback shown after grading
+095,Failed submissions do not appear successful.,Passed,"errors redirect with error flash, nothing saved"
+096,Quiz availability dates are respected.,Passed,opens/closes respected; test_quizzes
+097,Quiz instructions are complete.,Passed,"quiz page shows attempts, window, time limit"
+098,Attempt limits are accurate.,Passed,attempts_allowed + grants
+099,Quiz start works.,Passed,start
+100,Quiz resume works where permitted.,Passed,resume in-progress attempt
+101,Answer saving is reliable.,Partial,answers saved on submit only (no autosave)
+102,Page refresh follows documented attempt rules.,Passed,refresh resumes the attempt (typed answers are not kept: see 101)
+103,Network interruptions are handled appropriately.,Partial,no autosave: lost network loses typed answers
+104,Timer behaviour is accurate.,Failed,time limit only flagged (LMS-019)
+105,Quiz expiry is enforced consistently.,Partial,close + 5-min grace; lock grace added (LMS-017)
+106,Automatic submission works where configured.,Missing,no auto-submit
+107,Manual submission works.,Passed,submit
+108,Duplicate submission is handled safely.,Passed,row lock (LMS-021)
+109,Question navigation works.,Passed,"single page, anchors"
+110,Answer review follows configured rules.,Passed,release level; key withheld while attempts remain (LMS-018)
+111,Automatic grading is correct.,Passed,quizfmt tests
+112,Manual grading is correct.,Passed,manual marks; test_quizzes
+113,Question weighting is correct.,Passed,points per question
+114,Partial marks are handled correctly.,Passed,partial credit types tested
+115,Additional attempts work.,Passed,grants; test_quizzes
+116,Voiding attempts works.,Passed,void (LMS-005)
+117,Grade recalculation after voiding works.,Passed,test_v21::test_void_and_grades_best_attempt_recalculated
+118,Attempt history is accurate.,Passed,attempt list shows voided with status
+119,Quiz accommodations are respected.,Missing,no per-student time accommodation
+120,Students receive appropriate result visibility.,Passed,results_visible / release
+121,Students can create teams where permitted.,Passed,create; test_v21
+122,Students can join teams where permitted.,Passed,request to join; test_v21
+123,Invitations work.,Passed,invite; test_v21
+124,Invitations can be declined.,Passed,decline
+125,Expired invitations are handled.,Passed,expire when formation closes
+126,Team size restrictions are enforced.,Passed,max size; test_v21
+127,Duplicate membership is prevented where required.,Passed,one team per course membership
+128,Students can leave teams where permitted.,Passed,leave with confirmation
+129,Teachers can manage teams.,Passed,/teacher/teams
+130,Teachers can identify unassigned students.,Passed,unassigned list
+131,Locked teams remain appropriately protected.,Passed,lock; test_v21
+132,Team deadlines are enforced.,Passed,deadline closes formation
+133,Team submissions retain correct ownership.,Partial,team tasks target the team; submissions remain individual
+134,Team communication has correct visibility.,Passed,team-only threads; test_v21
+135,Team formation requires no unnecessary GitHub interaction.,Passed,no GitHub step; test_v21
+136,Grades are calculated correctly.,Passed,grades.compute tests
+137,Assessment weights are applied correctly.,Passed,weights
+138,Missing marks are distinguished from zero.,Passed,unmarked shown as – / to date excludes
+139,Excused assessments follow policy.,Missing,no excused status
+140,Voided attempts are treated correctly.,Passed,voided excluded by default
+141,Late penalties follow policy.,Passed,late penalty
+142,Grade rounding is consistent.,Passed,one rounding (1 decimal)
+143,Draft grades remain private.,Passed,release controls; test_release
+144,Published grades are visible appropriately.,Passed,released only
+145,Feedback remains associated with the correct submission.,Passed,feedback per answer/submission
+146,Rubric calculations are accurate.,Not applicable,"rubrics are text for AI/marking, no numeric rubric engine"
+147,Grade changes are recorded.,Passed,audit rows for grade changes
+148,Student and teacher grade views agree.,Passed,one counted-attempt rule (LMS-023)
+149,Grade exports are accurate where supported.,Passed,CSV/xlsx; test
+150,Gradebook filtering and sorting work.,Partial,tables static; no sort/filter UI
+151,Teachers can publish announcements.,Passed,announcements
+152,Students receive relevant announcements.,Passed,Home shows them
+153,Notifications open the correct destination.,Not applicable,no in-app notification centre; email links go to the LMS
+154,Read and unread status is accurate.,Partial,feedback read/unread only
+155,Duplicate notifications are prevented.,Passed,release email once (release_notified_at)
+156,Discussion creation works.,Passed,discussions
+157,Comments can be submitted.,Passed,replies
+158,Replies appear correctly.,Passed,threaded under topic
+159,Comment permissions are enforced.,Passed,moderation staff only; edit own only
+160,Private feedback remains private.,Passed,feedback separate from discussions
+161,Notification preferences are respected.,Not applicable,no notification preferences
+162,Course-specific notifications use correct context.,Passed,course in every email
+163,Archived course notifications are handled appropriately.,Passed,read-only courses refuse posts
+164,Notification timestamps are correct.,Passed,course time zone
+165,Communication requires no unnecessary external repository.,Passed,no repository needed
+166,Button styles are consistent.,Passed,btn/secondary/danger
+167,Button labels are consistent.,Passed,verbs on buttons
+168,Primary actions are obvious.,Passed,one primary per form
+169,Destructive actions are clearly distinguished.,Passed,danger style + confirmation for void/leave
+170,Confirmation dialogs explain consequences.,Passed,void panel lists consequences
+171,Forms have meaningful labels.,Passed,labels on all inputs (layout scan)
+172,Required fields are indicated.,Partial,required attribute; no visual asterisk
+173,Validation messages are understandable.,Passed,plain-language flashes
+174,Loading indicators appear appropriately.,Not applicable,server-rendered; AI jobs show progress
+175,Empty states are useful.,Passed,empty states written
+176,Success messages reflect completed operations.,Passed,flash after commit
+177,Error messages provide recovery actions.,Passed,error flash says what to do
+178,Long titles do not break layouts.,Passed,long titles wrap
+179,Tables remain usable on small screens.,Passed,tables scroll at 375 px
+180,Unnecessary technical terminology is removed.,Passed,"""Assignments"", no repo terms in student UI"
+181,Keyboard navigation works.,Passed,"native controls, skip link"
+182,Focus indicators are visible.,Passed,focus-visible outline
+183,Dialog focus is managed correctly.,Not applicable,no modal dialogs (details/summary)
+184,Screen reader labels are meaningful.,Passed,"labels, aria-label on table inputs"
+185,Heading hierarchy is logical.,Passed,h1 then h2
+186,Colour contrast is appropriate.,Partial,theme contrast checked by eye; no automated scan run
+187,Status is communicated beyond colour alone.,Passed,badges carry text
+188,Images have appropriate alternative text.,Passed,alt on figures/logos
+189,Form errors are accessible.,Partial,"errors in flash at top, not tied to fields"
+190,Content remains usable at increased zoom.,Passed,fluid layout
+191,Mobile layouts are functional.,Passed,375 px checked all roles
+192,Tablet layouts are functional.,Partial,768 px not measured separately
+193,Touch targets are appropriately sized.,Partial,links in tables small on phones
+194,Reduced-motion preferences are respected.,Passed,prefers-reduced-motion rule
+195,Timed assessments support applicable accommodations.,Missing,no time accommodations (see 119)
+196,No unexplained runtime errors remain in tested workflows.,Passed,no 500s in crawl or journeys
+197,API errors are handled consistently.,Passed,error page handler + validation handler
+198,Database relationships preserve data integrity.,Passed,"FKs, unique constraints; 0006 adds FKs"
+199,Repeated requests are handled safely.,Passed,"row locks on attempts, void, invites"
+200,Cache invalidation is correct.,Passed,policy.clear on writes; per-course cache keys (LMS-013)
+201,Frontend state reflects committed backend changes.,Passed,server-rendered after redirect
+202,Failed operations do not produce partial academic updates.,Passed,rollback on refused actions; no partial void
+203,Date and time handling is consistent.,Partial,course zone for display; Term.phase uses server date (LMS-041)
+204,Pagination works correctly.,Not applicable,lists bounded (200 threads)
+205,Search works correctly.,Not applicable,no search
+206,Filtering works correctly.,Passed,discussion filters
+207,Sorting works correctly.,Partial,"fixed orders, no user sort"
+208,Large courses remain usable.,Partial,N+1 hot spots remain (LMS-046)
+209,Shared components are appropriately reused.,Passed,"shared macros, one nav, one void rule"
+210,Duplicate business logic is consolidated.,Passed,"best attempt, join rule, dates consolidated"
+211,Dead code is reviewed and safely removed.,Partial,orphan templates remain (LMS-048)
+212,Obsolete feature flags are reviewed.,Not applicable,no feature flags
+213,Database migrations are tested.,Passed,0006 applied to a copy of local data; conftest runs all migrations
+214,Logging supports operational diagnosis without exposing sensitive data.,Passed,audit log without bodies; email log without bodies
+215,Existing automated tests pass.,Passed,199 passed
+216,New regression tests cover repaired defects.,Passed,test_v21 (22) + materials (26)
+217,Production builds succeed in the development environment.,Passed,image builds (amd64+arm64)
+218,Type checking passes where applicable.,Not applicable,no type checker configured
+219,Linting passes according to the project configuration.,Not applicable,no linter configured
+220,Application documentation matches the implementation.,Passed,"README, details.md, this audit updated"
