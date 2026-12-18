@@ -71,6 +71,7 @@ class CourseMember(Base):
     student_id: Mapped[str | None] = mapped_column(String(40))             # per-course ID; the account's ID is the default
     team: Mapped[str | None] = mapped_column(String(60))
     section: Mapped[str | None] = mapped_column(String(60))
+    team_role: Mapped[str | None] = mapped_column(String(60))              # 2.2: the student's role in their team (course roles, rotating)
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     course: Mapped['Course'] = relationship()
@@ -579,3 +580,175 @@ class Post(Base):
     hidden: Mapped[bool] = mapped_column(Boolean, default=False)         # hidden by a teacher (kept for the record)
     thread: Mapped[Thread] = relationship(back_populates='posts')
     author: Mapped[User | None] = relationship()
+
+
+# ---------------- 2.2: forms (reflections and fillable templates), peer feedback, team workspace ----------------
+
+class FormTemplate(Base):
+    """A fillable activity a teacher sets up once: a reflection (weekly or one-off) or a document template (e.g. team charter).
+    owner 'individual' = one response per student; 'team' = one shared response per team."""
+    __tablename__ = 'form_templates'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    course_id: Mapped[int] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'), index=True)
+    kind: Mapped[str] = mapped_column(String(12), default='reflection')     # reflection | document
+    title: Mapped[str] = mapped_column(String(200))
+    intro: Mapped[str] = mapped_column(Text, default='')
+    owner: Mapped[str] = mapped_column(String(12), default='individual')    # individual | team
+    questions: Mapped[list] = mapped_column(JSON)                           # [{id, label, type, required, help, max_words, options}]
+    weeks: Mapped[list | None] = mapped_column(JSON)                        # recurring: the weeks it opens in; empty/None = once
+    due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # one-off due date (optional)
+    due_days: Mapped[int | None] = mapped_column(Integer)                   # recurring: due N days after the week starts (optional)
+    visibility: Mapped[str] = mapped_column(String(10), default='staff')     # staff (student + teachers) | team (+ teammates)
+    graded: Mapped[bool] = mapped_column(Boolean, default=False)
+    max_points: Mapped[float | None] = mapped_column(Float)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    source: Mapped[str | None] = mapped_column(String(120))                 # repo template it was made from, if any
+    created_by: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class FormResponse(Base):
+    __tablename__ = 'form_responses'
+    __table_args__ = (UniqueConstraint('template_id', 'week', 'owner_key', name='uq_form_response_owner'),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    template_id: Mapped[int] = mapped_column(ForeignKey('form_templates.id', ondelete='CASCADE'), index=True)
+    course_id: Mapped[int] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'), index=True)
+    week: Mapped[int] = mapped_column(Integer, default=0)                   # 0 = not weekly
+    owner_key: Mapped[str] = mapped_column(String(80))                      # u:<user id> | t:<team name>
+    user_id: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))   # individual: the author
+    team: Mapped[str | None] = mapped_column(String(60))
+    answers: Mapped[dict] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(10), default='draft')        # draft | submitted
+    version: Mapped[int] = mapped_column(Integer, default=0)                # optimistic check for shared team documents
+    saved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    saved_by: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    submitted_by: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    feedback: Mapped[str | None] = mapped_column(Text)
+    feedback_by: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    feedback_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    feedback_released: Mapped[bool] = mapped_column(Boolean, default=False)
+    grade: Mapped[float | None] = mapped_column(Float)
+    template: Mapped[FormTemplate] = relationship()
+    user: Mapped[User | None] = relationship(foreign_keys=[user_id])
+
+
+class FormVersion(Base):
+    """Every submitted version is kept (submission history)."""
+    __tablename__ = 'form_versions'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    response_id: Mapped[int] = mapped_column(ForeignKey('form_responses.id', ondelete='CASCADE'), index=True)
+    answers: Mapped[dict] = mapped_column(JSON)
+    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    submitted_by: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+
+
+class PeerForm(Base):
+    """Peer, team, course or self feedback a teacher sets up. Ratings never become marks by themselves."""
+    __tablename__ = 'peer_forms'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    course_id: Mapped[int] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'), index=True)
+    kind: Mapped[str] = mapped_column(String(10), default='peer')           # peer (each teammate) | team | course | self
+    title: Mapped[str] = mapped_column(String(200))
+    intro: Mapped[str] = mapped_column(Text, default='')
+    dimensions: Mapped[list] = mapped_column(JSON, default=list)            # [{id, label}] rated 1..scale
+    scale: Mapped[int] = mapped_column(Integer, default=5)
+    prompts: Mapped[list] = mapped_column(JSON, default=list)               # [{id, label, required}] written answers
+    anonymous: Mapped[bool] = mapped_column(Boolean, default=True)          # anonymous to the recipient; staff always see the author
+    recipient_view: Mapped[str] = mapped_column(String(10), default='summary')   # none | summary (averages + unattributed comments)
+    opens_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    closes_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    week: Mapped[int | None] = mapped_column(Integer)
+    released: Mapped[bool] = mapped_column(Boolean, default=False)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_by: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class PeerResponse(Base):
+    __tablename__ = 'peer_responses'
+    __table_args__ = (UniqueConstraint('form_id', 'from_user_id', 'to_key', name='uq_peer_response'),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    form_id: Mapped[int] = mapped_column(ForeignKey('peer_forms.id', ondelete='CASCADE'), index=True)
+    course_id: Mapped[int] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'), index=True)
+    from_user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))
+    to_user_id: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))
+    to_key: Mapped[str] = mapped_column(String(80))                         # u:<id> | team:<name> | course | self
+    team: Mapped[str | None] = mapped_column(String(60))
+    ratings: Mapped[dict] = mapped_column(JSON, default=dict)
+    comments: Mapped[dict] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(10), default='draft')
+    saved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    form: Mapped[PeerForm] = relationship()
+    from_user: Mapped[User] = relationship(foreign_keys=[from_user_id])
+    to_user: Mapped[User | None] = relationship(foreign_keys=[to_user_id])
+
+
+class Meeting(Base):
+    """A team meeting with agenda, attendance and minutes (2.2 team workspace)."""
+    __tablename__ = 'meetings'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    course_id: Mapped[int] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'), index=True)
+    team: Mapped[str] = mapped_column(String(60), index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    starts_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    duration_min: Mapped[int | None] = mapped_column(Integer)
+    mode: Mapped[str] = mapped_column(String(10), default='online')         # online | in_person | hybrid
+    location: Mapped[str | None] = mapped_column(String(300))
+    agenda: Mapped[str] = mapped_column(Text, default='')
+    facilitator_id: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    recorder_id: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    status: Mapped[str] = mapped_column(String(10), default='scheduled')    # scheduled | held | cancelled
+    attendance: Mapped[dict] = mapped_column(JSON, default=dict)            # {user id: present | absent | apology}
+    minutes: Mapped[dict] = mapped_column(JSON, default=dict)               # {summary, decisions, issues, next}
+    minutes_status: Mapped[str] = mapped_column(String(10), default='none')  # none | draft | submitted
+    version: Mapped[int] = mapped_column(Integer, default=0)
+    created_by: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class TeamTask(Base):
+    __tablename__ = 'team_tasks'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    course_id: Mapped[int] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'), index=True)
+    team: Mapped[str] = mapped_column(String(60), index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str] = mapped_column(Text, default='')
+    assignee_id: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    due_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(String(12), default='todo')         # todo | in_progress | review | done
+    meeting_id: Mapped[int | None] = mapped_column(ForeignKey('meetings.id', ondelete='SET NULL'))   # an action item from a meeting
+    created_by: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    assignee: Mapped[User | None] = relationship(foreign_keys=[assignee_id])
+
+
+class Notification(Base):
+    """One automated reminder or notice, at most once per (kind, key, user): reminders are idempotent."""
+    __tablename__ = 'notifications'
+    __table_args__ = (UniqueConstraint('kind', 'key', 'user_id', name='uq_notification_once'),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    course_id: Mapped[int | None] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))
+    kind: Mapped[str] = mapped_column(String(30))
+    key: Mapped[str] = mapped_column(String(120))
+    text: Mapped[str] = mapped_column(String(300))
+    link: Mapped[str | None] = mapped_column(String(200))
+    channel: Mapped[str] = mapped_column(String(10), default='inapp')       # inapp | email
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ProgressMark(Base):
+    """A student ticks off a reading or step on a week page ('Mark as done')."""
+    __tablename__ = 'progress_marks'
+    __table_args__ = (UniqueConstraint('course_id', 'user_id', 'key', name='uq_progress_mark'),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    course_id: Mapped[int] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))
+    key: Mapped[str] = mapped_column(String(120))
+    done_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

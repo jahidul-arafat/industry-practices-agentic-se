@@ -1,0 +1,7 @@
+<h3 id="at-risk">Students who may need help</h3>
+<p class="muted small">Rules: {{ rules|join('; ') }}. These are prompts for a conversation, not judgements.</p>
+{% if risk %}<div class="an-scroll"><table><tr><th scope="col">Student</th><th scope="col">Why</th><th scope="col">AI explanation (advisory)</th></tr>
+{% for r in risk %}{% set j = explains[r.user.id] %}<tr><td><a href="/teacher/student/{{ r.user.id }}">{{ r.name }}</a></td><td>{{ r.reasons|join('; ') }}</td>
+<td>{% if j and j.status == 'done' %}<div class="ai">{{ j.result.text }}<div class="muted small">{{ j.model }} · {{ j.finished_at|dt }}</div></div>{% elif j and j.status in ('queued', 'running') %}<span data-ai-pending>Working…</span>{% elif j and j.status == 'failed' %}<span class="error small">{{ j.error }}</span>{% endif %}
+{% if ai_ok %}<form method="post" action="/teacher/at-risk/{{ r.user.id }}/explain"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">AI explain</button></form>{% endif %}</td></tr>{% endfor %}
+</table></div>{% else %}<p class="muted">No one is flagged.</p>{% endif %}

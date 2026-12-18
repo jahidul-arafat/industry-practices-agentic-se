@@ -7,15 +7,15 @@
 <!-- figure:end -->
 
 A 1-hour lab plus a mentor check-in: form teams, set up two free AI agents, and make your first agent change.
-The agent does the work; you read every diff, explain it and decide.
+The agent does the work; you check it, explain it and decide.
 
 ## Do this
 
 1. Set up before the lab: [macOS](setup/macos.md), [Windows](setup/windows.md) or [Linux](setup/linux.md) (start with the course image).
-2. Run the setup check until it says `RESULT: PASS` ([Experiment 1](experiments.md#experiment-1-check-your-setup-and-let-the-agent-explain-it-individual-10-min)).
-3. Form your team and register it in the LMS (open **Team**, create the team and invite your teammates; they accept there). Then rank the [problem pack](examples/problem-pack.md).
+2. Run the setup check ([Experiment 1](experiments.md#experiment-1-check-your-setup-and-let-the-agent-explain-it-individual-10-min)).
+3. Join your team in the LMS (**Team**; steps in the [Week 1 page](../README.md#what-you-need-to-do)). Then rank the [problem pack](examples/problem-pack.md).
 4. Create the team repository from the [starter files](examples/team-repo-starter/).
-5. Do the seven [experiments](experiments.md), each with an explain-back and a log row.
+5. Do the seven [experiments](experiments.md).
 
 | Page | For |
 |---|---|

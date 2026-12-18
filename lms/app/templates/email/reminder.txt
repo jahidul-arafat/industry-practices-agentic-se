@@ -1,0 +1,7 @@
+{{ title }}
+
+{{ text }}
+
+Open it in the LMS: {{ site_url }}{{ path or '/student' }}
+
+An automatic reminder from {{ course }}. You get it only while the activity is still open for you.

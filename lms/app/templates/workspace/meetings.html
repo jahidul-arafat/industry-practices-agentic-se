@@ -1,0 +1,37 @@
+{% extends 'base.html' %}{% set title = 'Team meetings' %}
+{% block content %}
+<h1>Team meetings</h1>
+{% include 'student/_team_nav.html' %}
+<p class="muted">Meetings of <b>{{ team }}</b>. Any member can schedule a meeting, take the minutes and record the action items; action items become team tasks.</p>
+
+<h2>Upcoming</h2>
+{% if upcoming %}<table><tr><th>Meeting</th><th>When</th><th>Where</th><th>Facilitator</th><th>Recorder</th></tr>
+{% for m in upcoming %}<tr><td><a href="/team/meetings/{{ m.id }}">{{ m.title }}</a></td>
+<td>{{ m.starts_at|dt if m.starts_at else 'time not set' }}{% if m.duration_min %} · {{ m.duration_min }} min{% endif %}</td>
+<td>{{ modes[m.mode] }}{% if m.location %}: {{ m.location }}{% endif %}</td>
+<td>{{ names.get(m.facilitator_id, '–') }}</td><td>{{ names.get(m.recorder_id, '–') }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No meeting is scheduled.</p>{% endif %}
+
+<details class="card ws-new"{% if not upcoming and not past %} open{% endif %}><summary><b>Schedule a meeting</b></summary>
+<form method="post" action="/team/meetings"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="mt">Title</label><input type="text" id="mt" name="title" maxlength="200" required placeholder="Weekly stand-up, sprint planning, ...">
+<div class="ws-cols">
+<div><label for="ms">Date and time (course time, optional)</label><input type="datetime-local" id="ms" name="starts_at"></div>
+<div><label for="md">Duration in minutes</label><input type="number" id="md" name="duration" min="5" max="600" step="5" value="30"></div>
+<div><label for="mm">Mode</label><select id="mm" name="mode">{% for k, v in modes.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+</div>
+<label for="ml">Location or meeting link</label><input type="text" id="ml" name="location" maxlength="300">
+<label for="ma">Agenda</label><textarea id="ma" name="agenda" rows="5" placeholder="One item per line"></textarea>
+<div class="ws-cols">
+<div><label for="mf">Facilitator</label><select id="mf" name="facilitator"><option value="">Not chosen yet</option>{% for u in members %}<option value="{{ u.id }}">{{ u.full_name }}</option>{% endfor %}</select></div>
+<div><label for="mr">Recorder (takes the minutes)</label><select id="mr" name="recorder"><option value="">Not chosen yet</option>{% for u in members %}<option value="{{ u.id }}">{{ u.full_name }}</option>{% endfor %}</select></div>
+</div>
+<p><button class="btn">Schedule the meeting</button></p></form></details>
+
+<h2>Past and cancelled</h2>
+{% if past %}<table><tr><th>Meeting</th><th>When</th><th>Status</th><th>Minutes</th></tr>
+{% for m in past %}<tr><td><a href="/team/meetings/{{ m.id }}">{{ m.title }}</a></td><td>{{ m.starts_at|dt if m.starts_at else '–' }}</td>
+<td>{{ {'scheduled': 'Scheduled (time passed)', 'held': 'Held', 'cancelled': 'Cancelled'}[m.status] }}</td>
+<td>{{ {'none': 'Not written', 'draft': 'Draft', 'submitted': 'Submitted'}[m.minutes_status] }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No past meetings yet.</p>{% endif %}
+{% endblock %}

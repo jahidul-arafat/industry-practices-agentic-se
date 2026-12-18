@@ -66,7 +66,15 @@ def sync(db: Session, content_dir=None, assessments_dir=None, log=print):
         return 0
     from . import ctx
     with ctx.using(course.id):
-        return _sync(db, course, content_dir, assessments_dir, log)
+        problems = _sync(db, course, content_dir, assessments_dir, log)
+        try:                                     # 2.2: the weekly reflection and team charter, built once from the course's own files
+            from . import forms
+            if forms.ensure_course_defaults(db, log):
+                db.commit()
+        except Exception as e:                   # never let this stop a content sync
+            db.rollback()
+            log(f'NOTE could not create the default reflection/charter: {e}')
+        return problems
 
 
 def _sync(db: Session, course, content_dir=None, assessments_dir=None, log=print):

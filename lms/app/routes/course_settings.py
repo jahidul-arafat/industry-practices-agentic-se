@@ -33,7 +33,9 @@ def course_page(request: Request, user=Depends(require_staff), db: Session = Dep
     return render(request, 'teacher/course.html', user=user, st=st, cal=settings.get(db, 'calendar'), weeks=settings.get(db, 'weeks'),
                   sem=settings.get(db, 'semester'), ins=settings.get(db, 'insights'), insights=INSIGHTS, d=settings.get(db, 'defaults'),
                   ca=settings.get(db, 'course_ai'), admin_ai=policy.get('ai'), features=policy.AI_FEATURES, dg=settings.get(db, 'digest'),
-                  teams=settings.get(db, 'teams'), pol=policy.get('policies'), ar=settings.get(db, 'attempt_rules'))
+                  teams=settings.get(db, 'teams'), pol=policy.get('policies'), ar=settings.get(db, 'attempt_rules'),
+                  feats=settings.get(db, 'features'), feature_names=policy.FEATURES, feature_needs=policy.FEATURE_NEEDS,
+                  rem=settings.get(db, 'reminders'))
 
 
 @router.post('/teacher/course/structure')
@@ -123,6 +125,25 @@ async def attempt_rules_save(request: Request, user=Depends(require_staff), db: 
     policy.clear()
     return back(request, 'Rules for voided attempts saved. They apply to every quiz in this course, including attempts voided earlier.',
                 anchor='#attempts')
+
+
+@router.post('/teacher/course/features')
+async def features_save(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    form = await request.form()
+    before = settings.get(db, 'features')
+    after = {k: bool(form.get(k)) for k in policy.FEATURES}
+    try:
+        rem = {k: max(0, min(14, int(form.get(k) or 0))) for k in ('team_days', 'reflection_days', 'feedback_days')}
+    except ValueError:
+        return back(request, 'Reminder days must be whole numbers.', 'error', '#features')
+    settings.put(db, 'features', after, user)
+    settings.put(db, 'reminders', rem, user)
+    audit(db, request, user, 'course_features', 'features', before=before, after=after, reminders=rem)
+    db.commit()
+    policy.clear()
+    off = [policy.FEATURES[k] for k in after if not after[k]]
+    return back(request, 'Saved. ' + (('Turned off (records kept, hidden from students): ' + ', '.join(off) + '.') if off else 'Everything is on.'),
+                anchor='#features')
 
 
 @router.post('/teacher/course/digest')

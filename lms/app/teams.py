@@ -41,20 +41,35 @@ def deadline(r):
         return None
 
 
+def _when(text):
+    if not text:
+        return None
+    try:
+        from .web import tz
+        x = datetime.fromisoformat(text)
+        return x if x.tzinfo else x.replace(tzinfo=tz())
+    except ValueError:
+        return None
+
+
 def formation_state(r, t=None):
-    """open | off | locked | closed (deadline passed)."""
-    if not r.get('self_formation'):
+    """open | off | locked | closed (deadline passed) | not_open (opens later)."""
+    if not r.get('self_formation') or r.get('mode') == 'teacher':
         return 'off'
     if r.get('locked'):
         return 'locked'
+    t = t or now()
+    o = _when(r.get('opens_at'))
+    if o and t < o:
+        return 'not_open'
     d = deadline(r)
-    if d and (t or now()) > d:
+    if d and t > d:
         return 'closed'
     return 'open'
 
 
-STATE_TEXT = {'open': 'Open: students form their own teams', 'off': 'Teachers assign teams', 'locked': 'Locked by the teacher',
-              'closed': 'Closed: the team deadline has passed'}
+STATE_TEXT = {'open': 'Open: choose a free place in a team', 'off': 'Teachers assign teams', 'locked': 'Locked by the teacher',
+              'closed': 'Closed: the team deadline has passed', 'not_open': 'Not open yet'}
 
 
 def _member(db, user_id):
@@ -113,7 +128,8 @@ def _need_open(db):
     st = formation_state(rules(db))
     if st != 'open':
         raise TeamError({'off': 'Your teacher assigns the teams in this course.', 'locked': 'Teams are locked; ask your teacher for a change.',
-                         'closed': 'The team deadline has passed; ask your teacher for a change.'}[st])
+                         'closed': 'The team deadline has passed; ask your teacher for a change.',
+                         'not_open': 'Team formation has not opened yet.'}[st])
 
 
 def _clean_name(name):
@@ -138,6 +154,9 @@ def _add_name(db, name, user=None):
 
 
 def _drop_if_empty(db, name, user=None):
+    """A team a STUDENT started disappears when its last member leaves. Teams a teacher made (or generated) stay, empty."""
+    if name not in (rules(db).get('student_teams') or []):
+        return
     if not members(db, name):
         settings.put(db, 'teams', [x for x in (settings.get(db, 'teams') or []) if x != name], user)
         for inv in pending(db, team=name):
@@ -151,13 +170,19 @@ def _full(db, team, adding=1):
 # ---------------- students ----------------
 
 def create(db, user, name):
+    lock_course(db)
     _need_open(db)
+    if not rules(db).get('allow_create', True):
+        raise TeamError('In this course you choose one of the existing teams. Pick a free place below.')
     if team_of(db, user.id):
         raise TeamError('You are already in a team. Leave it first.')
     name = _clean_name(name)
     if any(n.lower() == name.lower() for n in names(db)):
         raise TeamError('A team with that name exists. Choose another name, or ask to join that team.')
     _add_name(db, name, user)
+    r = rules(db)
+    r['student_teams'] = sorted(set(r.get('student_teams') or []) | {name})
+    settings.put(db, 'team_rules', r, user)
     _set_team(db, user.id, name)
     for inv in pending(db, to_user_id=user.id):            # you started your own team: other offers lapse
         inv.status, inv.answered_at = 'cancelled', now()
@@ -165,10 +190,15 @@ def create(db, user, name):
 
 
 def invite(db, user, to_user_id):
+    lock_course(db)
     _need_open(db)
+    if not rules(db).get('allow_invite', True):
+        raise TeamError('Invitations are turned off in this course: classmates choose a free place themselves.')
     team = team_of(db, user.id)
     if not team:
         raise TeamError('Create or join a team first.')
+    if team_locked(db, team):
+        raise TeamError('Your team is locked by the teacher, so it cannot take new members.')
     target = _member(db, to_user_id)
     if target is None or to_user_id == user.id:
         raise TeamError('You can invite only classmates in this course.')
@@ -185,11 +215,14 @@ def invite(db, user, to_user_id):
 
 
 def request_join(db, user, team):
+    lock_course(db)
     _need_open(db)
     if team_of(db, user.id):
         raise TeamError('You are already in a team. Leave it first.')
     if team not in names(db) or not members(db, team):
         raise TeamError('That team does not exist.')
+    if team_locked(db, team):
+        raise TeamError(f'"{team}" is locked by the teacher. Choose another team.')
     if pending(db, team=team, to_user_id=user.id, kind='request'):
         raise TeamError('You already asked to join that team.')
     if _full(db, team):
@@ -209,6 +242,7 @@ def _get_pending(db, inv_id):
 
 def answer(db, user, inv_id, accept):
     """The invited student answers an invitation, or any member of the team answers a join request."""
+    lock_course(db)
     inv = _get_pending(db, inv_id)
     if inv.kind == 'invite' and inv.to_user_id != user.id:
         raise TeamError('This invitation is for someone else.')
@@ -219,6 +253,8 @@ def answer(db, user, inv_id, accept):
         joiner = inv.to_user_id
         if team_of(db, joiner):
             raise TeamError('Already in a team.' if inv.kind == 'invite' else 'That student has joined another team.')
+        if team_locked(db, inv.team):
+            raise TeamError(f'"{inv.team}" is locked by the teacher, so it cannot take new members.')
         if _full(db, inv.team):
             raise TeamError(f'The team already has {rules(db)["max_size"]} members.')
         _set_team(db, joiner, inv.team)
@@ -238,10 +274,13 @@ def cancel(db, user, inv_id):
 
 
 def leave(db, user):
+    lock_course(db)
     _need_open(db)
     team = team_of(db, user.id)
     if not team:
         raise TeamError('You are not in a team.')
+    if team_locked(db, team):
+        raise TeamError('Your team is locked by the teacher; ask your teacher for a change.')
     _set_team(db, user.id, None)
     for inv in pending(db, from_user_id=user.id):
         inv.status, inv.answered_at = 'cancelled', now()
@@ -261,6 +300,7 @@ def teacher_create(db, user, name):
 
 def teacher_assign(db, user, student_id, team):
     """Teachers may assign or move anyone, also when formation is closed or locked. Returns (before, after)."""
+    lock_course(db)
     team = (team or '').strip() or None
     if team is not None:
         team = _clean_name(team)
@@ -282,23 +322,42 @@ def teacher_assign(db, user, student_id, team):
 def teacher_delete(db, user, name):
     if members(db, name):
         raise TeamError('Move the members out of the team first.')
-    _drop_if_empty(db, name, user)
+    settings.put(db, 'teams', [x for x in (settings.get(db, 'teams') or []) if x != name], user)
+    r = rules(db)
+    r['student_teams'] = [x for x in (r.get('student_teams') or []) if x != name]
+    r['locked_teams'] = [x for x in (r.get('locked_teams') or []) if x != name]
+    settings.put(db, 'team_rules', r, user)
+    for inv in pending(db, team=name):
+        inv.status, inv.answered_at = 'cancelled', now()
 
 
-def save_rules(db, user, self_formation, min_size, max_size, deadline_text, locked):
+def save_rules(db, user, self_formation, min_size, max_size, deadline_text, locked, mode='open', allow_create=True, allow_invite=True,
+               opens_text='', show_names=False, roles_text=None):
     try:
         mn, mx = int(min_size), int(max_size)
         assert 1 <= mn <= mx <= 50
     except (ValueError, TypeError, AssertionError):
         raise TeamError('Team sizes must be whole numbers with 1 ≤ minimum ≤ maximum ≤ 50.')
-    d = (deadline_text or '').strip() or None
-    if d:
-        from .web import parse_local
-        x = parse_local(d)
+    from .web import parse_local
+
+    def when(text, what):
+        text = (text or '').strip()
+        if not text:
+            return None
+        x = parse_local(text)
         if not x:
-            raise TeamError('The deadline is not a valid date and time.')
-        d = x.isoformat()
-    r = {'self_formation': bool(self_formation), 'min_size': mn, 'max_size': mx, 'deadline': d, 'locked': bool(locked)}
+            raise TeamError(f'The {what} is not a valid date and time.')
+        return x.isoformat()
+    d, o = when(deadline_text, 'deadline'), when(opens_text, 'opening time')
+    if d and o and d <= o:
+        raise TeamError('The deadline must be after the opening time.')
+    r = rules(db)
+    r.update({'self_formation': bool(self_formation), 'min_size': mn, 'max_size': mx, 'deadline': d, 'locked': bool(locked),
+              'mode': mode if mode in ('open', 'invite', 'teacher') else 'open', 'allow_create': bool(allow_create),
+              'allow_invite': bool(allow_invite), 'opens_at': o, 'show_names': bool(show_names)})
+    if roles_text is not None:
+        import re as _re
+        r['roles'] = [x.strip()[:60] for x in _re.split(r'[,\n]+', roles_text) if x.strip()][:12]
     settings.put(db, 'team_rules', r, user)
     return r
 
@@ -312,3 +371,155 @@ def overview(db):
         status = 'too small' if len(ms) < r['min_size'] else ('over the limit' if len(ms) > r['max_size'] else 'ok')
         out.append((n, ms, status))
     return out, classmates_without_team(db)
+
+
+# ---------------- 2.2: the seat matrix (open self-selection) ----------------
+
+def lock_course(db):
+    """Serialise every team change in this course (SELECT ... FOR UPDATE on the course row). Two students taking the last place,
+    double clicks and two tabs all queue here, and each re-checks capacity after the lock, so a team can never go over its size."""
+    from .models import Course
+    db.execute(select(Course.id).where(Course.id == cid()).with_for_update())
+
+
+def team_locked(db, name, r=None):
+    r = r or rules(db)
+    return name in (r.get('locked_teams') or [])
+
+
+def alternatives(db, r=None, limit=5):
+    r = r or rules(db)
+    sz = sizes(db)
+    free = [(n, r['max_size'] - sz.get(n, 0)) for n in names(db) if sz.get(n, 0) < r['max_size'] and not team_locked(db, n, r)]
+    free.sort(key=lambda x: (-x[1] < 0, x[0].lower()))
+    return free[:limit]
+
+
+def join_seat(db, user, team):
+    """Take a free place in `team`. Atomic: the course lock is taken first, then eligibility and capacity are checked again.
+    Idempotent: joining the team you are already in succeeds without change. Returns (team, changed)."""
+    lock_course(db)
+    r = rules(db)
+    st = formation_state(r)
+    if st != 'open':
+        raise TeamError({'off': 'Your teacher assigns the teams in this course.', 'locked': 'Teams are locked; ask your teacher for a change.',
+                         'closed': 'The team deadline has passed; ask your teacher for a change.',
+                         'not_open': 'Team formation has not opened yet.'}[st])
+    if r.get('mode') not in (None, 'open'):
+        raise TeamError('In this course you join a team by invitation. Create a team or accept an invitation.')
+    m = _member(db, user.id)
+    if m is None:
+        raise TeamError('You are not a student in this course.')
+    db.refresh(m)
+    if team not in names(db):
+        raise TeamError('That team does not exist any more.')
+    if m.team == team:
+        return team, False
+    if m.team:
+        raise TeamError(f'You are already in team "{m.team}". Leave it first if you want to change.')
+    if team_locked(db, team, r):
+        raise TeamError(f'"{team}" is locked by the teacher. Choose another team.')
+    n = len(members(db, team))
+    if n >= r['max_size']:
+        alt = alternatives(db, r)
+        raise TeamError(f'Sorry, "{team}" is full: its last place was just taken. '
+                        + ('Teams with free places now: ' + ', '.join(f'{a} ({k} free)' for a, k in alt) + '.' if alt
+                           else 'No team has a free place now; ask your teacher.'))
+    m.team = team
+    for inv in pending(db, to_user_id=user.id):
+        inv.status, inv.answered_at = 'cancelled', now()
+    return team, True
+
+
+def matrix(db, user_id=None, r=None):
+    """Rows for the seat matrix: [{name, n, places: [state...], locked, mine, members (names, only where allowed)}].
+    States: you | taken | free | locked. Occupied places are anonymous unless the course shows names (or it is your team)."""
+    r = r or rules(db)
+    mine = team_of(db, user_id) if user_id else None
+    out = []
+    for n_ in names(db):
+        ms = members(db, n_)
+        locked = team_locked(db, n_, r)
+        places = []
+        for i in range(max(r['max_size'], len(ms))):
+            if i < len(ms):
+                places.append('you' if ms[i].id == user_id else 'taken')
+            else:
+                places.append('locked' if locked else 'free')
+        show = r.get('show_names') or n_ == mine
+        out.append({'name': n_, 'n': len(ms), 'places': places, 'locked': locked, 'mine': n_ == mine,
+                    'free': 0 if locked else max(0, r['max_size'] - len(ms)), 'full': len(ms) >= r['max_size'],
+                    'members': [x.full_name for x in ms] if show else []})
+    return out
+
+
+def feasibility(n_students, mn, mx):
+    """Can n students be split into teams of mn..mx? Returns (ok, text, (k_min, k_max) team counts)."""
+    if n_students <= 0:
+        return True, 'No students yet.', (0, 0)
+    import math
+    k_lo, k_hi = math.ceil(n_students / mx), n_students // mn
+    if k_lo <= k_hi:
+        return True, f'{n_students} students fit in {k_lo} to {k_hi} teams of {mn}–{mx}.', (k_lo, k_hi)
+    return False, (f'{n_students} students cannot all be placed in teams of {mn}–{mx}: {k_lo} teams leave someone short. '
+                   'Options: allow one team one size smaller or larger, or place the remaining students by hand.'), (k_lo, k_hi)
+
+
+def generate(db, user, count, prefix='Team'):
+    """Create empty teams 'Team 01'..: only names that do not exist yet. Returns the names created."""
+    lock_course(db)
+    have = {x.lower() for x in names(db)}
+    made = []
+    width = max(2, len(str(count)))
+    i = 1
+    while len(made) + len(have) < count + len(have) and len(made) < count and i < 1000:
+        name = f'{prefix} {i:0{width}d}'
+        if name.lower() not in have:
+            _add_name(db, name, user)
+            made.append(name)
+            have.add(name.lower())
+        i += 1
+    return made
+
+
+def place_unassigned(db, user):
+    """Teacher action (hybrid mode): put every student without a team into the teams with the most free places, never over the
+    maximum and never into a locked team. Returns (placed, left_over)."""
+    lock_course(db)
+    r = rules(db)
+    loose = classmates_without_team(db)
+    placed = 0
+    for s in loose:
+        sz = sizes(db)
+        options = [(r['max_size'] - sz.get(n, 0), n) for n in names(db) if not team_locked(db, n, r) and sz.get(n, 0) < r['max_size']]
+        if not options:
+            break
+        options.sort(key=lambda x: (-x[0], x[1].lower()))
+        _set_team(db, s.id, options[0][1])
+        db.flush()
+        placed += 1
+    return placed, len(loose) - placed
+
+
+def set_team_lock(db, user, name, locked):
+    r = rules(db)
+    lt = set(r.get('locked_teams') or [])
+    (lt.add if locked else lt.discard)(name)
+    r['locked_teams'] = sorted(lt)
+    settings.put(db, 'team_rules', r, user)
+
+
+def overview_counts(db):
+    r = rules(db)
+    sz = sizes(db)
+    enrolled = len(classmates_without_team(db)) + sum(sz.values())
+    complete = sum(1 for n in names(db) if is_complete(sz.get(n, 0), r))
+    incomplete = sum(1 for n in names(db) if 0 < sz.get(n, 0) < r['min_size'])
+    empty = sum(1 for n in names(db) if sz.get(n, 0) == 0)
+    return {'enrolled': enrolled, 'assigned': sum(sz.values()), 'unassigned': len(classmates_without_team(db)),
+            'complete': complete, 'incomplete': incomplete, 'empty': empty, 'teams': len(names(db))}
+
+
+def is_complete(n, r):
+    """THE definition used on the Teams page, in analytics and on the attention list: min_size <= members <= max_size."""
+    return r['min_size'] <= n <= r['max_size']

@@ -1,0 +1,137 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Known limitations and open decisions (LMS 2.1.0 candidate)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/lms-audit/known-limitations.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/lms-audit/known-limitations.md">source</a></p><h1 id="known-limitations-and-open-decisions-lms-210-candidate">Known limitations and open decisions (LMS 2.1.0 candidate)</h1>
+<h2 id="decisions-taken-for-the-owner-record-only-no-question-asked">Decisions taken for the owner (record only; no question asked)</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Decision</th>
+<th>Default</th>
+<th>Where to change it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LMS-D1</td>
+<td>A voided attempt does not count toward the attempt limit</td>
+<td>off ("does not use up an attempt")</td>
+<td>Course setup › Voided quiz attempts</td>
+</tr>
+<tr>
+<td>LMS-D2</td>
+<td>A voided attempt is excluded from the grade</td>
+<td>on</td>
+<td>same</td>
+</tr>
+<tr>
+<td>LMS-D3</td>
+<td>A reason is required to void</td>
+<td>on</td>
+<td>same</td>
+</tr>
+<tr>
+<td>LMS-D4</td>
+<td>Every void and undo is in the audit log</td>
+<td>always (not configurable)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LMS-D5</td>
+<td>The student sees the status "Voided" but not the staff note</td>
+<td>note hidden</td>
+<td>same</td>
+</tr>
+<tr>
+<td>LMS-D6</td>
+<td>TAs may not void unless the faculty allow it</td>
+<td>off</td>
+<td>same</td>
+</tr>
+<tr>
+<td>LMS-D7</td>
+<td>A void can be undone; the attempt and its answers are never deleted</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LMS-D8</td>
+<td>The term's dates are the course's dates; course-level date overrides are ignored</td>
+<td>—</td>
+<td>Admin › Terms</td>
+</tr>
+<tr>
+<td>LMS-D9</td>
+<td>Teachers remove a student from their course; only admins deactivate a whole account</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>LMS-D10</td>
+<td>Students form their own teams by default (1–6 members, no deadline)</td>
+<td>self-formation on</td>
+<td>Teams › Rules</td>
+</tr>
+</tbody>
+</table>
+<h2 id="needs-the-owners-decision">Needs the owner's decision</h2>
+<ul>
+<li><strong>LMS-053: reflections and Stream A exercises are handed in by team-repo pull request.</strong></li>
+<li>Today the commits count toward the "Git record" part of the individual grade.</li>
+<li>Moving them to an LMS assignment would remove an ordinary GitHub dependency, but it changes how that part of the grade is assessed.</li>
+<li><strong>LMS-019: the quiz time limit is not enforced.</strong> Going over the limit only flags the attempt. The options are to auto-submit, to apply a penalty, or to keep the flag as it is.</li>
+<li><strong>LMS-042: a course becomes read-only the day after its term ends.</strong> Work handed in on the last day cannot be graded until the admin moves the term's end date. A "grading until" date on the term would fix this.</li>
+</ul>
+<h2 id="not-fixed-in-this-release-lower-severity">Not fixed in this release (lower severity)</h2>
+<ul>
+<li>LMS-026: grading a student who has no submission creates a "submission" stamped with the grading time.</li>
+<li>LMS-030, LMS-031, LMS-032: small differences in what the record, the week overview and My courses count.</li>
+<li>LMS-034, LMS-035, LMS-036: AI-review feedback cannot be cleared; a rare race on the first submission; one misleading message.</li>
+<li>LMS-039, LMS-040, LMS-041: renaming a team does not move its announcements; export names are hard-coded; the past-term switch uses the server's date.</li>
+<li>LMS-044: rollover can fail half-way when the next term already has the course.</li>
+<li>LMS-046: N+1 queries on large classes; acceptable at the current class size of about 60.</li>
+<li>LMS-048, LMS-049, LMS-056: orphaned 1.x templates; the admin "view as" record page; a two-tab case with a past course.</li>
+<li>No autosave while a quiz is open. A student who loses the connection loses answers they have not yet submitted.</li>
+<li>No per-student extensions or time accommodations for assignments or quizzes.</li>
+<li>No shared team submission. Team assignments are still handed in by each student.</li>
+<li>Discussions send no email notifications. Teachers see unanswered questions on their dashboard, and students see replies when they open the thread.</li>
+<li>Materials exist only for the course that syncs from the repository (course 1). Other courses show a clear empty state and their Course info.</li>
+</ul>
+<h2 id="test-limitations">Test limitations</h2>
+<ul>
+<li><strong>Browsers:</strong> Chromium only, through the app's built-in browser. Firefox and WebKit were not run.</li>
+<li><strong>Widths:</strong> checked at desktop width and at 375 px. 768 px was not measured on its own.</li>
+<li><strong>Accessibility:</strong> no automated scan (axe or similar). Checked by hand: skip link, focus outline, labels, heading order, current-page marker.</li>
+<li><strong>Not tested:</strong> Redis cache isolation (LMS-013), because the test suite runs without Redis. Load testing and email delivery were not run either.</li>
+<li><strong>Production:</strong> none of this was tested on the production server. The server still runs 2.0.2.</li>
+</ul></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

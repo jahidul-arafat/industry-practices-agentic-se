@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% set title = f.title %}
+{% block content %}
+<h1>{{ f.title }}</h1>
+<p class="muted">{{ kinds[f.kind] }} · {{ 'anonymous to the recipient' if f.anonymous else 'names shown' }} · {{ c.submitted }} of {{ c.expected }} submitted{% if c.rate is not none %} ({{ c.rate }}%){% endif %} · {% if f.released %}summaries released{% elif is_open %}open{% else %}closed{% endif %}</p>
+{% if user.is_staff %}<p class="row">{% for a, l in ([('release', 'Release summaries to students')] if not f.released else [('unrelease', 'Withdraw release')]) + ([('close', 'Close')] if f.active else [('open', 'Open again')]) %}
+<form class="inline" method="post" action="/teacher/feedback-forms/{{ f.id }}/state"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="{{ a }}"><button class="btn small secondary">{{ l }}</button></form>{% endfor %}</p>{% endif %}
+<h2>Not finished</h2>
+{% if c.missing %}<ul>{% for s, left in c.missing %}<li><a href="/teacher/student/{{ s.id }}">{{ s.full_name }}</a>: {{ left|join(', ') }}</li>{% endfor %}</ul>{% else %}<p class="muted">Everyone has finished.</p>{% endif %}
+<h2>Answers (visible to teaching staff only)</h2>
+<table><tr><th>Team</th><th>From</th><th>About</th>{% for d in f.dimensions %}<th>{{ d.label }}</th>{% endfor %}<th>Comments</th><th>Status</th></tr>
+{% for r in rs %}<tr><td>{{ r.team or '' }}</td><td>{{ r.from_user.full_name }}</td><td>{{ r.to_user.full_name if r.to_user else r.to_key }}</td>
+{% for d in f.dimensions %}<td>{{ r.ratings.get(d.id, '–') }}</td>{% endfor %}<td class="small">{{ (r.comments or {}).values()|select|join(' · ') }}</td><td>{{ r.status }}</td></tr>{% endfor %}</table>
+<p><a href="/teacher/feedback-forms">← Feedback forms</a></p>
+{% endblock %}

@@ -1,34 +1,65 @@
 {% extends 'base.html' %}{% set title = 'Teams' %}
 {% block content %}
 <h1>Teams</h1>
-<p class="muted">{{ state_text[state] }} · {{ rows|length }} teams · {{ loose|length }} students without a team</p>
+<p class="muted">{{ state_text[state] }}{% if rules.deadline %} · deadline {{ deadline_input|replace('T', ' ') }}{% endif %}</p>
+<div class="stats">
+<div class="stat"><b>{{ counts.enrolled }}</b>students</div>
+<div class="stat"><b>{{ counts.assigned }}</b>in a team</div>
+<div class="stat"><b>{{ counts.unassigned }}</b><a href="/teacher/teams?show=loose#loose">without a team</a></div>
+<div class="stat"><b>{{ counts.complete }}</b>complete teams</div>
+<div class="stat"><b>{{ counts.incomplete }}</b><a href="/teacher/teams?show=incomplete#teams">below {{ rules.min_size }}</a></div>
+<div class="stat"><b>{{ counts.empty }}</b>empty teams</div>
+</div>
+<p class="{{ 'small' if feas[0] else 'note' }}">{{ feas[1] }}</p>
+{% if user.is_staff and not course.read_only %}
+<p class="row">{% if counts.unassigned %}<form class="inline" method="post" action="/teacher/teams/remind"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Remind the {{ counts.unassigned }} without a team</button></form>
+<form class="inline" method="post" action="/teacher/teams/place"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Place them in teams with free places</button></form>{% endif %}</p>
 <div class="grid">
 <form method="post" action="/teacher/teams/rules" class="card"><input type="hidden" name="csrf" value="{{ csrf }}"><h2>Rules</h2>
-<label class="plain"><input type="checkbox" name="self_formation" value="1" {{ 'checked' if rules.self_formation }}> Students form their own teams (create, invite, ask to join, leave)</label>
+<label for="md">How students get into teams</label><select id="md" name="mode">
+<option value="open" {{ 'selected' if rules.mode == 'open' }}>Open: students pick a free place in a team (recommended)</option>
+<option value="invite" {{ 'selected' if rules.mode == 'invite' }}>Invitation: students create teams and invite classmates</option>
+<option value="teacher" {{ 'selected' if rules.mode == 'teacher' }}>Teachers assign every student</option></select>
+<label class="plain"><input type="checkbox" name="self_formation" value="1" {{ 'checked' if rules.self_formation }}> Team formation is on</label><br>
+<label class="plain"><input type="checkbox" name="allow_create" value="1" {{ 'checked' if rules.allow_create }}> Students may start a new team</label><br>
+<label class="plain"><input type="checkbox" name="allow_invite" value="1" {{ 'checked' if rules.allow_invite }}> Students may invite classmates</label><br>
+<label class="plain"><input type="checkbox" name="show_names" value="1" {{ 'checked' if rules.show_names }}> Show who is in each team (otherwise taken places are anonymous)</label>
 <label for="mn">Smallest team</label><input class="input-narrow" type="number" id="mn" name="min_size" min="1" max="50" value="{{ rules.min_size }}">
 <label for="mx">Largest team</label><input class="input-narrow" type="number" id="mx" name="max_size" min="1" max="50" value="{{ rules.max_size }}">
-<label for="dl">Students may change teams until (optional, course time)</label><input type="datetime-local" id="dl" name="deadline" value="{{ deadline_input }}">
-<label class="plain"><input type="checkbox" name="locked" value="1" {{ 'checked' if rules.locked }}> Lock teams now (only teachers can change them)</label>
+<label for="op">Opens (optional, course time)</label><input type="datetime-local" id="op" name="opens_at" value="{{ opens_input }}">
+<label for="dl">Students may change teams until (optional)</label><input type="datetime-local" id="dl" name="deadline" value="{{ deadline_input }}">
+<label for="rl">Team roles students can choose (optional, comma separated)</label><input type="text" id="rl" name="roles" value="{{ roles_text }}">
+<label class="plain"><input type="checkbox" name="locked" value="1" {{ 'checked' if rules.locked }}> Lock all teams now (only teachers can change them)</label>
 <p><button class="btn small">Save rules</button></p></form>
-<form method="post" action="/teacher/teams/create" class="card"><input type="hidden" name="csrf" value="{{ csrf }}"><h2>New team</h2>
-<label for="tn">Name</label><input type="text" id="tn" name="name" maxlength="60" required><p><button class="btn small">Create team</button></p>
-<p class="small muted">Sections, renaming and CSV import: <a href="/admin/teams">Admin › Teams</a> (admins).</p></form>
+<div class="card"><h2>Add teams</h2>
+<form method="post" action="/teacher/teams/generate"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="gc">Create this many empty teams</label><input class="input-narrow" type="number" id="gc" name="count" min="1" max="200" value="{{ feas[2][0] or 1 }}">
+<p class="small muted">Named Team 01, Team 02, …; existing names are kept.</p><p><button class="btn small">Create teams</button></p></form>
+<form method="post" action="/teacher/teams/create"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="tn">Or one team with a name</label><input type="text" id="tn" name="name" maxlength="60" required><p><button class="btn small secondary">Create team</button></p></form>
+<p class="small muted">Sections, renaming and CSV import: <a href="/admin/teams">Admin › Teams</a> (admins).</p></div>
 </div>
+{% elif not user.is_staff %}<p class="small muted">You can see the teams; changes are made by the faculty.</p>{% endif %}
 
-<h2>Students without a team</h2>
+<h2 id="loose">Students without a team</h2>
 {% if loose %}<table><tr><th>Student</th><th>Put in team</th></tr>
 {% for s in loose %}<tr><td>{{ s.full_name }} <span class="muted small">{{ s.student_id or '' }}</span></td>
-<td><form class="inline" method="post" action="/teacher/teams/assign"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="student" value="{{ s.id }}">
-<select name="team" aria-label="Team for {{ s.full_name }}">{% for n in names %}<option>{{ n }}</option>{% endfor %}</select> <button class="btn small">Assign</button></form></td></tr>{% endfor %}</table>
+<td>{% if user.is_staff and names %}<form class="inline" method="post" action="/teacher/teams/assign"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="student" value="{{ s.id }}">
+<select name="team" aria-label="Team for {{ s.full_name }}">{% for n in names %}<option>{{ n }}</option>{% endfor %}</select> <button class="btn small">Assign</button></form>{% endif %}</td></tr>{% endfor %}</table>
 {% else %}<p class="muted">Every student is in a team.</p>{% endif %}
 
-<h2>Teams</h2>
-{% for n, ms, status in rows %}<div class="card"><h3>{{ n }} <span class="badge {{ 'ok' if status == 'ok' else 'late' }}">{{ ms|length }} members{{ '' if status == 'ok' else ', ' ~ status }}</span></h3>
+<h2 id="teams">Teams</h2>
+<p class="small"><a href="/teacher/teams">All</a> · <a href="/teacher/teams?show=incomplete#teams">Below the minimum</a>{% if feature('meetings') %} · <a href="/teacher/meetings">Meetings and tasks of every team</a>{% endif %}</p>
+{% for n, ms, status in rows %}{% if show != 'incomplete' or (ms and status == 'too small') %}<div class="card"><h3>{{ n }} <span class="badge {{ 'ok' if status == 'ok' else 'late' }}">{{ ms|length }} members{{ '' if status == 'ok' else ', ' ~ status }}</span>{% if n in rules.locked_teams %} <span class="badge">locked</span>{% endif %}</h3>
+{% if repos.get(n) and feature('github') %}<p class="small">Repository: <a class="external" rel="noopener" href="{{ repos[n] }}">{{ repos[n] }}</a></p>{% endif %}
 {% if ms %}<table>{% for m in ms %}<tr><td>{{ m.full_name }} <span class="muted small">{{ m.student_id or '' }}</span></td>
-<td><form class="inline" method="post" action="/teacher/teams/assign"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="student" value="{{ m.id }}">
-<select name="team" aria-label="Move {{ m.full_name }}"><option value="">(no team)</option>{% for x in names %}<option {{ 'selected' if x == n }}>{{ x }}</option>{% endfor %}</select> <button class="btn small secondary">Move</button></form></td></tr>{% endfor %}</table>
-{% else %}<form class="inline" method="post" action="/teacher/teams/delete"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="name" value="{{ n }}">No members. <button class="linkbtn">Remove this team</button></form>{% endif %}
-</div>{% else %}<p class="muted">No teams yet.</p>{% endfor %}
+<td>{% if user.is_staff %}<form class="inline" method="post" action="/teacher/teams/assign"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="student" value="{{ m.id }}">
+<select name="team" aria-label="Move {{ m.full_name }}"><option value="">(no team)</option>{% for x in names %}<option {{ 'selected' if x == n }}>{{ x }}</option>{% endfor %}</select> <button class="btn small secondary">Move</button></form>{% endif %}</td></tr>{% endfor %}</table>
+{% endif %}
+{% if user.is_staff %}<p class="small">
+<form class="inline" method="post" action="/teacher/teams/lock-team"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="name" value="{{ n }}">{% if n not in rules.locked_teams %}<input type="hidden" name="locked" value="1">{% endif %}<button class="linkbtn">{{ 'Unlock' if n in rules.locked_teams else 'Lock' }} this team</button></form>
+{% if not ms %} · <form class="inline" method="post" action="/teacher/teams/delete"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="name" value="{{ n }}"><button class="linkbtn">Remove this empty team</button></form>{% endif %}</p>{% endif %}
+</div>{% endif %}{% else %}<p class="muted">No teams yet. Create some above.</p>{% endfor %}
 
 {% if pending %}<h2>Open invitations and requests</h2><ul class="small">{% for p in pending %}<li>{{ p.team }}: {{ p.to_user.full_name }} ({{ 'invited by ' ~ (p.from_user.full_name if p.from_user else '?') if p.kind == 'invite' else 'asked to join' }}, {{ p.created_at|dt }})</li>{% endfor %}</ul>{% endif %}
 {% endblock %}

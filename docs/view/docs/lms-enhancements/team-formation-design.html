@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team formation: design and concurrency results</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/lms-enhancements/team-formation-design.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/lms-enhancements/team-formation-design.md">source</a></p><h1 id="team-formation-design-and-concurrency-results">Team formation: design and concurrency results</h1>
+<h2 id="what-students-see">What students see</h2>
+<p>/student/team (menu: <strong>Team</strong>), when the student is not in a team:
+- <strong>Rules:</strong> the state ("Open: choose a free place in a team"), the team size, the deadline (course time), and the student's own status ("not in a team yet").
+- <strong>The matrix:</strong> one row per team, one box per place, up to the maximum size.
+  - Free places are green boxes with <strong>+</strong>. Taken places are grey with <strong>●</strong>. Locked places are hatched. The student's chosen place is navy with <strong>✓</strong>.
+  - Every box has a text label for screen readers, for example "Team 02, place 3, free". Colour is never the only signal.
+  - "Show only teams with free places" hides full and locked rows.
+- <strong>Choosing and confirming:</strong> choosing a free place shows "Selected team: Team 02 · 3 free places", and <strong>Confirm and join team</strong> sends it.
+- <strong>Live updates:</strong> the page refreshes seat states from /student/team/matrix.json every 8 s while it is visible. The server re-checks everything on Confirm.
+- <strong>Privacy:</strong> taken places are anonymous unless the teacher turns on "Show who is in each team". Teammates always see each other.
+- <strong>After joining:</strong> the same page becomes the team's overview, with members and roles, the next meeting, open tasks, team documents and the repository link, plus the team menu (Members · Tasks · Meetings · Documents and reflections · Feedback · Discussion).
+- <strong>Leaving:</strong> a student can leave only while formation is open, after ticking a confirmation box.</p>
+<p>Steps for a student: <strong>Team → choose a place → Confirm and join team</strong> (3). Before 2.2 the team was registered by pull request in the team repository README, and the teacher typed teams into the LMS by hand.</p>
+<h2 id="what-teachers-set-teams-page">What teachers set (Teams page)</h2>
+<ul>
+<li><strong>Mode:</strong></li>
+<li><strong>Open</strong> (default, as the brief recommends for this course): students pick a free place.</li>
+<li><strong>Invitation:</strong> students create teams and invite or ask to join.</li>
+<li><strong>Teachers assign:</strong> students cannot change anything.</li>
+<li><strong>Team rules:</strong></li>
+<li>Smallest and largest team. The course says 4–5 (docs/course-overview.md); the teacher enters it, the LMS does not assume it.</li>
+<li>Opening time and deadline.</li>
+<li>Whether students may start a new team, and whether they may invite classmates.</li>
+<li>Name visibility.</li>
+<li>Team roles students can pick, for example the course's five starting roles.</li>
+<li>Lock all teams, or lock one team.</li>
+<li><strong>Create N empty teams:</strong> "Team 01…" pre-filled with the smallest count that fits everyone.</li>
+<li><strong>Place unassigned students:</strong> puts the students without a team into the teams with the most free places. It never goes over the maximum, never uses locked teams, and reports anyone left over. This is the hybrid mode.</li>
+<li><strong>Feasibility:</strong> a check runs whenever the page loads. "10 students cannot all be placed in teams of 4–4 … options: …" is shown as a warning. The LMS never changes the sizes itself.</li>
+<li><strong>Overview:</strong> students, in a team, without a team (with a link to the list), complete teams, below the minimum (link), and empty teams.</li>
+<li><strong>Remind:</strong> sends a reminder to the students without a team (in the LMS, and by email if email is set up). Each student gets at most one per day from this button.</li>
+<li><strong>Assign or move:</strong> works even when formation is closed or locked, so the teacher can handle exceptions.</li>
+</ul>
+<h2 id="how-allocation-stays-correct">How allocation stays correct</h2>
+<p>All team changes go through one function per action in <code>lms/app/teams.py</code>: join, create, invite, answer, leave, assign and place.</p>
+<ol>
+<li><strong>Lock first.</strong> Each change begins with <code>SELECT … FROM courses WHERE id = :course FOR UPDATE</code>. Changes in one course therefore queue one at a time, while other courses are not blocked. At the scale here (one course, about 200 students) the wait is milliseconds. Scenario B measured 200 joins in 1.7 s of test time, including 268 retries.</li>
+<li><strong>Re-check after the lock.</strong> The function re-reads the student's membership, the team list, the lock state and the member count. Only then does it set <code>course_members.team</code>. The page's view of free places is never trusted.</li>
+<li><strong>Idempotent.</strong> Joining the team you are already in succeeds without a change ("You are already in …"). A second confirm from a double-click or another tab is therefore harmless.</li>
+<li><strong>One team per student.</strong> The team is a single column on the student's course membership (<code>course_members.team</code>). A student cannot be in two teams; joining a second team is refused with "Leave it first."</li>
+<li><strong>A clear loss.</strong> When a team fills up between choosing and confirming, the student is told why ("Sorry, "Team 02" is full: its last place was just taken") and shown the teams that still have places, with the free counts.</li>
+<li><strong>Rules on the server.</strong> The deadline, opening time, mode and locks are all checked after the lock. When formation closes, any open invitations expire.</li>
+<li><strong>No reservations.</strong> There are no "held" places. A confirm is immediate and atomic, so nothing has to expire, and a lost connection leaves either a full membership or none. Reloading the page shows which.</li>
+</ol>
+<p>The team's identity is still the team name stored on each membership. This is the same value assignments and announcements already target, so no existing record changed.</p>
+<h2 id="concurrency-test-results">Concurrency test results</h2>
+<p>These are real parallel tests against PostgreSQL 17, in <code>lms/tests/test_v22.py</code>. Each simulated student runs in its own thread with its own database connection and calls the same function the web route uses. In Scenario C, a barrier releases both racing threads at the same instant.</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Set-up</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>B: large class</strong></td>
+<td>200 students, 50 empty teams of exactly 4. All 200 start at once; each tries random teams until one accepts.</td>
+<td>200 of 200 placed. All 50 teams have exactly 4. No team over capacity, no student in two teams, nobody unassigned. The teacher overview reports 200 assigned, 0 unassigned, 50 complete, 0 incomplete. 268 joins lost a race and retried another team (varies per run: 252, 268). Time 1.7 s.</td>
+</tr>
+<tr>
+<td><strong>C: last place</strong></td>
+<td>One team with 3 of 4 places taken; two students confirm the last place at the same instant. Repeated 25 times.</td>
+<td>Every round: exactly one success. The other student gets "Sorry, "Team 01" is full: its last place was just taken…". The team ends with exactly 4.</td>
+</tr>
+<tr>
+<td>Double confirm / two tabs</td>
+<td>The same student confirms Team 01 and Team 02 at the same instant.</td>
+<td>One membership. The other request is refused: "already in team …".</td>
+</tr>
+<tr>
+<td>Double click</td>
+<td>The same team, twice.</td>
+<td>One membership; the second reply is "already in".</td>
+</tr>
+<tr>
+<td>Full / locked / deadline</td>
+<td>HTTP tests</td>
+<td>Refused, each with its reason and the alternatives.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Not tested:</strong> a true multi-process load test over HTTP, for example 200 browsers. The tests drive the business function directly in parallel. The HTTP route is a thin wrapper around it with one commit, and its single-request behaviour is covered separately.</p>
+<h2 id="gaps-the-course-does-not-settle">Gaps the course does not settle</h2>
+<ul>
+<li><strong>Team size:</strong> the course says 4–5, but the LMS does not enforce it until a teacher sets it.</li>
+<li><strong>Exceptions and deadline:</strong> what happens to students left over at the deadline? The options are "Place unassigned students" or by hand.</li>
+<li><strong>Teams of 3:</strong> whether a team of 3 is allowed when the numbers do not divide.</li>
+<li><strong>Names in the matrix:</strong> whether team members' names should be visible to the class. The default is no.</li>
+</ul></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

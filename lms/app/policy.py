@@ -173,3 +173,31 @@ def week_open(week, today=None):
 
 def is_owner(user):
     return bool(user and config.OWNER_ADMIN_EMAIL and (user.email or '').lower() == config.OWNER_ADMIN_EMAIL)
+
+
+# ---------------- 2.2 course features ----------------
+
+FEATURES = {'materials': 'Learning materials', 'assignments': 'Assignments', 'quizzes': 'Quizzes', 'teams': 'Team formation',
+            'workspace': 'Team workspace (overview, members, tasks)', 'meetings': 'Team meetings and minutes',
+            'reflections': 'Reflections', 'templates': 'Fillable templates (e.g. team charter)', 'peer_feedback': 'Peer and team feedback',
+            'discussions': 'Discussions', 'github': 'GitHub links (team repository field)', 'analytics': 'Analytics',
+            'reminders': 'Automatic reminders (in the LMS, and by email when email is set up)'}
+FEATURE_NEEDS = {'workspace': 'teams', 'meetings': 'workspace', 'peer_feedback': 'teams'}
+
+
+def feature(name):
+    """Is this course feature on? Outside a course: on. A feature whose prerequisite is off is off too."""
+    from . import ctx
+    if not ctx.course_id():
+        return True
+    f = get('features') or {}
+    if not f.get(name, True):
+        return False
+    need = FEATURE_NEEDS.get(name)
+    return feature(need) if need else True
+
+
+def require_feature(name):
+    from fastapi import HTTPException
+    if not feature(name):
+        raise HTTPException(404, 'This part of the course is turned off by your teacher.')

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% set title = 'Reflections and documents' %}
+{% block content %}
+<h1>Reflections and documents</h1>
+<p class="muted">Set an activity up once; it opens by itself in each listed week. {% if awaiting %}<b>{{ awaiting }}</b> submitted answers are waiting for feedback.{% endif %}</p>
+<p class="row">{% if user.is_staff %}<a class="btn small" href="/teacher/forms/new">New reflection or document</a> {% endif %}{% if feature('peer_feedback') %}<a class="btn small secondary" href="/teacher/feedback-forms">Peer and team feedback forms</a>{% endif %}</p>
+<table><tr><th>Activity</th><th>For</th><th>Weeks</th><th>This week</th><th></th></tr>
+{% for t, wk, st in rows %}<tr><td><a href="/teacher/forms/{{ t.id }}">{{ t.title }}</a> <span class="small muted">· {{ t.kind }}{% if not t.active %} · closed{% endif %}{% if t.source %} · from {{ t.source[5:] }}{% endif %}</span></td>
+<td>{{ 'teams' if t.owner == 'team' else 'each student' }}</td><td>{{ weeks_text(t.weeks) or 'once' }}</td>
+<td>{% if st %}{{ st.submitted }} of {{ st.eligible }} submitted{% if st.rate is not none %} ({{ st.rate }}%){% endif %}{% else %}–{% endif %}</td>
+<td>{% if user.is_staff %}<a href="/teacher/forms/{{ t.id }}/edit">Edit</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">None yet.</td></tr>{% endfor %}</table>
+{% if repo and user.is_staff %}<h2>Make one from a course template</h2>
+<form method="post" action="/teacher/forms/import" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="rn">Course template</label><select id="rn" name="name">{% for n in repo %}<option>{{ n }}</option>{% endfor %}</select>
+<label for="rk">It is a</label><select id="rk" name="kind"><option value="document">document</option><option value="reflection">reflection</option></select>
+<label for="ro">Answered by</label><select id="ro" name="owner"><option value="team">each team (shared)</option><option value="individual">each student</option></select>
+<label for="rw">Weeks (optional, e.g. 1-14)</label><input type="text" id="rw" name="weeks">
+<p><button class="btn small secondary">Create</button></p></form>{% endif %}
+{% endblock %}

@@ -1,6 +1,6 @@
 # Weekly reflection
 
-> Individual. About 200 words. Add it to your team repository under `reflections/<your-github-username>/week-NN.md`.
+> Individual. About 200 words. Write and submit it in the LMS (Reflections).
 
 1. **What I learned in Stream A this week** (one idea, in my own words)
 2. **Where I applied it in our project** (link to the commit, issue or document)

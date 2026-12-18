@@ -1,0 +1,29 @@
+{# Server-side SVG charts for the analytics page. Geometry comes from app/analytics.py (Charts); colours and the short
+   grow-in animation come from classes in style.css ("analytics 2.2"), switched off under prefers-reduced-motion. #}
+{% macro chart(c) %}{% if c %}
+{% if c.empty %}<figure class="an-chart" data-chart="{{ c.kind }}"><p class="an-nodata">No data yet for this chart ({{ c.title }}).</p></figure>{% else %}
+<figure class="an-chart" data-chart="{{ c.kind }}">
+<svg class="an-svg" viewBox="0 0 {{ c.w }} {{ c.h }}" role="img" aria-labelledby="{{ c.id }}-t" focusable="false">
+<title id="{{ c.id }}-t">{{ c.title }}</title>
+{% for t in c.yticks %}<line class="an-grid" x1="{{ c.x0 }}" x2="{{ c.x1 }}" y1="{{ t.y }}" y2="{{ t.y }}"/><text class="an-tick" x="{{ c.x0 - 6 }}" y="{{ t.y + 4 }}" text-anchor="end">{{ t.text }}</text>
+{% endfor %}{% if c.kind != 'matrix' %}<line class="an-axis" x1="{{ c.x0 }}" x2="{{ c.x1 }}" y1="{{ c.y0 }}" y2="{{ c.y0 }}"/>{% endif %}
+{% for b in c.bars %}<rect class="an-bar {{ b.cls }}" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}"><title>{{ b.title }}</title></rect>
+{% endfor %}{% for l in c.lines %}<path class="an-line {{ l.cls }}" d="{{ l.d }}" pathLength="1"><title>{{ l.title }}</title></path>
+{% endfor %}{% for d in c.dots %}<circle class="an-dot {{ d.cls }}" cx="{{ d.cx }}" cy="{{ d.cy }}" r="4"><title>{{ d.title }}</title></circle>
+{% endfor %}{% for m in c.missing %}<text class="an-missing" x="{{ m.x }}" y="{{ m.y }}" text-anchor="middle">–<title>{{ m.title }}</title></text>
+{% endfor %}{% for x in c.xlabels %}<text class="an-tick" x="{{ x.x }}" y="{{ x.y }}" text-anchor="middle">{{ x.text }}<title>{{ x.full }}</title></text>
+{% endfor %}{% for r in c.rowlabels %}<text class="an-tick" x="{{ r.x }}" y="{{ r.y }}" text-anchor="end">{{ r.text }}<title>{{ r.full }}</title></text>
+{% endfor %}{% for x in c.cells %}<rect class="an-cell {{ x.cls }}" x="{{ x.x }}" y="{{ x.y }}" width="{{ x.w }}" height="{{ x.h }}"><title>{{ x.title }}</title></rect>
+{% endfor %}</svg>
+<figcaption><span class="muted small">{{ c.title }}</span>{% if c.legend|length > 1 or c.kind == 'matrix' %}
+<ul class="an-legend">{% for s in c.legend %}<li><span class="an-key {{ s.cls }}" aria-hidden="true"></span>{{ s.name }}</li>{% endfor %}</ul>{% endif %}
+{% if c.missing %}<span class="muted small">– = no data</span>{% endif %}</figcaption>
+</figure>{% endif %}{% endif %}{% endmacro %}
+
+{% macro datatable(t) %}
+<details class="an-table"><summary>Table of these numbers</summary>
+<div class="an-scroll"><table><caption>{{ t.caption }}</caption>
+<thead><tr>{% for h in t.head %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead>
+<tbody>{% for r in t.rows %}<tr>{% for c in r %}{% if loop.first %}<th scope="row">{{ c }}</th>{% else %}<td>{{ c }}</td>{% endif %}{% endfor %}</tr>
+{% else %}<tr><td colspan="{{ t.head|length }}">No data.</td></tr>{% endfor %}</tbody></table></div>
+</details>{% endmacro %}

@@ -142,7 +142,7 @@ The portal lists every dataset at http://localhost:8080/datasets.
 - [ ] Ran at least one agent task and wrote its log row
 - [ ] Can explain any one theme, issue, arrow or canvas cell without notes
 - [ ] Took the graded Week 2 quiz in the [course LMS](https://agentic-se.62-171-148-12.sslip.io) and read every explanation
-- [ ] Reflection committed in `reflections/<github-username>/week-02.md`
+- [ ] Reflection submitted in the LMS (**Reflections**)
 
 ## Where this leads
 

@@ -32,11 +32,20 @@ DEFAULTS = {
     'attempt_rules': {'void_counts_toward_limit': False, 'void_excluded_from_grade': True, 'void_reason_required': True,
                       'student_sees_void_note': False, 'ta_may_void': False},
     # 2.1 LMS-native team forming
-    'team_rules': {'self_formation': True, 'min_size': 1, 'max_size': 6, 'deadline': None, 'locked': False},
+    'team_rules': {'self_formation': True, 'min_size': 1, 'max_size': 6, 'deadline': None, 'locked': False,
+                   # 2.2: open (seat matrix: pick a free place and confirm) | invite (create, invite, ask) | teacher (teachers assign)
+                   'mode': 'open', 'allow_create': True, 'allow_invite': True, 'opens_at': None, 'show_names': False,
+                   'locked_teams': [], 'roles': []},
+    # 2.2: what this course uses. Off = hidden from navigation and dashboards; existing records are kept.
+    'features': {'materials': True, 'assignments': True, 'quizzes': True, 'teams': True, 'workspace': True, 'meetings': True,
+                 'reflections': True, 'templates': True, 'peer_feedback': True, 'discussions': True, 'github': True,
+                 'analytics': True, 'reminders': False},
+    # 2.2: automated reminders (only when the 'reminders' feature is on); days before a deadline
+    'reminders': {'team_days': 2, 'reflection_days': 1, 'feedback_days': 1},
 }
 # settings that belong to a course (2.0): inside a course they live in courses.settings
 COURSE_KEYS = ('weights', 'weights_locked', 'digest', 'semester', 'weeks', 'calendar', 'teams', 'course', 'insights', 'defaults',
-               'course_ai', 'structure', 'attempt_rules', 'team_rules')
+               'course_ai', 'structure', 'attempt_rules', 'team_rules', 'features', 'reminders')
 
 
 def course_value(course, key):

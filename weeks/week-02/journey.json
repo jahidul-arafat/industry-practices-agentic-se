@@ -267,15 +267,15 @@
       "do": [
         "As a team, write research/week-02-explain-back.md: what each agent got wrong.",
         "Add an AI_USAGE_LOG.md row for every agent task, with how you checked it.",
-        "Write your reflection (about 200 words) in reflections/<your-github-username>/week-02.md."
+        "Write your reflection (about 200 words) in Reflections in the LMS, then submit it."
       ],
       "dont": [
         "Don't use AI to write the explain-back note or the reflection."
       ],
-      "done_when": "The LMS shows your Week 2 home task as handed in.",
+      "done_when": "The LMS shows your reflection submitted and your Week 2 home task handed in.",
       "submit": {
-        "what": "Explain-back note, AI log rows and your reflection",
-        "where": "One team pull request. Each student pastes its link in the same LMS Week 2 home task."
+        "what": "Explain-back note and AI log rows (team); your reflection (individual)",
+        "where": "Team pull request, link in the LMS Week 2 home task. Reflection: LMS Reflections."
       },
       "links": [
         {

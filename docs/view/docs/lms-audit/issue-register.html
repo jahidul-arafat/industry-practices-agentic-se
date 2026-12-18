@@ -1,0 +1,530 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Issue register (LMS 2.1.0-rc.1)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/lms-audit/issue-register.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/lms-audit/issue-register.md">source</a></p><h1 id="issue-register-lms-210-rc1">Issue register (LMS 2.1.0-rc.1)</h1>
+<p>Full detail for each issue (observed, root cause, resolution, tests, verification) is in <a href="/industry-practices-agentic-se/files/docs/lms-audit/issue-register.csv">issue-register.csv</a>. Severity: P0 means unauthorised access to academic data or a wrong academic record; P1 blocks a core workflow; P2 is an inconsistency or confusion; P3 is low impact. Status uses the values from the brief. VERIFIED means a test plus a browser, HTTP or QA check.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Status</th>
+<th>Title</th>
+<th>Resolution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LMS-001</td>
+<td>P2</td>
+<td>VERIFIED</td>
+<td>Navigation differs between portals and pages</td>
+<td>One navigation per role with fixed order and wording; current page marked (aria-current); shared pages (Materials, Discussions) keep the portal you came from; admin menu cut to 6 (the rest on Admin home cards).</td>
+</tr>
+<tr>
+<td>LMS-002</td>
+<td>P1</td>
+<td>VERIFIED</td>
+<td>Students reach the GitHub repo from the LMS</td>
+<td>New Learning materials (/materials) render the week pages, figures, journeys, slides, templates, policies and setup scripts inside the LMS, rewriting site/repo links to LMS paths; the website link is shown to teaching staff only ('Public course website'). Links to the course repo in materials fell from 148 to 15, all justified (see github-dependency-audit.md).</td>
+</tr>
+<tr>
+<td>LMS-003</td>
+<td>P2</td>
+<td>VERIFIED</td>
+<td>Same course shows different dates and details</td>
+<td>The term is the one source of dates (course override ignored, forms show them read-only); Admin &gt; Courses &gt; course is the one identity editor (partner added); /admin/course redirects there; team list editing moved to Teams.</td>
+</tr>
+<tr>
+<td>LMS-004</td>
+<td>P1</td>
+<td>VERIFIED</td>
+<td>Teachers and admins are offered the student join code</td>
+<td>One rule courses.join_blocked() used by the page and the endpoint: admins and staff-only accounts are refused (403); a teacher who is also a student elsewhere may join other courses but never one they teach; a student removed by a teacher cannot rejoin by code.</td>
+</tr>
+<tr>
+<td>LMS-005</td>
+<td>P1</td>
+<td>VERIFIED</td>
+<td>Voiding a quiz attempt does not work properly</td>
+<td>logic.void_attempt/restore_attempt with row lock, state checks and voided_by/at/prev status (migration 0006); per-course rules (defaults: not counted toward the limit, excluded from the grade, reason required, student sees 'Voided' only, TAs not allowed) in Course setup; 'Void…' link in every attempt list; panel explains consequences, needs a reason and 'I understand'; accurate result message; undo; grade, CSV, record and release email use one counted-attempt rule; voids blocked in read-only courses.</td>
+</tr>
+<tr>
+<td>LMS-006</td>
+<td>P1</td>
+<td>VERIFIED</td>
+<td>No LMS-native team forming</td>
+<td>Teams: students create, invite, accept/decline, ask to join, leave; size limits, deadline, lock; teachers create, assign, move, see unassigned students and open invitations; every change audited; invitations expire when formation closes.</td>
+</tr>
+<tr>
+<td>LMS-007</td>
+<td>P1</td>
+<td>VERIFIED</td>
+<td>No LMS-native questions and discussions</td>
+<td>Discussions: questions and discussions per course, optional week, team-only threads, replies, teacher answer marks the question answered, edit own posts, pin/close/hide/answered moderation, unanswered count on the teacher dashboard; per-course isolation.</td>
+</tr>
+<tr>
+<td>LMS-008</td>
+<td>P2</td>
+<td>VERIFIED</td>
+<td>Student and teacher pages too complicated</td>
+<td>Student Home starts with 'To do next' (team invitations, overdue, open quizzes with attempts left, deadlines, new feedback) and buttons for continue, materials and asking a question; teacher dashboard starts with 'Needs your attention' (marking, unanswered questions, students without a team) and four quick actions; 'Assignments' everywhere.</td>
+</tr>
+<tr>
+<td>LMS-009</td>
+<td>P0</td>
+<td>VERIFIED</td>
+<td>A teacher could take over any account, admins included</td>
+<td>teacher.account_control(): faculty may change password/name/email only of student-only accounts whose every course they teach; 'deactivate' became 'remove from this course' (membership-level), restorable.</td>
+</tr>
+<tr>
+<td>LMS-010</td>
+<td>P0</td>
+<td>VERIFIED</td>
+<td>Faculty in course A with a TA role in course B had faculty powers in B</td>
+<td>For non-marking POSTs, enter_course requires faculty in the object's course.</td>
+</tr>
+<tr>
+<td>LMS-011</td>
+<td>P0</td>
+<td>VERIFIED</td>
+<td>Past/archived courses could be changed by object ID</td>
+<td>enter_course re-runs the guard after switching course.</td>
+</tr>
+<tr>
+<td>LMS-012</td>
+<td>P0</td>
+<td>VERIFIED</td>
+<td>Grading queue and dashboard counts showed every course</td>
+<td>Filtered by the current course.</td>
+</tr>
+<tr>
+<td>LMS-013</td>
+<td>P0</td>
+<td>IMPLEMENTED</td>
+<td>Analysis and class-median caches shared between courses</td>
+<td>Course id in both keys.</td>
+</tr>
+<tr>
+<td>LMS-014</td>
+<td>P1</td>
+<td>VERIFIED</td>
+<td>Any faculty member could approve or delete any pending sign-up</td>
+<td>Only sign-ups of the current course; reject removes only the membership when the account is in another course.</td>
+</tr>
+<tr>
+<td>LMS-015</td>
+<td>P1</td>
+<td>VERIFIED</td>
+<td>A grader could mark their own attempt or submission</td>
+<td>403 when the grader is the student.</td>
+</tr>
+<tr>
+<td>LMS-016</td>
+<td>P2</td>
+<td>VERIFIED</td>
+<td>Teacher 'deactivate' was global; course membership 'active' ignored</td>
+<td>with_role/in_team honour CourseMember.active; teacher action is per course.</td>
+</tr>
+<tr>
+<td>LMS-017</td>
+<td>P1</td>
+<td>VERIFIED</td>
+<td>Locking a quiz lost students' unsubmitted answers</td>
+<td>Attempts started before the lock may be handed in for the 5-minute grace period after it. No autosave yet (limitation).</td>
+</tr>
+<tr>
+<td>LMS-018</td>
+<td>P1</td>
+<td>VERIFIED</td>
+<td>'Show results immediately' revealed the answer key while another attempt was allowed</td>
+<td>Answers stay hidden while the student may still attempt an open quiz.</td>
+</tr>
+<tr>
+<td>LMS-019</td>
+<td>P2</td>
+<td>REQUIRES_POLICY_DECISION</td>
+<td>Quiz time limit not enforced</td>
+<td>Not changed: needs a policy decision (auto-submit vs penalty vs flag).</td>
+</tr>
+<tr>
+<td>LMS-020</td>
+<td>P1</td>
+<td>VERIFIED</td>
+<td>Reseal left a scheduled release in place</td>
+<td>Reseal clears release_at, notify flag and immediate mode.</td>
+</tr>
+<tr>
+<td>LMS-021</td>
+<td>P3</td>
+<td>IMPLEMENTED</td>
+<td>Double submit of an attempt could race</td>
+<td>Row lock before the check.</td>
+</tr>
+<tr>
+<td>LMS-022</td>
+<td>P3</td>
+<td>VERIFIED</td>
+<td>Practice attempt numbers repeated after a void</td>
+<td>max(number)+1.</td>
+</tr>
+<tr>
+<td>LMS-023</td>
+<td>P2</td>
+<td>VERIFIED</td>
+<td>Three different 'best attempt' rules</td>
+<td>logic.best_for_grade() used by grades, CSV, record and release email. The week overview still shows the best attempt with '(marking)' while marking is pending (labelled).</td>
+</tr>
+<tr>
+<td>LMS-024</td>
+<td>P2</td>
+<td>IMPLEMENTED</td>
+<td>Release email reported the latest attempt, not the counted one</td>
+<td>Uses best_for_grade().</td>
+</tr>
+<tr>
+<td>LMS-025</td>
+<td>P2</td>
+<td>IMPLEMENTED</td>
+<td>An assignment in the 'quizzes' category never counted</td>
+<td>'quizzes' removed from assignment categories.</td>
+</tr>
+<tr>
+<td>LMS-026</td>
+<td>P2</td>
+<td>DISCOVERED</td>
+<td>Grading without a submission creates a fake submission</td>
+<td>Not changed (needs a schema flag); documented.</td>
+</tr>
+<tr>
+<td>LMS-027</td>
+<td>P2</td>
+<td>VERIFIED</td>
+<td>Student Home showed graded work from other courses</td>
+<td>Scoped to the course.</td>
+</tr>
+<tr>
+<td>LMS-028</td>
+<td>P2</td>
+<td>VERIFIED</td>
+<td>Digest counted activity in other courses</td>
+<td>Scoped; recipients unchanged (Shamim only for course 1).</td>
+</tr>
+<tr>
+<td>LMS-029</td>
+<td>P3</td>
+<td>VERIFIED</td>
+<td>Grade book CSV loaded every attempt and submission</td>
+<td>Filtered by course quizzes, tasks and students.</td>
+</tr>
+<tr>
+<td>LMS-030</td>
+<td>P3</td>
+<td>DISCOVERED</td>
+<td>Record lists inactive assignments that grades ignore</td>
+<td>Not changed.</td>
+</tr>
+<tr>
+<td>LMS-031</td>
+<td>P3</td>
+<td>DISCOVERED</td>
+<td>Week progress counts hidden weeks</td>
+<td>Not changed.</td>
+</tr>
+<tr>
+<td>LMS-032</td>
+<td>P3</td>
+<td>DISCOVERED</td>
+<td>'Waiting to be marked' on My courses uses a different rule</td>
+<td>Not changed.</td>
+</tr>
+<tr>
+<td>LMS-033</td>
+<td>P2</td>
+<td>IMPLEMENTED</td>
+<td>500 error on the assignment AI-review page for a non-number</td>
+<td>Readable error, nothing saved, comma accepted as decimal.</td>
+</tr>
+<tr>
+<td>LMS-034</td>
+<td>P3</td>
+<td>DISCOVERED</td>
+<td>AI-review save cannot clear feedback</td>
+<td>Not changed.</td>
+</tr>
+<tr>
+<td>LMS-035</td>
+<td>P3</td>
+<td>DISCOVERED</td>
+<td>First submission race can give a 500</td>
+<td>Not changed.</td>
+</tr>
+<tr>
+<td>LMS-036</td>
+<td>P3</td>
+<td>DISCOVERED</td>
+<td>Misleading flash on AI review for immediate quizzes</td>
+<td>Not changed.</td>
+</tr>
+<tr>
+<td>LMS-037</td>
+<td>P3</td>
+<td>VERIFIED</td>
+<td>Admin and faculty allowed different week counts</td>
+<td>Resolved by LMS-003 (admin editor removed).</td>
+</tr>
+<tr>
+<td>LMS-038</td>
+<td>P3</td>
+<td>NOT_APPLICABLE</td>
+<td>Course settings cache is per process</td>
+<td>Accepted (single worker in production).</td>
+</tr>
+<tr>
+<td>LMS-039</td>
+<td>P3</td>
+<td>DISCOVERED</td>
+<td>Team rename leaves team announcements behind</td>
+<td>Not changed.</td>
+</tr>
+<tr>
+<td>LMS-040</td>
+<td>P3</td>
+<td>DISCOVERED</td>
+<td>Hard-coded 'agentic-se' export names for every course</td>
+<td>Not changed.</td>
+</tr>
+<tr>
+<td>LMS-041</td>
+<td>P3</td>
+<td>DISCOVERED</td>
+<td>Past-term switch uses the server date (UTC), not course time</td>
+<td>Not changed.</td>
+</tr>
+<tr>
+<td>LMS-042</td>
+<td>P2</td>
+<td>REQUIRES_POLICY_DECISION</td>
+<td>Course is read-only the day after the term ends (no grading window)</td>
+<td>Needs a decision (grading grace on Term).</td>
+</tr>
+<tr>
+<td>LMS-043</td>
+<td>P2</td>
+<td>IMPLEMENTED</td>
+<td>Admin student-ID edit could crash on a clash</td>
+<td>Checks the account-level ID too.</td>
+</tr>
+<tr>
+<td>LMS-044</td>
+<td>P2</td>
+<td>DISCOVERED</td>
+<td>Rollover can fail half-way and leave an orphan ZIP</td>
+<td>Not changed.</td>
+</tr>
+<tr>
+<td>LMS-045</td>
+<td>P3</td>
+<td>IMPLEMENTED</td>
+<td>Form type errors returned raw JSON</td>
+<td>Readable error page.</td>
+</tr>
+<tr>
+<td>LMS-046</td>
+<td>P3</td>
+<td>DISCOVERED</td>
+<td>N+1 queries on large classes</td>
+<td>Not changed.</td>
+</tr>
+<tr>
+<td>LMS-047</td>
+<td>P3</td>
+<td>IMPLEMENTED</td>
+<td>Sign-up with a join code could enter a past-term course</td>
+<td>Checked.</td>
+</tr>
+<tr>
+<td>LMS-048</td>
+<td>P3</td>
+<td>DISCOVERED</td>
+<td>Orphaned teacher templates and legacy redirects</td>
+<td>Not removed (low value).</td>
+</tr>
+<tr>
+<td>LMS-049</td>
+<td>P3</td>
+<td>DISCOVERED</td>
+<td>Admin 'view as' My record shows the admin's own record</td>
+<td>Link removed from the nav; route unchanged.</td>
+</tr>
+<tr>
+<td>LMS-050</td>
+<td>P3</td>
+<td>IMPLEMENTED</td>
+<td>Draft courses could be entered by direct link</td>
+<td>Students refused until the course is opened.</td>
+</tr>
+<tr>
+<td>LMS-051</td>
+<td>P3</td>
+<td>VERIFIED</td>
+<td>Course setup 'Teams' text box could erase student-made teams</td>
+<td>Removed; Teams page is the one editor.</td>
+</tr>
+<tr>
+<td>LMS-052</td>
+<td>P2</td>
+<td>VERIFIED</td>
+<td>Setup scripts, templates and policies only on GitHub</td>
+<td>Image carries templates/, policies/, docker docs; scripts served as plain text.</td>
+</tr>
+<tr>
+<td>LMS-053</td>
+<td>P2</td>
+<td>CLOSED</td>
+<td>Weekly reflections and Stream A exercises handed in by team-repo pull request</td>
+<td>Owner ruling 2026-12-18: reflections moved into the LMS in 2.2 (Reflections; team charter as a team document). Git-record weights unchanged; effect listed for confirmation.</td>
+</tr>
+<tr>
+<td>LMS-054</td>
+<td>P2</td>
+<td>VERIFIED</td>
+<td>Week 1 told students to register teams and ask for help outside the LMS</td>
+<td>Instruction text now points to Team and Discussions (5 lines in 5 files).</td>
+</tr>
+<tr>
+<td>LMS-055</td>
+<td>P2</td>
+<td>VERIFIED</td>
+<td>No skip link, weak focus outline, no current-page marker</td>
+<td>Skip link, visible focus outline, aria-current, reduced-motion rule.</td>
+</tr>
+<tr>
+<td>LMS-056</td>
+<td>P3</td>
+<td>DISCOVERED</td>
+<td>POST refused when the session course is a past course but the object is in a current one</td>
+<td>Not changed.</td>
+</tr>
+<tr>
+<td>LMS-057</td>
+<td>P3</td>
+<td>NOT_APPLICABLE</td>
+<td>Course repository and Pages site are public</td>
+<td>Recommendation only; visibility not changed.</td>
+</tr>
+<tr>
+<td>LMS-058</td>
+<td>P1</td>
+<td>VERIFIED</td>
+<td>Undoing a void after the student re-attempted exceeded the attempt limit</td>
+<td>Restore refused when it would exceed the allowance, with advice (grant an extra attempt or void the newer one).</td>
+</tr>
+<tr>
+<td>LMS-059</td>
+<td>P2</td>
+<td>VERIFIED</td>
+<td>Class median differs between teacher and student views</td>
+<td>statistics.median everywhere.</td>
+</tr>
+<tr>
+<td>LMS-060</td>
+<td>P2</td>
+<td>VERIFIED</td>
+<td>Read-only courses still showed action forms</td>
+<td>Forms hidden with a short explanation; teams shown as locked.</td>
+</tr>
+<tr>
+<td>LMS-061</td>
+<td>P2</td>
+<td>VERIFIED</td>
+<td>Journey and interactive pages showed the public site's nav and GitHub links</td>
+<td>Site nav and footer removed, a bar back to Learning materials added, links rewritten to the LMS.</td>
+</tr>
+<tr>
+<td>LMS-062</td>
+<td>P2</td>
+<td>IMPLEMENTED</td>
+<td>TAs saw faculty-only quick actions</td>
+<td>Quick actions for faculty only; TAs see a one-line explanation. 'Course setup' stays in the TA nav as a read-only page.</td>
+</tr>
+<tr>
+<td>LMS-063</td>
+<td>P3</td>
+<td>IMPLEMENTED</td>
+<td>Students saw links to teacher-only notes (404) and a localhost link turned into a broken LMS link</td>
+<td>Teacher-note links shown as text '(teacher notes)' to students; LMS host matched with its port.</td>
+</tr>
+<tr>
+<td>LMS-064</td>
+<td>P3</td>
+<td>IMPLEMENTED</td>
+<td>Quiz results CSV showed a voided attempt's old score</td>
+<td>Score columns blank for attempts that do not count.</td>
+</tr>
+<tr>
+<td>LMS-065</td>
+<td>P3</td>
+<td>IMPLEMENTED</td>
+<td>Discussion links did not switch course</td>
+<td>Switches course like quiz links when the user belongs to the thread's course.</td>
+</tr>
+<tr>
+<td>LMS-066</td>
+<td>P3</td>
+<td>VERIFIED</td>
+<td>Voiding cleared 'needs grading'</td>
+<td>Kept as it was.</td>
+</tr>
+<tr>
+<td>LMS-067</td>
+<td>P3</td>
+<td>IMPLEMENTED</td>
+<td>Mixed wording: 'Task' vs 'Assignment', 'semester' vs 'term', '1 submissions'</td>
+<td>Assignment and term in visible text; plurals fixed. The CSV column header 'Task N' is kept for spreadsheets already in use.</td>
+</tr>
+<tr>
+<td>LMS-068</td>
+<td>P3</td>
+<td>IMPLEMENTED</td>
+<td>Student count differed between teacher and admin pages (10 vs 11)</td>
+<td>Same rule everywhere: active, non-preview student memberships.</td>
+</tr>
+<tr>
+<td>LMS-069</td>
+<td>P3</td>
+<td>VERIFIED</td>
+<td>Students could not see who teaches the course</td>
+<td>Course info lists faculty and TAs from course memberships.</td>
+</tr>
+</tbody>
+</table></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

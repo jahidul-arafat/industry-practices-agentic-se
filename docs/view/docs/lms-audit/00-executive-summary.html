@@ -1,0 +1,448 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LMS audit and remediation: final report (brief §25)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/lms-audit/00-executive-summary.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/lms-audit/00-executive-summary.md">source</a></p><h1 id="lms-audit-and-remediation-final-report-brief-25">LMS audit and remediation: final report (brief §25)</h1>
+<p><strong>Candidate:</strong> <code>jahidularafat/agentic-se-lms:2.1.0-rc.1</code> (amd64 + arm64, index digest <code>sha256:3ebd638b7d020174c9f5d352d756b9a396bb017ee68f732a95f519f68bc264cd</code>). Code commit is on <code>main</code>.</p>
+<p><strong>Deployed 2026-12-18 02:41 (server time) after the owner's approval</strong> ("Yes, after DB copy test"). Migration 0006 was first run on a throwaway copy of the production database (counts and checksums unchanged, app started). Backup: <code>/opt/agentic-se/backups/lms-pre-2.1-2026-12-18_0239.dump</code>. Live smoke test: 20 of 20 checks passed with a synthetic course, which was deleted afterwards. Course 1's counts are unchanged. <code>latest</code> now points to this tag.</p>
+<p>The other files in this folder:
+- <a href="/industry-practices-agentic-se/view/docs/lms-audit/issue-register.html">issue-register.md</a> and <a href="/industry-practices-agentic-se/files/docs/lms-audit/issue-register.csv">.csv</a>
+- <a href="/industry-practices-agentic-se/files/docs/lms-audit/checklist.csv">checklist.csv</a> (items 001–220)
+- <a href="/industry-practices-agentic-se/view/docs/lms-audit/role-matrix.html">role-matrix.md</a>
+- <a href="/industry-practices-agentic-se/view/docs/lms-audit/github-dependency-audit.html">github-dependency-audit.md</a>
+- <a href="/industry-practices-agentic-se/view/docs/lms-audit/test-results.html">test-results.md</a>
+- <a href="/industry-practices-agentic-se/view/docs/lms-audit/known-limitations.html">known-limitations.md</a></p>
+<h2 id="251-executive-summary">25.1 Executive summary</h2>
+<p><strong>Condition of the original LMS (2.0.2).</strong> The LMS was functionally rich: multi-course, quizzes, AI marking and grade books. Three kinds of problem were serious.</p>
+<ol>
+<li><strong>Course isolation was weaker than the 2.0 design intended.</strong> There were five P0 defects:
+   - A teacher could take over any account, admins included, by linking it as a student and then resetting its password.
+   - Staff-only actions checked roles in the wrong course.
+   - Past-term courses could be changed by object ID.
+   - The grading queue, dashboards and two caches showed other courses' students.</li>
+<li><strong>Several workflows the course needs did not exist in the LMS.</strong>
+   - Course content lived only on the GitHub Pages site, reached through a "Course website" link on every page.
+   - Teams were recorded by pull request.
+   - Questions went to PR descriptions or chat.</li>
+<li><strong>The same thing was done in several places that disagreed.</strong>
+   - Course dates came from two sources.
+   - Three pages edited course identity.
+   - Four different "best attempt" rules fed the grade book, CSV, record and email.
+   - Each portal had its own navigation and terms ("Tasks", "Home tasks", "Assignments").</li>
+</ol>
+<p><strong>Voiding a quiz attempt</strong> worked in the backend for faculty, but the workflow was broken around it:
+- The button was hidden at the bottom of the script page.
+- TAs saw it but got 403.
+- Students saw the staff note.
+- A second void overwrote the first.
+- The success message promised a new attempt even when the quiz was closed.
+- There was no undo and no course policy.</p>
+<p><strong>Most significant improvements.</strong>
+- Learning materials inside the LMS, with links to the course repository from student pages cut from 148 to 15, all justified.
+- LMS-native Teams and Discussions.
+- Voiding with per-course rules, confirmation, undo and audit; one counted-attempt rule for every grade view.
+- Join codes for students only, in both the page and the backend.
+- One navigation per role.
+- A "To do next" list for students and a "Needs your attention" list for teachers.
+- One source for course dates and identity.
+- All five P0 and eleven P1 defects fixed, with regression tests.</p>
+<p><strong>Remaining risks.</strong>
+- 15 open P2 and P3 issues and 3 policy decisions (below).
+- No autosave in quizzes.
+- Only Chromium was tested.
+- Migration 0006 has not yet been run on a copy of the production database. Run it on a copy first, as was done for 2.0.</p>
+<p><strong>Release readiness:</strong> CONDITIONALLY READY. Ready for staging validation on a copy of the production database (see 25.8).</p>
+<h2 id="252-audit-statistics">25.2 Audit statistics</h2>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align: right;">Actual result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Applications inspected</td>
+<td style="text-align: right;">1 web application (FastAPI, 12 route modules), plus the course content (<code>weeks/</code>, <code>docs/</code>) and the public site output it links to</td>
+</tr>
+<tr>
+<td>Routes inspected</td>
+<td style="text-align: right;">208 before; 230 after (22 new: materials, teams, discussions, void undo, void rules)</td>
+</tr>
+<tr>
+<td>Courses inspected</td>
+<td style="text-align: right;">4 synthetic local courses (active, current, draft, other term); course 1's content, all 14 weeks; production course 1 not opened (not allowed)</td>
+</tr>
+<tr>
+<td>Features inspected</td>
+<td style="text-align: right;">not counted as a separate unit; see the checklist</td>
+</tr>
+<tr>
+<td>User journeys tested</td>
+<td style="text-align: right;">9 in the browser (student: materials, team forming, invitation accepted, question, voided attempt; teacher: dashboard, answer question, void from attempt list, team page) plus admin and multi-role over HTTP. Brief journeys fully covered: 3 (team formation, without a team submission) and 7 (void). Partly covered: 1, 2, 4, 6, 8, 9</td>
+</tr>
+<tr>
+<td>Checklist items assessed</td>
+<td style="text-align: right;">220 of 220: 176 passed, 24 partial, 6 missing, 1 failed, 13 not applicable</td>
+</tr>
+<tr>
+<td>Total confirmed issues</td>
+<td style="text-align: right;">69 (LMS-001 to LMS-069; 12 of them found by the independent QA pass)</td>
+</tr>
+<tr>
+<td>Critical issues (P0)</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>High-severity issues (P1)</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr>
+<td>Medium-severity issues (P2)</td>
+<td style="text-align: right;">23</td>
+</tr>
+<tr>
+<td>Low-severity issues (P3)</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr>
+<td>Issues implemented</td>
+<td style="text-align: right;">49 (34 verified by a test plus a browser, HTTP or QA check; 15 implemented and code-reviewed)</td>
+</tr>
+<tr>
+<td>Issues independently verified</td>
+<td style="text-align: right;">5 by the fresh QA agent (LMS-004, 006, 007, 009, 012); its other findings were fixed and re-tested</td>
+</tr>
+<tr>
+<td>Issues remaining</td>
+<td style="text-align: right;">18 (15 discovered P2/P3 not fixed; 3 needing a policy decision); 2 not applicable</td>
+</tr>
+<tr>
+<td>Issues blocked</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Automated tests added</td>
+<td style="text-align: right;">53 (27 in <code>test_v21.py</code>, 26 in <code>test_materials.py</code>)</td>
+</tr>
+<tr>
+<td>Automated tests passed</td>
+<td style="text-align: right;">205 of 205</td>
+</tr>
+<tr>
+<td>Automated tests failed</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Tests not executed</td>
+<td style="text-align: right;">Firefox and WebKit; 768 px; automated accessibility scan; load tests; email delivery; Redis cache isolation; the 0006 downgrade</td>
+</tr>
+<tr>
+<td>Unnecessary GitHub dependencies removed</td>
+<td style="text-align: right;">the LMS nav link, plus 133 of 148 course-repo links in student materials (now served by the LMS), plus 5 week-1 instruction lines (team registration, help requests)</td>
+</tr>
+<tr>
+<td>Native LMS workflows implemented</td>
+<td style="text-align: right;">4: Learning materials, Teams, Discussions, voiding with rules and undo (plus per-course removal of a student)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="253-original-issue-resolution">25.3 Original issue resolution</h2>
+<table>
+<thead>
+<tr>
+<th>Original problem</th>
+<th>Root cause</th>
+<th>Resolution</th>
+<th>Verification</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Website and course inconsistency</td>
+<td>Each portal had its own link list; shared pages guessed the portal; no shared pattern</td>
+<td>One menu per role with fixed order and wording; current page marked; shared pages keep your portal; admin menu cut to 6</td>
+<td>Browser, all roles, desktop and 375 px; QA "partial" items (journey pages, TA buttons) fixed after</td>
+<td>VERIFIED</td>
+</tr>
+<tr>
+<td>Student access to GitHub repository</td>
+<td>The LMS served no content; "Course website" (Pages site) on every page</td>
+<td><code>/materials</code> serves 176 pages and files with links rewritten; Pages nav removed from journey pages; website link staff-only</td>
+<td>Crawl: 148 → 15 course-repo links (all justified); test_materials; journey page check</td>
+<td>VERIFIED</td>
+</tr>
+<tr>
+<td>Inconsistent course details</td>
+<td>Dates from course settings and from the term; duplicate admin editor; staff not shown to students</td>
+<td>Term is the one date source; one identity editor; staff on Course info; same student-count rule everywhere</td>
+<td>Tests; QA checked code, title, term and dates across 8 views</td>
+<td>VERIFIED</td>
+</tr>
+<tr>
+<td>Teacher/admin join-code prompts</td>
+<td>No role rule in the page or the endpoint</td>
+<td><code>courses.join_blocked()</code> used by both; 403 for admins and staff-only accounts</td>
+<td>Test; QA independently verified every role</td>
+<td>VERIFIED</td>
+</tr>
+<tr>
+<td>Quiz attempt voiding failure</td>
+<td>One-line status change with no rules, permission alignment or student design</td>
+<td>Rules, row lock, confirmation, undo (respecting the attempt limit), audit, one counted-attempt rule, links in attempt lists</td>
+<td>10 tests; browser as faculty and student; QA (undo defect found, then fixed)</td>
+<td>VERIFIED</td>
+</tr>
+<tr>
+<td>GitHub-dependent student activities</td>
+<td>No LMS teams, Q&amp;A or content</td>
+<td>Teams, Discussions, Materials; week-1 text points to them; reflections by PR left as a policy decision</td>
+<td>Tests; browser; QA independently verified Teams and Discussions</td>
+<td>VERIFIED (LMS-053 needs a decision)</td>
+</tr>
+<tr>
+<td>Overcomplicated LMS workflows</td>
+<td>Pages grew by adding widgets; mixed terms</td>
+<td>"To do next", "Needs your attention", "Assignments" everywhere, fewer menu items, TA-appropriate actions</td>
+<td>Browser; QA (terminology and TA items fixed after)</td>
+<td>VERIFIED (dashboard still dense: see limitations)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="254-before-and-after">25.4 Before and after</h2>
+<p>Step counts are clicks from the course home in the local stack.</p>
+<table>
+<thead>
+<tr>
+<th>Workflow</th>
+<th style="text-align: right;">Previous steps</th>
+<th style="text-align: right;">New steps</th>
+<th>Improvement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Access course materials</td>
+<td style="text-align: right;">2, and leaves the LMS (Course website → GitHub Pages → week)</td>
+<td style="text-align: right;">2 (Materials → week)</td>
+<td>Stays in the LMS; nothing on GitHub needed</td>
+</tr>
+<tr>
+<td>Find an assessment</td>
+<td style="text-align: right;">2 (Home tasks or week page)</td>
+<td style="text-align: right;">1 (on Home "To do next")</td>
+<td>Due, overdue and open items listed first</td>
+</tr>
+<tr>
+<td>Submit an assignment</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td>Unchanged; labelled "Assignments"</td>
+</tr>
+<tr>
+<td>Form a team</td>
+<td style="text-align: right;">not possible in the LMS (repo, README row, PR; teacher typed teams in by hand)</td>
+<td style="text-align: right;">3 (Team → name → Create; Invite), classmate accepts in 2</td>
+<td>Possible without GitHub; teacher sees it at once</td>
+</tr>
+<tr>
+<td>Ask a course question</td>
+<td style="text-align: right;">not possible in the LMS</td>
+<td style="text-align: right;">2 (Discussions → post)</td>
+<td>Teachers see unanswered questions on their dashboard</td>
+</tr>
+<tr>
+<td>View feedback</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td>New feedback is also listed in "To do next"</td>
+</tr>
+<tr>
+<td>Publish learning materials</td>
+<td style="text-align: right;">repo commit + image release (unchanged for repo content)</td>
+<td style="text-align: right;">same</td>
+<td>Unchanged (course content still lives in the repo; reading moved)</td>
+</tr>
+<tr>
+<td>Grade a submission</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td>Grading queue now limited to the course</td>
+</tr>
+<tr>
+<td>Void a quiz attempt</td>
+<td style="text-align: right;">4 (quiz → Script → scroll to the bottom → reason → Void), with no consequences shown and no undo</td>
+<td style="text-align: right;">3 (quiz → "Void…" → reason + tick → Void), consequences shown, undo available</td>
+<td>Findable from the list; safe and reversible</td>
+</tr>
+<tr>
+<td>Manage enrolments</td>
+<td style="text-align: right;">Admin › Courses (unchanged); teachers could only deactivate a whole account</td>
+<td style="text-align: right;">Teachers remove or restore a student in their own course</td>
+<td>Other courses are unaffected</td>
+</tr>
+</tbody>
+</table>
+<p>Screenshots (synthetic data) are in the shared notes folder:
+- <code>lms-2.1-student-home-desktop.jpg</code> and <code>lms-2.1-student-home-375.jpg</code>
+- <code>lms-2.1-materials-week1.jpg</code>
+- <code>lms-2.1-student-team.jpg</code>
+- <code>lms-2.1-teacher-dashboard.jpg</code>
+- <code>lms-2.1-void-panel.jpg</code> and <code>lms-2.1-voided-attempt.jpg</code></p>
+<h2 id="255-technical-changes">25.5 Technical changes</h2>
+<ul>
+<li><strong>New modules:</strong></li>
+<li><code>app/materials.py</code>, <code>app/routes/materials.py</code>: learning materials.</li>
+<li><code>app/teams.py</code>, <code>app/discussions.py</code>, <code>app/routes/community.py</code>: teams and discussions.</li>
+<li>Templates <code>materials/*</code>, <code>discussions/*</code>, <code>student/team.html</code>, <code>teacher/teams.html</code>.</li>
+<li><strong>Business rules, now in one place each:</strong></li>
+<li><code>logic.void_attempt</code>, <code>restore_attempt</code>, <code>attempts_used</code>, <code>counts_for_grade</code>, <code>best_for_grade</code>, <code>may_void</code></li>
+<li><code>courses.join_blocked</code></li>
+<li><code>teacher.account_control</code></li>
+<li><code>security.enter_course</code> (staff role and read-only check in the object's course)</li>
+<li><strong>Database:</strong> migration <code>0006</code>. It adds three nullable <code>attempts</code> columns (<code>voided_by</code>, <code>voided_at</code>, <code>void_prev_status</code>, back-filled for old voids) and the <code>team_invites</code>, <code>threads</code> and <code>posts</code> tables. Nothing is dropped or rewritten. New course settings <code>attempt_rules</code> and <code>team_rules</code> have safe defaults.</li>
+<li><strong>Permissions:</strong> see <a href="/industry-practices-agentic-se/view/docs/lms-audit/role-matrix.html">role-matrix.md</a>. <code>with_role</code> now honours membership <code>active</code>. Teachers remove students per course; only admins deactivate accounts.</li>
+<li><strong>Consolidated:</strong></li>
+<li>Course dates: the term only.</li>
+<li>Course identity: Admin › Courses only (<code>/admin/course</code> redirects there).</li>
+<li>Team list: the Teams page only.</li>
+<li>Best attempt: one rule.</li>
+<li>Median: one rule.</li>
+<li>Navigation: one per role.</li>
+<li><strong>Removed:</strong> the duplicate admin course page (now a redirect) and the team text box in Course setup.</li>
+<li><strong>Image:</strong> also carries <code>templates/</code>, <code>policies/</code>, docker docs and the Pages figures and journeys, so the LMS can serve them. The <code>markdown</code> dependency was added.</li>
+<li><strong>Performance:</strong> the grade book CSV no longer loads every attempt and submission in the database. N+1 hot spots remain (LMS-046).</li>
+<li><strong>Content:</strong> five instruction lines in <code>weeks/week-01</code> (listed in the GitHub audit). Nothing in week 2 changed.</li>
+</ul>
+<h2 id="256-verification-evidence">25.6 Verification evidence</h2>
+<ul>
+<li><strong>Commands:</strong> <code>docker compose --profile test run --rm test python -m pytest -q</code> gives 205 passed (run 3× without failures). Local stack rebuilt with <code>docker compose -p agentic-se-lms-local build app &amp;&amp; up -d app worker</code>; migration 0006 applied to the local copy.</li>
+<li><strong>Browser:</strong> Chromium, desktop and 375 px. Every student and teacher page checked had <code>scrollWidth</code> equal to the viewport.</li>
+<li><strong>Crawl:</strong> 176 materials pages.</li>
+<li><strong>Independent QA:</strong> a fresh agent worked from the requirements, not from my conclusions. Report summary in <a href="/industry-practices-agentic-se/view/docs/lms-audit/test-results.html">test-results.md</a>.</li>
+<li><strong>Build:</strong> <code>docker buildx build --platform linux/amd64,linux/arm64 --target base</code> pushed <code>2.1.0-rc.1</code> only. <code>latest</code> was not moved. The image holds no test fixtures; the only quiz file in it is practice set 1, which is public.</li>
+<li><strong>Limits:</strong> see <a href="/industry-practices-agentic-se/view/docs/lms-audit/test-results.html#not-executed">test-results.md</a> and <a href="/industry-practices-agentic-se/view/docs/lms-audit/known-limitations.html">known-limitations.md</a>.</li>
+</ul>
+<h2 id="257-remaining-issues">25.7 Remaining issues</h2>
+<table>
+<thead>
+<tr>
+<th>Issue</th>
+<th>Severity</th>
+<th>User impact</th>
+<th>Why not resolved</th>
+<th>Needed</th>
+<th>Next action</th>
+<th>Blocks release?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LMS-053</td>
+<td>P2</td>
+<td>Reflections and Stream A exercises still go through team-repo PRs</td>
+<td>Changes how the individual grade (Git record) is assessed</td>
+<td>Course owner's decision</td>
+<td>Decide: keep as a Git exercise, or add an LMS assignment</td>
+<td>No</td>
+</tr>
+<tr>
+<td>LMS-019</td>
+<td>P2</td>
+<td>Quiz time limit only flagged</td>
+<td>Policy (auto-submit vs penalty vs flag)</td>
+<td>Decision</td>
+<td>Choose a policy; about half a day of work</td>
+<td>No</td>
+</tr>
+<tr>
+<td>LMS-042</td>
+<td>P2</td>
+<td>Last-day work cannot be graded after the term ends</td>
+<td>Policy (grading window)</td>
+<td>Decision</td>
+<td>Add a "grading until" date to Term</td>
+<td>No</td>
+</tr>
+<tr>
+<td>LMS-026</td>
+<td>P2</td>
+<td>Mark-only grades appear as a submission</td>
+<td>Needs a schema flag</td>
+<td>—</td>
+<td>2.1.x</td>
+<td>No</td>
+</tr>
+<tr>
+<td>LMS-044</td>
+<td>P2</td>
+<td>Rollover can stop half-way if the next term already has the course</td>
+<td>Not reached</td>
+<td>—</td>
+<td>Check the clash before archiving</td>
+<td>No</td>
+</tr>
+<tr>
+<td>No autosave in quizzes (G-101, G-103)</td>
+<td>P2</td>
+<td>A lost connection loses typed answers</td>
+<td>New feature</td>
+<td>—</td>
+<td>2.2</td>
+<td>No</td>
+</tr>
+<tr>
+<td>LMS-030, 031, 032, 034, 035, 036, 039, 040, 041, 046, 048, 049, 056</td>
+<td>P3</td>
+<td>Small inconsistencies, races, wording, performance</td>
+<td>Low value for this release</td>
+<td>—</td>
+<td>2.1.x</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<h2 id="258-release-readiness">25.8 Release readiness</h2>
+<p><strong>CONDITIONALLY READY.</strong></p>
+<p>Ready for staging validation now. Ready for release after these three conditions are met:
+1. Migration 0006 is run on a fresh copy of the production database, with counts compared, as was done for 2.0.
+2. A short smoke test of the seven issues is run on that copy, and the course owner looks at the Materials, Team and Discussions pages.
+3. Jahidul approves the deployment.</p>
+<p>Why not READY FOR RELEASE:
+- Only Chromium and two widths were tested.
+- There was no automated accessibility scan.
+- The migration has not met real data.
+- Three policy questions are open.</p>
+<p>Why not NOT READY:
+- Every P0 and P1 is fixed, with tests.
+- All 205 tests pass.
+- The independent QA found no data-risk defect that is still open.</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

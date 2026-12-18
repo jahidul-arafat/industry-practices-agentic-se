@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% set title = 'Feedback' %}
+{% block content %}
+<h1>Feedback</h1>
+{% if team %}{% include 'student/_team_nav.html' %}{% endif %}
+{% if feature('peer_feedback') %}<h2>Asked of you</h2>
+{% if give %}<table><tr><th>Form</th><th>About</th><th>Status</th><th></th></tr>
+{% for f, rows in give %}{% for key, label, st in rows %}<tr><td>{{ f.title }}{% if f.closes_at %} <span class="small muted">· closes {{ f.closes_at|dt }}</span>{% endif %}</td><td>{{ label }}</td>
+<td>{% if st == 'submitted' %}<span class="badge ok">Submitted</span>{% elif st == 'draft' %}<span class="badge late">Draft</span>{% else %}<span class="badge">To do</span>{% endif %}</td>
+<td><a href="/feedback/{{ f.id }}/{{ key }}">{{ 'Change' if st == 'submitted' else ('Continue' if st == 'draft' else 'Give feedback') }}</a></td></tr>{% endfor %}{% endfor %}</table>
+{% else %}<p class="muted">Nothing is asked of you right now.</p>{% endif %}
+<h2>From your teammates</h2>
+{% for f, n, avg, comments in got %}<div class="card"><h3>{{ f.title }}</h3>
+{% if avg is none %}<p class="small muted">{{ n }} answer{{ 's' if n != 1 }} about you. A summary is shown only when at least 2 teammates answered, so nobody can tell who wrote what.</p>
+{% else %}<p class="small muted">Summary of {{ n }} answers. Names are not shown.</p>
+<table>{% for d in f.dimensions %}<tr><td>{{ d.label }}</td><td><b>{{ avg[d.id] }}</b> of {{ f.scale }}</td></tr>{% endfor %}</table>
+{% if comments %}<ul>{% for c in comments %}<li class="prewrap">{{ c }}</li>{% endfor %}</ul>{% endif %}{% endif %}</div>
+{% else %}<p class="muted">Nothing released yet.</p>{% endfor %}{% endif %}
+<h2>From your teachers</h2>
+{% for r in forms_fb %}<div class="card"><h3>{{ r.template.title }}{% if r.week %} · {{ unit(r.week, False) }}{% endif %}</h3><div class="prewrap">{{ r.feedback }}</div><p class="small"><a href="/forms/{{ r.template_id }}{% if r.week %}?week={{ r.week }}{% endif %}">Open</a></p></div>{% endfor %}
+{% for n in notes %}<div class="card"><div class="small muted">{{ n.created_at|dt }}{% if n.author %} · {{ n.author.full_name }}{% endif %}{% if n.week %} · {{ unit(n.week, False) }}{% endif %}</div><div class="prewrap">{{ n.text }}</div></div>{% endfor %}
+{% if not forms_fb and not notes %}<p class="muted">No notes yet.</p>{% endif %}
+<p class="small"><a href="/student/feedback">Marks and comments on your quizzes and assignments</a></p>
+{% endblock %}

@@ -14,7 +14,7 @@ Students learn to find the real problem, then practise with an AI that drafts an
 1. Lead: follow the [session plan](session-plan.md) and fill the three Orangebd case slots.
 2. Teams: do the [exercise](exercise.md) with an AI chat assistant.
 3. Discuss a few [discussion questions](discussion-questions.md).
-4. Each student writes the [weekly reflection](../../../templates/weekly-reflection.md).
+4. Each student writes the weekly reflection in the LMS (**Reflections**); see the [homework](../homework.md#individual-tasks).
 
 | Page | What it is |
 |---|---|

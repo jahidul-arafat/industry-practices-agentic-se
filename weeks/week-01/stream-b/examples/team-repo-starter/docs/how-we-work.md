@@ -17,11 +17,10 @@
 
 | Path | What it holds |
 |---|---|
-| `CHARTER.md` | Our team charter: goal, roles and working agreements |
+| `CHARTER.md` | A copy of the charter, used for Git practice (Experiment 7). Our real team charter is in the LMS (Team › Charter) |
 | `AI_USAGE_LOG.md` | Every use of an AI tool for project work (5% of the mark) |
 | `docs/` | Problem canvas, interview notes, process models, decisions |
 | `docs/setup-checks/` | Each member's setup-check output from Week 1 |
-| `reflections/<github-username>/` | Each member's weekly reflection |
 | `hello/` | Hello checks and their tests, written by your AI agent in Week 1 (Experiment 4) |
 | `fees/` | Practice code with a deliberate bug, fixed with the local agent (Experiment 5) |
 

@@ -7,8 +7,9 @@
 {% if pending_attempts %}<li><b>{{ pending_attempts }}</b> quiz script{{ 's' if pending_attempts != 1 }} with written answers to mark. <a href="/teacher/grading">Mark them</a></li>{% endif %}
 {% if pending_subs %}<li><b>{{ pending_subs }}</b> assignment submission{{ 's' if pending_subs != 1 }} to grade. <a href="/teacher/grading">Grade them</a></li>{% endif %}
 {% if questions %}<li><b>{{ questions }}</b> student question{{ 's' if questions != 1 }} without an answer. <a href="/discussions?kind=question&amp;open=1">Answer</a></li>{% endif %}
-{% if no_team %}<li><b>{{ no_team }}</b> student{{ 's' if no_team != 1 }} without a team. <a href="/teacher/teams">Teams</a></li>{% endif %}
-{% if not (pending_attempts or pending_subs or questions or no_team) %}<li class="muted">Nothing is waiting for you.</li>{% endif %}
+{% if no_team %}<li><b>{{ no_team }}</b> student{{ 's' if no_team != 1 }} without a team. <a href="/teacher/teams?show=loose#loose">See who</a></li>{% endif %}
+{% for n, text, url, action in attention %}<li><b>{{ n }}</b> {{ text }}. <a href="{{ url }}">{{ action }}</a></li>{% endfor %}
+{% if not (pending_attempts or pending_subs or questions or no_team or attention) %}<li class="muted">Nothing is waiting for you.</li>{% endif %}
 </ul>
 {% if user.is_staff and not course.read_only %}<p class="row"><a class="btn small" href="/teacher/tasks">New assignment</a> <a class="btn small secondary" href="/teacher/announcements">Post an announcement</a> <a class="btn small secondary" href="/materials">Materials</a> <a class="btn small secondary" href="/teacher/author/new">Write a quiz</a></p>{% elif not user.is_staff %}<p class="small muted">You are a teaching assistant here: you can read everything and mark work; changes are made by the faculty.</p>{% endif %}
 <div class="stats">

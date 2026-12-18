@@ -25,6 +25,7 @@ def go(url, request, msg=None, kind='ok'):
 
 @router.get('/student/team')
 def my_team(request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
+    policy.require_feature('teams')
     teams.expire_if_closed(db)
     db.commit()
     r = teams.rules(db)
@@ -33,18 +34,88 @@ def my_team(request: Request, user=Depends(require_student), db: Session = Depen
     mine = teams.team_of(db, user.id)
     team_tasks = list(db.scalars(select(Task).where(Task.course_id == cid(), Task.active.is_(True), Task.target == 'team')))
     sizes = teams.sizes(db)
+    ws = _workspace_summary(db, user, mine) if mine else None
     return render(request, 'student/team.html', user=user, rules=r, state=teams.formation_state(r), state_text=teams.STATE_TEXT,
-                  deadline=teams.deadline(r), team=mine, members=teams.members(db, mine) if mine else [],
+                  deadline=teams.deadline(r), opens=teams._when(r.get('opens_at')), team=mine,
+                  members=teams.members(db, mine) if mine else [], roles=_roles(db, mine) if mine else {},
+                  matrix=teams.matrix(db, user.id, r) if not mine else [],
                   invites_to_me=teams.pending(db, to_user_id=user.id, kind='invite'),
                   my_requests=teams.pending(db, from_user_id=user.id, kind='request'),
                   sent=teams.pending(db, team=mine, kind='invite') if mine else [],
                   requests_to_team=teams.pending(db, team=mine, kind='request') if mine else [],
                   classmates=teams.classmates_without_team(db, exclude_id=user.id) if mine else [],
                   open_teams=[(n, sizes.get(n, 0)) for n in teams.names(db) if 0 < sizes.get(n, 0) < r['max_size']] if not mine else [],
-                  team_tasks=team_tasks)
+                  team_tasks=team_tasks, ws=ws, repo=(r.get('repos') or {}).get(mine) if mine else None)
+
+
+def _roles(db, team):
+    from ..models import CourseMember
+    return {m.user_id: m.team_role for m in db.scalars(select(CourseMember).where(
+        CourseMember.course_id == cid(), CourseMember.role == 'student', CourseMember.team == team))}
+
+
+def _workspace_summary(db, user, team):
+    """What the team overview shows: next meeting, open tasks, the team's documents and reflections."""
+    from ..models import Meeting, TeamTask
+    from .. import forms as F
+    from ..models import now as _now
+    nxt = db.scalar(select(Meeting).where(Meeting.course_id == cid(), Meeting.team == team, Meeting.status == 'scheduled',
+                                          Meeting.starts_at >= _now()).order_by(Meeting.starts_at).limit(1)) if policy.feature('meetings') else None
+    open_tasks = list(db.scalars(select(TeamTask).where(TeamTask.course_id == cid(), TeamTask.team == team, TeamTask.status != 'done')
+                                 .order_by(TeamTask.due_at.is_(None), TeamTask.due_at).limit(5))) if policy.feature('workspace') else []
+    docs = F.team_documents(db, user, team) if policy.feature('templates') else []
+    return {'next_meeting': nxt, 'open_tasks': open_tasks, 'docs': docs}
+
+
+@router.get('/student/team/matrix.json')
+def team_matrix_json(request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
+    """Live seat states for the matrix page (it refreshes every few seconds). The server re-checks everything on Confirm."""
+    from fastapi.responses import JSONResponse
+    policy.require_feature('teams')
+    r = teams.rules(db)
+    return JSONResponse({'state': teams.formation_state(r), 'mine': teams.team_of(db, user.id),
+                         'teams': [{k: x[k] for k in ('name', 'n', 'free', 'full', 'locked', 'places')} for x in teams.matrix(db, user.id, r)]},
+                        headers={'Cache-Control': 'no-store'})
+
+
+@router.post('/student/team/join')
+def team_join(request: Request, team: str = Form(''), user=Depends(require_student), db: Session = Depends(get_db)):
+    policy.require_feature('teams')
+    try:
+        name, changed = teams.join_seat(db, user, team)
+    except teams.TeamError as e:
+        db.rollback()
+        return go('/student/team', request, str(e), 'error')
+    if changed:
+        audit(db, request, user, 'team_join', 'team', team=name)
+    db.commit()
+    return go('/student/team', request, f'You are now in team "{name}". Your team page is below.' if changed else f'You are already in "{name}".')
+
+
+@router.post('/student/team/repo')
+def team_repo(request: Request, url: str = Form(''), user=Depends(require_student), db: Session = Depends(get_db)):
+    """The team repository link (a reference only; nothing is read from GitHub)."""
+    import re as _re
+    policy.require_feature('teams')
+    policy.require_feature('github')
+    team = teams.team_of(db, user.id)
+    if not team:
+        return go('/student/team', request, 'Join a team first.', 'error')
+    url = url.strip()
+    if url and not _re.fullmatch(r'https://[A-Za-z0-9.-]+/[\w./%-]{1,200}', url):
+        return go('/student/team', request, 'Give the repository address starting with https://', 'error')
+    teams.lock_course(db)
+    r = teams.rules(db)
+    r['repos'] = dict(r.get('repos') or {}, **{team: url or None})
+    from .. import settings as _s
+    _s.put(db, 'team_rules', r, user)
+    audit(db, request, user, 'team_repo', 'team', team=team, url=url or None)
+    db.commit()
+    return go('/student/team', request, 'Repository link saved.')
 
 
 def _student_action(request, db, user, fn, ok, action, **detail):
+    policy.require_feature('teams')                     # a switched-off feature refuses its actions too, not only its pages
     try:
         res = fn()
     except teams.TeamError as e:
@@ -99,17 +170,22 @@ def team_leave(request: Request, confirm: str = Form(''), user=Depends(require_s
 
 @router.get('/teacher/teams')
 def teacher_teams(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    policy.require_feature('teams')
     teams.expire_if_closed(db)
     db.commit()
     r = teams.rules(db)
     rows, loose = teams.overview(db)
+    counts = teams.overview_counts(db)
     from ..web import local_input
     return render(request, 'teacher/teams.html', user=user, rules=r, state=teams.formation_state(r), state_text=teams.STATE_TEXT,
-                  deadline_input=local_input(teams.deadline(r)), rows=rows, loose=loose, names=teams.names(db),
-                  pending=teams.pending(db))
+                  deadline_input=local_input(teams.deadline(r)), opens_input=local_input(teams._when(r.get('opens_at'))), rows=rows,
+                  loose=loose, names=teams.names(db), pending=teams.pending(db), counts=counts,
+                  feas=teams.feasibility(counts['enrolled'], r['min_size'], r['max_size']), show=request.query_params.get('show', ''),
+                  roles_text=', '.join(r.get('roles') or []), repos=r.get('repos') or {})
 
 
 def _teacher_action(request, db, user, fn, ok, action, **detail):
+    policy.require_feature('teams')
     try:
         res = fn()
     except teams.TeamError as e:
@@ -123,10 +199,45 @@ def _teacher_action(request, db, user, fn, ok, action, **detail):
 
 @router.post('/teacher/teams/rules')
 def teacher_rules(request: Request, self_formation: str = Form(''), min_size: str = Form('1'), max_size: str = Form('6'),
-                  deadline: str = Form(''), locked: str = Form(''), user=Depends(require_staff), db: Session = Depends(get_db)):
+                  deadline: str = Form(''), locked: str = Form(''), mode: str = Form('open'), allow_create: str = Form(''),
+                  allow_invite: str = Form(''), opens_at: str = Form(''), show_names: str = Form(''), roles: str = Form(''),
+                  user=Depends(require_staff), db: Session = Depends(get_db)):
     before = teams.rules(db)
-    return _teacher_action(request, db, user, lambda: teams.save_rules(db, user, self_formation, min_size, max_size, deadline, locked),
-                           'Team rules saved.', 'team_rules', before=before)
+    return _teacher_action(request, db, user, lambda: teams.save_rules(db, user, self_formation, min_size, max_size, deadline, locked, mode,
+                                                                       allow_create, allow_invite, opens_at, show_names, roles),
+                           'Team rules saved.', 'team_rules', before={k: before.get(k) for k in ('mode', 'min_size', 'max_size', 'deadline', 'locked')})
+
+
+@router.post('/teacher/teams/generate')
+def teacher_generate(request: Request, count: int = Form(0), user=Depends(require_staff), db: Session = Depends(get_db)):
+    policy.require_feature('teams')
+    if not 1 <= count <= 200:
+        return go('/teacher/teams', request, 'Create between 1 and 200 teams.', 'error')
+    return _teacher_action(request, db, user, lambda: teams.generate(db, user, count),
+                           lambda made: f'{len(made)} empty teams created' + (f': {made[0]} to {made[-1]}.' if made else '.'), 'team_generate', count=count)
+
+
+@router.post('/teacher/teams/place')
+def teacher_place(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    return _teacher_action(request, db, user, lambda: teams.place_unassigned(db, user),
+                           lambda pl: f'{pl[0]} students placed in teams with free places.' + (f' {pl[1]} could not be placed: add teams or raise the size.' if pl[1] else ''),
+                           'team_place')
+
+
+@router.post('/teacher/teams/lock-team')
+def teacher_lock_team(request: Request, name: str = Form(''), locked: str = Form(''), user=Depends(require_staff), db: Session = Depends(get_db)):
+    return _teacher_action(request, db, user, lambda: teams.set_team_lock(db, user, name, bool(locked)),
+                           f'"{name}" ' + ('locked.' if locked else 'unlocked.'), 'team_lock', name=name[:60], locked=bool(locked))
+
+
+@router.post('/teacher/teams/remind')
+def teacher_remind(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    policy.require_feature('teams')
+    from .. import automation
+    n = automation.remind_unassigned(db, force=True)
+    audit(db, request, user, 'team_remind', 'team', sent=n)
+    db.commit()
+    return go('/teacher/teams', request, f'Reminder sent to {n} students without a team (in the LMS' + (', and by email' if automation.email_on() else '') + ').')
 
 
 @router.post('/teacher/teams/create')
@@ -153,6 +264,7 @@ def teacher_delete(request: Request, name: str = Form(''), user=Depends(require_
 def require_member(request: Request, user=Depends(require_user), db: Session = Depends(get_db)):
     if not request.state.course_id:
         raise NoCourse()
+    policy.require_feature('discussions')
     if not (user.is_student or user.is_grader):
         raise HTTPException(403, 'Discussions are for the students and teachers of this course.')
     read_only_guard(request, db)

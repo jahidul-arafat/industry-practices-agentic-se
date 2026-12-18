@@ -162,7 +162,7 @@ Link back to the course: every one of these will be practised and assessed this 
 
 - Summarise the four boxes, the project life cycle, and the meaning of ownership.
 - Remind students that Stream B forms teams and releases the problem pack this week.
-- Set the individual reflection (part of the [homework](../homework.md)): use the [weekly reflection template](../../../templates/weekly-reflection.md).
+- Set the individual reflection (part of the [homework](../homework.md)): students write and submit it in the LMS (**Reflections**); the questions are in the [weekly reflection template](../../../templates/weekly-reflection.md).
   Ask students to focus question 1 on **one** idea from today, and question 5 on one question they would ask a working engineer.
 
 ## Notes for the Stream A lead

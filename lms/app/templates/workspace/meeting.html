@@ -1,0 +1,80 @@
+{% extends 'base.html' %}{% set title = m.title %}
+{% block content %}
+<h1>{{ m.title }}</h1>
+{% include 'student/_team_nav.html' %}
+<p class="crumbs"><a href="/team/meetings">Meetings</a> · {{ team }}</p>
+
+<div class="card">
+<table class="kv">
+<tr><td>When</td><td>{{ m.starts_at|dt if m.starts_at else 'Time not set' }}{% if m.duration_min %} · {{ m.duration_min }} minutes{% endif %}</td></tr>
+<tr><td>Where</td><td>{{ modes[m.mode] }}{% if m.location %}: {{ m.location }}{% endif %}</td></tr>
+<tr><td>Facilitator</td><td>{{ names.get(m.facilitator_id, 'Not chosen') }}</td></tr>
+<tr><td>Recorder</td><td>{{ names.get(m.recorder_id, 'Not chosen') }}</td></tr>
+<tr><td>Status</td><td>{{ {'scheduled': 'Scheduled', 'held': 'Held', 'cancelled': 'Cancelled'}[m.status] }} · minutes: {{ {'none': 'not written yet', 'draft': 'draft', 'submitted': 'submitted'}[m.minutes_status] }}</td></tr>
+</table>
+<h2>Agenda</h2>
+{% if m.agenda %}<div class="prewrap">{{ m.agenda }}</div>{% else %}<p class="muted">No agenda written.</p>{% endif %}
+{% if m.minutes_status != 'submitted' %}
+<div class="row ws-actions">
+<form class="row-form" method="post" action="/team/meetings/{{ m.id }}/reschedule"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="rs">New date and time</label> <input type="datetime-local" id="rs" name="starts_at" value="{{ m.starts_at|local_input }}" required>
+<button class="btn small secondary">Reschedule</button></form>
+{% if m.status != 'cancelled' %}<form class="inline" method="post" action="/team/meetings/{{ m.id }}/cancel"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small danger">Cancel the meeting</button></form>{% endif %}
+</div>{% endif %}
+</div>
+
+{% if m.status == 'cancelled' %}
+<p class="note">This meeting was cancelled. Reschedule it to record attendance and minutes.</p>
+{% elif editable %}
+<h2>Attendance and minutes</h2>
+<p class="muted small">Any member can write the minutes. Save a draft as often as you like; <b>Submit</b> makes them final and read-only. Each action item becomes a team task.</p>
+<form method="post" action="/team/meetings/{{ m.id }}/minutes"><input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="version" value="{{ m.version }}">
+<fieldset><legend>Attendance</legend>
+<table><tr><th>Member</th><th>Attendance</th></tr>
+{% for u in members %}{% set cur = form.attendance.get(u.id|string, '') %}<tr><td><label for="att{{ u.id }}">{{ u.full_name }}</label></td>
+<td><select id="att{{ u.id }}" name="att"><option value="{{ u.id }}:">Not recorded</option>
+{% for k, v in attendance_labels.items() %}<option value="{{ u.id }}:{{ k }}"{% if cur == k %} selected{% endif %}>{{ v }}</option>{% endfor %}</select></td></tr>{% endfor %}
+</table></fieldset>
+<label for="ms">Summary</label><textarea id="ms" name="summary" rows="4">{{ form.minutes.summary }}</textarea>
+<label for="mdc">Decisions</label><textarea id="mdc" name="decisions" rows="3">{{ form.minutes.decisions }}</textarea>
+<label for="mi">Outstanding issues</label><textarea id="mi" name="issues" rows="3">{{ form.minutes.issues }}</textarea>
+<label for="mn">Next meeting</label><textarea id="mn" name="next_meeting" rows="2">{{ form.minutes.next }}</textarea>
+<fieldset><legend>Action items (up to {{ max_items }})</legend>
+<p class="small muted">Each filled row is a team task. Saving again updates the same task; emptying a row leaves its task as it is (change it on <a href="/team/tasks">Tasks</a>).</p>
+<table class="ws-items"><tr><th>Task</th><th>Responsible</th><th>Due date</th><th>Task status</th></tr>
+{% for it in form['items'] %}<tr><td><input type="hidden" name="item_id" value="{{ it.id }}">
+<input type="text" name="item_title" maxlength="200" value="{{ it.title }}" aria-label="Action item {{ loop.index }}"></td>
+<td><select name="item_assignee" aria-label="Responsible for action item {{ loop.index }}"><option value="">Nobody yet</option>
+{% for u in members %}<option value="{{ u.id }}"{% if it.assignee == u.id|string %} selected{% endif %}>{{ u.full_name }}</option>{% endfor %}</select></td>
+<td><input type="date" name="item_due" value="{{ it.due }}" aria-label="Due date of action item {{ loop.index }}"></td>
+<td class="small">{{ statuses.get(it.status, '') if it.id else '' }}</td></tr>{% endfor %}
+</table></fieldset>
+<p class="row"><button class="btn secondary" name="save" value="1">Save draft</button>
+<button class="btn" name="submit" value="1">Submit minutes</button></p>
+</form>
+{% else %}
+<h2>Minutes</h2>
+<p class="note">Submitted{% if submitted_by %} by <b>{{ submitted_by.full_name }}</b>{% endif %}{% if submitted_at %} on {{ submitted_at|dt }}{% endif %}. The minutes are read-only.</p>
+<h3>Attendance</h3>
+<ul>{% for u in members %}<li>{{ u.full_name }}: {{ attendance_labels.get(m.attendance.get(u.id|string), 'not recorded') }}</li>{% endfor %}</ul>
+{% for k, label in [('summary', 'Summary'), ('decisions', 'Decisions'), ('issues', 'Outstanding issues'), ('next', 'Next meeting')] %}
+<h3>{{ label }}</h3>{% if m.minutes.get(k) %}<div class="prewrap">{{ m.minutes[k] }}</div>{% else %}<p class="muted">–</p>{% endif %}{% endfor %}
+<h3>Action items</h3>
+{% if items %}<table><tr><th>Task</th><th>Responsible</th><th>Due</th><th>Status</th></tr>
+{% for t in items %}<tr><td>{{ t.title }}</td><td>{{ names.get(t.assignee_id, '–') }}</td><td>{{ t.due_at|date if t.due_at else '–' }}</td><td>{{ statuses[t.status] }}</td></tr>{% endfor %}</table>
+<p class="small"><a href="/team/tasks">Update these on the Tasks page</a>.</p>
+{% else %}<p class="muted">No action items.</p>{% endif %}
+{% endif %}
+
+{% if mine %}
+<h2 id="yours">Your text (not saved)</h2>
+<div class="card ws-mine">
+<p class="small muted">A teammate saved newer minutes; the form above shows them. Copy what you still need from here into the form, then save again.</p>
+{% for k, label in [('summary', 'Summary'), ('decisions', 'Decisions'), ('issues', 'Outstanding issues'), ('next', 'Next meeting')] %}
+{% if mine.minutes.get(k) %}<h3>{{ label }}</h3><div class="prewrap">{{ mine.minutes[k] }}</div>{% endif %}{% endfor %}
+{% set its = mine['items']|selectattr('title')|list %}
+{% if its %}<h3>Action items</h3><ul>{% for it in its %}<li>{{ it.title }}{% if it.assignee %} · {{ names.get(it.assignee|int, '') }}{% endif %}{% if it.due %} · due {{ it.due }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

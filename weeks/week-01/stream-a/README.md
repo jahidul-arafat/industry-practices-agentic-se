@@ -15,7 +15,7 @@ No coding and no tool training; the group exercise uses an AI chat assistant.
 2. Follow the talk and the Orangebd cases ([session plan](session-plan.md)).
 3. Do the [group exercise](exercise.md): the AI maps who does what; your group checks and fixes it.
 4. Discuss the [questions](discussion-questions.md) with your team.
-5. Write your reflection (task I1 in the [homework](../homework.md)).
+5. Write and submit your reflection in the LMS (**Reflections**); see task I1 in the [homework](../homework.md#i1-weekly-reflection).
 
 | Page | For |
 |---|---|

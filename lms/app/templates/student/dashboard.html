@@ -5,18 +5,24 @@
 <p class="muted">{{ user.full_name }} · student ID {{ user.student_id or '–' }}{% if user.team %} · team {{ user.team }}{% endif %}</p>
 {% if user.is_preview %}<p class="note">Staff preview record: you can take quizzes and submit work like a student, but this record is left out of every class statistic and export.</p>{% endif %}
 
+{% for n in reminders %}<p class="note small">Reminder: {{ n.text }}{% if n.link %} <a href="{{ n.link }}">Open</a>{% endif %}</p>{% endfor %}
+{% if nxt %}<div class="card nextact"><h2>Your next activity</h2><p class="big"><b>{{ nxt.title }}</b></p><p>{{ nxt.why }}</p><p><a class="btn" href="{{ nxt.url }}">{{ nxt.action }}</a></p></div>{% endif %}
 <h2>To do next</h2>
-{% set todo = invites|length + overdue|length + quiz_todo|length + upcoming|length + (1 if needs_team else 0) + (1 if unread else 0) %}
+{% set todo = invites|length + overdue|length + quiz_todo|length + upcoming|length + (1 if needs_team else 0) + (1 if unread else 0) + forms_todo|length + peer_todo|length + my_tasks|length + (1 if meeting else 0) %}
 <ul class="todo">
 {% for i in invites %}<li><span class="badge">Team</span> {{ i.from_user.full_name if i.from_user else 'A classmate' }} invited you to team <b>{{ i.team }}</b>. <a href="/student/team">Answer the invitation</a></li>{% endfor %}
-{% if needs_team and not invites %}<li><span class="badge">Team</span> You are not in a team yet{% if team_deadline %} (deadline {{ team_deadline|dt }}){% endif %}. <a href="/student/team">Create or join a team</a></li>{% endif %}
+{% if needs_team and not invites %}<li><span class="badge">Team</span> You are not in a team yet{% if team_deadline %} (deadline {{ team_deadline|dt }}){% endif %}. <a href="/student/team">Choose a team</a></li>{% endif %}
 {% for t in overdue %}<li><span class="badge late">Overdue</span> <a href="/student/task/{{ t.id }}">{{ t.title }}</a> was due {{ t.due_at|dt }}{% if t.late_policy == 'penalty' and t.late_penalty %} · late work loses {{ t.late_penalty }}%{% endif %}. <a href="/student/task/{{ t.id }}">Submit now</a></li>{% endfor %}
 {% for q in quiz_todo %}<li><span class="badge open">Open</span> <a href="/student/quiz/{{ q.id }}">{{ q.title }}</a> · {{ 'graded quiz' if q.kind == 'graded' else 'practice set' }}{% if q.closes_at %} · closes {{ q.closes_at|dt }}{% endif %}</li>{% endfor %}
+{% for i in forms_todo %}<li><span class="badge {{ 'late' if i.status_text == 'Draft saved' else '' }}">{{ 'Draft' if i.status_text == 'Draft saved' else ('Reflection' if i.t.kind == 'reflection' else 'Document') }}</span> <a href="{{ i.url }}">{{ i.t.title }}{% if i.week %} · {{ unit(i.week, False) }}{% endif %}</a>{% if i.due %} · due {{ i.due|dt }}{% endif %}</li>{% endfor %}
+{% for f, key, label in peer_todo %}<li><span class="badge">Feedback</span> <a href="/feedback/{{ f.id }}/{{ key }}">{{ f.title }}: {{ label }}</a>{% if f.closes_at %} · closes {{ f.closes_at|dt }}{% endif %}</li>{% endfor %}
+{% for k in my_tasks %}<li><span class="badge">Team task</span> <a href="/team/tasks">{{ k.title }}</a>{% if k.due_at %} · due {{ k.due_at|dt }}{% endif %}</li>{% endfor %}
+{% if meeting %}<li><span class="badge">Meeting</span> <a href="/team/meetings/{{ meeting.id }}">{{ meeting.title }}</a> · {{ meeting.starts_at|dt }}</li>{% endif %}
 {% for t in upcoming %}<li><span class="badge">Due {{ t.due_at|dt }}</span> <a href="/student/task/{{ t.id }}">{{ t.title }}</a>{% if t.week %} · {{ unit(t.week, False) }}{% endif %}</li>{% endfor %}
 {% if unread %}<li><span class="badge">Feedback</span> {{ unread }} new feedback note{{ 's' if unread > 1 }}. <a href="/student/feedback">Read feedback</a></li>{% endif %}
 {% if not todo %}<li class="muted">Nothing is waiting for you right now. Quizzes appear here when your teacher opens them.</li>{% endif %}
 </ul>
-<p class="row">{% if cur_week %}<a class="btn" href="/student/week/{{ cur_week }}">Continue: {{ unit(cur_week) }}</a> {% endif %}<a class="btn secondary" href="/materials">Learning materials</a> <a class="btn secondary" href="/discussions">Ask a question</a></p>
+<p class="row">{% if cur_week %}<a class="btn" href="/student/week/{{ cur_week }}">Continue: {{ unit(cur_week) }}</a> {% endif %}{% if feature('materials') %}<a class="btn secondary" href="/materials">Learning materials</a> {% endif %}{% if feature('discussions') %}<a class="btn secondary" href="/discussions">Ask a question</a>{% endif %}</p>
 
 {% if announcements %}<h2>Announcements</h2>
 {% for a in announcements %}<div class="announce"><h3>{{ a.title }}</h3><div class="prewrap">{{ a.body }}</div><div class="muted small">{{ a.author.full_name if a.author else '' }} · {{ a.created_at|dt }}</div></div>{% endfor %}{% endif %}

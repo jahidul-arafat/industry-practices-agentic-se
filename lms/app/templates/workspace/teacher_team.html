@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% set title = team ~ ': meetings and tasks' %}
+{% block content %}
+<h1>{{ team }}: meetings and tasks</h1>
+<p class="crumbs"><a href="/teacher/meetings">Team meetings</a> · read-only</p>
+{% if roster %}<p class="small">Members: {% for u, role in roster %}{{ u.full_name }}{% if role %} ({{ role }}){% endif %}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+
+<h2>Meetings</h2>
+{% for m in meetings %}
+<details class="card"><summary><b>{{ m.title }}</b> · {{ m.starts_at|dt if m.starts_at else 'time not set' }} ·
+{{ {'scheduled': 'Scheduled', 'held': 'Held', 'cancelled': 'Cancelled'}[m.status] }} · minutes {{ {'none': 'not written', 'draft': 'draft', 'submitted': 'submitted'}[m.minutes_status] }}</summary>
+<table class="kv">
+<tr><td>Where</td><td>{{ modes[m.mode] }}{% if m.location %}: {{ m.location }}{% endif %}{% if m.duration_min %} · {{ m.duration_min }} minutes{% endif %}</td></tr>
+<tr><td>Facilitator · recorder</td><td>{{ names.get(m.facilitator_id, '–') }} · {{ names.get(m.recorder_id, '–') }}</td></tr>
+{% if m.minutes_status == 'submitted' %}<tr><td>Submitted</td><td>{{ names.get(m.minutes.get('submitted_by'), '') }} {{ iso(m.minutes.get('submitted_at'))|dt }}</td></tr>{% endif %}
+</table>
+<h3>Agenda</h3>{% if m.agenda %}<div class="prewrap">{{ m.agenda }}</div>{% else %}<p class="muted">–</p>{% endif %}
+{% if m.attendance %}<h3>Attendance</h3><ul>{% for uid, st in m.attendance.items() %}<li>{{ names.get(uid|int, 'Former member') }}: {{ attendance_labels.get(st, st) }}</li>{% endfor %}</ul>{% endif %}
+{% for k, label in [('summary', 'Summary'), ('decisions', 'Decisions'), ('issues', 'Outstanding issues'), ('next', 'Next meeting')] %}
+{% if (m.minutes or {}).get(k) %}<h3>{{ label }}</h3><div class="prewrap">{{ m.minutes[k] }}</div>{% endif %}{% endfor %}
+{% if items.get(m.id) %}<h3>Action items</h3><ul>{% for t in items[m.id] %}<li>{{ t.title }} · {{ names.get(t.assignee_id, 'nobody') }}{% if t.due_at %} · due {{ t.due_at|date }}{% endif %} · {{ statuses[t.status] }}</li>{% endfor %}</ul>{% endif %}
+</details>
+{% else %}<p class="muted">No meetings recorded.</p>{% endfor %}
+
+<h2>Tasks</h2>
+{% if tasks %}<table><tr><th>Task</th><th>Responsible</th><th>Due</th><th>Status</th><th>From a meeting</th></tr>
+{% for t in tasks %}<tr><td>{{ t.title }}{% if t.description %}<div class="small muted">{{ t.description }}</div>{% endif %}</td>
+<td>{{ names.get(t.assignee_id, '–') }}</td><td>{{ t.due_at|date if t.due_at else '–' }}</td><td>{{ statuses[t.status] }}</td><td>{{ 'yes' if t.meeting_id else '' }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No tasks recorded.</p>{% endif %}
+{% endblock %}

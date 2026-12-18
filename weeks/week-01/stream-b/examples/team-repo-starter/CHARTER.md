@@ -1,6 +1,6 @@
 # Team charter
 
-> Fill this in during Week 1 and merge it by pull request. Revisit it in the Week 10 retrospective.
+> Your team charter is filled in inside the LMS (Team › Charter). This copy is used for Git practice (the merge conflict in Experiment 7). Revisit the charter in the Week 10 retrospective.
 
 **Team name:**
 **Problem we are working on:**
@@ -25,9 +25,9 @@ What will we have built and shown by Demo Day (Week 14)? One or two sentences.
 ## Working agreements
 
 - **Meeting times:** (e.g. Sunday and Wednesday, 8:00–8:30 PM, online)
-- **Main channel:** (e.g. WhatsApp group for quick messages; GitHub Issues for all work items)
+- **Main channel:** (e.g. LMS Discussions with "Only my team" or a WhatsApp group for quick messages; GitHub Issues for the code work items)
 - **Response time:** (e.g. reply within 12 hours on weekdays)
-- **Where work lives:** all documents and code in this repository; nothing only on one person's laptop
+- **Where work lives:** code in the team repository; course documents (charter, minutes, reflections) in the LMS; nothing only on one person's laptop
 - **Definition of done for a task:** (e.g. pushed, reviewed by one teammate, linked to an issue)
 
 ## How we decide
@@ -46,4 +46,4 @@ What will we have built and shown by Demo Day (Week 14)? One or two sentences.
 
 ## Signatures
 
-Each member adds their name and the date in a commit to this file.
+Each member signs in the LMS (Team › Charter › "I agree and sign"). This copy is used for the Experiment 7 merge-conflict exercise only.

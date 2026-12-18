@@ -1,0 +1,37 @@
+{% extends 'base.html' %}{% set title = 'Team tasks' %}
+{% block content %}
+<h1>Team tasks</h1>
+{% include 'student/_team_nav.html' %}
+<p class="muted">Tasks of <b>{{ team }}</b>.{% if meetings_on %} Action items from <a href="/team/meetings">meeting minutes</a> appear here too.{% endif %}</p>
+<p class="switcher"><a href="/team/tasks" class="{{ 'current' if not mine }}">All tasks</a><a href="/team/tasks?mine=1" class="{{ 'current' if mine }}">Mine</a></p>
+
+<details class="card ws-new"><summary><b>Add a task</b></summary>
+<form method="post" action="/team/tasks"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="tt">Title</label><input type="text" id="tt" name="title" maxlength="200" required>
+<label for="td">Short description</label><textarea id="td" name="description" rows="2" maxlength="2000"></textarea>
+<div class="ws-cols">
+<div><label for="ta">Responsible</label><select id="ta" name="assignee"><option value="">Nobody yet</option>{% for u in members %}<option value="{{ u.id }}">{{ u.full_name }}</option>{% endfor %}</select></div>
+<div><label for="tdue">Due date</label><input type="date" id="tdue" name="due"></div>
+</div>
+<p><button class="btn">Add task</button></p></form></details>
+
+{% for key, label, rows in groups %}
+<h2>{{ label }} <span class="badge">{{ rows|length }}</span></h2>
+{% if rows %}<table class="ws-tasks"><tr><th>Task</th><th>Responsible</th><th>Due</th><th>Status</th></tr>
+{% for t in rows %}<tr><td><b>{{ t.title }}</b>{% if t.meeting_id %} <span class="badge">from <a href="/team/meetings/{{ t.meeting_id }}">a meeting</a></span>{% endif %}
+{% if t.description %}<div class="small muted prewrap">{{ t.description }}</div>{% endif %}
+<details><summary class="small">Edit</summary>
+<form method="post" action="/team/tasks/{{ t.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back" value="{{ 'mine' if mine }}">
+<label for="e{{ t.id }}t">Title</label><input type="text" id="e{{ t.id }}t" name="title" maxlength="200" value="{{ t.title }}" required>
+<label for="e{{ t.id }}d">Short description</label><textarea id="e{{ t.id }}d" name="description" rows="2">{{ t.description }}</textarea>
+<label for="e{{ t.id }}a">Responsible</label><select id="e{{ t.id }}a" name="assignee"><option value="">Nobody yet</option>{% for u in members %}<option value="{{ u.id }}"{% if t.assignee_id == u.id %} selected{% endif %}>{{ u.full_name }}</option>{% endfor %}</select>
+<label for="e{{ t.id }}due">Due date</label><input type="date" id="e{{ t.id }}due" name="due" value="{{ due_input(t.due_at) }}">
+<p><button class="btn small">Save</button></p></form></details></td>
+<td>{{ names.get(t.assignee_id, '–') }}</td><td>{{ t.due_at|date if t.due_at else '–' }}</td>
+<td>{% if t.status == 'done' %}<form class="inline" method="post" action="/team/tasks/{{ t.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back" value="{{ 'mine' if mine }}"><input type="hidden" name="status" value="todo"><button class="btn small secondary">Reopen</button></form>
+{% else %}<form class="row-form" method="post" action="/team/tasks/{{ t.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="back" value="{{ 'mine' if mine }}">
+<select name="status" aria-label="Status of {{ t.title }}">{% for k, v in statuses.items() %}<option value="{{ k }}"{% if t.status == k %} selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+<button class="btn small secondary">Set</button></form>{% endif %}</td></tr>{% endfor %}
+</table>{% else %}<p class="muted small">None.</p>{% endif %}
+{% endfor %}
+{% endblock %}

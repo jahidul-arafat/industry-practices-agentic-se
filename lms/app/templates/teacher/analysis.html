@@ -1,23 +1,45 @@
-{% extends 'base.html' %}{% set title = 'Analysis' %}
+{% extends 'base.html' %}{% set title = 'Analytics' %}
+{% from 'teacher/analytics/_chart.html' import chart, datatable %}
 {% block content %}
-<h1>Class analysis</h1>
-<p class="muted">{{ data.n }} active students (staff preview records left out). Hover a bar or point for its value; click a legend entry to hide a series.</p>
-<h2>Weekly trends</h2>
-<div class="chart" data-chart="line" data-title="Weekly trends"><script type="application/json">{{ data.trend|tojson }}</script></div>
-<h2>Overall grade to date</h2>
-<div class="chart" data-chart="bar" data-title="Distribution of overall grades"><script type="application/json">{{ data.overall|tojson }}</script></div>
-{% for q in data.quizzes %}
-<h2>{{ q.title }}</h2>
-<p class="muted">{{ q.n }} attempts · median {{ (q.median ~ '%') if q.median is not none else '–' }} · <a href="/teacher/quiz/{{ q.id }}">quiz page</a></p>
-<div class="chart" data-chart="bar" data-title="Score distribution"><script type="application/json">{{ q.hist|tojson }}</script></div>
-<div class="chart" data-chart="bar" data-title="Per-question difficulty (lower = harder)"><script type="application/json">{{ q.difficulty|tojson }}</script></div>
-{% else %}<p class="muted">No graded quizzes yet.</p>{% endfor %}
-<h2 id="at-risk">Students who may need help</h2>
-<p class="muted small">Rules: {{ rules|join('; ') }}. These are prompts for a conversation, not judgements.</p>
-{% if risk %}<table><tr><th>Student</th><th>Why</th><th>AI explanation (advisory)</th></tr>
-{% for r in risk %}{% set j = explains[r.user.id] %}<tr><td><a href="/teacher/student/{{ r.user.id }}">{{ r.name }}</a></td><td>{{ r.reasons|join('; ') }}</td>
-<td>{% if j and j.status == 'done' %}<div class="ai">{{ j.result.text }}<div class="muted small">{{ j.model }} · {{ j.finished_at|dt }}</div></div>{% elif j and j.status in ('queued', 'running') %}<span data-ai-pending>Working…</span>{% elif j and j.status == 'failed' %}<span class="error small">{{ j.error }}</span>{% endif %}
-{% if ai_ok %}<form method="post" action="/teacher/at-risk/{{ r.user.id }}/explain"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">AI explain</button></form>{% endif %}</td></tr>{% endfor %}
-</table>{% else %}<p class="muted">No one is flagged.</p>{% endif %}
-<script src="/static/charts.js"></script><script src="/static/app.js"></script>
+<h1>Class analytics</h1>
+<form method="get" action="/teacher/analysis" class="an-controls" aria-label="Choose what to show">
+<div class="an-field an-primary"><label for="an-view">Analytics view</label>
+<select id="an-view" name="view">{% for k, lab in A.views %}<option value="{{ k }}"{% if k == V.key %} selected{% endif %}>{{ lab }}</option>{% endfor %}</select></div>
+{% if 'quiz' in V.uses %}<div class="an-field"><label for="an-quiz">Quiz</label><select id="an-quiz" name="quiz">
+{% for i, t in A.opt.quizzes %}<option value="{{ i }}"{% if i == A.f.quiz %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+{% elif A.f.quiz %}<input type="hidden" name="quiz" value="{{ A.f.quiz }}">{% endif %}
+{% if 'template' in V.uses %}<div class="an-field"><label for="an-template">Reflection</label><select id="an-template" name="template">
+{% for i, t in A.opt.templates %}<option value="{{ i }}"{% if i == A.f.template %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+{% elif A.f.template %}<input type="hidden" name="template" value="{{ A.f.template }}">{% endif %}
+{% if 'week' in V.uses %}<div class="an-field"><label for="an-week">Week</label><select id="an-week" name="week"><option value="">{{ 'Latest with responses' if V.key == 'reflections' else 'All weeks' }}</option>
+{% for w, lab in A.opt.weeks %}<option value="{{ w }}"{% if w == A.f.week %} selected{% endif %}>{{ lab }}</option>{% endfor %}</select></div>
+{% elif A.f.week %}<input type="hidden" name="week" value="{{ A.f.week }}">{% endif %}
+{% if 'team' in V.uses and A.opt.teams %}<div class="an-field"><label for="an-team">Team</label><select id="an-team" name="team"><option value="">All teams</option>
+{% for t in A.opt.teams %}<option value="{{ t }}"{% if t == A.f.team %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+{% elif A.f.team %}<input type="hidden" name="team" value="{{ A.f.team }}">{% endif %}
+<div class="an-field an-actions"><button class="btn">Show</button> <a href="/teacher/analysis?{{ A.reset }}">Reset filters</a></div>
+</form>
+
+<section class="an-view" aria-labelledby="an-title">
+<h2 id="an-title">{{ V.label }}{% if V.title_note %} <span class="muted">· {{ V.title_note }}</span>{% endif %}</h2>
+<p class="muted small">{{ V.scope }} · <a href="/teacher/analysis.csv?{{ A.query }}">Download this view (CSV)</a></p>
+
+{% if V.kpis %}<dl class="an-kpis">{% for k in V.kpis %}<div class="an-kpi"><dt>{{ k.label }}</dt><dd class="an-num">{{ k.value }}</dd>{% if k.note %}<dd class="muted small">{{ k.note }}</dd>{% endif %}</div>{% endfor %}</dl>{% endif %}
+
+{{ chart(V.chart) }}
+{{ datatable(V.table) }}
+{% for e in V.extra %}{{ chart(e.chart) }}{{ datatable(e.table) }}{% endfor %}
+
+<h3>How this is calculated</h3>
+<p class="small an-def">{{ V.definition }} <a href="/teacher/overall">Overall grades</a> and the student pages use the same records.</p>
+
+{% if V.key in ('overview', 'support') %}{% include 'teacher/analytics/_risk.html' %}
+{% elif V.drill %}<h3>{{ V.drill.title }}</h3>
+{% if V.drill.rows %}<div class="an-scroll"><table class="an-drill"><thead><tr>{% for h in V.drill.head %}<th scope="col">{{ h }}</th>{% endfor %}</tr></thead><tbody>
+{% for r in V.drill.rows %}<tr>{% for c in r.cells %}<td>{% if loop.first and r.uid %}<a href="/teacher/student/{{ r.uid }}">{{ c }}</a>{% else %}{{ c }}{% endif %}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="muted">{{ V.drill.empty }}</p>{% endif %}
+{% elif V.drill_hint %}<p class="muted small">{{ V.drill_hint }}</p>{% endif %}
+</section>
+<script src="/static/app.js"></script>
+<script src="/static/analytics.js"></script>
 {% endblock %}

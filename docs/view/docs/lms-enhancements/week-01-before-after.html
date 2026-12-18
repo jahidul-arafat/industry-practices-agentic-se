@@ -1,0 +1,565 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 1 (and Week 2) before and after: LMS 2.2 simplification</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/lms-enhancements/week-01-before-after.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/lms-enhancements/week-01-before-after.md">source</a></p><h1 id="week-1-and-week-2-before-and-after-lms-22-simplification">Week 1 (and Week 2) before and after: LMS 2.2 simplification</h1>
+<p>Scope: Week 1 student path simplified around the LMS (version 2.2); Week 1 and Week 2 changed for LMS-053 (reflections in the LMS) and team admin.
+Decision applied: <strong>LMS-053</strong>, weekly reflections move into the LMS (<strong>Reflections</strong>). LMS-053 is <strong>closed</strong> by the course owner's ruling. (<code>docs/lms-audit</code> is updated separately.)
+Two passes: pass 1 moved admin to the LMS; pass 2 cut Layer 1 to six steps and gave each repeated instruction one home.
+No grading weight, deadline or course rule was added or changed. Where the course is silent, the gap is listed below.</p>
+<h2 id="1-how-it-was-measured">1. How it was measured</h2>
+<p>Script: <code>measure_week.py</code> (kept in the session scratchpad, deterministic, rerun with <code>python3 measure_week.py &lt;repo-root&gt; &lt;week&gt;</code>).
+"Before" is measured on <code>git archive HEAD</code> (commit 096342e); "after" on the working tree with these changes.</p>
+<ul>
+<li><strong>Student path:</strong> <code>README.md</code>, <code>homework.md</code>, <code>details.md</code>, <code>stream-a/README.md</code>, <code>stream-b/README.md</code> and the step texts of <code>journey.json</code> (6 pages).</li>
+<li><strong>Words:</strong> word tokens after removing the tool-built figure block, HTML comments and link URLs (link text kept). Code blocks count.</li>
+<li><strong>Reading time:</strong> words ÷ 200 words per minute.</li>
+<li><strong>Repo instructions:</strong> every non-empty, non-heading line (journey: title, why, do, dont, done_when, submit) that needs a repository or GitHub action. <strong>Admin</strong> = the same line is about a reflection, the charter or signatures, team registration, minutes or asking for help, and does not send that item to the LMS. This is a keyword rule, so it has a few false positives (listed in section 3).</li>
+<li><strong>Templates to copy:</strong> distinct links into <code>templates/</code> or <code>team-repo-starter/</code>, plus fenced <code>markdown</code> fill-in blocks.</li>
+<li><strong>Submission places:</strong> distinct places named as where work goes (LMS home task/Assignments, LMS Quizzes, LMS Reflections, LMS Team/Charter, repo pull request, GitHub Issues).</li>
+<li><strong>Required activities:</strong> homework task headings (T1–T4, I0–I3). <strong>Optional:</strong> sentences with "optional" or "you may".</li>
+<li><strong>Repeated instructions:</strong> 11 fixed instruction details (for example "about 200 words", "one attempt", <code>RESULT: PASS</code>, "Confirm and join team"); a detail is repeated when it is written out in 2 or more student-path files.</li>
+<li><strong>Decisions before starting (estimated):</strong> items in the landing page's first list that only send the student to another page to choose from, plus the OS-guide choice and the Path A/Path B choice.</li>
+</ul>
+<h2 id="2-week-1-inventory-before">2. Week 1 inventory (before)</h2>
+<p>Words and headings per file are from the "before" tree. GitHub links are <code>github.com</code> links in the text.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Purpose</th>
+<th>Required?</th>
+<th>Duplicate?</th>
+<th>Location</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Week overview (143 words, 2 headings)</td>
+<td>Landing page: four "Do this" items that send the student to the journey, the LMS, details or homework</td>
+<td>Yes (entry)</td>
+<td>Partly: repeats the journey and details link list</td>
+<td><code>weeks/week-01/README.md</code></td>
+<td><strong>Rewritten</strong> as a three-layer landing page</td>
+</tr>
+<tr>
+<td>Details (1,184 words, 11 headings)</td>
+<td>Learning outcomes (Goals), schedule, setup paths, files, quiz, checklist</td>
+<td>Reference</td>
+<td>Quiz text repeated in homework I0; checklist overlaps homework checklist</td>
+<td><code>details.md</code></td>
+<td>Kept as the reference; now the single home for quiz rules; checklist points to the LMS</td>
+</tr>
+<tr>
+<td>Homework (1,315 words, 15 headings)</td>
+<td>Tasks T1–T4 (team) and I0–I3 (individual), assessment, checklist</td>
+<td>Yes</td>
+<td>I0 quiz text duplicated in details; five-step method duplicated in experiments</td>
+<td><code>homework.md</code></td>
+<td>T1 moved to the LMS; I1 to LMS Reflections; I0 shortened to a link; method links to experiments</td>
+</tr>
+<tr>
+<td>Journey (9 cards, 821 words)</td>
+<td>One step at a time; submission cards say where to hand in</td>
+<td>Optional route (same tasks)</td>
+<td>Repeats homework tasks in short form</td>
+<td><code>journey.json</code></td>
+<td>Only the team, charter and hand-in cards changed</td>
+</tr>
+<tr>
+<td>Stream A page (129 words)</td>
+<td>Session landing page</td>
+<td>Yes (class)</td>
+<td>Reflection instruction repeated</td>
+<td><code>stream-a/README.md</code></td>
+<td>Reflection line points to LMS Reflections</td>
+</tr>
+<tr>
+<td>Stream A session plan (1,730 words)</td>
+<td>Teacher plan; sets the reflection</td>
+<td>Teacher</td>
+<td>Reflection instruction</td>
+<td><code>stream-a/session-plan.md</code></td>
+<td>Reflection sentence points to the LMS</td>
+</tr>
+<tr>
+<td>Stream A exercise (1,046 words, 1 GitHub link)</td>
+<td>Group exercise with an AI chat assistant</td>
+<td>Yes (class)</td>
+<td>No</td>
+<td><code>stream-a/exercise.md</code></td>
+<td>Unchanged</td>
+</tr>
+<tr>
+<td>Discussion questions (441 words)</td>
+<td>Class or team questions</td>
+<td>Optional</td>
+<td>No</td>
+<td><code>stream-a/discussion-questions.md</code></td>
+<td>Unchanged</td>
+</tr>
+<tr>
+<td>Stream B page (161 words)</td>
+<td>Lab landing page: setup, team, repo, experiments</td>
+<td>Yes (lab)</td>
+<td>Team and setup steps repeated in README and journey</td>
+<td><code>stream-b/README.md</code></td>
+<td>Team step now links to the Week 1 list</td>
+</tr>
+<tr>
+<td>Lab plan (1,307 words)</td>
+<td>SME/mentor plan, roles, common problems</td>
+<td>Teacher</td>
+<td>No</td>
+<td><code>stream-b/lab-plan.md</code></td>
+<td>"Form teams" row now says students join in the LMS</td>
+</tr>
+<tr>
+<td>Experiments (2,655 words)</td>
+<td>Seven agent experiments; Exp 3 first PR (team table row); Exp 7 merge conflict on <code>CHARTER.md</code></td>
+<td>Yes</td>
+<td>Five-step method and log-row format (home)</td>
+<td><code>stream-b/experiments.md</code></td>
+<td>Unchanged (Git learning)</td>
+</tr>
+<tr>
+<td>Setup guides (3,152–3,255 words each; 11–16 GitHub links each)</td>
+<td>macOS, Windows, Linux install; Path A course image, Path B native</td>
+<td>Yes (one of three)</td>
+<td>Same structure ×3 by design</td>
+<td><code>stream-b/setup/*.md</code></td>
+<td>Unchanged (already point to LMS Discussions for help)</td>
+</tr>
+<tr>
+<td>Setup check scripts</td>
+<td><code>check-setup.sh</code>, <code>check-setup.ps1</code></td>
+<td>Yes</td>
+<td>No</td>
+<td><code>stream-b/scripts/</code></td>
+<td>Unchanged</td>
+</tr>
+<tr>
+<td>Problem pack (1,279 words) + CSV</td>
+<td>Sample problems for ranking (T2)</td>
+<td>Yes</td>
+<td>No</td>
+<td><code>stream-b/examples/problem-pack.*</code></td>
+<td>Unchanged</td>
+</tr>
+<tr>
+<td>Team repo starter</td>
+<td>Files copied into the team repo: README with team table, <code>CHARTER.md</code>, <code>AI_USAGE_LOG.md</code>, <code>docs/</code>, <code>reflections/</code>, <code>fees/</code></td>
+<td>Yes</td>
+<td><code>CHARTER.md</code> duplicated the charter template</td>
+<td><code>stream-b/examples/team-repo-starter/</code></td>
+<td><code>reflections/</code> removed; README, <code>CHARTER.md</code> note and <code>how-we-work.md</code> point to the LMS</td>
+</tr>
+<tr>
+<td>Hello reference</td>
+<td>One correct answer for Experiment 4</td>
+<td>Optional (after finishing)</td>
+<td>No</td>
+<td><code>stream-b/examples/hello-reference/</code></td>
+<td>Unchanged</td>
+</tr>
+<tr>
+<td>Practice set 1</td>
+<td>Public practice quiz</td>
+<td>Optional practice</td>
+<td>No</td>
+<td><code>practice/set-1.json</code></td>
+<td>Unchanged</td>
+</tr>
+<tr>
+<td>Slides</td>
+<td>PDF and LaTeX</td>
+<td>Reference</td>
+<td>No</td>
+<td><code>slides/</code></td>
+<td>Unchanged</td>
+</tr>
+<tr>
+<td>Templates linked</td>
+<td>Team charter, weekly reflection, AI usage log</td>
+<td>Charter and reflection: yes</td>
+<td>Charter duplicated in the starter</td>
+<td><code>templates/</code></td>
+<td>Instruction lines now point to the LMS</td>
+</tr>
+<tr>
+<td>Submission places named</td>
+<td>LMS home task, LMS quiz, LMS Team, team repo pull requests</td>
+<td>—</td>
+<td>Reflection and charter by PR, links also pasted in the LMS (two places for one item)</td>
+<td>all pages</td>
+<td>Reflection and charter now only in the LMS</td>
+</tr>
+<tr>
+<td>External links in the student path</td>
+<td>Course site (journey, interactive figure) and the LMS</td>
+<td>—</td>
+<td>—</td>
+<td>README, homework, details</td>
+<td>No <code>github.com</code> links in the student path before or after</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-before-and-after-measurements-week-1-student-path">3. Before and after measurements (Week 1 student path)</h2>
+<table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th>Before</th>
+<th>After</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pages</td>
+<td>6</td>
+<td>6</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Words</td>
+<td>3,673</td>
+<td>3,741</td>
+<td>+68 (+1.9%)</td>
+</tr>
+<tr>
+<td>Words on the landing page (README)</td>
+<td>143</td>
+<td>326</td>
+<td>+183</td>
+</tr>
+<tr>
+<td>Words in homework.md</td>
+<td>1,240</td>
+<td>1,097</td>
+<td>−143</td>
+</tr>
+<tr>
+<td>Words in details.md</td>
+<td>1,179</td>
+<td>1,195</td>
+<td>+16</td>
+</tr>
+<tr>
+<td>Words in the Stream B page</td>
+<td>161</td>
+<td>139</td>
+<td>−22</td>
+</tr>
+<tr>
+<td>Estimated reading time (200 wpm)</td>
+<td>18.4 min</td>
+<td>18.7 min</td>
+<td>+0.3 min</td>
+</tr>
+<tr>
+<td>Headings</td>
+<td>30</td>
+<td>35</td>
+<td>+5 (README Layer 2 subsections)</td>
+</tr>
+<tr>
+<td>Journey cards</td>
+<td>9</td>
+<td>9</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Links (all)</td>
+<td>99</td>
+<td>109</td>
+<td>+10</td>
+</tr>
+<tr>
+<td>External links (distinct URLs)</td>
+<td>6 (3)</td>
+<td>4 (3)</td>
+<td>−2</td>
+</tr>
+<tr>
+<td><code>github.com</code> links</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Instructions needing a repo/GitHub action</td>
+<td>74</td>
+<td>67</td>
+<td>−7</td>
+</tr>
+<tr>
+<td>of which ordinary admin (reflection, charter, team, help)</td>
+<td>16</td>
+<td>3</td>
+<td>−13</td>
+</tr>
+<tr>
+<td>Templates to download or copy</td>
+<td>7</td>
+<td>7</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Distinct submission places</td>
+<td>4</td>
+<td>5</td>
+<td>+1 (LMS Reflections added; the repo PR for reflection and charter removed)</td>
+</tr>
+<tr>
+<td>Required activities (homework tasks)</td>
+<td>8</td>
+<td>8</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Optional activities</td>
+<td>4</td>
+<td>4</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Repeated instruction details (files carrying them)</td>
+<td>8 (22)</td>
+<td>8 (17)</td>
+<td>−5 copies</td>
+</tr>
+<tr>
+<td>Steps in the landing page's first list</td>
+<td>4</td>
+<td>6</td>
+<td>+2 (each a required activity with its place)</td>
+</tr>
+<tr>
+<td>Decisions before starting (estimated)</td>
+<td>4</td>
+<td>2</td>
+<td>−2 (no "journey, details or homework?" choice)</td>
+</tr>
+</tbody>
+</table>
+<p>The 3 remaining "admin" lines after the change are keyword false positives: a reflection prompt ("you may link to your setup-check pull request or mention your team charter"), the link to the charter template in details.md, and the journey hand-in "what" line, whose "where" line sends the reflection to the LMS.</p>
+<p><strong>Repeated details after pass 2.</strong> Among the Markdown pages each detail now has one home: reflection length, Signatures, explain-back rules, AI-log row and <code>RESULT: PASS</code> in <code>homework.md</code>; quiz rules and the practice-set route in <code>details.md#quiz</code>; the five-step method in <code>stream-b/experiments.md</code>; joining a team in README step 2. Copies in the Stream B page and the details checklist were replaced by links, and the homework checklist (which repeated every "Done when" line) by one line pointing to the LMS Week 1 page. The 8 details still count as repeated because the <strong>journey card</strong> for each task restates it: journey cards are designed to stand alone, and this task only allowed journey changes that route admin to the LMS. Two of the 17 are keyword false positives ("Create the team repository" in the Stream B page; "we read every diff" as a sample charter agreement in homework).</p>
+<p>What did <strong>not</strong> improve: total words are still slightly higher (+1.9%) because the landing page now carries six steps and a "what goes where" table; homework lost more words than the README gained.</p>
+<h3 id="week-2-reflection-and-team-admin-fixes-only">Week 2 (reflection and team-admin fixes only)</h3>
+<table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th>Before</th>
+<th>After</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Words</td>
+<td>3,524</td>
+<td>3,561</td>
+<td>+37</td>
+</tr>
+<tr>
+<td>Instructions needing a repo/GitHub action</td>
+<td>35</td>
+<td>32</td>
+<td>−3</td>
+</tr>
+<tr>
+<td>of which ordinary admin</td>
+<td>3</td>
+<td>0</td>
+<td>−3</td>
+</tr>
+<tr>
+<td>Distinct submission places</td>
+<td>4</td>
+<td>5</td>
+<td>+1 (LMS Reflections)</td>
+</tr>
+<tr>
+<td>Repeated instruction details (files)</td>
+<td>5 (13)</td>
+<td>5 (13)</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-new-week-1-structure">4. New Week 1 structure</h2>
+<p><code>weeks/week-01/README.md</code>, under the unchanged figure block:</p>
+<ol>
+<li><strong>Purpose</strong> in two sentences.</li>
+<li><strong>What you need to do</strong> (Layer 1): due line and six steps, one line each with its place and a time only where the course already states one: (1) set up your laptop, about 60 minutes plus downloads; (2) join your team in LMS <strong>Team</strong>; (3) Stream A session, 2 hours, and exercise; (4) Stream B lab, 1 hour, then the seven experiments in the team repo; (5) hand in; (6) Week 1 quiz, 25 minutes, LMS <strong>Quizzes</strong>. A line points to LMS <strong>Home</strong>, the LMS Week 1 page and the journey.</li>
+<li><strong>How to</strong> (Layer 2): "Hand in: what goes where" (table: reflection → LMS Reflections; charter → LMS Team › Charter; setup check, ranking, explain-back, AI log → repo pull requests, links in the home task in Assignments; each row links to its homework task), working with an agent (link to the five steps), and where to ask for help (<strong>Discussions</strong>). Plain headings, not <code>&lt;details&gt;</code>: the course portal and the LMS Materials renderer do not enable <code>md_in_html</code>, so Markdown inside <code>&lt;details&gt;</code> would show as raw text.</li>
+<li><strong>Reference</strong> (Layer 3): details (learning outcomes stay there, under Goals), homework, Stream A and B, slides.</li>
+</ol>
+<p><code>homework.md</code> keeps each assessed task once (T1–T4, I0–I3, "How it is assessed"); its "Where" line links to the README table, and its checklist is one line pointing to the LMS Week 1 page.</p>
+<h2 id="5-files-changed">5. Files changed</h2>
+<p>Week 1:
+- <code>weeks/week-01/README.md</code> (rewritten; figure block byte-identical)
+- <code>weeks/week-01/homework.md</code> (Where line links to the README table; method sentence removed; T1 to LMS Team › Charter, new heading "T1. Team charter, filled in in the LMS"; T3 help to Discussions; I0 shortened; I1 to LMS Reflections; assessment rows; commit-list wording; checklist replaced by one line)
+- <code>weeks/week-01/details.md</code> (quiz section is now the single home; homework line; checklist items link to homework instead of repeating it)
+- <code>weeks/week-01/journey.json</code> (team card: join in LMS Team; charter card: LMS Team › Charter and new anchor; hand-in card: LMS Reflections)
+- <code>weeks/week-01/stream-a/README.md</code>, <code>weeks/week-01/stream-a/session-plan.md</code> (reflection in the LMS)
+- <code>weeks/week-01/stream-b/README.md</code> (team step links to the README; repeated PASS and log-row details removed), <code>weeks/week-01/stream-b/lab-plan.md</code> (Form teams row)
+- <code>weeks/week-01/stream-b/examples/team-repo-starter/README.md</code>, <code>CHARTER.md</code> (instruction line), <code>docs/how-we-work.md</code>
+- <code>weeks/week-01/stream-b/examples/team-repo-starter/reflections/README.md</code> (deleted)</p>
+<p>Week 2:
+- <code>weeks/week-02/homework.md</code> (Where line; task 9 goes to LMS Reflections; repo layout; assessment row)
+- <code>weeks/week-02/details.md</code> (checklist)
+- <code>weeks/week-02/journey.json</code> (hand-in card)
+- <code>weeks/week-02/stream-a/README.md</code>, <code>weeks/week-02/stream-a/session-plan.md</code> (reflection in the LMS; duplicate reflection text reduced to a pointer to task 9)</p>
+<p>Templates: <code>templates/weekly-reflection.md</code> (instruction line only; the five numbered questions unchanged), <code>templates/team-charter.md</code> (the two instruction lines only; headings and table columns unchanged).</p>
+<p>Website (rebuilt with <code>tools/build_site.sh</code>, kept only in the allowed folders): <code>docs/journey/week-01.html</code>, <code>docs/journey/week-02.html</code>, <code>docs/view/weeks/week-01/**</code>, <code>docs/view/weeks/week-02/**</code>. The rebuild also refreshed three setup-guide views that were stale (their "Still stuck?" line already pointed to Discussions in the source). Reverted as instructed: <code>docs/files/weeks/week-0{1,2}/journey.json</code>, <code>docs/view/templates/*.html</code>, <code>docs/view/lms/**</code> and new untracked pages under <code>docs/view/docs/lms-audit/</code> and <code>docs/view/lms/tests/</code>. Those mirrors stay one build behind until the next full build.</p>
+<h2 id="6-github-usage-policy-weeks-12">6. GitHub usage policy, Weeks 1–2</h2>
+<table>
+<thead>
+<tr>
+<th>Activity</th>
+<th>LMS</th>
+<th>GitHub</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Join a team</td>
+<td><strong>Team</strong> (pick a free place, <strong>Confirm and join team</strong>)</td>
+<td>—</td>
+<td>Course admin</td>
+</tr>
+<tr>
+<td>Team table row in the repo README (Experiment 3)</td>
+<td>—</td>
+<td>Pull request</td>
+<td>Git learning: first branch, diff and reviewed PR</td>
+</tr>
+<tr>
+<td>Team charter</td>
+<td><strong>Team › Charter</strong></td>
+<td>Starter <code>CHARTER.md</code> only as the Experiment 7 merge-conflict file</td>
+<td>Course admin (decision); Git practice kept</td>
+</tr>
+<tr>
+<td>Weekly reflection (Weeks 1, 2)</td>
+<td><strong>Reflections</strong></td>
+<td>—</td>
+<td>LMS-053</td>
+</tr>
+<tr>
+<td>Meeting notes and actions</td>
+<td><strong>Team › Meetings</strong>, <strong>Team › Tasks</strong></td>
+<td>—</td>
+<td>Course admin (not required by Week 1–2 text)</td>
+</tr>
+<tr>
+<td>Questions and help</td>
+<td><strong>Discussions</strong></td>
+<td>—</td>
+<td>Course admin</td>
+</tr>
+<tr>
+<td>Peer and team feedback</td>
+<td><strong>Feedback</strong></td>
+<td>—</td>
+<td>Course admin (not set in Weeks 1–2)</td>
+</tr>
+<tr>
+<td>Quiz and practice sets 2–3</td>
+<td><strong>Quizzes</strong></td>
+<td>—</td>
+<td>Assessment in the LMS</td>
+</tr>
+<tr>
+<td>Hand-in of links (explain-back, AI log, team PRs)</td>
+<td>Week home task (<strong>Assignments</strong>)</td>
+<td>The work itself</td>
+<td>Existing rule: work in the repo, link in the LMS</td>
+</tr>
+<tr>
+<td>Setup check, hello checks, fee fix, agent comparison, who-does-what</td>
+<td>—</td>
+<td>Pull requests</td>
+<td>Software development and agent review</td>
+</tr>
+<tr>
+<td>Explain-back note</td>
+<td>Link in the home task</td>
+<td>Pull request</td>
+<td>Evidence tied to the agent change it explains</td>
+</tr>
+<tr>
+<td>Problem ranking (W1), research, map, canvas (W2)</td>
+<td>Link in the home task</td>
+<td>Pull requests</td>
+<td>Project documents (Gate 1 evidence)</td>
+</tr>
+<tr>
+<td>Findings and questions as issues (W2)</td>
+<td>—</td>
+<td>GitHub Issues and Projects</td>
+<td>Issues as a learning activity</td>
+</tr>
+<tr>
+<td>AI usage log</td>
+<td>Link in the home task</td>
+<td><code>AI_USAGE_LOG.md</code></td>
+<td>Assessed as a repo file (Assessment, 5%)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-gaps-course-does-not-say">7. Gaps (course does not say)</h2>
+<ul>
+<li>How members "sign" the charter in the LMS. The text now says each member adds name and date under <strong>Signatures</strong> in Team › Charter and one member submits it; whether the LMS needs a per-member confirmation is not stated.</li>
+<li>Whether the charter in the LMS still counts as Gate 1 process evidence, as the PR history did.</li>
+<li>An exact due time: the course says only "before the Week 2 class" (Week 1) and "before Week 3" (Week 2).</li>
+<li>How the reflection is judged within participation (5%): no rubric.</li>
+<li>Whether the "LMS Week N home task" is an item in <strong>Assignments</strong>: the journey calls it the "home task"; the README says Assignments.</li>
+<li>Whether teams must record meetings (Team › Meetings) in Weeks 1–2. The lab plan tells mentors to "record in your notes who was present"; no LMS place is named.</li>
+<li>When peer and team feedback (Feedback) starts; the course overview mentions a peer-evaluation factor but no week sets it.</li>
+<li><code>docs/course-overview.md</code> still says "templates/ … files every team copies into its own project repo"; that is no longer true for the charter and reflection (outside this task's scope).</li>
+<li><code>docs/lms-audit/*</code> still describes LMS-053 as not changed (outside scope).</li>
+</ul>
+<h2 id="8-for-jahidul-to-confirm">8. For Jahidul to confirm</h2>
+<ol>
+<li><strong>Git record.</strong> Week 1 homework said mentors check "at least three commits of their own (setup check, explain-back note and reflection)". The reflection is no longer a commit, so the named Git-record evidence is now the setup check and the explain-back commits. The text now reads "at least three commits of their own … (the setup check and the explain-back note are two of them)"; the rule itself is unchanged. The course should not measure individual contribution by commit counts: please decide whether to keep "at least N commits" or replace it with something else.</li>
+<li><strong>Charter.</strong> Moving T1 to the LMS removes the charter pull request and the signature commits that used to count toward "Charter, ranking and pull request history → Gate 1 and the individual Git record". Confirm this is acceptable.</li>
+<li><strong>Starter <code>CHARTER.md</code>.</strong> Kept because Experiment 7 (merge conflict) and practice set 1 use it; its note now says the real charter is in the LMS. Keep it, or switch Experiment 7 to another file?</li>
+<li><strong>Problem ranking</strong> stays in the repo by pull request (project document). Confirm, or move it to the LMS?</li>
+<li><strong>Assignments vs "home task".</strong> Confirm that the Week 1 and Week 2 home tasks are set up in <strong>Assignments</strong>.</li>
+<li><strong>Journey duplication.</strong> Each journey card restates its task's key rule (8 details). Decide whether the journey should keep self-contained cards or link to <code>homework.md</code> instead.</li>
+<li><strong>Homework checklist.</strong> It is now one line pointing to the LMS Week 1 page; confirm that page's checklist covers T1–T4 and I0–I3.</li>
+</ol></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

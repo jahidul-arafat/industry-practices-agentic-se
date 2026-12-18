@@ -323,7 +323,8 @@ def test_team_limits_lock_and_teacher_override(klass, login):
     db = klass
     t = login('teach')
     t.get('/teacher/teams')
-    t.post('/teacher/teams/rules', {'self_formation': '1', 'min_size': '1', 'max_size': '2', 'deadline': ''})
+    t.post('/teacher/teams/rules', {'self_formation': '1', 'min_size': '1', 'max_size': '2', 'deadline': '', 'mode': 'invite',
+                                    'allow_create': '1', 'allow_invite': '1'})
     policy.clear()
     a, b, c = login('ana'), login('ben'), login('cai')
     a.post('/student/team/create', {'name': 'Pair'})
@@ -332,7 +333,8 @@ def test_team_limits_lock_and_teacher_override(klass, login):
     r = a.post('/student/team/invite', {'to': ids['cai']}, follow_redirects=True)
     assert 'more than 2' in flashes(r)
     # lock: students can no longer change anything, the teacher still can
-    t.post('/teacher/teams/rules', {'self_formation': '1', 'min_size': '1', 'max_size': '2', 'locked': '1'})
+    t.post('/teacher/teams/rules', {'self_formation': '1', 'min_size': '1', 'max_size': '2', 'locked': '1', 'mode': 'invite',
+                                    'allow_create': '1', 'allow_invite': '1'})
     policy.clear()
     r = a.post('/student/team/leave', {'confirm': '1'}, follow_redirects=True)
     assert 'locked' in flashes(r)

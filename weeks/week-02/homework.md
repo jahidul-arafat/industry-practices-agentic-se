@@ -3,7 +3,7 @@
 [← Week 2 overview](README.md)
 
 **Due:** before the start of the Week 3 Stream A session.
-**Where:** everything goes in your team's private GitHub repository.
+**Where:** team work goes in your team's private GitHub repository. Your reflection and the quiz are in the [LMS](https://agentic-se.62-171-148-12.sslip.io).
 **Feeds:** **Gate 1 (Week 5, 15%)**: problem and as-is. Gate 1 needs a problem statement and user research. This homework is the first version of both.
 
 ## How to work
@@ -39,7 +39,7 @@ Read the [real agent runs](stream-b/examples/agent-run/README.md) to see what to
 
 | # | Task | Where it goes |
 |---|---|---|
-| 9 | Weekly reflection (about 200 words) using [templates/weekly-reflection.md](../../templates/weekly-reflection.md). Suggested focus: one thing the agent got wrong about your problem, and how you found out. | `reflections/<your-github-username>/week-02.md` |
+| 9 | Weekly reflection (about 200 words) using [templates/weekly-reflection.md](../../templates/weekly-reflection.md). Suggested focus: one thing the agent got wrong about your problem, and how you found out. | The LMS: **Reflections** |
 | 10 | Week 2 graded quiz in the [course LMS](https://agentic-se.62-171-148-12.sslip.io), once your teacher unlocks it. Practise first with practice set 1 (`course-portal`, then http://localhost:8080/quiz/week-02) and sets 2–3 in the LMS. Read every explanation. | Results are stored by the LMS |
 
 Every team member should also:
@@ -51,7 +51,7 @@ Every team member should also:
 ## Suggested team repo layout after Week 2
 
 ```text
-CHARTER.md                 (Week 1)
+CHARTER.md                 (Week 1 Git practice copy; the charter itself is in the LMS)
 AI_USAGE_LOG.md
 .github/ISSUE_TEMPLATE/
   finding.md
@@ -73,9 +73,6 @@ research/
   findings.md              titles, labels, note IDs (the only file Copilot sees)
   prompts/
   week-02-explain-back.md
-reflections/
-  <github-username>/
-    week-02.md
 ```
 
 ## How it is assessed
@@ -92,7 +89,7 @@ It is checked in the Week 3 mentor check-in and becomes part of Gate 1.
 | Notes went only to the local model; commands were approved one by one | AI tools policy, rule 7 |
 | Any student can explain any part, without notes | Individual (10%) |
 | Each member has their own commits and log rows | Individual (10%); peer-evaluation factor |
-| Reflection is in your own words | Participation (5%) |
+| Reflection (in the LMS) is in your own words | Participation (5%) |
 
 ## Ethics reminder
 

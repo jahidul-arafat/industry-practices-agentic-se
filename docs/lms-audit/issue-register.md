@@ -56,7 +56,7 @@ Full detail for each issue (observed, root cause, resolution, tests, verificatio
 | LMS-050 | P3 | IMPLEMENTED | Draft courses could be entered by direct link | Students refused until the course is opened. |
 | LMS-051 | P3 | VERIFIED | Course setup 'Teams' text box could erase student-made teams | Removed; Teams page is the one editor. |
 | LMS-052 | P2 | VERIFIED | Setup scripts, templates and policies only on GitHub | Image carries templates/, policies/, docker docs; scripts served as plain text. |
-| LMS-053 | P2 | REQUIRES_POLICY_DECISION | Weekly reflections and Stream A exercises handed in by team-repo pull request | Not changed: assessment design is the course owner's decision; an LMS assignment can replace it once decided. |
+| LMS-053 | P2 | CLOSED | Weekly reflections and Stream A exercises handed in by team-repo pull request | Owner ruling 2026-12-18: reflections moved into the LMS in 2.2 (Reflections; team charter as a team document). Git-record weights unchanged; effect listed for confirmation. |
 | LMS-054 | P2 | VERIFIED | Week 1 told students to register teams and ask for help outside the LMS | Instruction text now points to Team and Discussions (5 lines in 5 files). |
 | LMS-055 | P2 | VERIFIED | No skip link, weak focus outline, no current-page marker | Skip link, visible focus outline, aria-current, reduced-motion rule. |
 | LMS-056 | P3 | DISCOVERED | POST refused when the session course is a past course but the object is in a current one | Not changed. |

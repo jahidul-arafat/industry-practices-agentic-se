@@ -183,49 +183,27 @@ def reject(sid: int, request: Request, user=Depends(require_staff), db: Session 
 
 # ---------------- analysis ----------------
 
-def analysis_data(db):
-    cached = jobs.cache_get(f'analysis:{cid()}')
-    if cached:
-        return json.loads(cached)
-    studs = [s for s in grades.class_students(db) if s.active]
-    prog = logic.progress(db, studs)
-    weeks = sorted({w for p in prog.values() for w, c in p.items() if c['graded'] is not None or c['practice_n'] or c['tasks']})
-    trend = {'labels': [f'W{w}' for w in weeks], 'series': [
-        {'name': 'Graded quiz median %', 'values': [statistics.median([p[w]['graded'] for p in prog.values() if p[w]['graded'] is not None] or [0]) for w in weeks]},
-        {'name': 'Practice attempts per student', 'values': [round(sum(p[w]['practice_n'] for p in prog.values()) / max(1, len(prog)), 1) for w in weeks]},
-        {'name': 'Assignments submitted %', 'values': [round(100 * sum(p[w]['submitted'] for p in prog.values()) / max(1, sum(p[w]['tasks'] for p in prog.values())))
-                                                if sum(p[w]['tasks'] for p in prog.values()) else 0 for w in weeks]}]}
-    quizzes = []
-    for q in db.scalars(select(Quiz).where(Quiz.course_id == cid(), Quiz.kind == 'graded', Quiz.present.is_(True)).order_by(Quiz.week)):
-        st = logic.quiz_stats(db, q)
-        atts = [a for a in db.scalars(select(Attempt).join(User, User.id == Attempt.user_id).where(
-            Attempt.quiz_id == q.id, Attempt.status == 'submitted', User.is_preview.is_(False)))]
-        bins = [0] * 10
-        for a in atts:
-            bins[min(9, a.percent // 10)] += 1
-        qs = q.content['questions']
-        quizzes.append({'id': q.id, 'title': q.title, 'n': st['n'], 'median': st['median'],
-                        'hist': {'labels': [f'{i * 10}–{i * 10 + 9}' if i < 9 else '90–100' for i in range(10)], 'series': [{'name': 'Students', 'values': bins}]},
-                        'difficulty': {'max': 100, 'labels': [x['id'] for x in qs], 'series': [{'name': 'Class score %', 'values': [st['per_question'].get(x['id'], 0) for x in qs]}],
-                                       'notes': [x['question'][:90] for x in qs]}})
-    weights, res = grades.compute(db, studs)
-    overall = [res[s.id]['to_date'] for s in studs if res[s.id]['to_date'] is not None]
-    obins = [0] * 10
-    for v in overall:
-        obins[min(9, int(v // 10))] += 1
-    data = {'trend': trend, 'quizzes': quizzes, 'overall': {'labels': [f'{i * 10}–{i * 10 + 9}' if i < 9 else '90–100' for i in range(10)],
-                                                         'series': [{'name': 'Students (overall to date)', 'values': obins}]}, 'n': len(studs)}
-    jobs.cache_set(f'analysis:{cid()}', json.dumps(data), 60)
-    return data
+def analysis_data(db, params):
+    """The chosen analytics view and its filters (app/analytics.py). Not cached: the numbers must match the records now."""
+    from .. import analytics
+    return analytics.build(db, params)
 
 
 @router.get('/analysis')
 def analysis(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
-    studs = [s for s in grades.class_students(db) if s.active]
-    risk = logic.at_risk(db, studs)
+    data = analysis_data(db, request.query_params)
+    risk = data['view'].get('risk') or []
     explains = {r['user'].id: tasks.latest_job(db, 'at_risk', f'user:{r["user"].id}') for r in risk}
-    return render(request, 'teacher/analysis.html', user=user, data=analysis_data(db), risk=risk, explains=explains,
+    return render(request, 'teacher/analysis.html', user=user, A=data, V=data['view'], risk=risk, explains=explains,
                   rules=logic.AT_RISK_RULES, ai_ok=policy.ai_on())
+
+
+@router.get('/analysis.csv')
+def analysis_csv(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+    from .. import analytics
+    data = analysis_data(db, request.query_params)
+    return Response('\ufeff' + analytics.to_csv(data), media_type='text/csv; charset=utf-8',
+                    headers={'Content-Disposition': f'attachment; filename="analytics-{data["view"]["key"]}.csv"'})
 
 
 @router.post('/at-risk/{uid}/explain')
@@ -234,7 +212,7 @@ def at_risk_explain(uid: int, request: Request, user=Depends(require_staff), db:
     if not s or not s.is_student:
         raise HTTPException(404)
     tasks.start_ai(db, 'at_risk', f'user:{uid}', user, user_id=uid)
-    return back('/teacher/analysis#at-risk', request, 'Asked the local AI for an explanation. It appears here in a minute.')
+    return back('/teacher/analysis?view=support#at-risk', request, 'Asked the local AI for an explanation. It appears here in a minute.')
 
 
 # ---------------- AI assessment ----------------

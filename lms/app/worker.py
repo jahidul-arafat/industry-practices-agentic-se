@@ -28,6 +28,15 @@ def scheduler(q):
                         if digest.due(db) and not q.fetch_job(jid):
                             q.enqueue('app.tasks.send_digest', course_id=course.id, job_id=jid, job_timeout=config.AI_TIMEOUT + 120)
                             log.info('daily digest queued for course %s', course.code)
+                        try:                     # 2.2 reminders (only courses that turned them on); idempotent per user
+                            from . import automation
+                            n = automation.run(db)
+                            db.commit()
+                            if n:
+                                log.info('%s reminders for course %s', n, course.code)
+                        except Exception:
+                            db.rollback()
+                            log.exception('reminders failed for course %s', course.code)
             finally:
                 db.close()
             for qid in tasks.due_release_notices():

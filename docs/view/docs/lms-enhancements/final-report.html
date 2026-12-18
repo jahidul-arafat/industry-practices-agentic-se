@@ -1,0 +1,294 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LMS 2.2: final report (Master Prompt 02)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/lms-enhancements/final-report.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/lms-enhancements/final-report.md">source</a></p><h1 id="lms-22-final-report-master-prompt-02">LMS 2.2: final report (Master Prompt 02)</h1>
+<p><strong>Candidate:</strong> <code>jahidularafat/agentic-se-lms:2.2.0-rc.1</code> (amd64 + arm64). It is <strong>not deployed</strong>: the server keeps 2.1.0-rc.1 until Jahidul approves. <code>latest</code> was not moved.</p>
+<p>Other documents in this folder:
+- <a href="/industry-practices-agentic-se/view/docs/lms-enhancements/feature-matrix.html">feature-matrix.md</a>: discovery and implementation matrix, plus the §18 answers
+- <a href="/industry-practices-agentic-se/view/docs/lms-enhancements/week-01-before-after.html">week-01-before-after.md</a>: Week 1–2 inventory, measurements, GitHub policy, gaps
+- <a href="/industry-practices-agentic-se/view/docs/lms-enhancements/team-formation-design.html">team-formation-design.md</a>: design and concurrency results
+- <a href="/industry-practices-agentic-se/view/docs/lms-enhancements/analytics-metric-definitions.html">analytics-metric-definitions.md</a>: every metric and its treatment of missing data
+- <a href="/industry-practices-agentic-se/view/docs/lms-enhancements/acceptance-test-results.html">acceptance-test-results.md</a>: scenarios A–F, layout, independent QA</p>
+<h2 id="summary">Summary</h2>
+<p>Students can now do the ordinary course work inside the LMS:
+- <strong>Join a team:</strong> pick a free place in a team matrix and press <strong>Confirm and join team</strong>.
+- <strong>Run the team:</strong> schedule meetings, record minutes and attendance; action items become team tasks.
+- <strong>Write reflections and the team charter:</strong> autosave, submission history, signatures.
+- <strong>Give and receive peer feedback:</strong> anonymous to the recipient; released as a summary.
+- <strong>See what comes next:</strong> <strong>Your next activity</strong> panel and a live Week checklist.</p>
+<p>Teachers work by exception:
+- They set rules once, generate teams, let students form them, and see only what needs them: teams below the minimum, unsubmitted work after a due date, feedback waiting, minutes missing.
+- Analytics shows <strong>one chosen view at a time</strong>, with filters, drill-down, a table and CSV.
+- Every feature can be switched off per course, so a course without teams, GitHub or reflections looks like one.</p>
+<p>What did <strong>not</strong> get simpler: Week 1 has about as many words as before. The landing page and the LMS week page now put the required steps first, but the full text is +1.9% (details below).</p>
+<h2 id="measurements">Measurements</h2>
+<table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th style="text-align: right;">Before</th>
+<th style="text-align: right;">After</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Week 1 words (6 student-path pages)</td>
+<td style="text-align: right;">3,673</td>
+<td style="text-align: right;">3,741</td>
+<td>+1.9%, measured (script in week doc)</td>
+</tr>
+<tr>
+<td>Week 1 landing-page words</td>
+<td style="text-align: right;">143</td>
+<td style="text-align: right;">326</td>
+<td>Now lists the 6 required steps and where each happens</td>
+</tr>
+<tr>
+<td>Week 1 required navigation to know what to do</td>
+<td style="text-align: right;">README → journey / details / homework (3 places)</td>
+<td style="text-align: right;">LMS Week 1 page: one checklist with live ticks</td>
+<td>Measured by page count</td>
+</tr>
+<tr>
+<td>Week 1 external dependencies (distinct URLs)</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td>Same; no github.com links before or after</td>
+</tr>
+<tr>
+<td>Duplicate instructions (copies of repeated details)</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">17</td>
+<td>Remaining copies are in the self-contained journey cards</td>
+</tr>
+<tr>
+<td>Ordinary admin instructions needing GitHub (Week 1)</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">3</td>
+<td>The 3 are keyword false positives; measured</td>
+</tr>
+<tr>
+<td>Ordinary admin instructions needing GitHub (Week 2)</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+<td>Measured</td>
+</tr>
+<tr>
+<td>Student steps to form a team</td>
+<td style="text-align: right;">repo + README row by PR, then the teacher types it into the LMS</td>
+<td style="text-align: right;">3 (Team → place → Confirm)</td>
+<td></td>
+</tr>
+<tr>
+<td>Routine teacher interventions per team</td>
+<td style="text-align: right;">1 per student (manual entry)</td>
+<td style="text-align: right;">0 (exceptions only)</td>
+<td>Scenario B: 200 students placed with no teacher action</td>
+</tr>
+<tr>
+<td>Reflection submission steps</td>
+<td style="text-align: right;">about 7 (copy template, write file, commit, push, PR, merge, paste link)</td>
+<td style="text-align: right;">3 (Reflections → write → Submit)</td>
+<td>Estimated before; measured after</td>
+</tr>
+<tr>
+<td>Feedback submission steps</td>
+<td style="text-align: right;">not possible in the LMS</td>
+<td style="text-align: right;">3 (Feedback → form → Submit)</td>
+<td></td>
+</tr>
+<tr>
+<td>Meeting documentation steps</td>
+<td style="text-align: right;">no defined place</td>
+<td style="text-align: right;">3 (Meetings → minutes → Submit); action items become tasks in the same step</td>
+<td></td>
+</tr>
+<tr>
+<td>Templates requiring download or copy (Week 1)</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">7 in the text, but the charter and weekly reflection are now LMS forms</td>
+<td>The other repo templates are real Git artefacts</td>
+</tr>
+<tr>
+<td>Analytics charts shown at once</td>
+<td style="text-align: right;">6 (2 + 2 per graded quiz; up to 30 with 14 quizzes)</td>
+<td style="text-align: right;">1</td>
+<td>Measured on the old template</td>
+</tr>
+<tr>
+<td>Steps to find students without a team</td>
+<td style="text-align: right;">open each team's repository or ask mentors</td>
+<td style="text-align: right;">1 (Dashboard → "N students without a team. See who")</td>
+<td></td>
+</tr>
+<tr>
+<td>Steps to find missing reflections</td>
+<td style="text-align: right;">not possible</td>
+<td style="text-align: right;">1 (attention item or Analytics › Reflections › week)</td>
+<td></td>
+</tr>
+<tr>
+<td>Recurring teacher operations</td>
+<td style="text-align: right;">create each week's reflection; chase students</td>
+<td style="text-align: right;">0 routine (set once; reminders optional)</td>
+<td></td>
+</tr>
+<tr>
+<td>Routes</td>
+<td style="text-align: right;">230</td>
+<td style="text-align: right;">274</td>
+<td>+44</td>
+</tr>
+<tr>
+<td>Automated tests</td>
+<td style="text-align: right;">205</td>
+<td style="text-align: right;">246</td>
+<td>0 failures</td>
+</tr>
+</tbody>
+</table>
+<h2 id="concurrency-scenarios-b-and-c">Concurrency (Scenarios B and C)</h2>
+<p>These are real parallel tests against PostgreSQL. Each thread has its own database connection and calls the same function the web route uses.</p>
+<ul>
+<li><strong>Scenario B:</strong> 200 students and 50 teams of 4.</li>
+<li>All 200 placed; every team has exactly 4.</li>
+<li>No duplicates, nothing over capacity; the teacher counts are exact.</li>
+<li>252–268 lost races were retried; 1.7 s.</li>
+<li><strong>Scenario C:</strong> the last place, 25 rounds.</li>
+<li>Exactly one winner each round.</li>
+<li>The loser is told why and shown the teams with free places.</li>
+<li><strong>Independent QA:</strong> a further 8 rounds of 4 simultaneous HTTP joins; one winner each time.</li>
+</ul>
+<p><strong>Mechanism:</strong> a row lock on the course, then capacity and rules are re-checked; joining again is idempotent. Details in <a href="/industry-practices-agentic-se/view/docs/lms-enhancements/team-formation-design.html">team-formation-design.md</a>.</p>
+<h2 id="independent-qa">Independent QA</h2>
+<p>A fresh agent got the requirements, not our conclusions.</p>
+<table>
+<thead>
+<tr>
+<th>Pass</th>
+<th>Opinion</th>
+<th>What it found</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First</td>
+<td>NOT READY</td>
+<td>5 P1, 5 P2, 4 P3 (see the list below)</td>
+</tr>
+<tr>
+<td>After fixes</td>
+<td>READY FOR STAGING VALIDATION</td>
+<td>3 new P3 items (R1–R3), all fixed since, with tests</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The five P1 defects in the first pass:</strong>
+- a student could delete a teacher's empty team;
+- locked teams could be joined through invitations;
+- autosave changed a submitted reflection;
+- the charter had no signatures although the homework requires them;
+- switched-off features still accepted actions.</p>
+<p><strong>After the fixes:</strong> QA confirmed each one fixed on the running app and found three P3 items:
+- signatures surviving a text change;
+- signing an empty charter;
+- the repository link ignoring the Teams switch.</p>
+<p>All three are fixed, with tests. The suite passes: 246.</p>
+<h2 id="decisions-recorded">Decisions recorded</h2>
+<p><strong>LMS-053 (reflections by pull request): CLOSED</strong> by Jahidul's ruling in this brief.
+- Weekly reflections and the team charter are LMS activities, built from the course's own <code>templates/weekly-reflection.md</code> (five questions unchanged) and <code>templates/team-charter.md</code>.
+- Weeks 1–2 point to them.
+- Real Git work stays on GitHub. No grading weight was changed.</p>
+<p><strong>LMS-019 and LMS-042:</strong> still open. Not implemented.</p>
+<h2 id="decisions-jahidul-must-make">Decisions Jahidul must make</h2>
+<ol>
+<li><strong>Deploy 2.2.0-rc.1?</strong> It needs a fresh yes. The migration plan is below.</li>
+<li><strong>Git record, Week 1.</strong> The reflection is no longer one of the "at least three commits"; the named evidence is now the setup check and the explain-back note. Keep "at least N commits", or drop the count? The brief says commit counts should not measure an individual's contribution.</li>
+<li><strong>Charter as Gate 1 evidence.</strong> Moving the charter to the LMS removes the charter PR and signature commits from the Gate 1 and Git-record evidence. Confirm that the LMS charter, with every member's signature, counts.</li>
+<li><strong>Problem ranking (Week 1 T2).</strong> It is still handed in by pull request. It is a team decision document rather than Git practice. Keep it on GitHub, or make it an LMS document?</li>
+<li><strong>Starter <code>CHARTER.md</code>.</strong> It is kept only for the Experiment 7 merge-conflict exercise. Keep it, or switch the experiment to another file?</li>
+<li><strong>Peer feedback questions.</strong> The course has a peer-evaluation factor (0.8–1.1) but no questions. Write them (Feedback forms), and decide whether ratings feed the factor. The LMS never turns ratings into marks by itself.</li>
+<li><strong>Team rules for this course.</strong> Set the size (the course says 4–5), the deadline, and whether a team of 3 is allowed when numbers don't divide. Also decide whether names are visible in the matrix (default: anonymous).</li>
+<li><strong>Reminders.</strong> Off by default. Turn them on (Course setup › What this course uses) once email is set up. Until then they show only in the LMS.</li>
+<li><strong>Due times.</strong> Weekly reflections have no due time in the course text; reminders and lateness need one.</li>
+<li><strong>Week 1 length.</strong> Shorten homework.md and details.md further, and should journey cards keep restating rules?</li>
+</ol>
+<h2 id="database-plan-for-the-21-22-migration-as-for-21">Database plan for the 2.1 → 2.2 migration (as for 2.1)</h2>
+<p>Migration <code>0007</code> adds 9 tables and one nullable column (<code>course_members.team_role</code>). It does not change or drop any existing data.</p>
+<ol>
+<li>On the server, take a fresh <code>pg_dump -Fc</code> of production. Restore it into a throwaway Postgres 17 container on its own Docker network.</li>
+<li>Run <code>alembic upgrade head</code> with the 2.2.0-rc.1 image against the copy. Expect 0006 → 0007.</li>
+<li>Compare the counts and checksums before and after (users, courses, memberships, quizzes, attempts, answers, submissions, tasks, announcements, feedback, per-attempt status and score, quiz lock and release state, the user checksum). They must be identical.</li>
+<li>Start the 2.2 app against the copy with the private assessments mounted read-only. Check /healthz and /login.
+   - The startup sync will create "Weekly reflection" (weeks 1–14) and "Team charter" for course 1 from the image's templates.
+   - Check that this is the only change.</li>
+<li>Remove the copy.</li>
+<li>Back up production (<code>backups/lms-pre-2.2-&lt;time&gt;.dump</code>) and save <code>.env</code>.</li>
+<li>Set <code>LMS_VERSION=2.2.0-rc.1</code>. Recreate only app and worker (<code>docker compose up -d --no-deps app worker</code>).</li>
+<li>Smoke test with a synthetic course and synthetic users, then delete them:
+   - /healthz, /login at desktop and 375 px;
+   - the seat matrix and Confirm;
+   - a reflection with autosave and submit;
+   - the charter, peer feedback and analytics views;
+   - course 1's counts unchanged.</li>
+<li>Rollback if anything fails: set <code>LMS_VERSION=2.1.0-rc.1</code> and restore the backup. The 2.1 code does not read the new tables, so a restore is needed only if data must be reverted.</li>
+</ol>
+<p><strong>Teacher actions after the deploy</strong> (decisions, not automatic):
+- set course 1's team rules and generate the teams;
+- check the weekly reflection's weeks and due time;
+- create the peer form.</p>
+<p>Existing teams (if any) keep working; the matrix shows them.</p>
+<h2 id="known-limitations">Known limitations</h2>
+<p><strong>Hardcoded wording in the engine:</strong>
+- The AI marking prompt says "software engineering course".
+- The default grading weights come from this course.
+- New teams are named "Team NN".</p>
+<p><strong>Browsers and checks:</strong>
+- Chromium only.
+- 768 px was not checked.
+- No automated accessibility scan.</p>
+<p><strong>Not built:</strong> course-wide attendance, a notification-preferences page, admin analytics, PDF export of forms and minutes.</p>
+<p><strong>Scheduled reminders:</strong> the reminder worker pass ran in tests, not live with real email.</p>
+<p><strong>Content:</strong>
+- <code>docs/course-overview.md</code> still says teams copy the templates into their repository (outside the Week 1–2 scope).
+- Weeks 3–14 were not rewritten; only the structure carries over.</p>
+<h2 id="release-readiness-ready-for-staging-validation">Release readiness: READY FOR STAGING VALIDATION</h2>
+<p><strong>What supports this:</strong>
+- All P1 items work end to end in the browser at desktop and 375 px. All P2 items work, apart from those listed above.
+- The test suite passes.
+- Concurrency is proven under real parallel load.
+- An independent QA pass moved from NOT READY to READY FOR STAGING VALIDATION after its defects were fixed.</p>
+<p><strong>Why not READY FOR RELEASE:</strong>
+- The migration has not met a copy of the real database yet.
+- The reminder worker has not run live with email.
+- Several course decisions above (Git record, charter evidence, team rules, peer questions) change what students are told to do. They need Jahidul before students see 2.2.</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

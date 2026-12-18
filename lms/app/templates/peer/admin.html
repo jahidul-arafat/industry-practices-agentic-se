@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% set title = 'Feedback forms' %}
+{% block content %}
+<h1>Feedback forms</h1>
+<p class="muted">Peer, team, course and self feedback. Students fill them in the LMS; you see completion and release summaries. Ratings never become marks by themselves.
+{% if reflections_awaiting %}<a href="/teacher/forms">{{ reflections_awaiting }} reflections or documents</a> are waiting for your feedback.{% endif %}</p>
+<table><tr><th>Form</th><th>Who</th><th>Done</th><th>State</th></tr>
+{% for f, c in rows %}<tr><td><a href="/teacher/feedback-forms/{{ f.id }}">{{ f.title }}</a></td><td>{{ kinds[f.kind] }}</td>
+<td>{{ c.submitted }} of {{ c.expected }}{% if c.rate is not none %} ({{ c.rate }}%){% endif %}</td>
+<td>{% if f.released %}released{% elif not f.active %}closed{% elif is_open(f) %}open{% else %}not open yet / ended{% endif %}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">No forms yet.</td></tr>{% endfor %}</table>
+{% if user.is_staff %}<h2>New feedback form</h2>
+<form method="post" action="/teacher/feedback-forms" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="pt">Title</label><input type="text" id="pt" name="title" maxlength="200" required>
+<label for="pk">Students give feedback on</label><select id="pk" name="kind">{% for k, l in kinds.items() %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select>
+<label for="pd">Rating items, one per line (rated 1 to the scale)</label><textarea id="pd" name="dimensions" rows="4"></textarea>
+<label for="ps">Scale</label><input class="input-narrow" type="number" id="ps" name="scale" min="3" max="10" value="5">
+<label for="pp">Written questions, one per line</label><textarea id="pp" name="prompts" rows="3"></textarea>
+<label class="plain"><input type="checkbox" name="anonymous" value="1" checked> Anonymous to the person it is about (you always see who wrote it)</label>
+<label for="pv">The person it is about sees</label><select id="pv" name="recipient_view"><option value="summary">a summary after you release it</option><option value="none">nothing</option></select>
+<label for="po">Opens (optional)</label><input type="datetime-local" id="po" name="opens_at">
+<label for="pc">Closes (optional)</label><input type="datetime-local" id="pc" name="closes_at">
+<p class="small muted">The course does not define peer-review questions yet; write the ones you want to use.</p>
+<p><button class="btn small">Create form</button></p></form>{% endif %}
+{% endblock %}

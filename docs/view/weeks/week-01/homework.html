@@ -32,22 +32,21 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <main><p class="muted">weeks/week-01/homework.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-01/homework.md">source</a></p><h1 id="week-1-homework">Week 1 homework</h1>
 <p><a href="/industry-practices-agentic-se/view/weeks/week-01/README.html">← Week 1 overview</a></p>
 <p><strong>Due:</strong> before the start of the Week 2 class.
-<strong>Where:</strong> everything goes into your team repository on GitHub, through pull requests.
+<strong>Where:</strong> see <a href="/industry-practices-agentic-se/view/weeks/week-01/README.html#hand-in-what-goes-where">what goes where</a>.
 <strong>Feeds:</strong> <a href="/industry-practices-agentic-se/view/weeks/week-05/README.html">Gate 1: Problem and as-is (Week 5, 15%)</a>, plus the AI usage log (5%) and participation (5%).</p>
 <p>There are four team tasks and three individual tasks.
-Agents do the labour; you brainstorm, understand, explain and decide. Follow the five steps: <strong>Ask → Inspect → Explain → Challenge and improve → Log</strong>.
 You are marked on what you understand and can explain, not on how much you typed.</p>
 <hr />
 <h2 id="team-tasks">Team tasks</h2>
-<h3 id="t1-team-charter-merged-by-pull-request">T1. Team charter, merged by pull request</h3>
+<h3 id="t1-team-charter-filled-in-in-the-lms">T1. Team charter, filled in in the LMS</h3>
 <ol>
-<li>Fill in <code>CHARTER.md</code> in your team repository. It came from the <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/team-repo-starter/README.html">starter files</a>. The original template is <a href="/industry-practices-agentic-se/view/templates/team-charter.html">templates/team-charter.md</a>.</li>
+<li>Open <strong>Team › Charter</strong> in the LMS. It has the same sections as the <a href="/industry-practices-agentic-se/view/templates/team-charter.html">charter template</a>.</li>
 <li>Ask an agent (Copilot, or the local model) to draft each section from your team's discussion notes. Then inspect the draft together. Every agreement must be one the team really accepts. Change anything that is generic or wrong.</li>
 <li>Agree every section as a team: goal, roles, working agreements, how you decide, how you handle disagreement and non-contribution. Add one working agreement about AI agents (for example: "we read every diff before we merge").</li>
-<li>One member opens a pull request. <strong>Every</strong> member reviews it and approves.</li>
-<li>Each member then signs the charter in their own small commit (name and date under <strong>Signatures</strong>), through a second pull request or directly on that branch before merging.</li>
+<li><strong>Every</strong> member reads the whole charter in the LMS and adds their name and the date under <strong>Signatures</strong>.</li>
+<li>One member submits it.</li>
 </ol>
-<p><strong>Done when:</strong> <code>CHARTER.md</code> on <code>main</code> is complete, has every member's signature, and came in through a reviewed pull request.</p>
+<p><strong>Done when:</strong> the charter in the LMS is complete, has every member's name under <strong>Signatures</strong>, and is submitted.</p>
 <h3 id="t2-problem-choice-ranked-with-reasons">T2. Problem choice, ranked with reasons</h3>
 <p>Read the problem pack (the <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/problem-pack.html">sample pack</a> shows the format; your SME gives you the real one).
 Create <code>docs/problem-ranking.md</code> with this structure:</p>
@@ -80,7 +79,7 @@ The SME assigns problems before Week 2. You may not get your first choice.</p>
 <li>commits it on a branch and opens a pull request. A teammate reviews and merges it.</li>
 </ol>
 <p>The file must end with <code>RESULT: PASS</code>. That means Git, Python, Node.js, <strong>Track 1</strong> (Copilot CLI) and <strong>Track 2</strong> (Ollama running, a <code>qwen2.5-coder</code> model, Aider) all work.
-If you cannot get a <code>PASS</code>, commit what you have, and write in the pull request what fails and what you have tried. Your mentor will help.</p>
+If you cannot get a <code>PASS</code>, commit what you have, and write in the pull request what fails and what you have tried. Ask for help in <strong>Discussions</strong> in the LMS, with the exact error, and tell your mentor.</p>
 <p>The output shows the name and email in your Git settings. If you do not want your email in the team repository, use your GitHub <code>noreply</code> email in Git (see the setup guide).</p>
 <p><strong>Done when:</strong> one file per member in <code>docs/setup-checks/</code>, each added through a pull request by that member.</p>
 <h3 id="t4-agent-setup-proof-and-lab-evidence-both-tracks">T4. Agent setup proof and lab evidence (both tracks)</h3>
@@ -100,20 +99,14 @@ Track 2: &lt;one-line summary of what Aider + qwen2.5-coder did for you in Exper
 <hr />
 <h2 id="individual-tasks">Individual tasks</h2>
 <h3 id="i0-week-1-quiz-in-the-lms-25-minutes">I0. Week 1 quiz (in the LMS, 25 minutes)</h3>
-<p>The graded quiz is in the <a href="https://agentic-se.62-171-148-12.sslip.io">course LMS</a>. It opens when your teacher unlocks it, and you get one attempt.
-It mixes question types, and most questions ask you to judge agent output. One or two ask you to explain a decision in your own words.</p>
-<p>Practise first. The three practice sets show your score and an explanation for every answer at once.</p>
-<ul>
-<li><strong>Practice set 1</strong> is public: <a href="/industry-practices-agentic-se/files/weeks/week-01/practice/set-1.json">practice/set-1.json</a>. Take it in the LMS, or in the course image with <code>course-portal</code> and <a href="http://localhost:8080/quiz/week-01">http://localhost:8080/quiz/week-01</a>.</li>
-<li><strong>Practice sets 2 and 3</strong> are in the LMS only.</li>
-</ul>
+<p>Take the graded quiz in <strong>Quizzes</strong> in the LMS when your teacher opens it.
+Practise first with the three practice sets. How the quiz works and where the practice sets are: <a href="/industry-practices-agentic-se/view/weeks/week-01/details.html#quiz">Week 1 details, Quiz</a>.</p>
 <h3 id="i1-weekly-reflection">I1. Weekly reflection</h3>
-<p>Write about 200 words using the <a href="/industry-practices-agentic-se/view/templates/weekly-reflection.html">weekly reflection template</a>.
-Save it as <code>reflections/&lt;your-github-username&gt;/week-01.md</code> in your team repository, and add it through a pull request.</p>
+<p>Write about 200 words and submit it in <strong>Reflections</strong> in the LMS. The questions are the ones in the <a href="/industry-practices-agentic-se/view/templates/weekly-reflection.html">weekly reflection template</a>.</p>
 <p>For this week:</p>
 <ul>
 <li>In question 1, explain <strong>one</strong> idea from the Stream A session in your own words: the four boxes, the project life cycle, why projects fail, or ownership.</li>
-<li>In question 2, you may link to your charter or setup-check pull request.</li>
+<li>In question 2, you may link to your setup-check pull request or mention your team charter.</li>
 <li>In question 5, write one question you would ask a working software engineer.</li>
 </ul>
 <p>Write in your own words. If you use an AI tool to help with English, log it (task I3) and make sure the ideas are yours.</p>
@@ -146,7 +139,7 @@ Follow the <a href="/industry-practices-agentic-se/view/policies/ai-tools-policy
 </thead>
 <tbody>
 <tr>
-<td>Charter, ranking and pull request history</td>
+<td>Charter (in the LMS), ranking and pull request history</td>
 <td>Gate 1 (process evidence) and the individual Git record (Week 13)</td>
 </tr>
 <tr>
@@ -158,7 +151,7 @@ Follow the <a href="/industry-practices-agentic-se/view/policies/ai-tools-policy
 <td>Individual mark (viva and Git record, Week 13)</td>
 </tr>
 <tr>
-<td>Reflection</td>
+<td>Reflection (in the LMS)</td>
 <td>Participation (5%)</td>
 </tr>
 <tr>
@@ -173,20 +166,11 @@ Follow the <a href="/industry-practices-agentic-se/view/policies/ai-tools-policy
 </table>
 <p>Your mentor will check that:</p>
 <ul>
-<li>every member has at least three commits of their own (setup check, explain-back note and reflection), made through pull requests;</li>
+<li>every member has at least three commits of their own, made through pull requests (the setup check and the explain-back note are two of them);</li>
 <li>every agent change was made on a branch and reviewed by a person;</li>
 <li>every pull request has a review from a teammate;</li>
 <li>no file contains passwords, tokens or real personal data.</li>
 </ul>
 <h2 id="checklist">Checklist</h2>
-<ul>
-<li>[ ] T1. <code>CHARTER.md</code> complete, reviewed, signed by everyone</li>
-<li>[ ] T2. <code>docs/problem-ranking.md</code> merged</li>
-<li>[ ] T3. <code>docs/setup-checks/&lt;username&gt;.txt</code> for every member, ending in <code>RESULT: PASS</code></li>
-<li>[ ] T4. Track 1 and Track 2 lines in each setup-check file; <code>hello/</code>, fixed <code>fees/</code>, <code>docs/agent-comparison.md</code> and <code>docs/week-01-who-does-what.md</code> merged</li>
-<li>[ ] I0. Week 1 quiz done in the LMS; practice set explanations read</li>
-<li>[ ] I1. <code>reflections/&lt;username&gt;/week-01.md</code> for every member</li>
-<li>[ ] I2. <code>docs/explain-back/&lt;username&gt;-week-01.md</code> for every member</li>
-<li>[ ] I3. <code>AI_USAGE_LOG.md</code> has a row for every agent session</li>
-</ul></main>
+<p>Each task above says when it is done. The Week 1 page in the LMS shows your progress.</p></main>
 <footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

@@ -66,7 +66,46 @@ def dashboard(request: Request, user=Depends(require_staff), db: Session = Depen
     return render(request, 'teacher/dashboard.html', user=user, students=studs, prog=prog, weeks=weeks, stats=stats,
                   pending_attempts=pending_attempts, pending_subs=pending_subs, storage=logic.storage_used(db),
                   n_students=len(studs), open_quizzes=[q for q in quizzes if logic.quiz_state(q) == 'open'],
-                  questions=_disc.unanswered_count(db), no_team=len(_teams.classmates_without_team(db)))
+                  questions=_disc.unanswered_count(db) if policy.feature('discussions') else 0,
+                  no_team=len(_teams.classmates_without_team(db)) if policy.feature('teams') else 0, attention=_attention(db))
+
+
+def _attention(db):
+    """Exceptions only (teacher by exception): each with a count, a plain explanation and a link to the filtered list."""
+    from .. import forms as _F, peer as _peer
+    from ..models import Meeting
+    out = []
+    if policy.feature('teams'):
+        c = _teams.overview_counts(db)
+        r = _teams.rules(db)
+        if c['incomplete']:
+            out.append((c['incomplete'], f'team{"s" if c["incomplete"] != 1 else ""} below the minimum of {r["min_size"]}', '/teacher/teams?show=incomplete#teams', 'Review teams'))
+    if policy.feature('reflections') or policy.feature('templates'):
+        for t in _F.templates_for(db):
+            wk = max(_F.open_weeks(t) or [-1])
+            if wk < 0:
+                continue
+            due = _F.due_of(t, wk)
+            if due and due < now():
+                _, st = _F.completion(db, t, wk)
+                if st['none'] + st['draft']:
+                    out.append((st['none'] + st['draft'], f'{"teams" if t.owner == "team" else "students"} have not submitted "{t.title}"' + (f' for week {wk}' if wk else '') + ' (due date passed)',
+                                f'/teacher/forms/{t.id}?week={wk}&show=none', 'See who'))
+        n = _F.awaiting_feedback(db)
+        if n:
+            out.append((n, ('submitted reflection or document waits' if n == 1 else 'submitted reflections or documents wait') + ' for your feedback', '/teacher/forms', 'Give feedback'))
+    if policy.feature('peer_feedback'):
+        for f in _peer.forms(db):
+            if f.closes_at and f.closes_at < now() and not f.released:
+                c = _peer.completion(db, f)
+                if c['missing']:
+                    out.append((len(c['missing']), f'students did not finish "{f.title}" before it closed', f'/teacher/feedback-forms/{f.id}', 'See who'))
+    if policy.feature('meetings'):
+        n = db.scalar(select(func.count()).select_from(Meeting).where(Meeting.course_id == cid(), Meeting.status == 'held', Meeting.minutes_status != 'submitted',
+                                                                       Meeting.starts_at < now() - __import__('datetime').timedelta(days=3)))
+        if n:
+            out.append((n, 'team meetings held over 3 days ago still have no submitted minutes', '/teacher/meetings', 'See teams'))
+    return out
 
 
 @router.get('/grading')

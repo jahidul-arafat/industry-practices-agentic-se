@@ -1,14 +1,24 @@
 {% extends 'base.html' %}{% set title = 'My team' %}
 {% block content %}
-<h1>My team</h1>
-<p class="muted">{{ state_text[state] }}{% if deadline and state == 'open' %} · form your team by <b>{{ deadline|dt }}</b> (course time){% endif %} · teams of {{ rules.min_size }}{% if rules.max_size != rules.min_size %} to {{ rules.max_size }}{% endif %} students.</p>
-{% if team_tasks %}<p class="small">Team assignments in this course: {% for t in team_tasks %}{{ t.title }}{{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
-
 {% if team %}
-<div class="card"><h2>{{ team }}</h2>
-<ul>{% for m in members %}<li>{{ m.full_name }}{% if m.id == user.id %} (you){% endif %}</li>{% endfor %}</ul>
-{% if members|length < rules.min_size %}<p class="note">Your team needs at least {{ rules.min_size }} members.</p>{% endif %}
-<p class="small">Talk to your team in <a href="/discussions">Discussions</a> (choose "Only my team" when you post).</p></div>
+<h1>{{ team if team.lower().startswith('team') else 'Team ' ~ team }}</h1>
+{% include 'student/_team_nav.html' %}
+<div class="grid">
+<div class="card"><h2>Members</h2>
+<ul>{% for m in members %}<li>{{ m.full_name }}{% if m.id == user.id %} (you){% endif %}{% if roles.get(m.id) %} · <span class="muted">{{ roles[m.id] }}</span>{% endif %}</li>{% endfor %}</ul>
+{% if members|length < rules.min_size %}<p class="note">Your team needs at least {{ rules.min_size }} members{% if state == 'open' %}: classmates can take a free place, or invite someone below{% endif %}.</p>{% endif %}
+{% if feature('workspace') %}<p class="small"><a href="/team/members">Members and roles</a></p>{% endif %}</div>
+{% if ws %}<div class="card"><h2>Coming up</h2>
+{% if feature('meetings') %}<p>{% if ws.next_meeting %}Next meeting: <a href="/team/meetings/{{ ws.next_meeting.id }}">{{ ws.next_meeting.title }}</a>, {{ ws.next_meeting.starts_at|dt }}{% else %}No meeting scheduled. <a href="/team/meetings">Schedule one</a>{% endif %}</p>{% endif %}
+{% if feature('workspace') %}<p class="small">{% if ws.open_tasks %}Open tasks: {% for t in ws.open_tasks %}{{ t.title }}{% if t.assignee %} ({{ t.assignee.full_name }}){% endif %}{{ ', ' if not loop.last }}{% endfor %} · {% endif %}<a href="/team/tasks">All tasks</a></p>{% endif %}
+{% for d in ws.docs %}<p class="small">{{ d.title }}: <b>{{ d.status_text }}</b> · <a href="{{ d.url }}">{{ 'Open' if d.status != 'none' else 'Start' }}</a></p>{% endfor %}
+{% if team_tasks %}<p class="small">Team assignments: {% for t in team_tasks %}<a href="/student/task/{{ t.id }}">{{ t.title }}</a>{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+</div>{% endif %}
+</div>
+{% if feature('github') %}<details class="card"><summary>Team repository (for the software work)</summary>
+<p class="small">The code, branches and pull requests live in your team repository on GitHub. Save its address here so teachers can find it; nothing else is needed from GitHub for team admin.</p>
+{% if repo %}<p><a class="external" rel="noopener" href="{{ repo }}">{{ repo }}</a></p>{% endif %}
+<form method="post" action="/student/team/repo" class="inline-form"><input type="hidden" name="csrf" value="{{ csrf }}"><label for="ru">Repository address</label> <input type="url" id="ru" name="url" value="{{ repo or '' }}" placeholder="https://github.com/..."> <button class="btn small secondary">Save</button></form></details>{% endif %}
 
 {% if requests_to_team %}<h2>Students asking to join</h2>
 {% for r in requests_to_team %}<div class="row">{{ r.to_user.full_name }}
@@ -16,31 +26,54 @@
 <form class="inline" method="post" action="/student/team/answer/{{ r.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Decline</button></form></div>{% endfor %}{% endif %}
 
 {% if state == 'open' %}
-<h2>Invite a classmate</h2>
+{% if rules.allow_invite %}<details class="card"><summary>Invite a classmate</summary>
 {% if classmates %}<form method="post" action="/student/team/invite" class="inline-form"><input type="hidden" name="csrf" value="{{ csrf }}">
 <label for="to">Classmate without a team</label> <select id="to" name="to" required>{% for c in classmates %}<option value="{{ c.id }}">{{ c.full_name }}</option>{% endfor %}</select>
-<button class="btn">Send invitation</button></form>{% else %}<p class="muted">Every classmate is already in a team.</p>{% endif %}
+<button class="btn small">Send invitation</button></form>{% else %}<p class="muted">Every classmate is already in a team.</p>{% endif %}
 {% if sent %}<p class="small">Waiting for an answer: {% for s in sent %}{{ s.to_user.full_name }}
-<form class="inline" method="post" action="/student/team/cancel/{{ s.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkbtn">cancel</button></form>{{ '; ' if not loop.last }}{% endfor %}</p>{% endif %}
+<form class="inline" method="post" action="/student/team/cancel/{{ s.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkbtn">cancel</button></form>{{ '; ' if not loop.last }}{% endfor %}</p>{% endif %}</details>{% endif %}
 <details class="card"><summary>Leave this team</summary>
 <form method="post" action="/student/team/leave"><input type="hidden" name="csrf" value="{{ csrf }}">
 <label class="plain"><input type="checkbox" name="confirm" value="1" required> I want to leave "{{ team }}"</label>
 <p><button class="btn small danger">Leave team</button></p></form></details>
-{% else %}<p class="small">Team changes are closed. Ask your teacher if something is wrong.</p>{% endif %}
+{% else %}<p class="small muted">Team changes are closed ({{ state_text[state]|lower }}). Ask your teacher if something is wrong.</p>{% endif %}
 
 {% else %}
-<div class="card"><p><b>You are not in a team yet.</b>{% if state == 'open' %} Create a team and invite classmates, accept an invitation, or ask to join a team below.{% else %} Your teacher will put you in a team.{% endif %}</p></div>
+<h1>Join a team</h1>
+<div class="card teamfacts"><p><b>{{ state_text[state] }}</b></p>
+<p>Teams of {{ rules.min_size }}{% if rules.max_size != rules.min_size %} to {{ rules.max_size }}{% endif %} students.
+{% if deadline %}Choose before <b>{{ deadline|dt }}</b> (course time).{% endif %}{% if opens and state == 'not_open' %} Opens <b>{{ opens|dt }}</b>.{% endif %}</p>
+<p>Your status: <b>not in a team yet</b>.</p></div>
+
 {% if invites_to_me %}<h2>Invitations for you</h2>
 {% for i in invites_to_me %}<div class="row">{{ i.from_user.full_name if i.from_user else 'A classmate' }} invites you to <b>{{ i.team }}</b>
 <form class="inline" method="post" action="/student/team/answer/{{ i.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accept" value="1"><button class="btn small">Accept</button></form>
 <form class="inline" method="post" action="/student/team/answer/{{ i.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Decline</button></form></div>{% endfor %}{% endif %}
-{% if state == 'open' %}
-<h2>Create a team</h2>
-<form method="post" action="/student/team/create" class="inline-form"><input type="hidden" name="csrf" value="{{ csrf }}">
-<label for="tn">Team name</label> <input type="text" id="tn" name="name" maxlength="60" required> <button class="btn">Create team</button></form>
-{% if open_teams %}<h2>Ask to join a team</h2>
+
+{% if rules.mode == 'open' and state == 'open' %}
+<form method="post" action="/student/team/join" id="seatform"><input type="hidden" name="csrf" value="{{ csrf }}">
+<fieldset class="seats"><legend>Choose a free place, then confirm</legend>
+<p class="seatkey small"><span class="seat free" aria-hidden="true"></span> Free <span class="seat taken" aria-hidden="true"></span> Taken <span class="seat locked" aria-hidden="true"></span> Locked <span class="seat sel" aria-hidden="true"></span> Your choice
+<label class="plain"><input type="checkbox" id="onlyfree"> Show only teams with free places</label></p>
+<div class="seatgrid" data-live="/student/team/matrix.json">
+{% for t in matrix %}<div class="seatrow{{ ' full' if t.full }}{{ ' lockedrow' if t.locked }}" data-team="{{ t.name }}">
+<span class="tname">{{ t.name }}</span>
+<span class="places">{% for p in t.places %}{% if p == 'free' %}<label class="seat free" title="{{ t.name }}, place {{ loop.index }}: free"><input type="radio" name="team" value="{{ t.name }}" required aria-label="{{ t.name }}, place {{ loop.index }}, free"></label>{% else %}<span class="seat {{ p }}" role="img" aria-label="{{ t.name }}, place {{ loop.index }}, {{ 'locked' if p == 'locked' else 'taken' }}" title="{{ 'Locked' if p == 'locked' else 'Taken' }}"></span>{% endif %}{% endfor %}</span>
+<span class="small muted tstate">{% if t.locked %}locked{% elif t.full %}full{% else %}{{ t.free }} free{% endif %}</span>
+{% if t.members %}<span class="small muted">{{ t.members|join(', ') }}</span>{% endif %}
+</div>{% else %}<p class="muted">No teams yet. {% if rules.allow_create %}Create the first one below.{% else %}Your teacher will add the teams.{% endif %}</p>{% endfor %}
+</div></fieldset>
+<p class="selected small" id="seatchoice" aria-live="polite">Selected team: none yet.</p>
+<p><button class="btn">Confirm and join team</button></p></form>
+<script src="/static/teams.js"></script>
+{% elif rules.mode == 'invite' and state == 'open' and open_teams %}
+<h2>Ask to join a team</h2>
 <table><tr><th>Team</th><th>Members</th><th></th></tr>{% for n, size in open_teams %}<tr><td>{{ n }}</td><td>{{ size }} of {{ rules.max_size }}</td>
-<td>{% if my_requests|selectattr('team', 'equalto', n)|list %}asked{% else %}<form class="inline" method="post" action="/student/team/request"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="team" value="{{ n }}"><button class="btn small secondary">Ask to join</button></form>{% endif %}</td></tr>{% endfor %}</table>{% endif %}
-{% endif %}
+<td>{% if my_requests|selectattr('team', 'equalto', n)|list %}asked{% else %}<form class="inline" method="post" action="/student/team/request"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="team" value="{{ n }}"><button class="btn small secondary">Ask to join</button></form>{% endif %}</td></tr>{% endfor %}</table>
+{% elif state != 'open' %}<p class="note">{% if state == 'off' %}Your teacher puts students into teams in this course.{% else %}{{ state_text[state] }}.{% endif %} You will see your team here.</p>{% endif %}
+
+{% if state == 'open' and rules.allow_create %}<details class="card"><summary>Start a new team</summary>
+<form method="post" action="/student/team/create" class="inline-form"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="tn">Team name</label> <input type="text" id="tn" name="name" maxlength="60" required> <button class="btn small">Create team</button></form></details>{% endif %}
 {% endif %}
 {% endblock %}

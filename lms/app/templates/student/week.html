@@ -2,7 +2,13 @@
 {% from '_macros.html' import badge %}
 {% block content %}
 <h1>{{ unit(week) }}</h1>
-<p><a href="/student">← My dashboard</a></p>
+{% if purpose %}<p class="lead">{{ purpose }}</p>{% endif %}
+{% if steps %}<div class="card"><h2>What you need to do</h2>
+<p class="small">{{ done }} of {{ steps|length }} done</p><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{ steps|length }}" aria-valuenow="{{ done }}" aria-label="{{ done }} of {{ steps|length }} done"><span class="w{{ (100 * done // steps|length) // 10 * 10 }}"></span></div>
+<ol class="steps">{% for x in steps %}<li class="{{ 'done' if x.done }}"><span class="tick" aria-hidden="true">{{ '✓' if x.done else '○' }}</span> <a href="{{ x.url }}">{{ x.title }}</a>{% if x.due %} <span class="small muted">· due {{ x.due|dt }}</span>{% endif %}
+<span class="sr-only">{{ 'done' if x.done else 'not done yet' }}</span>
+{% if x.mark %}<form class="inline" method="post" action="/student/week/{{ week }}/mark"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="key" value="{{ x.mark }}">{% if x.done %}<input type="hidden" name="undo" value="1">{% endif %}<button class="linkbtn small">{{ 'Mark as not done' if x.done else 'Mark as done' }}</button></form>{% endif %}</li>{% endfor %}</ol></div>{% endif %}
+{% if more %}<details class="card"><summary>More about this week (details, homework, streams, slides)</summary><ul>{% for x in more %}<li><a href="{{ x.url }}">{{ x.label }}</a></li>{% endfor %}</ul></details>{% endif %}
 <h2>Graded quiz</h2>
 {% for r in graded %}
 <div class="card"><h3>{{ r.quiz.title }}</h3>

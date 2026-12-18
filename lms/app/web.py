@@ -63,7 +63,8 @@ templates.env.filters.update(dt=fmt_dt, isodt=iso_dt, date=lambda d: fmt_dt(d, F
 templates.env.globals.update(version=__version__, course_site=config.COURSE_SITE, state_text=logic.STATE_TEXT,
                              type_labels=quizfmt.TYPE_LABELS, answer_text=quizfmt.answer_text, response_text=quizfmt.response_text,
                              owner_email=config.OWNER_ADMIN_EMAIL, units=_policy.units, unit=_policy.unit_label,
-                             attempt_status=logic.attempt_status_text, may_void=logic.may_void)
+                             attempt_status=logic.attempt_status_text, may_void=logic.may_void,
+                             feature=_policy.feature)
 
 
 def render(request: Request, name, status_code=200, **ctx):

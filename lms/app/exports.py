@@ -30,6 +30,10 @@ class SafeWriter:
     def writerow(self, row):
         self.w.writerow([cell(v) for v in row])
 
+    def writerows(self, rows):
+        for r in rows:
+            self.writerow(r)
+
 
 def slug(text):
     return re.sub(r'[^A-Za-z0-9]+', '-', str(text or '')).strip('-')[:60] or 'x'

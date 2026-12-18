@@ -27,6 +27,8 @@ def _viewer(request: Request, user, db):
     staff = bool(user.is_grader or user.has('admin'))
     if not (staff or user.is_student):
         raise HTTPException(403, 'You are not part of this course.')
+    from .. import policy as _p
+    _p.require_feature('materials')
     course = db.get(Course, request.state.course_id)
     return staff, bool(course and (course.settings or {}).get('sync_repo'))
 

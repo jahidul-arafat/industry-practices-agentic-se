@@ -11,7 +11,7 @@ from .. import policy
 from ..db import get_db
 from ..models import Attempt, Feedback, Quiz, Submission, Task, now
 from ..security import audit, csrf_protect, flash, require_student
-from ..web import render
+from ..web import fmt_dt, render
 from ..ctx import course_id as cid
 from ..scope import scoped
 
@@ -57,10 +57,61 @@ def dashboard(request: Request, user=Depends(require_student), db: Session = Dep
     if sem.get('start'):
         n = (_date.today() - _date.fromisoformat(sem['start'])).days // 7 + 1
         cur_week = n if 1 <= n <= policy.n_units() and policy.week_open(n) else None
+    from .. import automation as _auto, forms as _F, peer as _peer
+    forms_todo = []
+    if policy.feature('reflections') or policy.feature('templates'):
+        for i in _F.student_items(db, user, my_team):
+            st = _F.status_text(i)
+            if st in ('Not started', 'Draft saved') and (i['week'] == 0 or i['week'] == max(_F.open_weeks(i['t']) or [0])):
+                i['status_text'] = st
+                forms_todo.append(i)
+    forms_todo.sort(key=lambda i: (i['due'] is None, i['due'] or t))
+    peer_todo = [(f, key, label) for f, rows in (_peer.todo(db, user) if policy.feature('peer_feedback') else []) for key, label, st in rows if st != 'submitted']
+    from ..models import Meeting, TeamTask
+    meeting = db.scalar(select(Meeting).where(Meeting.course_id == cid(), Meeting.team == my_team, Meeting.status == 'scheduled', Meeting.starts_at >= t)
+                        .order_by(Meeting.starts_at).limit(1)) if my_team and policy.feature('meetings') else None
+    my_tasks = list(db.scalars(select(TeamTask).where(TeamTask.course_id == cid(), TeamTask.assignee_id == user.id, TeamTask.status != 'done')
+                               .order_by(TeamTask.due_at.is_(None), TeamTask.due_at).limit(5))) if my_team and policy.feature('workspace') else []
+    nxt = _next_activity(overdue, invites, needs_team and policy.feature('teams'), _teams.deadline(tr), quiz_todo, forms_todo, peer_todo, upcoming, my_tasks, meeting)
     return render(request, 'student/dashboard.html', user=user, prog=prog, overdue=overdue, quiz_todo=quiz_todo, invites=invites,
-                  needs_team=needs_team, team_deadline=_teams.deadline(tr), cur_week=cur_week, announcements=announcements_for(db, user), weeks=weeks_with_content, open_quizzes=open_quizzes,
+                  needs_team=needs_team and policy.feature('teams'), team_deadline=_teams.deadline(tr), cur_week=cur_week,
+                  forms_todo=forms_todo, peer_todo=peer_todo, meeting=meeting, my_tasks=my_tasks, nxt=nxt, reminders=_auto.unread(db, user), announcements=announcements_for(db, user), weeks=weeks_with_content, open_quizzes=open_quizzes,
                   upcoming=upcoming, closing=closing, feedback=feedback, unread=sum(1 for f in feedback if not f.read_at),
                   graded_subs=sorted(graded_subs, key=lambda s: s.graded_at, reverse=True)[:5], effective_grade=logic.effective_grade)
+
+
+def _next_activity(overdue, invites, needs_team, team_deadline, quiz_todo, forms_todo, peer_todo, upcoming, my_tasks, meeting):
+    """The single most useful next step, with the reason (overdue first, then what unblocks team work, then the nearest deadline)."""
+    if overdue:
+        x = overdue[0]
+        return {'title': x.title, 'why': f'Overdue since {fmt_dt(x.due_at)}.', 'url': f'/student/task/{x.id}', 'action': 'Submit it now'}
+    if invites:
+        return {'title': f'Answer the invitation to team {invites[0].team}', 'why': 'A classmate invited you.', 'url': '/student/team', 'action': 'Answer'}
+    if needs_team:
+        return {'title': 'Join a team', 'why': ('Choose before ' + fmt_dt(team_deadline) + '.') if team_deadline else 'Team work starts once you are in a team.',
+                'url': '/student/team', 'action': 'Choose a team'}
+    cands = []
+    for i in forms_todo:
+        cands.append((i['due'], {'title': i['t'].title + (f' · week {i["week"]}' if i['week'] else ''),
+                                 'why': (('Due ' + fmt_dt(i['due']) + '. ') if i['due'] else '') + ('You have a draft.' if i['status_text'] == 'Draft saved' else 'Not started yet.'),
+                                 'url': i['url'], 'action': 'Continue' if i['status_text'] == 'Draft saved' else 'Start'}))
+    for q in quiz_todo:
+        cands.append((q.closes_at, {'title': q.title, 'why': ('Closes ' + fmt_dt(q.closes_at) + '.') if q.closes_at else 'Open now.',
+                                    'url': f'/student/quiz/{q.id}', 'action': 'Open the quiz'}))
+    for x in upcoming:
+        cands.append((x.due_at, {'title': x.title, 'why': 'Due ' + fmt_dt(x.due_at) + '.', 'url': f'/student/task/{x.id}', 'action': 'Open'}))
+    for f, key, label in peer_todo:
+        cands.append((f.closes_at, {'title': f'{f.title}: {label}', 'why': ('Closes ' + fmt_dt(f.closes_at) + '.') if f.closes_at else 'Asked of you.',
+                                    'url': f'/feedback/{f.id}/{key}', 'action': 'Give feedback'}))
+    for k in my_tasks:
+        cands.append((k.due_at, {'title': k.title, 'why': 'A team task assigned to you' + (', due ' + fmt_dt(k.due_at) if k.due_at else '') + '.',
+                                 'url': '/team/tasks', 'action': 'Open tasks'}))
+    if not cands:
+        return None
+    from datetime import datetime as _dt, timezone as _tz
+    far = _dt.max.replace(tzinfo=_tz.utc)
+    cands.sort(key=lambda c: c[0] or far)
+    return cands[0][1]
 
 
 @router.get('/week/{week}')
@@ -76,8 +127,88 @@ def week_page(week: int, request: Request, user=Depends(require_student), db: Se
     tasks = [t for t in visible_tasks(db, user) if t.week == week]
     subs = {s.task_id: s for s in db.scalars(select(Submission).where(Submission.user_id == user.id))}
     feedback = list(db.scalars(select(Feedback).where(Feedback.course_id == cid(), Feedback.student_id == user.id, Feedback.week == week).order_by(Feedback.created_at.desc())))
+    steps = week_steps(db, user, week, rows, tasks, subs)
+    from .. import materials as _M
     return render(request, 'student/week.html', user=user, week=week, graded=[r for r in rows if r['quiz'].kind == 'graded'],
-                  practice=[r for r in rows if r['quiz'].kind == 'practice'], tasks=tasks, subs=subs, feedback=feedback)
+                  practice=[r for r in rows if r['quiz'].kind == 'practice'], tasks=tasks, subs=subs, feedback=feedback, steps=steps,
+                  done=sum(1 for x in steps if x['done']), purpose=_week_purpose(week), more=_M.unit_pages(week) if _has_materials(db) else [])
+
+
+def _has_materials(db):
+    from ..models import Course
+    c = db.get(Course, cid())
+    return bool(policy.feature('materials') and c and (c.settings or {}).get('sync_repo'))
+
+
+def _week_purpose(week):
+    """The first paragraph of the week's overview (README.md) as the page's opening line, when the course has repo materials."""
+    import os
+    import re as _re
+    p = os.path.join(config.CONTENT_DIR, 'weeks', f'week-{week:02d}', 'README.md')
+    try:
+        text = open(p, encoding='utf-8').read()
+    except OSError:
+        return None
+    text = _re.sub(r'<!--.*?-->', '', text, flags=_re.S)
+    for para in text.split('\n\n'):
+        t = para.strip()
+        if t and not t.startswith(('#', '<', '|', '!', '*Click', '[', '>', '-', '1.')):
+            return _re.sub(r'[*_`]|\[([^\]]*)\]\([^)]*\)', lambda m: m.group(1) or '', t)[:400]
+    return None
+
+
+def week_steps(db, user, week, rows, tasks, subs):
+    """'What you need to do' this week, from the course's own records; each step knows if it is done."""
+    from .. import forms as _F, peer as _peer, teams as _teams
+    from ..models import ProgressMark
+    marks = {m.key for m in db.scalars(select(ProgressMark).where(ProgressMark.course_id == cid(), ProgressMark.user_id == user.id))}
+    steps = []
+    if _has_materials(db):
+        key = f'read:week-{week:02d}'
+        steps.append({'title': f'Read the {unit_name()} {week} overview', 'url': f'/materials/weeks/week-{week:02d}/README.md', 'done': key in marks,
+                      'mark': key, 'action': 'Read'})
+    if policy.feature('teams') and week == 1 or (policy.feature('teams') and not _teams.team_of(db, user.id) and _teams.formation_state(_teams.rules(db)) == 'open'):
+        inteam = bool(_teams.team_of(db, user.id))
+        steps.append({'title': 'Join your team', 'url': '/student/team', 'done': inteam, 'action': 'Choose a team' if not inteam else 'Open team'})
+    for r in rows:
+        if r['quiz'].kind == 'graded' and r['state'] == 'open':
+            steps.append({'title': r['quiz'].title, 'url': f'/student/quiz/{r["quiz"].id}', 'done': bool(r['attempts'] and any(a.status == 'submitted' for a in r['attempts'])),
+                          'action': 'Open the quiz'})
+    for t in tasks:
+        steps.append({'title': t.title, 'url': f'/student/task/{t.id}', 'done': t.id in subs, 'action': 'Open', 'due': t.due_at})
+    if policy.feature('reflections') or policy.feature('templates'):
+        team = _teams.team_of(db, user.id)
+        for i in _F.student_items(db, user, team):
+            in_week = i['week'] == week
+            if i['week'] == 0:              # a one-off activity: the week of its due date, else Week 1
+                ws = _F.week_start(week)
+                due = i['due']
+                in_week = (ws and due and ws <= due.date() < ws + __import__('datetime').timedelta(days=7)) or (not due and week == 1)
+            if in_week:
+                steps.append({'title': i['t'].title, 'url': i['url'], 'done': i['status'] == 'submitted', 'action': 'Write it', 'due': i['due']})
+    if policy.feature('peer_feedback'):
+        for f, rws in _peer.todo(db, user):
+            if f.week == week:
+                steps.append({'title': f.title, 'url': '/feedback', 'done': all(st == 'submitted' for _, _, st in rws), 'action': 'Give feedback'})
+    return steps
+
+
+def unit_name():
+    return (policy.get('structure') or {}).get('unit') or 'Week'
+
+
+@router.post('/week/{week}/mark')
+def week_mark(week: int, request: Request, key: str = Form(''), undo: str = Form(''), user=Depends(require_student), db: Session = Depends(get_db)):
+    from ..models import ProgressMark
+    if not key.startswith('read:') or len(key) > 120:
+        raise HTTPException(400)
+    m = db.scalar(select(ProgressMark).where(ProgressMark.course_id == cid(), ProgressMark.user_id == user.id, ProgressMark.key == key))
+    if undo and m:
+        db.delete(m)
+    elif not undo and not m:
+        db.add(ProgressMark(course_id=cid(), user_id=user.id, key=key))
+    db.commit()
+    return RedirectResponse(f'/student/week/{week}', status_code=303)
 
 
 def get_quiz(db, quiz_id):

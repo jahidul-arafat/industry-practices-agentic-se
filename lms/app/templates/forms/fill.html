@@ -1,0 +1,33 @@
+{% extends 'base.html' %}{% set title = t.title %}
+{% block content %}
+<h1>{{ t.title }}{% if week %} · {{ unit(week, False) }}{% endif %}</h1>
+{% if t.owner == 'team' %}{% include 'student/_team_nav.html' %}{% endif %}
+<p class="muted">{% if due %}Due {{ due|dt }} (course time) · {% endif %}{{ 'Team document: one version for the whole team' if t.owner == 'team' else 'Individual' }}
+· Seen by: {% if t.owner == 'team' or t.visibility == 'team' %}your team and your teachers{% else %}you and your teachers only{% endif %}{% if t.graded %} · marked{% else %} · not marked{% endif %}</p>
+{% if t.intro %}<p>{{ t.intro }}</p>{% endif %}
+{% if r and r.status == 'submitted' %}<p class="note">Submitted {{ r.submitted_at|dt }}{% if names.get(r.submitted_by) %} by {{ names[r.submitted_by] }}{% endif %}.{% if not read_only %} You can change it and submit again; earlier versions are kept.{% endif %}</p>{% endif %}
+{% if r and r.feedback_released and r.feedback %}<div class="card"><h2>Feedback from your teacher</h2><div class="prewrap">{{ r.feedback }}</div>{% if t.graded and r.grade is not none %}<p><b>{{ r.grade|num }}{% if t.max_points %} / {{ t.max_points|num }}{% endif %}</b></p>{% endif %}</div>{% endif %}
+<form method="post" action="/forms/{{ t.id }}/save?week={{ week }}" id="formfill" data-autosave="{{ '0' if read_only or (r and r.status == 'submitted') else '1' }}">
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="version" value="{{ r.version if r else 0 }}">
+{% for q in t.questions %}{% if q.type == 'signatures' %}{% set sigs = ((r.answers or {}).get('signatures') or {}) if r else {} %}
+<div class="q"><b>{{ loop.index }}. {{ q.label }}</b><div class="small muted">{{ q.help }}</div>
+<ul>{% for m in members %}<li>{{ m.full_name }}: {% if sigs.get(m.id|string) %}<b>signed</b> {{ sigs[m.id|string][:10] }}{% else %}not signed yet{% endif %}</li>{% endfor %}</ul>
+<p class="small">Signed by {{ sigs|length }} of {{ members|length }}.</p></div>
+{% else %}{% set v = (r.answers or {}).get(q.id, '') if r else '' %}
+<div class="q"><label for="q_{{ q.id }}"><b>{{ loop.index }}. {{ q.label }}</b>{% if q.required %} <span class="muted small">(required)</span>{% endif %}</label>
+{% if q.help %}<div class="small muted">{{ q.help }}</div>{% endif %}
+{% if q.type == 'short' %}<input type="text" id="q_{{ q.id }}" name="q_{{ q.id }}" value="{{ v }}" maxlength="500" {{ 'readonly' if read_only }}>
+{% else %}<textarea id="q_{{ q.id }}" name="q_{{ q.id }}" rows="5" maxlength="20000" {{ 'readonly' if read_only }} data-words>{{ v }}</textarea><div class="small muted wc" aria-live="off">{{ words(v) }} words</div>{% endif %}
+{% if mine.get(q.id) and mine.get(q.id) != v %}<div class="note small"><b>Your unsaved text:</b> <span class="prewrap">{{ mine[q.id] }}</span></div>{% endif %}
+</div>{% endif %}{% endfor %}
+<p class="small muted" id="savestate" aria-live="polite">{% if r and r.saved_at %}Last saved {{ r.saved_at|dt }}.{% else %}Not saved yet.{% endif %}</p>
+{% if not read_only %}<p class="row">{% if not (r and r.status == 'submitted') %}<button class="btn secondary" name="draft" value="1">Save draft</button> {% endif %}<button class="btn" name="submit" value="1">{{ 'Submit again (replaces your submission)' if r and r.status == 'submitted' else 'Submit' }}</button></p>{% endif %}
+</form>
+{% if members and t.questions|selectattr('type', 'equalto', 'signatures')|list %}{% set sigs = ((r.answers or {}).get('signatures') or {}) if r else {} %}
+<form method="post" action="/forms/{{ t.id }}/sign?week={{ week }}" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% if sigs.get(user.id|string) %}<p>You signed on {{ sigs[user.id|string][:10] }}.</p><button class="btn small secondary">Remove my signature</button>
+{% else %}<input type="hidden" name="agree" value="1"><p>When your team agrees on the charter, each member signs it here.</p><button class="btn small">I agree and sign</button>{% endif %}</form>{% endif %}
+{% if history %}<details class="card"><summary>Submission history ({{ history|length }})</summary><ul class="small">{% for h in history %}<li>{{ h.submitted_at|dt }}</li>{% endfor %}</ul></details>{% endif %}
+<p><a href="/reflections">← All reflections and documents</a></p>
+<script src="/static/forms.js"></script>
+{% endblock %}

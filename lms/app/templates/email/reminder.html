@@ -1,0 +1,7 @@
+{% extends 'email/_layout.html' %}
+{% block heading %}{{ title }}{% endblock %}
+{% block body %}
+<p>{{ text }}</p>
+{% with link=site_url ~ (path or '/student'), label='Open it in the LMS' %}{% include 'email/_button.html' %}{% endwith %}
+<p style="color:#5C636B;font-size:13px;">An automatic reminder from {{ course }}. You get it only while the activity is still open for you.</p>
+{% endblock %}

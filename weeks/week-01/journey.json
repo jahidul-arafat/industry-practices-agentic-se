@@ -63,13 +63,13 @@
     {
       "id": "team",
       "label": "Join your team",
-      "title": "Join your team repository",
+      "title": "Join your team and its repository",
       "kind": "step",
       "minutes": 30,
-      "why": "Your team keeps all its work in one shared GitHub repository (repo).",
+      "why": "Your team forms in the LMS and keeps its code in one shared GitHub repository (repo).",
       "do": [
-        "Your quality and release lead creates the repo and invites you. Accept the email invite.",
-        "Clone it (copy it to your laptop). Make a branch: your own copy for one change.",
+        "In the LMS, open Team. Pick a free place and press Confirm and join team.",
+        "Accept the repo invite from your release lead. Clone it to your laptop and make a branch.",
         "Ask the agent to add your table row and docs/setup-checks/<username>.txt. Open a pull request."
       ],
       "dont": [
@@ -167,22 +167,22 @@
       "minutes": 60,
       "why": "A charter says who does what and how your team decides. It prevents fights later.",
       "do": [
-        "Let the agent draft CHARTER.md from your notes. Fix anything wrong or generic.",
+        "Let the agent draft the charter from your notes. Fix anything wrong or generic.",
         "Your SME (Orangebd expert) gives a list of problems. Rank your top three, with reasons.",
-        "One member opens a pull request. Each member adds their name and date under Signatures."
+        "Fill it in at Team › Charter in the LMS. Each member adds name and date under Signatures."
       ],
       "dont": [
         "Don't accept a rule your team does not really agree with."
       ],
-      "done_when": "The charter and ranking are on main with every signature.",
+      "done_when": "The charter is submitted in the LMS and the ranking is merged on main.",
       "submit": {
-        "what": "Team task: CHARTER.md and docs/problem-ranking.md",
-        "where": "Team repo. One member pastes the pull request link in the LMS home task."
+        "what": "Team task: the charter and docs/problem-ranking.md",
+        "where": "Charter: LMS, Team › Charter. Ranking: team repo; paste the pull request link in the LMS home task."
       },
       "links": [
         {
           "text": "Team tasks T1 and T2",
-          "href": "homework.md#t1-team-charter-merged-by-pull-request"
+          "href": "homework.md#t1-team-charter-filled-in-in-the-lms"
         }
       ]
     },
@@ -225,17 +225,17 @@
       "minutes": 30,
       "why": "A short reflection and an honest AI log show what you learned and how.",
       "do": [
-        "Write about 200 words with the reflection template.",
+        "Write about 200 words in Reflections in the LMS, then submit it.",
         "Check AI_USAGE_LOG.md has a row for every agent session this week.",
-        "Merge both through pull requests. Paste the links in the LMS home task."
+        "Merge the log through a pull request. Paste its link in the LMS home task."
       ],
       "dont": [
         "Don't leave out an AI session. Using AI is fine; hiding it is not."
       ],
-      "done_when": "The LMS shows your Week 1 home task as handed in.",
+      "done_when": "The LMS shows your reflection submitted and your Week 1 home task handed in.",
       "submit": {
-        "what": "reflections/<your-username>/week-01.md and your AI_USAGE_LOG.md rows",
-        "where": "Team repo pull requests. Links in the LMS home task, before the Week 2 class."
+        "what": "Your reflection and your AI_USAGE_LOG.md rows",
+        "where": "Reflection: LMS Reflections. Log: pull request link in the LMS home task. Before Week 2."
       },
       "links": [
         {

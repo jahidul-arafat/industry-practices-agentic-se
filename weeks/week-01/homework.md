@@ -3,26 +3,25 @@
 [← Week 1 overview](README.md)
 
 **Due:** before the start of the Week 2 class.
-**Where:** everything goes into your team repository on GitHub, through pull requests.
+**Where:** see [what goes where](README.md#hand-in-what-goes-where).
 **Feeds:** [Gate 1: Problem and as-is (Week 5, 15%)](../week-05/), plus the AI usage log (5%) and participation (5%).
 
 There are four team tasks and three individual tasks.
-Agents do the labour; you brainstorm, understand, explain and decide. Follow the five steps: **Ask → Inspect → Explain → Challenge and improve → Log**.
 You are marked on what you understand and can explain, not on how much you typed.
 
 ---
 
 ## Team tasks
 
-### T1. Team charter, merged by pull request
+### T1. Team charter, filled in in the LMS
 
-1. Fill in `CHARTER.md` in your team repository. It came from the [starter files](stream-b/examples/team-repo-starter/). The original template is [templates/team-charter.md](../../templates/team-charter.md).
+1. Open **Team › Charter** in the LMS. It has the same sections as the [charter template](../../templates/team-charter.md).
 2. Ask an agent (Copilot, or the local model) to draft each section from your team's discussion notes. Then inspect the draft together. Every agreement must be one the team really accepts. Change anything that is generic or wrong.
 3. Agree every section as a team: goal, roles, working agreements, how you decide, how you handle disagreement and non-contribution. Add one working agreement about AI agents (for example: "we read every diff before we merge").
-4. One member opens a pull request. **Every** member reviews it and approves.
-5. Each member then signs the charter in their own small commit (name and date under **Signatures**), through a second pull request or directly on that branch before merging.
+4. **Every** member reads the whole charter in the LMS and adds their name and the date under **Signatures**.
+5. One member submits it.
 
-**Done when:** `CHARTER.md` on `main` is complete, has every member's signature, and came in through a reviewed pull request.
+**Done when:** the charter in the LMS is complete, has every member's name under **Signatures**, and is submitted.
 
 ### T2. Problem choice, ranked with reasons
 
@@ -67,7 +66,7 @@ Each member:
 3. commits it on a branch and opens a pull request. A teammate reviews and merges it.
 
 The file must end with `RESULT: PASS`. That means Git, Python, Node.js, **Track 1** (Copilot CLI) and **Track 2** (Ollama running, a `qwen2.5-coder` model, Aider) all work.
-If you cannot get a `PASS`, commit what you have, and write in the pull request what fails and what you have tried. Your mentor will help.
+If you cannot get a `PASS`, commit what you have, and write in the pull request what fails and what you have tried. Ask for help in **Discussions** in the LMS, with the exact error, and tell your mentor.
 
 The output shows the name and email in your Git settings. If you do not want your email in the team repository, use your GitHub `noreply` email in Git (see the setup guide).
 
@@ -98,23 +97,17 @@ As a team, also make sure these are on `main`, each merged by a reviewed pull re
 
 ### I0. Week 1 quiz (in the LMS, 25 minutes)
 
-The graded quiz is in the [course LMS](https://agentic-se.62-171-148-12.sslip.io). It opens when your teacher unlocks it, and you get one attempt.
-It mixes question types, and most questions ask you to judge agent output. One or two ask you to explain a decision in your own words.
-
-Practise first. The three practice sets show your score and an explanation for every answer at once.
-
-- **Practice set 1** is public: [practice/set-1.json](practice/set-1.json). Take it in the LMS, or in the course image with `course-portal` and <http://localhost:8080/quiz/week-01>.
-- **Practice sets 2 and 3** are in the LMS only.
+Take the graded quiz in **Quizzes** in the LMS when your teacher opens it.
+Practise first with the three practice sets. How the quiz works and where the practice sets are: [Week 1 details, Quiz](details.md#quiz).
 
 ### I1. Weekly reflection
 
-Write about 200 words using the [weekly reflection template](../../templates/weekly-reflection.md).
-Save it as `reflections/<your-github-username>/week-01.md` in your team repository, and add it through a pull request.
+Write about 200 words and submit it in **Reflections** in the LMS. The questions are the ones in the [weekly reflection template](../../templates/weekly-reflection.md).
 
 For this week:
 
 - In question 1, explain **one** idea from the Stream A session in your own words: the four boxes, the project life cycle, why projects fail, or ownership.
-- In question 2, you may link to your charter or setup-check pull request.
+- In question 2, you may link to your setup-check pull request or mention your team charter.
 - In question 5, write one question you would ask a working software engineer.
 
 Write in your own words. If you use an AI tool to help with English, log it (task I3) and make sure the ideas are yours.
@@ -151,27 +144,20 @@ Week 1 homework is not marked on its own. It is checked by your mentor and count
 
 | What | Counts toward |
 |---|---|
-| Charter, ranking and pull request history | Gate 1 (process evidence) and the individual Git record (Week 13) |
+| Charter (in the LMS), ranking and pull request history | Gate 1 (process evidence) and the individual Git record (Week 13) |
 | Setup checks and agent proof | Readiness for Stream B labs; missing checks are followed up by your mentor |
 | Explain-back note | Individual mark (viva and Git record, Week 13) |
-| Reflection | Participation (5%) |
+| Reflection (in the LMS) | Participation (5%) |
 | AI usage log | AI usage log (5%) |
 | Hello checks, fee fix, comparison | Gate 1 (process evidence) |
 
 Your mentor will check that:
 
-- every member has at least three commits of their own (setup check, explain-back note and reflection), made through pull requests;
+- every member has at least three commits of their own, made through pull requests (the setup check and the explain-back note are two of them);
 - every agent change was made on a branch and reviewed by a person;
 - every pull request has a review from a teammate;
 - no file contains passwords, tokens or real personal data.
 
 ## Checklist
 
-- [ ] T1. `CHARTER.md` complete, reviewed, signed by everyone
-- [ ] T2. `docs/problem-ranking.md` merged
-- [ ] T3. `docs/setup-checks/<username>.txt` for every member, ending in `RESULT: PASS`
-- [ ] T4. Track 1 and Track 2 lines in each setup-check file; `hello/`, fixed `fees/`, `docs/agent-comparison.md` and `docs/week-01-who-does-what.md` merged
-- [ ] I0. Week 1 quiz done in the LMS; practice set explanations read
-- [ ] I1. `reflections/<username>/week-01.md` for every member
-- [ ] I2. `docs/explain-back/<username>-week-01.md` for every member
-- [ ] I3. `AI_USAGE_LOG.md` has a row for every agent session
+Each task above says when it is done. The Week 1 page in the LMS shows your progress.

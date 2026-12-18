@@ -8,7 +8,7 @@ Problem: <one sentence from the problem pack>. Mentor(s): <names>.
 ## Do this
 
 1. Add your row to the team table below, through a pull request.
-2. Agree and sign the [team charter](CHARTER.md).
+2. Agree and sign the team charter in the LMS (**Team › Charter**).
 3. Follow [how we work](docs/how-we-work.md): branches, pull requests, read every agent diff.
 4. Log every agent session in [AI_USAGE_LOG.md](AI_USAGE_LOG.md).
 5. Keep all documents in [docs/](docs/README.md).

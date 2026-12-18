@@ -19,6 +19,8 @@ More: [2.0: courses and terms](details.md#20-courses-terms-and-one-account) · [
 
 Image `jahidularafat/agentic-se-lms` on Docker Hub (amd64 + arm64); the server runs exactly the newest tag below. [How to release](details.md#release) · [older releases](details.md#release-history).
 
+**Candidate, not deployed:** `2.2.0-rc.1` (2026-12-18), from Master Prompt 02 ([report](../docs/lms-enhancements/final-report.md)). It adds a team seat matrix with safe parallel joins, a team workspace (tasks, meetings, minutes and action items), reflections and the team charter written in the LMS, peer feedback, one-view analytics, "Your next activity", reminders, and per-course feature switches. The server keeps running 2.1.0-rc.1 until the owner approves the candidate.
+
 | Tag | Date | What changed |
 |---|---|---|
 | 2.1.0-rc.1 | 2026-12-18 | LMS audit ([report](../docs/lms-audit/00-executive-summary.md)): Learning materials in the LMS, Teams and Discussions, voiding quiz attempts with course rules and undo, join codes for students only, one navigation per role, "To do next" and "Needs your attention", term dates as the one source, course-isolation security fixes |

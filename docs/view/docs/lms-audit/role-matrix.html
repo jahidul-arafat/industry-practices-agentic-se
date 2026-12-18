@@ -1,0 +1,210 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Role and permission matrix (LMS 2.1)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/lms-audit/role-matrix.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/lms-audit/role-matrix.md">source</a></p><h1 id="role-and-permission-matrix-lms-21">Role and permission matrix (LMS 2.1)</h1>
+<p>Roles are per course, except admin, which is global. One account can hold different roles in different courses: for example, faculty in one course and a student in another. Every rule below is enforced on the server. The pages only show or hide what the server allows.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Student</th>
+<th>TA</th>
+<th>Faculty</th>
+<th>Admin</th>
+<th>Where it is enforced</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Join a course with a student code</td>
+<td>Yes (not a course they teach)</td>
+<td>Only as a student of another course</td>
+<td>Only as a student of another course</td>
+<td>No (manages enrolments)</td>
+<td><code>courses.join_blocked</code> (page and POST)</td>
+</tr>
+<tr>
+<td>See own courses (My courses)</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes (plus every course in Admin › Courses)</td>
+<td><code>courses.my_courses</code></td>
+</tr>
+<tr>
+<td>Read Learning materials</td>
+<td>Open weeks</td>
+<td>All weeks and teacher notes</td>
+<td>All weeks and teacher notes</td>
+<td>All weeks and teacher notes</td>
+<td><code>materials.visible</code></td>
+</tr>
+<tr>
+<td>Take quizzes, submit assignments</td>
+<td>Yes</td>
+<td>No¹</td>
+<td>No¹ (preview only)</td>
+<td>No¹ (read-only "view as")</td>
+<td><code>require_student</code>, view-as guard</td>
+</tr>
+<tr>
+<td>Form and leave own team</td>
+<td>Yes, while formation is open</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td><code>teams._need_open</code></td>
+</tr>
+<tr>
+<td>Create, assign and move teams; set team rules</td>
+<td>No</td>
+<td>Read only</td>
+<td>Yes</td>
+<td>Yes</td>
+<td><code>require_staff</code></td>
+</tr>
+<tr>
+<td>Ask questions and reply in Discussions</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes, if in the course</td>
+<td><code>community.require_member</code></td>
+</tr>
+<tr>
+<td>Moderate Discussions (pin, close, hide, answered)</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td><code>discussions.moderate</code></td>
+</tr>
+<tr>
+<td>See team-only threads</td>
+<td>Own team only</td>
+<td>All</td>
+<td>All</td>
+<td>All</td>
+<td><code>discussions.visible_filter</code></td>
+</tr>
+<tr>
+<td>Mark quiz scripts and grade submissions</td>
+<td>No</td>
+<td>Yes (not their own work)</td>
+<td>Yes (not their own work)</td>
+<td>Yes</td>
+<td><code>GRADING_POSTS</code>, self-marking check</td>
+</tr>
+<tr>
+<td>Void an attempt and undo a void</td>
+<td>No</td>
+<td>Only if the course allows it</td>
+<td>Yes</td>
+<td>Yes</td>
+<td><code>logic.may_void</code>, course rule <code>ta_may_void</code></td>
+</tr>
+<tr>
+<td>Release results, lock or unlock, reseal, extra attempts</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+<td><code>require_staff</code> + <code>enter_course(need='staff')</code></td>
+</tr>
+<tr>
+<td>Reset a student's password, change name or email</td>
+<td>No</td>
+<td>No</td>
+<td>Only student-only accounts whose every course they teach</td>
+<td>Yes</td>
+<td><code>teacher.account_control</code></td>
+</tr>
+<tr>
+<td>Remove a student from the course (reversible)</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>membership <code>active</code></td>
+</tr>
+<tr>
+<td>Deactivate a whole account</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+<td>Admin › People</td>
+</tr>
+<tr>
+<td>Approve a sign-up</td>
+<td>No</td>
+<td>No</td>
+<td>Only sign-ups of their own course</td>
+<td>Yes</td>
+<td>membership check</td>
+</tr>
+<tr>
+<td>Edit course identity (code, title, term, staff)</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+<td>Admin › Courses</td>
+</tr>
+<tr>
+<td>Edit weeks, course information, defaults, void rules</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Course setup</td>
+</tr>
+<tr>
+<td>Institution settings, AI model, terms, bulk setup</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+<td><code>require_admin</code></td>
+</tr>
+<tr>
+<td>Change anything in a past or archived course</td>
+<td>No</td>
+<td>No</td>
+<td>No</td>
+<td>No (read-only for everyone)</td>
+<td><code>read_only_guard</code>, re-checked after a course switch</td>
+</tr>
+</tbody>
+</table>
+<p>¹ Staff take a quiz as a student only through their own staff-preview student record, which is left out of every statistic.</p>
+<p><strong>Course isolation.</strong> Any object opened by ID is checked against its own course; the session course is not used for this. The objects covered are attempts, quizzes, tasks, submissions, files, figures, threads and team invitations. A teacher of course A gets 403 or 404 on objects from course B. Someone who is faculty in A and only a TA in B has TA powers in B. Tests: <code>test_v20::test_course_isolation_403_by_any_url</code>, <code>test_v21::test_faculty_in_a_and_ta_in_b_has_no_faculty_powers_in_b</code>, <code>test_v21::test_discussions_are_per_course</code>, <code>test_v21::test_cannot_invite_someone_from_another_course</code>.</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

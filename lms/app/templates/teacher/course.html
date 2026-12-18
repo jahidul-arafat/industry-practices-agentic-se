@@ -33,6 +33,17 @@ Weighting is on <a href="/teacher/weights">Weighting</a>; quizzes on <a href="/t
 <label class="plain"><input type="checkbox" name="ai_enabled" value="1" {{ 'checked' if ca.enabled }}> AI features on in this course</label><br>
 {% for k, label in features.items() %}{% set allowed = admin_ai.features.get(k, True) %}<label class="plain"><input type="checkbox" name="f_{{ k }}" value="1" {{ 'checked' if ca.features.get(k, True) and allowed }} {{ 'disabled' if not allowed }}> {{ label }}{% if not allowed %} <span class="muted">(off by the admin)</span>{% endif %}</label><br>{% endfor %}</fieldset>
 <p><button class="btn">Save defaults and AI</button></p></form>
+<h2 id="features">What this course uses</h2>
+<form method="post" action="/teacher/course/features" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<p class="small">Turn off what your course does not use. It disappears from the students' menus, dashboards and reminders; anything already written is kept and comes back if you turn it on again.</p>
+{% for k, label in feature_names.items() %}<label class="plain"><input type="checkbox" name="{{ k }}" value="1" {{ 'checked' if feats.get(k, True) }}> {{ label }}{% if feature_needs.get(k) %} <span class="small muted">(needs {{ feature_names[feature_needs[k]]|lower }})</span>{% endif %}</label><br>{% endfor %}
+<fieldset><legend>Automatic reminders (when on): days before a deadline</legend>
+<label for="rt">Team formation</label><input class="input-narrow" type="number" id="rt" name="team_days" min="0" max="14" value="{{ rem.team_days }}">
+<label for="rr">Reflections and documents</label><input class="input-narrow" type="number" id="rr" name="reflection_days" min="0" max="14" value="{{ rem.reflection_days }}">
+<label for="rf">Feedback forms</label><input class="input-narrow" type="number" id="rf" name="feedback_days" min="0" max="14" value="{{ rem.feedback_days }}">
+<p class="small muted">Each student gets each reminder once, and only for work not yet done.</p></fieldset>
+<p><button class="btn small">Save</button></p></form>
+
 <h2 id="attempts">Voided quiz attempts</h2>
 <form method="post" action="/teacher/course/attempts" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
 <p class="small">What happens when a teacher voids a student's quiz attempt (on the attempt's page or from the quiz's attempt list). A voided attempt is never deleted, and every void is in the audit log.</p>

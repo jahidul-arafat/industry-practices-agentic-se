@@ -1,0 +1,16 @@
+{% extends 'base.html' %}{% set title = 'Reflections and documents' %}
+{% block content %}
+<h1>Reflections and documents</h1>
+{% if team and only_team %}{% include 'student/_team_nav.html' %}{% endif %}
+<p class="muted">Write them here. Your work is saved as you type; submit when you are ready.</p>
+{% set shown = namespace(n=0) %}
+<table><tr><th>Activity</th><th>Week</th><th>Due</th><th>Status</th><th></th></tr>
+{% for i in items %}{% if (not only_team or i.t.owner == 'team') and not i.status_text.startswith('Submitted') %}{% set shown.n = shown.n + 1 %}<tr><td>{{ i.t.title }} <span class="small muted">· {{ 'team' if i.t.owner == 'team' else 'individual' }}</span></td>
+<td>{{ unit(i.week, False) if i.week else '–' }}</td><td>{{ i.due|dt if i.due else '–' }}</td>
+<td>{% if i.status_text == 'Not started' %}<span class="badge">Not started</span>{% elif i.status_text == 'Draft saved' %}<span class="badge late">Draft saved</span>{% else %}<span class="badge ok">{{ i.status_text }}</span>{% endif %}</td>
+<td><a href="{{ i.url }}">{{ 'Start' if i.status_text == 'Not started' else ('Continue' if i.status_text == 'Draft saved' else 'View') }}</a></td></tr>{% endif %}{% endfor %}
+</table>
+{% set done = items|selectattr('status', 'equalto', 'submitted')|list %}
+{% if done %}<details class="card"><summary>Submitted ({{ done|length }})</summary><ul>{% for i in done %}{% if not only_team or i.t.owner == 'team' %}<li><a href="{{ i.url }}">{{ i.t.title }}{% if i.week %} · {{ unit(i.week, False) }}{% endif %}</a> · {{ i.status_text }}</li>{% endif %}{% endfor %}</ul></details>{% endif %}
+{% if not shown.n %}<p class="muted">Nothing is open right now.{% if not team %} Team documents appear once you are in a team.{% endif %}</p>{% endif %}
+{% endblock %}

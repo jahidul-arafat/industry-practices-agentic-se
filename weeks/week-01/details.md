@@ -61,12 +61,12 @@ Path B, the native install, is the alternative for students who cannot run Docke
 
 ## Quiz
 
-The graded Week 1 quiz is in the [course LMS](https://agentic-se.62-171-148-12.sslip.io). It mixes question types, half Stream A and half Stream B, and most questions ask you to judge agent output.
+The graded Week 1 quiz is in **Quizzes** in the [course LMS](https://agentic-se.62-171-148-12.sslip.io) (25 minutes). It mixes question types, half Stream A and half Stream B, and most questions ask you to judge agent output. One or two ask you to explain a decision in your own words.
 It opens when the teacher unlocks it. Each student gets one attempt.
 
 Three practice sets help you prepare. Each shows your score and an explanation for every answer straight away.
 
-- Practice set 1 is public: [practice/set-1.json](practice/set-1.json). In the course image, run `course-portal` and open <http://localhost:8080/quiz/week-01>.
+- Practice set 1 is public: [practice/set-1.json](practice/set-1.json). Take it in the LMS, or in the course image: run `course-portal` and open <http://localhost:8080/quiz/week-01>.
 - Practice sets 2 and 3 are in the LMS only.
 - Instructors can show practice set 1 on the projector with `course-portal`.
 
@@ -89,7 +89,7 @@ In the course portal (`course-portal`), follow the links on this page, or open *
 
 ## Homework and slides
 
-- [Homework](homework.md): team charter, problem ranking, setup checks with agent proof, explain-back note, quiz, reflection, AI usage log. Due before the Week 2 class.
+- [Homework](homework.md): team charter (LMS), problem ranking, setup checks with agent proof, explain-back note, quiz (LMS), reflection (LMS), AI usage log. Due before the Week 2 class.
 - [Slides (PDF)](slides/week-01-slides.pdf) and [LaTeX source](slides/week-01-slides.tex)
 
 ## Course files used this week
@@ -111,21 +111,19 @@ Before the lab:
 - [ ] Course image running (Path A), or every tool installed natively (Path B)
 - [ ] Track 1: signed in to Copilot in VS Code (agent mode works) and Copilot CLI installed
 - [ ] Track 2: Ollama installed on your computer, `qwen2.5-coder` model pulled, context set to 8192; Aider ready (in the image, or installed)
-- [ ] Setup check run; last line says `RESULT: PASS`
+- [ ] Setup check run and passing ([task T3](homework.md#t3-every-members-setup-check-committed))
 
 In class:
 
 - [ ] Stream A: mapped "who does what" with an AI assistant, found its mistakes and explained one part
-- [ ] Joined a team of 4 or 5 in the LMS (Team page) and agreed a starting role
+- [ ] Joined a team of 4 or 5 in the LMS (**Team**) and agreed a starting role
 - [ ] Read the problem pack with your team
 - [ ] Cloned the team repository and asked the agent to explain it
 - [ ] Opened your first agent-made pull request, read the diff, and reviewed a teammate's
 
 Before Week 2:
 
-- [ ] Experiments 1 to 7 done, each with an explain-back and a log row
-- [ ] Week 1 [quiz](#quiz) done, explanations read
-- [ ] All [homework](homework.md) tasks merged into your team repository
+- [ ] Experiments 1 to 7 and every [homework](homework.md) task done (the Week 1 page in the LMS ticks them off)
 
 ## Feeds into
 

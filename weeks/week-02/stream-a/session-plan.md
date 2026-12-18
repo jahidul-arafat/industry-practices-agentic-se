@@ -205,14 +205,13 @@ Tell them:
 
 - This week in Stream B they will plan and run real interviews with their mentor.
 - They will record findings and questions as GitHub Issues and fill problem canvas v1.
-- Their individual reflection is due before Week 3 (template: [weekly reflection](../../../templates/weekly-reflection.md)).
+- Their individual reflection is due before Week 3, in the LMS (**Reflections**).
 
 ## Individual reflection
 
-Every student writes a short reflection (about 200 words) using the [weekly reflection template](../../../templates/weekly-reflection.md).
+Every student writes a short reflection (about 200 words) and submits it in the LMS (**Reflections**). The questions are in the [weekly reflection template](../../../templates/weekly-reflection.md).
 Suggested focus for this week: "One thing I believed about our problem on Monday that I now doubt."
-Save it in the team repo as `reflections/<github-username>/week-02.md`.
-See [homework](../homework.md).
+See [homework](../homework.md), task 9.
 
 ## Further reading (optional)
 

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% set title = t.title %}
+{% block content %}
+<h1>{{ t.title }}</h1>
+<form method="get" class="inline-form">{% if t.weeks %}<label for="rw">Week</label> <select id="rw" name="week">{% for w in weeks %}<option value="{{ w }}" {{ 'selected' if w == week }}>{{ unit(w, False) }}</option>{% endfor %}</select>{% endif %}
+<label for="rs">Show</label> <select id="rs" name="show"><option value="">everyone</option><option value="none" {{ 'selected' if show == 'none' }}>not started</option><option value="draft" {{ 'selected' if show == 'draft' }}>draft only</option><option value="submitted" {{ 'selected' if show == 'submitted' }}>submitted</option></select> <button class="btn small secondary">Show</button></form>
+<div class="stats"><div class="stat"><b>{{ stats.eligible }}</b>{{ 'teams' if t.owner == 'team' else 'students' }}</div><div class="stat"><b>{{ stats.submitted }}</b>submitted</div>
+<div class="stat"><b>{{ stats.draft }}</b>draft</div><div class="stat"><b>{{ stats.none }}</b><a href="?week={{ week }}&amp;show=none">not started</a></div>
+<div class="stat"><b>{{ (stats.rate ~ '%') if stats.rate is not none else '–' }}</b>completion</div><div class="stat"><b>{{ stats.awaiting_feedback }}</b>awaiting feedback</div></div>
+{% if due %}<p class="small muted">Due {{ due|dt }}.</p>{% endif %}
+<table><tr><th>{{ 'Team' if t.owner == 'team' else 'Student' }}</th><th>Status</th><th>Feedback</th><th></th></tr>
+{% for x in rows %}<tr><td>{% if x.user %}<a href="/teacher/student/{{ x.user.id }}">{{ x.label }}</a>{% else %}{{ x.label }}{% endif %}</td>
+<td>{% if x.status == 'submitted' %}<span class="badge ok">Submitted</span>{% if x.late %} <span class="badge late">late</span>{% endif %}{% elif x.status == 'draft' %}<span class="badge late">Draft</span>{% else %}<span class="badge">Not started</span>{% endif %}</td>
+<td>{% if x.r and x.r.feedback_released %}released{% elif x.r and x.r.feedback %}draft{% else %}–{% endif %}</td>
+<td>{% if x.r and x.status != 'none' %}<a href="/teacher/forms/response/{{ x.r.id }}">Open</a>{% endif %}</td></tr>{% endfor %}</table>
+{% if user.is_staff and stats.submitted %}<form method="post" action="/teacher/forms/{{ t.id }}/release"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="week" value="{{ week }}"><button class="btn small secondary">Release all draft feedback for this week</button></form>{% endif %}
+<p><a href="/teacher/forms">← All reflections and documents</a></p>
+{% endblock %}

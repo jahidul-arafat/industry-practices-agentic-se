@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% set title = t.title if t else 'New activity' %}
+{% block content %}
+<h1>{{ t.title if t else 'New reflection or document' }}</h1>
+<form method="post" action="{{ '/teacher/forms/' ~ t.id ~ '/edit' if t else '/teacher/forms/new' }}" class="card"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="ft">Title</label><input type="text" id="ft" name="title" value="{{ t.title if t else '' }}" maxlength="200" required>
+<label for="fk">Type</label><select id="fk" name="kind"><option value="reflection" {{ 'selected' if t and t.kind == 'reflection' }}>Reflection</option><option value="document" {{ 'selected' if t and t.kind == 'document' }}>Document (fillable template)</option></select>
+<label for="fo">Answered by</label><select id="fo" name="owner"><option value="individual" {{ 'selected' if t and t.owner == 'individual' }}>each student</option><option value="team" {{ 'selected' if t and t.owner == 'team' }}>each team (one shared answer)</option></select>
+<label for="fi">Introduction (optional)</label><textarea id="fi" name="intro" rows="2">{{ t.intro if t else '' }}</textarea>
+<label for="fq">Questions: one per line. Add help after " | ". End a line with "(short)" for a one-line answer.</label><textarea id="fq" name="questions" rows="8" required>{{ qlines }}</textarea>
+<label for="fw">Opens in weeks (e.g. "1-14"; empty = once)</label><input type="text" id="fw" name="weeks" value="{{ weeks_text }}">
+<label for="fd">Weekly: due this many days after the week starts (optional)</label><input class="input-narrow" type="number" id="fd" name="due_days" min="0" max="30" value="{{ t.due_days if t and t.due_days is not none else '' }}">
+<label for="fa">Once: due (optional, course time)</label><input type="datetime-local" id="fa" name="due_at" value="{{ due_input or '' }}">
+<label for="fv">Who sees an individual answer</label><select id="fv" name="visibility"><option value="staff" {{ 'selected' if not t or t.visibility == 'staff' }}>the student and the teachers</option><option value="team" {{ 'selected' if t and t.visibility == 'team' }}>also the student's team</option></select>
+<label class="plain"><input type="checkbox" name="graded" value="1" {{ 'checked' if t and t.graded }}> Teachers give a mark</label>
+<label for="fp">Out of (if marked)</label><input class="input-narrow" type="number" step="any" id="fp" name="max_points" value="{{ t.max_points if t and t.max_points is not none else '' }}">
+<p><button class="btn">Save</button></p></form>
+{% if t %}<form method="post" action="/teacher/forms/{{ t.id }}/edit"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="toggle" value="1"><button class="btn small secondary">{{ 'Close this activity' if t.active else 'Open it again' }}</button></form>{% endif %}
+{% endblock %}

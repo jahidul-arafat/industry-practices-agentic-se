@@ -1,0 +1,147 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teacher analytics: metric definitions (LMS 2.2)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/lms-enhancements/analytics-metric-definitions.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/lms-enhancements/analytics-metric-definitions.md">source</a></p><h1 id="teacher-analytics-metric-definitions-lms-22">Teacher analytics: metric definitions (LMS 2.2)</h1>
+<p>The teacher page <code>/teacher/analysis</code> shows one view at a time. <code>/teacher/analysis.csv</code> with the same query string
+(<code>view</code>, <code>week</code>, <code>team</code>, <code>quiz</code>, <code>template</code>) downloads exactly the figures, table rows and list shown on screen.
+All calculations live in <code>lms/app/analytics.py</code>, one function per view.</p>
+<h2 id="rules-that-apply-to-every-view">Rules that apply to every view</h2>
+<ul>
+<li><strong>Who counts.</strong> Class students only: a student role in this course with an active membership
+  (<code>User.class_member()</code>), whose account is active. Staff preview records (<code>is_preview</code>) never count.
+  Students removed from the course (inactive membership) or with a deactivated account are left out, and so
+  are their responses.</li>
+<li><strong>Course.</strong> Every query is limited to the current course. Another course's quizzes, tasks, forms, meetings
+  and students never appear.</li>
+<li><strong>Team filter.</strong> When a team is chosen, only class students whose team (in this course) is that team count.</li>
+<li><strong>Missing is not zero.</strong> A value that cannot be computed (nothing set, nobody measured) is shown as <code>–</code>
+  (no data) in cards, tables, CSV and charts (the chart draws a <code>–</code> marker instead of a bar). A real zero is
+  shown as <code>0</code> and drawn as a hairline bar. Words are used where they say more: "no work set", "no marks yet",
+  "not released", "no counted attempt".</li>
+<li><strong>Medians</strong> use Python's <code>statistics.median</code>, rounded to one decimal. Percentages are rounded to whole numbers.</li>
+</ul>
+<h2 id="overview">Overview</h2>
+<ul>
+<li><strong>Active students</strong>: count of class students (team filter applies).</li>
+<li><strong>Median overall grade to date</strong>: median of each student's overall grade <em>to date</em> (see Overall grades) over
+  students who have one. Students with no marks are left out; if nobody has marks it shows <code>–</code>.</li>
+<li><strong>Assignments submitted</strong>: numerator = submissions to week-assigned tasks set for the student; denominator =
+  week-assigned tasks set for the student (everyone / their team / them). <code>–</code> when nothing is set.</li>
+<li><strong>Students who may need help</strong>: count from the Support view.</li>
+<li><strong>Weekly trend chart</strong>: per week with any data, the median of students' best counted graded score that week, and
+  assignments submitted %. A week without graded scores or without tasks shows <code>–</code> for that series.</li>
+</ul>
+<h2 id="weekly-progress">Weekly progress</h2>
+<ul>
+<li><strong>Completion (per week)</strong>: numerator = students who have a counted attempt on the week's graded quiz (when the
+  week has one) <strong>and</strong> have submitted every assignment of that week set for them; denominator = class students.</li>
+<li>Weeks with no graded quiz and no assignment: "no work set", completion <code>–</code>.</li>
+<li><strong>Median weekly completion</strong>: median over weeks that have set work.</li>
+<li><strong>Drill-down</strong> (choose a week): students who have not completed it and what is missing.</li>
+<li>Voided attempts do not count (unless the course rule says voided attempts count for grades).</li>
+</ul>
+<h2 id="quizzes-graded-quiz-chosen-with-the-quiz-filter">Quizzes (graded quiz chosen with the Quiz filter)</h2>
+<ul>
+<li><strong>Counted attempt</strong>: the attempt the grade book uses, <code>logic.best_for_grade</code> over attempts that pass
+  <code>logic.graded_attempt_filter()</code> (submitted; voided attempts excluded unless the course rule counts them).</li>
+<li><strong>Students with a counted attempt</strong>: students with one / class students.</li>
+<li><strong>Median score</strong>: median of the counted attempts' percentages. Students without one are listed, not counted as 0.</li>
+<li><strong>Awaiting marking</strong>: counted attempts that are not fully marked yet (the best attempt so far is used).</li>
+<li><strong>Results to students</strong>: "released" or "not released". This is a teacher view, so it uses submitted attempts
+  whether or not results are released to students.</li>
+<li><strong>Score distribution</strong>: students per 10-point band of their counted attempt (90–100 is one band).</li>
+<li><strong>Per-question class score</strong>: points earned / points possible over the counted attempts; <code>–</code> for a question
+  with no answers.</li>
+</ul>
+<h2 id="assignments-week-filter-tasks-of-that-week">Assignments (week filter: tasks of that week)</h2>
+<ul>
+<li><strong>Expected</strong>: class students the task is set for (everyone, their team, or them).</li>
+<li><strong>On time / late</strong>: a submission exists; <em>late</em> is the flag set when it was submitted. A mark entered by a
+  teacher without a portal submission counts as submitted.</li>
+<li><strong>Missing</strong>: no submission and the deadline has passed.</li>
+<li><strong>Not yet due</strong>: no submission, and the deadline is in the future or there is none. Never counted as missing.</li>
+<li><strong>Submitted %</strong>: (on time + late) / expected; <code>–</code> when nothing is expected.</li>
+<li><strong>Drill-down</strong>: every missing submission (student, assignment, due date).</li>
+</ul>
+<h2 id="overall-grades">Overall grades</h2>
+<ul>
+<li><strong>Overall to date</strong>: the course weighting over marked items only (the same number as the Overall grades page,
+  <code>grades.compute</code>): each category = earned / possible over marked items, weighted over categories that have marks.
+  Unreleased quiz results count (teacher view). Quiz attempts awaiting marking and voided attempts do not.</li>
+<li><strong>Students with marks</strong>: students with a to-date grade / class students. <strong>No marks yet</strong> is shown separately,
+  never as 0%.</li>
+<li><strong>Drill-down</strong>: students below 50% to date, and students with no marks yet (with their <em>final</em> figure, where
+  unmarked items count as 0).</li>
+</ul>
+<h2 id="team-formation">Team formation</h2>
+<ul>
+<li><strong>Places</strong>: the course's maximum team size (team rules).</li>
+<li><strong>Full</strong>: members = maximum (more than the maximum shows "over the limit" and counts as full).
+  <strong>Incomplete</strong>: at least one member but fewer than the maximum (marked "below minimum" under the minimum).
+  <strong>Empty</strong>: a team name with no members.</li>
+<li><strong>Students without a team</strong>: class students with no team / class students. Preview records sitting in a team
+  are not drawn and do not fill a place.</li>
+<li>The team filter does not apply to this view.</li>
+</ul>
+<h2 id="reflections-reflection-and-week-filters">Reflections (Reflection and Week filters)</h2>
+<ul>
+<li><strong>Eligible</strong>: individual reflections: class students; team reflections: teams with at least one class student.</li>
+<li><strong>Submitted</strong>: the response for that template and week has status <code>submitted</code>. <strong>Draft</strong>: saved, not submitted
+  (drafts never count as submitted). <strong>Not started</strong>: no response.</li>
+<li><strong>Completion</strong>: submitted / eligible; <code>–</code> when nobody is eligible.</li>
+<li>Non-weekly reflections use week 0 ("once"). Without a week filter the latest week with responses is shown.</li>
+<li>Responses from preview records or removed students are ignored because they are not eligible.</li>
+<li><strong>Drill-down</strong>: students (or teams) who have not submitted for the chosen week, with their status.</li>
+</ul>
+<h2 id="peer-feedback">Peer feedback</h2>
+<ul>
+<li><strong>Expected per student</strong>: <em>peer</em> = one per teammate (team size − 1, class students only); <em>team</em> = one if the
+  student is in a team; <em>course</em> and <em>self</em> = one.</li>
+<li><strong>Submitted</strong>: submitted responses from the student to that form, capped at what is expected. Drafts do not count.</li>
+<li><strong>Completion</strong>: submitted / expected; <code>–</code> when nothing is expected.</li>
+<li><strong>Drill-down</strong>: students with responses still to give (submitted x of y).</li>
+</ul>
+<h2 id="team-meetings">Team meetings</h2>
+<ul>
+<li><strong>Meetings</strong>: meetings of the course's teams, cancelled ones excluded. <strong>Held</strong>: status <code>held</code>.</li>
+<li><strong>Minutes submitted for held meetings</strong>: held meetings whose minutes status is <code>submitted</code> / held meetings.
+  Draft minutes do not count. <code>–</code> when none are held.</li>
+<li><strong>Open action items</strong>: team tasks created from a meeting whose status is not <code>done</code>.</li>
+<li><strong>Drill-down</strong>: held meetings without submitted minutes (team, meeting, date, minutes status).</li>
+</ul>
+<h2 id="students-who-may-need-help-support">Students who may need help (Support)</h2>
+<ul>
+<li>The existing rules (<code>logic.AT_RISK_RULES</code>): a graded quiz below 50% (fully marked counted attempts; voided
+  excluded), two or more assignments missing after their deadline, no login for 7 days (or never).</li>
+<li><strong>Count</strong>: flagged students / class students; each rule's count (a student may match several rules).</li>
+<li>The list keeps the advisory "AI explain" button. These are prompts for a conversation, not judgements.</li>
+</ul></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

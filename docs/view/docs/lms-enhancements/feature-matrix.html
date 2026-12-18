@@ -1,0 +1,339 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feature discovery and implementation matrix (LMS 2.2.0-rc.1)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/lms-enhancements/feature-matrix.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/lms-enhancements/feature-matrix.md">source</a></p><h1 id="feature-discovery-and-implementation-matrix-lms-220-rc1">Feature discovery and implementation matrix (LMS 2.2.0-rc.1)</h1>
+<p>The starting point was LMS 2.1.0-rc.1, which is live now. Each feature was classified before any work started, using the brief's §2 categories. The table records what was found and what was done.</p>
+<p>"Verified" means at least one automated test plus a check in a real browser or over HTTP with synthetic accounts. Results are in <a href="/industry-practices-agentic-se/view/docs/lms-enhancements/acceptance-test-results.html">acceptance-test-results.md</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Existed before 2.2?</th>
+<th>Condition found</th>
+<th>Action</th>
+<th>Now</th>
+<th>Verified</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Interactive team formation</td>
+<td>Partly (2.1 Teams page: create, invite, ask to join)</td>
+<td>Implemented but complicated: no overview of free places, every join needed an invitation or request</td>
+<td>Added "open" mode with a seat matrix (default); invitation mode kept as an option; teacher-only mode</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Team position matrix</td>
+<td>No</td>
+<td>Missing</td>
+<td>Teams × places grid. Places are free, taken, locked or yours, shown by shape, symbol and label as well as colour. "Show only teams with free places". "Confirm and join team"</td>
+<td>Working</td>
+<td>Yes (375 px)</td>
+</tr>
+<tr>
+<td>Concurrent allocation protection</td>
+<td>Partly (2.1 checked capacity, but not under a lock)</td>
+<td>Implemented but unsafe under concurrency</td>
+<td>Every team change takes a lock on the course row first, then checks capacity again; joins are idempotent</td>
+<td>Working</td>
+<td>Yes: parallel tests (200 students, last-place race ×25)</td>
+</tr>
+<tr>
+<td>Team formation configuration</td>
+<td>Partly (on/off, size, deadline, lock)</td>
+<td>Partial</td>
+<td>Added mode, opening time, create and invite permissions, name visibility, per-team lock, team roles, creating N empty teams, placing unassigned students, feasibility check</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Teacher team monitoring</td>
+<td>Partly (list of teams)</td>
+<td>Partial</td>
+<td>Overview figures, "below the minimum" filter, unassigned list, reminder button; analytics view "Team formation"</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Team workspace</td>
+<td>No</td>
+<td>Missing</td>
+<td>/student/team became the team overview (members, next meeting, open tasks, team documents, repository link) with a team sub-menu</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Team responsibilities (roles)</td>
+<td>No (only in the repo charter)</td>
+<td>External dependency</td>
+<td>Each student picks their own team role from the course's list (or free text if the list is empty)</td>
+<td>Working</td>
+<td>Yes (tests)</td>
+</tr>
+<tr>
+<td>Team task management</td>
+<td>No</td>
+<td>Missing</td>
+<td>Team tasks with assignee, due date, statuses To do / In progress / Under review / Done, reopen</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Meeting management</td>
+<td>No</td>
+<td>External (charter "meeting times", repo files)</td>
+<td>Schedule, agenda, facilitator and recorder, cancel, reschedule</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Meeting minutes</td>
+<td>No</td>
+<td>Missing</td>
+<td>Attendance (present, absent, apology), summary, decisions, issues, next meeting; save draft or submit; read-only after submit; version check</td>
+<td>Working</td>
+<td>Yes (375 px)</td>
+</tr>
+<tr>
+<td>Meeting action items → tasks</td>
+<td>No</td>
+<td>Missing</td>
+<td>Action-item rows in the minutes create or update team tasks; no double entry</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Individual reflection</td>
+<td>No (repo PR, then pasted link)</td>
+<td>External dependency (LMS-053)</td>
+<td>Forms engine; weekly reflection built from templates/weekly-reflection.md (its 5 questions unchanged)</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Team reflection / shared documents</td>
+<td>No</td>
+<td>External dependency</td>
+<td>Same engine with "answered by each team"; team charter built from templates/team-charter.md; optimistic version check</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Recurring reflections</td>
+<td>No</td>
+<td>Missing</td>
+<td>"Opens in weeks 1-14"; opens only up to the current teaching week; optional "due N days after the week starts"</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Autosave / draft / resume / history</td>
+<td>No</td>
+<td>Missing</td>
+<td>Autosave 15 s after typing and when leaving the page; drafts kept; every submitted version kept</td>
+<td>Working</td>
+<td>Yes (browser)</td>
+</tr>
+<tr>
+<td>Teacher feedback on reflections</td>
+<td>No</td>
+<td>Missing</td>
+<td>Feedback and optional mark per response; private until released; "release all"</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Peer feedback</td>
+<td>No</td>
+<td>Missing</td>
+<td>Peer, team, course and self forms; items, scale and prompts set by the teacher; anonymous to the recipient; summary only after release and only when ≥2 answered</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Feedback dashboard (student)</td>
+<td>Partly (/student/feedback: teacher notes and marks)</td>
+<td>Inconsistent</td>
+<td>One Feedback page: asked of you, from teammates, from teachers, plus a link to marks</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Fillable templates</td>
+<td>No</td>
+<td>External (copy into repo)</td>
+<td>Any course template file can become a form ("Make one from a course template"); charter done; problem canvas and AI usage log stay in the repo (repo artefacts graded at gates)</td>
+<td>Partial (by design)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Handouts</td>
+<td>Yes (2.1 Learning materials)</td>
+<td>Fully implemented</td>
+<td>Kept; the week page links to them</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Week 1 simplification</td>
+<td>—</td>
+<td>Implemented but complicated</td>
+<td>README with 3 layers and 6 steps; duplicates in the Markdown pages removed; LMS week page "What you need to do" with live ticks and a progress bar</td>
+<td>Working (see limits)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>GitHub dependency reduction</td>
+<td>Partly (2.1)</td>
+<td>Partial</td>
+<td>Reflections, charter, team registration and help moved to the LMS; Git work kept on GitHub</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Analytics dropdown</td>
+<td>No (one page with every chart)</td>
+<td>Implemented but complicated</td>
+<td>One chosen view; 10 views; views hidden when the feature is off or there is no data</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Animated charts</td>
+<td>No</td>
+<td>Missing</td>
+<td>Inline SVG: bars grow, lines draw, cells fade in (≤0.4 s), off under prefers-reduced-motion; final numbers in the HTML</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Analytics filters</td>
+<td>No</td>
+<td>Missing</td>
+<td>Week, team, quiz, reflection; kept when switching view; reset</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Analytics drill-down</td>
+<td>No</td>
+<td>Missing</td>
+<td>Lists of who is missing or below, linked to student pages; table alternative; CSV of the current view</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Teacher attention dashboard</td>
+<td>Partly (2.1 "Needs your attention")</td>
+<td>Partial</td>
+<td>Added teams below the minimum, unsubmitted reflections after the due date, feedback waiting, peer forms not finished, meetings with no minutes; each links to a filtered list</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Student next action</td>
+<td>Partly (2.1 "To do next")</td>
+<td>Partial</td>
+<td>"Your next activity" panel with the reason; the list also covers reflections, peer feedback, team tasks and meetings</td>
+<td>Working</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Course feature configuration</td>
+<td>No</td>
+<td>Missing</td>
+<td>Course setup › What this course uses: 13 switches; turning one off hides it from menus, dashboards and reminders, refuses its pages, and keeps the records</td>
+<td>Working</td>
+<td>Yes (Scenario F, 3 configurations)</td>
+</tr>
+<tr>
+<td>Academic automation (reminders)</td>
+<td>No (digest only)</td>
+<td>Missing</td>
+<td>Reminders for team deadline, reflection or document due, and peer form closing; stored once per student and item; in the LMS, plus email if configured; off by default</td>
+<td>Working</td>
+<td>Yes (idempotence test)</td>
+</tr>
+<tr>
+<td>Attendance (course-wide)</td>
+<td>No</td>
+<td>Missing</td>
+<td>Not built: only meeting attendance</td>
+<td>Not done</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Notification centre / preferences</td>
+<td>No</td>
+<td>Missing</td>
+<td>Reminders show on Home; there is no per-user preferences page</td>
+<td>Partial</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Admin analytics</td>
+<td>No</td>
+<td>Missing</td>
+<td>Not built (P3)</td>
+<td>Not done</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PDF export of forms and minutes</td>
+<td>No</td>
+<td>Missing</td>
+<td>Not built (browser print works)</td>
+<td>Not done</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="answers-to-the-briefs-18-questions-short">Answers to the brief's §18 questions (short)</h2>
+<p><strong>Student independence (1–15).</strong>
+- Yes for joining a team (3 steps), seeing free places, completing reflections, documents and feedback, organising meetings, seeing tasks and deadlines, recovering drafts, and working on a phone.
+- A student can now tell required from optional work on the LMS week page, and the Week 1 README lists the steps first.</p>
+<p><strong>Teacher workload (16–30).</strong>
+- Teachers no longer allocate teams by hand; empty teams can be generated and leftover students placed automatically.
+- Weekly reflections are set up once; completion and missing lists are computed; reminders are automatic when turned on.
+- One page per activity shows everyone's status.
+- No GitHub visits are needed for team or reflection admin.</p>
+<p><strong>Course complexity (31–40).</strong> Week 1 still has about as many words as before (+1.9%). The landing page and the LMS week page now put the required steps first. Repeated rules remain only inside the self-contained journey cards (see the Week 1 doc).</p>
+<p><strong>Analytics (41–55).</strong>
+- One chart at a time instead of 6 on the old page (2 + 2 per graded quiz).
+- Filters, drill-down, a table alternative and CSV are in place.
+- Missing data is shown as "–", not 0.</p>
+<p><strong>Flexibility (56–65).</strong> Features can be switched per course; the course can run without teams, GitHub or reflections; team sizes, reflection questions and peer items are configurable; any template file can become a form; terms like "Week" follow the course's unit setting.</p>
+<p>What is still hardcoded:
+- the seat-matrix team naming "Team NN" (a teacher can create teams with any name);
+- the English interface.</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>
