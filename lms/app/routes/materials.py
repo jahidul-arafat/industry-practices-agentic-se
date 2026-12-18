@@ -33,10 +33,33 @@ def _viewer(request: Request, user, db):
     return staff, bool(course and (course.settings or {}).get('sync_repo'))
 
 
+def week_content(db, course_id):
+    """2.4: {week: {title, intro, objectives, lecture, reading, tutorial, practical, team}} stored with the course, or {}."""
+    c = db.get(Course, course_id) if course_id else None
+    return ((c.settings or {}).get('week_content') or {}) if c else {}
+
+
+@router.get('/materials/week/{week}')
+def materials_week(week: int, request: Request, user=Depends(require_user), db: Session = Depends(get_db)):
+    from .. import policy as _p
+    staff, _ = _viewer(request, user, db)
+    w = week_content(db, request.state.course_id).get(str(week))
+    if not w or not (staff or _p.week_open(week)):
+        raise HTTPException(404)
+    return render(request, 'materials/week.html', week=week, w=w, staff=staff, n=len(week_content(db, request.state.course_id)))
+
+
 @router.get('/materials')
 def materials_index(request: Request, user=Depends(require_user), db: Session = Depends(get_db)):
     staff, has = _viewer(request, user, db)
     data = M.index(staff) if has else {'units': [], 'extra': []}
+    if not has:                                             # 2.4: a course with its own week content (no repository)
+        from .. import policy as _p
+        wc = week_content(db, request.state.course_id)
+        if wc:
+            has = True
+            data = {'extra': [], 'units': [{'url': f'/materials/week/{w}', 'title': f'Week {w}: {wc[str(w)]["title"]}', 'open': _p.week_open(w),
+                                            'pages': []} for w in sorted(int(k) for k in wc) if staff or _p.week_open(w)]}
     return render(request, 'materials/index.html', title='Learning materials', has=has, staff=staff, units=data['units'],
                   extra=data['extra'], course_page='/teacher/course' if staff else '/student/course')
 

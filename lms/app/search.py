@@ -19,7 +19,8 @@ ACTIONS = {
               ('Review reflections', '/teacher/forms', 'reflection feedback'), ('Course setup', '/teacher/course', 'settings weeks calendar')],
     'admin': [('Manage users and roles', '/admin/people', 'people accounts'), ('Manage courses', '/admin/courses', 'offerings faculty'),
               ('Academic terms', '/admin/terms', 'semester dates'), ('Enrol from a spreadsheet', '/admin/bulk', 'bulk import'),
-              ('Email delivery log', '/admin/email', 'mail failed'), ('Audit history', '/admin/audit', 'log'), ('System and backups', '/admin/system', 'health')],
+              ('Email delivery log', '/admin/email', 'mail failed'), ('Audit history', '/admin/audit', 'log'), ('System and backups', '/admin/system', 'health'),
+              ('Demo Experience Centre', '/admin/demo', 'demo presentation training')],
     'all': [('Notifications', '/notifications', 'bell alerts'), ('Help and guided tour', '/help', 'tour onboarding'), ('My courses', '/courses', 'switch course')],
 }
 
@@ -86,9 +87,9 @@ def run(db, user, q, limit=24):
                 add('Assessments', x.title, f'/teacher/task/{x.id}', 'assignment')
     if user.has('admin'):
         like = f'%{q}%'
-        for u in db.scalars(select(User).where(or_(User.full_name.ilike(like), User.username.ilike(like), User.email.ilike(like))).limit(8)):
+        for u in db.scalars(select(User).where(User.demo_env_id.is_(None), or_(User.full_name.ilike(like), User.username.ilike(like), User.email.ilike(like))).limit(8)):
             add('People', u.full_name, f'/admin/people/{u.id}', ', '.join(u.roles or []))
-        for c in db.scalars(select(Course).where(or_(Course.code.ilike(like), Course.title.ilike(like))).limit(6)):
+        for c in db.scalars(select(Course).where(Course.demo_env_id.is_(None), or_(Course.code.ilike(like), Course.title.ilike(like))).limit(6)):
             add('All courses', f'{c.code} · {c.title}', f'/admin/courses/{c.id}', c.status)
         for t in db.scalars(select(Term).where(Term.name.ilike(like)).limit(4)):
             add('Terms', t.name, '/admin/terms')

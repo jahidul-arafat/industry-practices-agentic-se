@@ -2,7 +2,7 @@
 import secrets
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -168,7 +168,19 @@ def week_page(week: int, request: Request, user=Depends(require_student), db: Se
     from .. import materials as _M
     return render(request, 'student/week.html', user=user, week=week, graded=[r for r in rows if r['quiz'].kind == 'graded'],
                   practice=[r for r in rows if r['quiz'].kind == 'practice'], tasks=tasks, subs=subs, feedback=feedback, steps=steps,
-                  done=sum(1 for x in steps if x['done']), purpose=_week_purpose(week), more=_M.unit_pages(week) if _has_materials(db) else [])
+                  done=sum(1 for x in steps if x['done']), purpose=_week_purpose(week) if _has_materials(db) else _own_purpose(db, week),
+                  more=_M.unit_pages(week) if _has_materials(db) else _own_pages(db, week))
+
+
+def _own_purpose(db, week):
+    from .materials import week_content
+    w = week_content(db, cid()).get(str(week))
+    return f'{w["title"]}. {w["intro"]}' if w else None
+
+
+def _own_pages(db, week):
+    from .materials import week_content
+    return [{'url': f'/materials/week/{week}', 'label': 'This week\'s objectives, lecture, reading, tutorial and practical'}] if week_content(db, cid()).get(str(week)) else []
 
 
 def _has_materials(db):
@@ -259,6 +271,11 @@ def get_quiz(db, quiz_id):
 def quiz_page(quiz_id: int, request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
     quiz = get_quiz(db, quiz_id)
     state = logic.quiz_state(quiz)
+    mine = [a for a in logic.attempts_of(db, quiz, user, include_void=True) if a.status == 'in_progress' and logic.time_up(a)]
+    if mine and not request.session.get('view_as'):
+        for a in mine:
+            logic.finalize_expired(db, a)            # LMS-019
+        db.commit()
     atts = logic.attempts_of(db, quiz, user, include_void=True)
     allowed = logic.attempts_allowed(db, quiz, user)
     used = logic.attempts_used(db, quiz, user)
@@ -291,11 +308,16 @@ def own_attempt(db, attempt_id, user):
 def attempt_page(attempt_id: int, request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
     a = own_attempt(db, attempt_id, user)
     quiz = a.quiz
+    if a.status == 'in_progress' and logic.time_up(a) and request.method == 'GET' and not request.session.get('view_as'):
+        logic.finalize_expired(db, a)                 # LMS-019: the time ran out; the saved answers were submitted
+        audit(db, request, user, 'attempt_auto_submit', f'attempt:{a.id}', quiz=a.quiz.key, score=a.score)
+        db.commit()
     if a.status == 'in_progress':
         ok, why = logic.can_submit(a, quiz)
         if not ok:
             raise HTTPException(403, why)
         return render(request, 'student/quiz.html', user=user, quiz=quiz, state='open', attempt=a, deadline=logic.deadline_of(a),
+                      draft=a.draft or {}, save_url=f'/student/attempt/{a.id}/save',
                       questions=quizfmt.public_quiz(a.snapshot, a.seed), action=f'/student/attempt/{a.id}/submit',
                       attempts=[], used=0, allowed=0, visible=False)
     visible = logic.results_visible(quiz) and a.status == 'submitted'
@@ -318,15 +340,37 @@ def attempt_page(attempt_id: int, request: Request, user=Depends(require_student
 async def submit(attempt_id: int, request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
     a = own_attempt(db, attempt_id, user)
     db.refresh(a, with_for_update=True)          # two submits at once (double click, two tabs): the second sees it submitted
+    if a.status == 'in_progress' and logic.time_up(a):
+        logic.finalize_expired(db, a)            # LMS-019: too late even with the grace; the answers saved in time count
+        audit(db, request, user, 'attempt_auto_submit', f'attempt:{a.id}', quiz=a.quiz.key, score=a.score)
+        db.commit()
+        flash(request, 'The time limit had passed, so the answers saved before it ran out were submitted.', 'error')
+        return RedirectResponse(f'/student/attempt/{a.id}', status_code=303)
     ok, why = logic.can_submit(a, a.quiz)
     if not ok:
         raise HTTPException(403, why)
     form = await request.form()
     logic.record_answers(db, a, {k: form.getlist(k) for k in form.keys()})
-    audit(db, request, user, 'attempt_submit', f'attempt:{a.id}', quiz=a.quiz.key, score=a.score, max=a.max_score)
+    auto = request.query_params.get('auto') == '1'
+    audit(db, request, user, 'attempt_auto_submit' if auto else 'attempt_submit', f'attempt:{a.id}', quiz=a.quiz.key, score=a.score, max=a.max_score)
+    if auto:
+        a.auto_submitted = True
     db.commit()
-    flash(request, 'Your answers were submitted.')
+    flash(request, 'The time ran out, so your answers were submitted.' if auto else 'Your answers were submitted.')
     return RedirectResponse(f'/student/attempt/{a.id}', status_code=303)
+
+
+@router.post('/attempt/{attempt_id}/save')
+async def save_attempt(attempt_id: int, request: Request, user=Depends(require_student), db: Session = Depends(get_db)):
+    """Autosave (LMS-019), called by quiz.js a moment after each change. JSON: {saved, at, time_up}."""
+    a = own_attempt(db, attempt_id, user)
+    db.refresh(a, with_for_update=True)
+    if a.status != 'in_progress':
+        return JSONResponse({'saved': False, 'submitted': True})
+    form = await request.form()
+    ok = logic.save_draft(db, a, {k: form.getlist(k) for k in form.keys()})
+    db.commit()
+    return JSONResponse({'saved': ok, 'time_up': logic.time_up(a), 'at': a.saved_at.isoformat() if a.saved_at else None})
 
 
 @router.post('/practice/{quiz_id}')

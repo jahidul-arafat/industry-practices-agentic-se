@@ -52,12 +52,13 @@ def term_add(request: Request, name: str = Form(''), start: str = Form(''), end:
              user=Depends(require_admin), db: Session = Depends(get_db)):
     name = name.strip()[:60]
     s, e = _date(start), _date(end)
+    g = Term_grading(e)
     if not name or s is False or e is False or (s and e and e < s):
         return back('/admin/terms', request, 'Give a name, and dates as YYYY-MM-DD with the end after the start.', 'error')
     if courses.term_by_name(db, name):
         return back('/admin/terms', request, f'Term {name} already exists.', 'error')
     pos = int(position) if position.strip().lstrip('-').isdigit() else ((db.query(func.max(Term.position)).scalar() or 0) + 1)
-    t = Term(name=name, start=s, end=e, position=pos)
+    t = Term(name=name, start=s, end=e, position=pos, grading_until=g)
     db.add(t)
     db.flush()
     audit(db, request, user, 'term_create', f'term:{t.id}', name=name)
@@ -67,15 +68,19 @@ def term_add(request: Request, name: str = Form(''), start: str = Form(''), end:
 
 @router.post('/terms/{tid}')
 def term_edit(tid: int, request: Request, name: str = Form(''), start: str = Form(''), end: str = Form(''), position: str = Form('0'),
-              user=Depends(require_admin), db: Session = Depends(get_db)):
+              grading_until: str = Form(''), user=Depends(require_admin), db: Session = Depends(get_db)):
     t = db.get(Term, tid) or _404()
     s, e = _date(start), _date(end)
+    g = _date(grading_until)
+    if g is False or (g and e and g < e):
+        return back('/admin/terms', request, 'Marking must stay open until the term end or later (YYYY-MM-DD).', 'error')
     name = name.strip()[:60] or t.name
     other = courses.term_by_name(db, name)
     if s is False or e is False or (s and e and e < s) or (other and other.id != t.id):
         return back('/admin/terms', request, 'Check the name (must be unique) and the dates.', 'error')
-    before = {'name': t.name, 'start': str(t.start), 'end': str(t.end), 'position': t.position}
+    before = {'name': t.name, 'start': str(t.start), 'end': str(t.end), 'position': t.position, 'grading_until': str(t.grading_until)}
     t.name, t.start, t.end = name, s, e
+    t.grading_until = g or Term_grading(e)        # LMS-042: empty means the term end + 14 days
     t.position = int(position) if position.strip().lstrip('-').isdigit() else t.position
     audit(db, request, user, 'term_edit', f'term:{t.id}', before=before)
     db.commit()
@@ -92,6 +97,13 @@ def term_archive(tid: int, request: Request, archived: str = Form(''), user=Depe
     policy.clear()
     return back('/admin/terms', request, f'Term {t.name} ' + ('archived: its courses are read-only now. Nothing was deleted.' if t.archived
                                                              else 'is open again.'))
+
+
+def Term_grading(end):
+    """LMS-042 default: marking stays open 14 days after the term ends."""
+    from datetime import timedelta
+    from ..models import GRADING_DAYS
+    return end + timedelta(days=GRADING_DAYS) if end else None
 
 
 def _404():

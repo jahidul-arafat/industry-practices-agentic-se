@@ -88,7 +88,7 @@ It is checked in the Week 3 mentor check-in and becomes part of Gate 1.
 | The team found and fixed what the agent got wrong (compare report, explain-back note, diffs) | Gate 1; CO2; AI usage log (5%) |
 | Notes went only to the local model; commands were approved one by one | AI tools policy, rule 7 |
 | Any student can explain any part, without notes | Individual (10%) |
-| Each member has their own commits and log rows | Individual (10%); peer-evaluation factor |
+| Each member has their own Git work (judged on quality, not commit counts) and log rows | Individual (10%); peer-evaluation factor (set by the teacher after reading peer feedback) |
 | Reflection (in the LMS) is in your own words | Participation (5%) |
 
 ## Ethics reminder

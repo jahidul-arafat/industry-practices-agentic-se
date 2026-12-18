@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% set title = 'Demo email inbox' %}
+{% block content %}
+<h1>Demo email inbox</h1>
+<p class="note small">Simulated delivery: these emails were captured inside the LMS and never sent to anyone. Demo addresses (demo.example) cannot reach a mail server.</p>
+{% if presenter and people %}<form method="get" action="/demo/inbox" class="inline-form"><label for="to">Recipient</label> <select id="to" name="to"><option value="0">Everyone</option>{% for u in people %}<option value="{{ u.id }}"{% if to == u.id %} selected{% endif %}>{{ u.full_name }}</option>{% endfor %}</select> <button class="btn small secondary">Show</button></form>{% endif %}
+{% if mails %}<ul class="notiflist">{% for m in mails %}<li class="{{ 'unread' if not m.read_at }}"><div><b><a href="/demo/inbox/{{ m.id }}">{{ m.subject }}</a></b>
+<p class="small muted">To {{ m.to_user.full_name if m.to_user else m.to_addr }} · from {{ m.from_name or 'Orangebd LMS' }} · {{ m.created_at|dt }}</p></div></li>{% endfor %}</ul>
+{% else %}<p class="muted">No demo emails yet.</p>{% endif %}
+{% if presenter %}<p><a href="/admin/demo">← Demo Centre</a></p>{% endif %}
+{% endblock %}

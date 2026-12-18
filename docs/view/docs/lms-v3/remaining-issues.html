@@ -1,0 +1,145 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remaining issues and decisions (LMS 2.3.0-rc.1)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/lms-v3/remaining-issues.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/lms-v3/remaining-issues.md">source</a></p><h1 id="remaining-issues-and-decisions-lms-230-rc1">Remaining issues and decisions (LMS 2.3.0-rc.1)</h1>
+<p>Nothing here blocks the release candidate. Items marked <strong>decision</strong> are the owner's to make; the LMS does not decide them.</p>
+<h2 id="decisions-for-jahidul">Decisions for Jahidul</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision</th>
+<th>Why it is open</th>
+<th>What the LMS does now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td><strong>Dark mode</strong></td>
+<td>The brief suggests light/dark/system themes; the standing house style is light ash, academic, orange only on the AI Assessment button. Not built.</td>
+<td>Light theme only, high-contrast text and focus outlines.</td>
+</tr>
+<tr>
+<td>D2</td>
+<td><strong>Does a pending invitation hold a place?</strong></td>
+<td>Holding places blocks others; not holding means an invitation can lapse when a team fills.</td>
+<td>It does <strong>not</strong> hold a place. A team cannot send more invitations than it has free places, and acceptance re-checks capacity; the invitation page explains this.</td>
+</tr>
+<tr>
+<td>D3</td>
+<td><strong>Invitation email on the live server</strong></td>
+<td>The live server has no mail allow list (checked 2026-12-18, count only), so after a deploy an invitation emails the classmate's registered address through the course Gmail account, as asked for in LMS-V3-004. A smoke test on the live server must therefore invite only synthetic accounts whose address is the test inbox.</td>
+<td>Email states recorded honestly; the invitation works in the LMS even when email is off or fails.</td>
+</tr>
+<tr>
+<td>D7</td>
+<td><strong>Reply-To on invitation emails</strong></td>
+<td>The brief asked for Reply-To = the inviter's verified address, and also that students never see a classmate's address. Both cannot hold by default.</td>
+<td>Privacy wins by default: no Reply-To. The inviter can tick "Let them reply to my email address" on the confirmation step; then Reply-To is their verified address.</td>
+</tr>
+<tr>
+<td>D4</td>
+<td><strong>Show member names on the matrix</strong></td>
+<td>A course setting ("show names") exists, off on course 1.</td>
+<td>Occupied places are anonymous except your own team.</td>
+</tr>
+<tr>
+<td>D5</td>
+<td><strong>Course 1's team rules, reflection due times, peer questions, commit count, charter evidence</strong></td>
+<td>Open course decisions (not implemented, by instruction).</td>
+<td>Unchanged: open self-selection, sizes 1–6, no deadline.</td>
+</tr>
+<tr>
+<td>D6</td>
+<td><strong>LMS-019 (quiz time limit) and LMS-042 (grading window)</strong></td>
+<td>Open by instruction.</td>
+<td>Unchanged.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="known-limitations">Known limitations</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Limitation</th>
+<th>Impact</th>
+<th>Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>Timeline has a list view only (grouped by day), no month calendar grid.</td>
+<td>Low: every date is listed with filters.</td>
+<td>A calendar grid if teachers ask for it.</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>No lecture/tutorial timetable data exists, so "Today's teaching" on the faculty home lists deadlines and windows, not class sessions.</td>
+<td>Low.</td>
+<td>Add a timetable to Course setup if wanted.</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Dashboard layout customisation (reorder, pin, density) not built (optional in the brief).</td>
+<td>Low: role defaults need no set-up.</td>
+<td>Later, if users ask.</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>Grounded "assistant" not built (optional). Home's next activity, Coming up, Requires attention and search answer the brief's example questions from LMS data without AI.</td>
+<td>None.</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L5</td>
+<td>Delivery confirmation: Gmail SMTP reports only "handed over". The LMS shows "sent", never "delivered".</td>
+<td>By design.</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L6</td>
+<td>Automatic email retry: a failed invitation email is retried when the inviter presses "Send the email again" (up to 5 attempts), not on a timer.</td>
+<td>Low.</td>
+<td>A scheduled retry in the worker if failures are seen in practice.</td>
+</tr>
+<tr>
+<td>L7</td>
+<td>The guided tours cover each role's home page and navigation; they do not walk across pages.</td>
+<td>Low: each step points at the real control.</td>
+<td>Mini-tours on complex pages later.</td>
+</tr>
+</tbody>
+</table>
+<p>Remaining defects from the independent QA pass are listed in <a href="/industry-practices-agentic-se/view/docs/lms-v3/acceptance-test-results.html">acceptance-test-results.md</a>.</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

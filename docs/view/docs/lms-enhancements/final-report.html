@@ -30,7 +30,7 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
 <nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
 <main><p class="muted">docs/lms-enhancements/final-report.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/lms-enhancements/final-report.md">source</a></p><h1 id="lms-22-final-report-master-prompt-02">LMS 2.2: final report (Master Prompt 02)</h1>
-<p><strong>Candidate:</strong> <code>jahidularafat/agentic-se-lms:2.2.0-rc.1</code> (amd64 + arm64, index digest <code>sha256:e460c1aacb1badefe577b402a53f11702da1faeee354dce2befa8dfcf8c6cc4a</code>), built from commit d888244. It is <strong>not deployed</strong>: the server keeps 2.1.0-rc.1 until Jahidul approves. <code>latest</code> was not moved.</p>
+<p><strong>Candidate:</strong> <code>jahidularafat/agentic-se-lms:2.2.0-rc.1</code> (amd64 + arm64, index digest <code>sha256:e460c1aacb1badefe577b402a53f11702da1faeee354dce2befa8dfcf8c6cc4a</code>), built from commit d888244. It is <strong>deployed as 2.2.0-rc.2 on 2026-12-18</strong> (owner's yes; see the Deployment section below): the server keeps 2.1.0-rc.1 until Jahidul approves. <code>latest</code> was not moved.</p>
 <p>Other documents in this folder:
 - <a href="/industry-practices-agentic-se/view/docs/lms-enhancements/feature-matrix.html">feature-matrix.md</a>: discovery and implementation matrix, plus the §18 answers
 - <a href="/industry-practices-agentic-se/view/docs/lms-enhancements/week-01-before-after.html">week-01-before-after.md</a>: Week 1–2 inventory, measurements, GitHub policy, gaps
@@ -290,5 +290,23 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <p><strong>Why not READY FOR RELEASE:</strong>
 - The migration has not met a copy of the real database yet.
 - The reminder worker has not run live with email.
-- Several course decisions above (Git record, charter evidence, team rules, peer questions) change what students are told to do. They need Jahidul before students see 2.2.</p></main>
+- Several course decisions above (Git record, charter evidence, team rules, peer questions) change what students are told to do. They need Jahidul before students see 2.2.</p>
+<h2 id="deployment-2026-12-18-220-rc2">Deployment (2026-12-18, 2.2.0-rc.2)</h2>
+<ul>
+<li><strong>Database-copy test:</strong> a fresh dump was restored into a throwaway Postgres on its own network. Migration 0006 → 0007 ran with the rc.2 image. Every count and checksum was identical before and after, and identical to production. The rc.2 app started against the copy in about 12 s and served /healthz, /login and the footer version 2.2.0-rc.2. Its startup sync added only "Weekly reflection" (weeks 1–14) and "Team charter" for course 1. The throwaway pieces were then removed.</li>
+<li><strong>Backup:</strong> <code>/opt/agentic-se/backups/lms-pre-2.2-2026-12-18_0421.dump</code>; it restores, listing 24 tables. <code>.env</code> was saved as <code>/root/env-pre-2.2-2026-12-18_0421.bak</code>.</li>
+<li><strong>Deploy:</strong> only <code>LMS_VERSION</code> was changed, and only app and worker were recreated. <code>nginx -t</code> passed and nginx was not reloaded. <code>latest</code> now points to rc.2 (<code>sha256:9235a62e…</code>).</li>
+<li><strong>Live smoke test (synthetic course and accounts, all deleted afterwards): 21 of 21 checks passed.</strong> The checks covered:</li>
+<li>/healthz and the footer version;</li>
+<li>/login at desktop width and at 375 px;</li>
+<li>the team matrix: joining, and a two-student race for the last place (one joined; the other was told the team is full);</li>
+<li>a meeting whose minutes turned an action item into a team task;</li>
+<li>a reflection: autosaved draft, reload, submit;</li>
+<li>a peer-feedback form;</li>
+<li>the analytics Team formation view and its CSV;</li>
+<li>turning Team formation off (the page returned 404) and back on (the membership was kept);</li>
+<li>reminders still off.</li>
+<li><strong>After the test:</strong> course 1's counts are unchanged. The other 27 containers have the same health as before; <code>dscc-ai-capacity-planner</code> and <code>onechat-opensearch-1</code> were already unhealthy. No rollback was needed.</li>
+<li><strong>Not set (owner's decisions):</strong> course 1's team rules, the reflection due time and the peer questions. Reminders stay off.</li>
+</ul></main>
 <footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

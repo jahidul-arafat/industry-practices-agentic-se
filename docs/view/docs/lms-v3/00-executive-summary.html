@@ -1,0 +1,165 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LMS 2.3.0-rc.1: executive summary and release readiness (Master Prompt 03)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/lms-v3/00-executive-summary.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/lms-v3/00-executive-summary.md">source</a></p><h1 id="lms-230-rc1-executive-summary-and-release-readiness-master-prompt-03">LMS 2.3.0-rc.1: executive summary and release readiness (Master Prompt 03)</h1>
+<p><strong>Status:</strong> release candidate, published to Docker Hub as <code>jahidularafat/agentic-se-lms:2.3.0-rc.1</code>, <strong>not deployed</strong>. Deploying
+needs Jahidul's yes and, because migration 0008 changes the database, a test on a copy of the live database first.
+It includes 2.2.2-rc.1 (the new sign-in page).</p>
+<h2 id="what-the-owner-saw-and-why">What the owner saw, and why</h2>
+<p>Signed in as a student he could not find the Team Selection Matrix. The click-through audit (synthetic accounts, a course that
+copies the live course's team set-up) found the cause: the matrix was on the team page only <strong>until the student was in a team</strong>.
+On the live course he had created "Team 2", so from then on the page showed only his team. Inviting a classmate was also
+effectively impossible there: the list leaves out staff preview records, and the live course's only other student is one.</p>
+<h2 id="what-23-changes">What 2.3 changes</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Team formation</td>
+<td>Home card "Project team required" (teams with free places, free places, deadline) with Choose a team / Create a team; one matrix for every entry point, kept visible (read-only, your place marked) once you are in a team; search, free-only filter, pending invitations per team; every state explained (no teams, not open, closed, teacher-assigned)</td>
+</tr>
+<tr>
+<td>Invitations</td>
+<td>Search classmates by name (no addresses, no IDs), statuses, confirmation with a message, review page <code>/invite/{id}</code> (opening it changes nothing), explicit Accept/Decline, expiry, cancel, answers visible to the inviter, notifications both ways</td>
+</tr>
+<tr>
+<td>Invitation email</td>
+<td>Queued after the invitation is saved; "<Inviter> via Orangebd LMS" from the LMS account; states queued / sent / failed / skipped (never "delivered"); resend of the same invitation; failures never touch the invitation; Reply-To only if the inviter opts in</td>
+</tr>
+<tr>
+<td>Analytics</td>
+<td>Faculty: scope first (Course / Individual student / Team / Assessment); any student, with or without a team; eight categories; one view at a time; CSV. Students: "My progress", one view from a dropdown, own released results only</td>
+</tr>
+<tr>
+<td>Home pages</td>
+<td>Student: greeting, next activity, team card, Coming up (14 days, all courses), Since your last visit. Faculty: Requires attention with reasons and buttons, Next 7 days, Quick actions. Admin: lands on Academic operations (alerts, institution overview, quick actions, recent activity)</td>
+</tr>
+<tr>
+<td>Everyone</td>
+<td>Notification centre (read never completes work), personal timeline, guided tour per role (resumable, replayable, keyboard, reduced motion), Ctrl/Cmd+K search limited to what you may open</td>
+</tr>
+<tr>
+<td>Sign-in</td>
+<td>2.2.2: frosted panel lower left, floating labels, banner flush at the top, author footer; the map in measured free space</td>
+</tr>
+</tbody>
+</table>
+<h2 id="verification-in-numbers">Verification in numbers</h2>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Features in the verification matrix</td>
+<td>22 core + 9 regression groups (<a href="/industry-practices-agentic-se/files/docs/lms-v3/feature-verification-matrix.csv">csv</a>)</td>
+</tr>
+<tr>
+<td>Earlier "done" features that <strong>failed</strong> the click-through before 2.3</td>
+<td><strong>3 of 13</strong> (team matrix once in a team; student analytics; admin home not reached), and <strong>5 more partial</strong> (team creation hidden, invitations unusable on the live course, student and faculty homes, login map placement)</td>
+</tr>
+<tr>
+<td>Missing features found</td>
+<td>9 (classmate search, invitation email, individual analytics, three tours, notification centre, timeline, search)</td>
+</tr>
+<tr>
+<td>Earlier features failing the independent click-through <strong>after</strong> 2.3</td>
+<td><strong>0 of 26</strong> (1 not applicable: every quiz locked in the synthetic course)</td>
+</tr>
+<tr>
+<td>Independent QA defects</td>
+<td>2 major, 10 minor, 0 blockers: all major and 8 minor fixed; 1 local-only, 1 not reproduced</td>
+</tr>
+<tr>
+<td>Reported defects LMS-V3-001…016</td>
+<td>15 fixed, 1 partly (014 visual: dark mode is the owner's decision)</td>
+</tr>
+<tr>
+<td>Automated tests</td>
+<td>274 passed</td>
+</tr>
+<tr>
+<td>Browser checks</td>
+<td>12 acceptance tests; login at 9 sizes and 6 sizes × reduced motion; 33 evidence screenshots</td>
+</tr>
+</tbody>
+</table>
+<h2 id="release-readiness">Release readiness</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests</td>
+<td>274 passed</td>
+</tr>
+<tr>
+<td>Independent QA</td>
+<td>done; fixes re-tested</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>migration 0008: adds columns to team_invites and users, one table (tour_progress); no data changed</td>
+</tr>
+<tr>
+<td>Privacy</td>
+<td>students never see a classmate's address or ID (pages, search, email unless the inviter opts in to Reply-To)</td>
+</tr>
+<tr>
+<td>Email</td>
+<td>live server has no mail allow list: after a deploy, invitations email students' registered addresses (the requested feature); live smoke tests must use synthetic accounts with the test inbox</td>
+</tr>
+<tr>
+<td>Open decisions</td>
+<td>dark mode, invitation place-holding, Reply-To default, names on the matrix (<a href="/industry-practices-agentic-se/view/docs/lms-v3/remaining-issues.html">remaining issues</a>)</td>
+</tr>
+<tr>
+<td>Deploy</td>
+<td>not done; needs Jahidul's yes and the DB-copy test</td>
+</tr>
+</tbody>
+</table>
+<p>Files: <a href="/industry-practices-agentic-se/files/docs/lms-v3/issue-register.csv">issue register</a> · <a href="/industry-practices-agentic-se/files/docs/lms-v3/feature-verification-matrix.csv">feature verification matrix</a> ·
+<a href="/industry-practices-agentic-se/view/docs/lms-v3/acceptance-test-results.html">acceptance tests</a> · <a href="/industry-practices-agentic-se/view/docs/lms-v3/analytics-metric-definitions.html">metric definitions</a> ·
+<a href="/industry-practices-agentic-se/view/docs/lms-v3/remaining-issues.html">remaining issues</a> · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/tree/main/docs/lms-v3/evidence">evidence</a></p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

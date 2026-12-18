@@ -6,8 +6,8 @@ from sqlalchemy import func, select
 from . import ctx
 from .models import Course, Notification
 
-CATEGORY = {'team_invite': 'teams', 'team_answer': 'teams', 'team': 'teams', 'form': 'academic', 'peer': 'academic'}
-TITLE = {'team_invite': 'Team invitation', 'team_answer': 'Team invitation answered', 'team': 'Team needed',
+CATEGORY = {'notice': 'academic', 'team_invite': 'teams', 'team_answer': 'teams', 'team': 'teams', 'form': 'academic', 'peer': 'academic'}
+TITLE = {'notice': 'Notice', 'team_invite': 'Team invitation', 'team_answer': 'Team invitation answered', 'team': 'Team needed',
          'form': 'Reflection or document due', 'peer': 'Peer feedback due'}
 ACTION_KINDS = ('team_invite', 'team', 'form', 'peer')
 FILTERS = [('all', 'All'), ('action', 'Action required'), ('unread', 'Unread'), ('teams', 'Teams'), ('academic', 'Academic')]

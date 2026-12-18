@@ -1,0 +1,295 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo scenarios and presentation scripts</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/demo/DEMO-SCENARIOS.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/demo/DEMO-SCENARIOS.md">source</a></p><h1 id="demo-scenarios-and-presentation-scripts">Demo scenarios and presentation scripts</h1>
+<p>Every scenario uses the real pages and the real rules; nothing is a slide. Start each from the Demo Centre (<code>/admin/demo</code>).</p>
+<h2 id="guided-demonstration-16-steps-in-the-centre">Guided demonstration (16 steps, in the Centre)</h2>
+<p>Each step switches to the persona and opens the page; the banner shows "Next: …".</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Persona</th>
+<th>Page</th>
+<th>What to show</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Ava Rahman</td>
+<td>Home</td>
+<td>First sign-in: the welcome dialog and guided tour</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Alex Morgan</td>
+<td>Home</td>
+<td>Next activity, Coming up, Since your last visit</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Alex Morgan</td>
+<td>Week 6</td>
+<td>Objectives, materials, the week's quiz, what is still to do</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Sofia Ahmed</td>
+<td>Team matrix</td>
+<td>Free, taken and locked places; choose and confirm</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Noah Williams</td>
+<td>Invite classmates</td>
+<td>Team 02 and its invitations; invite another classmate</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Olivia Hassan</td>
+<td>Notifications</td>
+<td>Review the invitation (also in the demo inbox) and accept</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Alex Morgan</td>
+<td>Team meetings</td>
+<td>Minutes, decisions, action items, the next sprint review</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Alex Morgan</td>
+<td>Reflections</td>
+<td>Finish and submit the Week 6 draft</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Emma Chen</td>
+<td>Assignments</td>
+<td>Submit Assignment 03 early; open graded work with feedback</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Ethan Lee</td>
+<td>Week 6</td>
+<td>His submitted Quiz 03 attempt</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Sarah Ahmed (TA)</td>
+<td>Grading</td>
+<td>Her tutorial group; save a provisional mark</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Dr Amelia Rahman</td>
+<td>Grading</td>
+<td>Provisional marks to approve → approve and release</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Dr Amelia Rahman</td>
+<td>Analytics, Individual student</td>
+<td>Any student, with or without a team</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Dr Amelia Rahman</td>
+<td>Analytics, Team</td>
+<td>Formation and progress per team</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Dr Amelia Rahman</td>
+<td>Analytics, Course</td>
+<td>One view at a time</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Morgan Ellis</td>
+<td>Demo administration</td>
+<td>Enrolments, staff, groups, course information</td>
+</tr>
+</tbody>
+</table>
+<h2 id="featured-scenarios-one-click-each">Featured scenarios (one click each)</h2>
+<p>New student onboarding (Ava) · Student without a team (Sofia) · Student receiving an invitation (Olivia) · Student needing
+support (Liam) · Faculty grading submissions · Teaching assistant reviewing work · Individual student analytics · Team
+formation matrix (Noah) · Quiz attempt management · Reflection and feedback (Alex).</p>
+<h2 id="where-things-are-week-6">Where things are (Week 6)</h2>
+<table>
+<thead>
+<tr>
+<th>Looking for</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A team with free places</td>
+<td>Team 02 (2 of 4), Team 04, 07, 10, 15 (3 of 4); Team 06 is locked</td>
+</tr>
+<tr>
+<td>A pending invitation</td>
+<td>Olivia Hassan (from Noah, Team 02); one student has two (Team 04, Team 07)</td>
+</tr>
+<tr>
+<td>An assignment waiting for marking</td>
+<td>Assignment 02: about a third not marked, a third provisional (TA), a third released</td>
+</tr>
+<tr>
+<td>A quiz attempt to void</td>
+<td>Ethan Lee, Quiz 03 (Students → Ethan Lee → Quiz attempts → Void…); after voiding he may try again</td>
+</tr>
+<tr>
+<td>An attempt in progress</td>
+<td>Olivia Hassan, Quiz 03</td>
+</tr>
+<tr>
+<td>Meaningful individual analytics</td>
+<td>Emma Chen (strong), Liam Patel (missing work), Alex Morgan (typical)</td>
+</tr>
+<tr>
+<td>Overdue peer feedback</td>
+<td>"Early team check-in" (closed); "Mid-semester peer feedback" is open</td>
+</tr>
+<tr>
+<td>Demo emails</td>
+<td>Demo inbox (banner or Centre): Olivia's invitation, Emma's feedback notice; new invitations land here</td>
+</tr>
+</tbody>
+</table>
+<h2 id="journeys-master-prompt-04-29">Journeys (Master Prompt 04, §29)</h2>
+<ol>
+<li><strong>Student → TA → faculty → student</strong>: a Tutorial A student submits Assignment 03; Sarah Ahmed saves a provisional mark
+   (the student sees nothing); Dr Rahman approves and releases; the student sees mark, feedback and a notification;
+   analytics update.</li>
+<li><strong>Team invitation</strong>: Noah invites Sofia; the email is captured in the demo inbox; Sofia accepts; the matrix and faculty
+   pages update.</li>
+<li><strong>Quiz attempt management</strong>: void Ethan's Quiz 03 attempt with a reason; it no longer counts; he takes a new attempt.</li>
+<li><strong>Reflection lifecycle</strong>: Alex edits his draft, leaves, returns (draft kept), submits; a TA gives feedback; Alex reads it.</li>
+<li><strong>Persistence</strong>: everything above survives sign-out, a browser restart and an application restart.</li>
+<li><strong>Reset</strong>: load Week 6 again: the original counts come back; real courses are untouched.</li>
+<li><strong>Stages</strong>: Week 1 (teams forming, nothing graded), 3, 6, 10, 12 and Completed (all marks released, course read-only).</li>
+</ol>
+<h2 id="15-minute-script">15-minute script</h2>
+<table>
+<thead>
+<tr>
+<th>Min</th>
+<th>Role</th>
+<th>Show</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–1</td>
+<td>Admin</td>
+<td>Demo Centre: populated course, 60 students, staff</td>
+</tr>
+<tr>
+<td>1–2</td>
+<td>Student (Ava)</td>
+<td>First sign-in and guided tour</td>
+</tr>
+<tr>
+<td>2–3</td>
+<td>Student (Alex)</td>
+<td>Home: next action</td>
+</tr>
+<tr>
+<td>3–4</td>
+<td>Student (Alex)</td>
+<td>Week 6 learning page</td>
+</tr>
+<tr>
+<td>4–5</td>
+<td>Student (Sofia)</td>
+<td>Team matrix</td>
+</tr>
+<tr>
+<td>5–6</td>
+<td>Student (Noah)</td>
+<td>Invitation and the demo inbox</td>
+</tr>
+<tr>
+<td>6–7</td>
+<td>Student (Olivia)</td>
+<td>Accept the invitation</td>
+</tr>
+<tr>
+<td>7–8</td>
+<td>Student (Emma/Alex)</td>
+<td>Assignment and reflection submission</td>
+</tr>
+<tr>
+<td>8–9</td>
+<td>TA (Sarah)</td>
+<td>Provisional marking</td>
+</tr>
+<tr>
+<td>9–10</td>
+<td>Faculty (Dr Rahman)</td>
+<td>Approve and release feedback</td>
+</tr>
+<tr>
+<td>10–11</td>
+<td>Student</td>
+<td>Grade and feedback, notification</td>
+</tr>
+<tr>
+<td>11–12</td>
+<td>Faculty</td>
+<td>Void Ethan's attempt</td>
+</tr>
+<tr>
+<td>12–13</td>
+<td>Faculty</td>
+<td>Individual student analytics</td>
+</tr>
+<tr>
+<td>13–14</td>
+<td>Faculty</td>
+<td>Team and course analytics</td>
+</tr>
+<tr>
+<td>14–15</td>
+<td>Admin</td>
+<td>Stage switching and reset</td>
+</tr>
+</tbody>
+</table>
+<h2 id="30-minute-version">30-minute version</h2>
+<p>The 15-minute script, plus: My progress (one view at a time), Timeline, Notifications and Search (Ctrl/Cmd+K); peer
+feedback and team meetings; the demo administrator page; a snapshot saved before and restored after; the demo clock
+("advance one week") to show deadlines passing; and the validation report.</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

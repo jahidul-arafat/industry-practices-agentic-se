@@ -1,0 +1,143 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reset, seeding, stages and isolation (how the demo works)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/demo/DEMO-RESET-AND-SEEDING.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/demo/DEMO-RESET-AND-SEEDING.md">source</a></p><h1 id="reset-seeding-stages-and-isolation-how-the-demo-works">Reset, seeding, stages and isolation (how the demo works)</h1>
+<h2 id="where-the-data-lives">Where the data lives</h2>
+<p>Everything is in the application's own PostgreSQL database, written through the application's models: users, the course and
+its term, enrolments, teams, invitations, assignments, submissions, quizzes and marked attempts (marked by the real marking
+engine), reflections, peer feedback, meetings, tasks, discussions, announcements, notifications and tour progress. Nothing is
+hard-coded in pages; every chart and count is computed from these rows. The content definitions are version-controlled in
+<code>lms/app/demo/content.py</code>; the generator is <code>lms/app/demo/seed.py</code> (deterministic: dataset version 1 + stage → the same data).</p>
+<p>Migration <strong>0009</strong> adds: <code>demo_envs</code> (the environment: code, dataset version, stage, clock anchor), a nullable
+<code>demo_env_id</code> on <code>users</code>, <code>courses</code> and <code>terms</code>, <code>demo_mail</code> (the inbox), <code>demo_snapshots</code>, and provisional-mark columns
+on <code>submissions</code>. No existing data changes.</p>
+<h2 id="ownership-and-isolation">Ownership and isolation</h2>
+<ul>
+<li><strong>Explicit ids at the roots.</strong> A demo user, course or term carries <code>demo_env_id</code>; the inbox and snapshots carry it too.</li>
+<li><strong>Everything else is owned through its foreign keys</strong> (course_id, user_id, quiz_id, attempt_id, thread_id …), computed by
+  <code>lms/app/demo/ownership.py</code>. "Actor" columns (who graded, who created) never confer ownership.</li>
+<li><strong>Destructive operations select only by that id</strong>: reset and snapshot restore delete exactly the owned id sets, table by
+  table, children first. Never by name or e-mail pattern, never by truncating a table. Audit records are kept.</li>
+<li><strong>The boundary is checked</strong>: <code>ownership.leaks()</code> lists any real row that references a demo row and any demo row that
+  references a real person or course. It must be empty (it is, after every stage, reset, clock move and restore).</li>
+<li><strong>Guards in the application</strong>: enrolment refuses to mix demo and real (both ways); invitations and classmate search are
+  per course, so they never cross; Admin › People, institution figures and search leave demo people and courses out; the
+  demo course has no join code and its digest is off; demo personas cannot sign in at the login page.</li>
+</ul>
+<h2 id="e-mail">E-mail</h2>
+<p>Demo mail never reaches a mail server. The mail layer stores any message to a demo account in the demo inbox and records it
+as "captured"; any address at <code>demo.example</code> is refused before SMTP (second guard). The inviter's page says "email captured
+in the demo inbox (not sent)".</p>
+<h2 id="persona-switching-security">Persona switching (security)</h2>
+<p>Only an administrator of the real system can switch, and only to accounts of the demo environment (checked on the server).
+The switch issues an ordinary session for the persona, so the persona has exactly its own permissions; nothing of the
+administrator's carries over. The presenter's id is kept in the signed session; "Return to Demo Centre" re-checks that the
+presenter is still an active administrator whose session version has not changed (a password change or "log out
+everywhere" ends it) and expires after 12 hours. Every switch and return is written to the audit log. The demo
+administrator persona is not a platform administrator: it sees a demo-only page.</p>
+<h2 id="stages-and-the-clock">Stages and the clock</h2>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Week</th>
+<th>Character</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>w01</td>
+<td>1</td>
+<td>Teams forming (a third placed), first reflection, nothing graded</td>
+</tr>
+<tr>
+<td>w03</td>
+<td>3</td>
+<td>Most teams formed, first submissions and quiz results</td>
+</tr>
+<tr>
+<td>w06 (default)</td>
+<td>6</td>
+<td>Established teams, marked and provisional work, open quiz, pending reflections and peer feedback</td>
+</tr>
+<tr>
+<td>w10</td>
+<td>10</td>
+<td>Several assessments, trends, late work, peer evaluation</td>
+</tr>
+<tr>
+<td>w12</td>
+<td>12</td>
+<td>Final submissions and evaluations</td>
+</tr>
+<tr>
+<td>done</td>
+<td>after 12</td>
+<td>Everything released; the term has ended so the course is read-only</td>
+</tr>
+</tbody>
+</table>
+<p>Dates are <strong>rebased</strong>: a stage is generated around today (today is the Wednesday of the stage's week). As days pass the demo
+moves forward naturally. <strong>Refresh dates to today</strong> moves every demo date so the stage is current again; <strong>Advance one
+day/week</strong> moves demo dates earlier, so the demo appears later. Only demo rows (and the demo course's team-rule dates) move;
+real time and real data are never changed.</p>
+<h2 id="reset-and-snapshots">Reset and snapshots</h2>
+<p>Loading a stage replaces the demo's rows with a fresh copy (tick the confirm box; optionally save a snapshot first).
+Snapshots store every owned row as compressed JSON in <code>demo_snapshots</code> (Week 6: about 2,500 rows); restoring deletes the
+owned rows and re-inserts the snapshot's rows with their original ids.</p>
+<h2 id="operations">Operations</h2>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create / reset / change stage</td>
+<td>Demo Centre, or <code>docker compose exec -T app python tools/demo_proof.py w06</code> (also prints the proof)</td>
+</tr>
+<tr>
+<td>Verify</td>
+<td>Demo Centre → Data validation report</td>
+</tr>
+<tr>
+<td>Remove entirely</td>
+<td>Not built as a button (a reset replaces the demo; it never deletes anything real). A developer can delete the environment's owned rows with ownership.delete_owned.</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>Week 6 ≈ 2,460 rows, Completed ≈ 4,900 rows; built in under a second; no files</td>
+</tr>
+</tbody>
+</table></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

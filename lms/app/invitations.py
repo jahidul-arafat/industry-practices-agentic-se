@@ -19,7 +19,8 @@ log = logging.getLogger('lms.invitations')
 MAX_EMAIL_ATTEMPTS = 5
 
 EMAIL_TEXT = {'none': 'no email', 'queued': 'email queued', 'sent': 'email sent (handed to the mail server)',
-              'failed': 'email failed', 'skipped': 'email not sent'}
+              'failed': 'email failed', 'skipped': 'email not sent',
+              'captured': 'email captured in the demo inbox (not sent)'}
 
 
 def link(inv):
@@ -43,6 +44,9 @@ def notify_answered(db, inv, accepted):
 def prepare_email(db, inv):
     """Mark the email copy as queued (or say why not). Returns True when a send job should be queued after the commit."""
     to = inv.to_user.email if inv.to_user else None
+    if inv.to_user and inv.to_user.demo_env_id:
+        inv.email_status, inv.email_error = 'queued', None          # demo: captured in the demo inbox, never sent
+        return True
     if not config.email_configured():
         inv.email_status, inv.email_error = 'skipped', 'Email is not set up on this server; the invitation is in the LMS.'
         return False
@@ -105,7 +109,9 @@ def send(db, inv_id):
         db.commit()
         log.warning('team invitation %s: email failed (%s)', inv.id, type(e).__name__)
         return 'failed'
-    if result == 'skipped':
+    if result == 'captured':
+        inv.email_status, inv.email_error = 'captured', None
+    elif result == 'skipped':
         inv.email_status, inv.email_error = 'skipped', 'Not sent: this address is not on the server\'s allow list.'
     else:
         inv.email_status, inv.email_error = 'sent', None

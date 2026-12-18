@@ -271,7 +271,7 @@ def teacher_teams(request: Request, user=Depends(require_staff), db: Session = D
     return render(request, 'teacher/teams.html', user=user, rules=r, state=teams.formation_state(r), state_text=teams.STATE_TEXT,
                   deadline_input=local_input(teams.deadline(r)), opens_input=local_input(teams._when(r.get('opens_at'))), rows=rows,
                   loose=loose, names=teams.names(db), pending=teams.pending(db), counts=counts,
-                  feas=teams.feasibility(counts['enrolled'], r['min_size'], r['max_size']), show=request.query_params.get('show', ''),
+                  feas=teams.feasibility(counts['enrolled'], r['min_size'], r['max_size'], r.get('smaller_if_uneven')), show=request.query_params.get('show', ''),
                   roles_text=', '.join(r.get('roles') or []), repos=r.get('repos') or {})
 
 

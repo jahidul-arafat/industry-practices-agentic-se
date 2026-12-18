@@ -19,6 +19,8 @@ def home_for(user):
     from .. import courses
     ms = courses.memberships(object_session(user), user) if object_session(user) else []
     cids = {m.course_id for m in ms}
+    if 'demo_admin' in (user.roles or []):
+        return '/demo/admin'
     if user.has('admin'):
         return '/admin'                 # 2.3: administrators start on the operations overview (My courses is one click away)
     if len(cids) == 1:
@@ -50,7 +52,7 @@ def login(request: Request, username: str = Form(''), password: str = Form(''), 
         return render(request, 'login.html', status_code=429, next=next, username=username,
                       error='Too many failed tries. Wait 15 minutes, or ask your teacher to reset your password.')
     user = db.scalar(select(User).where(or_(func.lower(User.username) == username.lower(), func.lower(User.email) == username.lower())))
-    ok = verify_password(password, user.password_hash if user else None)
+    ok = verify_password(password, user.password_hash if user else None) and not (user and user.demo_env_id)   # demo personas: Demo Centre only
     if not user or not ok or not user.active:
         record_login_failure(db, username, ip)
         if user and ok and user.approval == 'pending':

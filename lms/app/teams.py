@@ -29,8 +29,27 @@ def rules(db: Session | None = None):
     return r
 
 
+def week_day_time(rule):
+    """A rule such as {'week': 1, 'weekday': 4, 'time': '23:59'} (Friday of Week 1 at 23:59, course time) as a datetime, once the
+    term start date is known; None until then."""
+    from datetime import time as _t, timedelta
+    from .forms import week_start
+    from .web import tz
+    try:
+        ws = week_start(int(rule.get('week') or 1))
+        if not ws:
+            return None
+        day = ws + timedelta(days=(int(rule.get('weekday', 4)) - ws.weekday()) % 7)
+        hh, mm = (int(x) for x in str(rule.get('time') or '23:59').split(':'))
+        return datetime.combine(day, _t(hh, mm), tzinfo=tz())
+    except (TypeError, ValueError):
+        return None
+
+
 def deadline(r):
     d = r.get('deadline')
+    if not d and r.get('deadline_rule'):
+        return week_day_time(r['deadline_rule'])     # 2.4: e.g. end of Week 1, Friday 23:59 (decision d)
     if not d:
         return None
     try:
@@ -498,14 +517,49 @@ def matrix(db, user_id=None, r=None):
     return out
 
 
-def feasibility(n_students, mn, mx):
+def propose_split(n, mn, mx, smaller=0):
+    """The fewest teams of mn..mx for n students, using teams of mn-1 only when n does not divide (at most `smaller`
+    of them; decision d: a team of 3 only when the numbers do not divide evenly). Returns {size: count} or None."""
+    best = None
+    for k_small in range(0, smaller + 1):
+        rest = n - k_small * (mn - 1)
+        if rest < 0:
+            break
+        import math
+        for k in range(math.ceil(rest / mx) if rest else 0, (rest // mn if mn else 0) + 1):
+            if k * mn <= rest <= k * mx:
+                sizes, left = {}, rest
+                for i in range(k):                    # spread evenly: some teams of mx, the rest smaller
+                    s_ = math.ceil(left / (k - i))
+                    sizes[s_] = sizes.get(s_, 0) + 1
+                    left -= s_
+                if k_small:
+                    sizes[mn - 1] = sizes.get(mn - 1, 0) + k_small
+                best = sizes
+                break
+        if best:
+            return best
+    return None
+
+
+def split_text(sizes):
+    return ', '.join(f'{c} team{"s" if c > 1 else ""} of {s}' for s, c in sorted(sizes.items(), reverse=True))
+
+
+def feasibility(n_students, mn, mx, smaller_if_uneven=False):
     """Can n students be split into teams of mn..mx? Returns (ok, text, (k_min, k_max) team counts)."""
     if n_students <= 0:
         return True, 'No students yet.', (0, 0)
     import math
     k_lo, k_hi = math.ceil(n_students / mx), n_students // mn
     if k_lo <= k_hi:
-        return True, f'{n_students} students fit in {k_lo} to {k_hi} teams of {mn}–{mx}.', (k_lo, k_hi)
+        plan = propose_split(n_students, mn, mx)
+        return True, f'{n_students} students fit in {k_lo} to {k_hi} teams of {mn}–{mx}' + (f' (for example {split_text(plan)})' if plan else '') + '.', (k_lo, k_hi)
+    if smaller_if_uneven and mn > 1:
+        plan = propose_split(n_students, mn, mx, smaller=mx)
+        if plan:
+            return True, (f'{n_students} students do not divide into teams of {mn}–{mx}. Proposed: {split_text(plan)} '
+                          f'(teams of {mn - 1} only because the numbers do not divide).'), (k_lo, k_hi)
     return False, (f'{n_students} students cannot all be placed in teams of {mn}–{mx}: {k_lo} teams leave someone short. '
                    'Options: allow one team one size smaller or larger, or place the remaining students by hand.'), (k_lo, k_hi)
 

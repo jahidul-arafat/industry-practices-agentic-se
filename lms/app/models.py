@@ -2,7 +2,7 @@
 attempts, grades, tasks, submissions, feedback and the audit log."""
 from datetime import datetime, timezone
 
-from sqlalchemy import (JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, Index, BigInteger, or_)
+from sqlalchemy import (JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint, Index, BigInteger, or_)
 from datetime import date
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.ext.hybrid import hybrid_property
@@ -18,6 +18,9 @@ def now():
 ROLES = ('admin', 'faculty', 'ta', 'student')
 
 
+GRADING_DAYS = 14          # LMS-042: the default grading window after a term ends
+
+
 class Term(Base):
     """A semester or term, e.g. "Spring 2027". Every course offering belongs to one."""
     __tablename__ = 'terms'
@@ -27,6 +30,8 @@ class Term(Base):
     end: Mapped[date | None] = mapped_column(Date)
     position: Mapped[int] = mapped_column(Integer, default=0)
     archived: Mapped[bool] = mapped_column(Boolean, default=False)        # archived: its courses are read-only
+    grading_until: Mapped[date | None] = mapped_column(Date)              # 2.4 (LMS-042): staff may still mark until this date
+    demo_env_id: Mapped[int | None] = mapped_column(ForeignKey('demo_envs.id', ondelete='RESTRICT'), index=True)   # 2.4
 
     def phase(self, today=None):
         """current | past | upcoming"""
@@ -36,6 +41,17 @@ class Term(Base):
         if self.start and today < self.start:
             return 'upcoming'
         return 'current'
+
+    def grading_end(self):
+        """LMS-042: the last day staff may still mark: grading_until, else the term end + 14 days."""
+        from datetime import timedelta
+        return self.grading_until or (self.end + timedelta(days=GRADING_DAYS) if self.end else None)
+
+    def grading_open(self, today=None):
+        """After the term: students are read-only, staff may still mark until grading_end()."""
+        today = today or date.today()
+        g = self.grading_end()
+        return not self.archived and self.phase(today) == 'past' and g is not None and today <= g
 
 
 class Course(Base):
@@ -53,6 +69,7 @@ class Course(Base):
     settings: Mapped[dict | None] = mapped_column(JSON)                    # weighting, weeks, teams, digest, insights, defaults, AI
     branding: Mapped[dict | None] = mapped_column(JSON)                    # logos shown inside the course
     cloned_from: Mapped[int | None] = mapped_column(ForeignKey('courses.id', ondelete='SET NULL'))
+    demo_env_id: Mapped[int | None] = mapped_column(ForeignKey('demo_envs.id', ondelete='RESTRICT'), index=True)   # 2.4: a demo course
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     term: Mapped[Term] = relationship(foreign_keys=[term_id])
 
@@ -99,6 +116,7 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     prev_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))      # 2.3: the sign-in before this one
+    demo_env_id: Mapped[int | None] = mapped_column(ForeignKey('demo_envs.id', ondelete='RESTRICT'), index=True)   # 2.4: a demo persona
 
     # ---- course-aware values: inside a course they come from the person's membership, else from the account ----
     def membership(self, role=None, cid=None):
@@ -310,6 +328,9 @@ class Attempt(Base):
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     over_time: Mapped[bool] = mapped_column(Boolean, default=False)
+    draft: Mapped[dict | None] = mapped_column(JSON)                      # 2.4 (LMS-019): answers saved while working
+    saved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    auto_submitted: Mapped[bool] = mapped_column(Boolean, default=False)  # the time ran out: submitted with the saved answers
     auto_points: Mapped[float] = mapped_column(Float, default=0)
     score: Mapped[float] = mapped_column(Float, default=0)
     max_score: Mapped[float] = mapped_column(Float, default=0)
@@ -400,6 +421,12 @@ class Submission(Base):
     ai_model: Mapped[str | None] = mapped_column(String(120))
     ai_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     embedding: Mapped[list | None] = mapped_column(JSON)                   # for the similarity check
+    # 2.4: a teaching assistant's provisional mark; the student sees nothing until faculty approve and release it
+    prov_grade: Mapped[float | None] = mapped_column(Float)
+    prov_feedback: Mapped[str | None] = mapped_column(Text)
+    prov_by: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    prov_user: Mapped['User | None'] = relationship(foreign_keys=[prov_by], viewonly=True)
+    prov_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     embedding_model: Mapped[str | None] = mapped_column(String(120))
     task: Mapped[Task] = relationship()
     user: Mapped[User] = relationship(foreign_keys=[user_id])
@@ -778,3 +805,48 @@ class TourProgress(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     skipped_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class DemoEnv(Base):
+    """2.4: one demonstration environment. Everything it owns hangs off this id: its users, course and term carry demo_env_id,
+    and every other demo record belongs to those through foreign keys. Reset, snapshots and the demo clock select by this id."""
+    __tablename__ = 'demo_envs'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(40), unique=True)
+    name: Mapped[str] = mapped_column(String(200))
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    stage: Mapped[str] = mapped_column(String(10), default='w06')
+    anchor_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(String(10), default='active')
+    generated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class DemoMail(Base):
+    """2.4: an email the LMS would have sent to a demo persona. Demo mail never goes to SMTP; it lands here."""
+    __tablename__ = 'demo_mail'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    demo_env_id: Mapped[int] = mapped_column(ForeignKey('demo_envs.id', ondelete='CASCADE'), index=True)
+    to_user_id: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='CASCADE'))
+    to_addr: Mapped[str] = mapped_column(String(200))
+    from_name: Mapped[str | None] = mapped_column(String(200))
+    subject: Mapped[str] = mapped_column(String(300))
+    text: Mapped[str] = mapped_column(Text)
+    template: Mapped[str | None] = mapped_column(String(40))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    to_user: Mapped[User | None] = relationship(foreign_keys=[to_user_id])
+
+
+class DemoSnapshot(Base):
+    """2.4: a saved copy of everything a demo environment owns (gzip JSON), to restore a presentation state later."""
+    __tablename__ = 'demo_snapshots'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    demo_env_id: Mapped[int] = mapped_column(ForeignKey('demo_envs.id', ondelete='CASCADE'), index=True)
+    name: Mapped[str] = mapped_column(String(120))
+    stage: Mapped[str | None] = mapped_column(String(10))
+    rows: Mapped[int | None] = mapped_column(Integer)
+    size: Mapped[int | None] = mapped_column(Integer)
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    created_by: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

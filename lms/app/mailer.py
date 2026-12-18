@@ -80,8 +80,34 @@ def record(to, subject, template, status, error=None):
         log.exception('could not write the email log')
 
 
+DEMO_DOMAIN = '@demo.example'
+
+
+def capture_demo(to, subject, template, **ctx):
+    """2.4: mail for a demo persona is stored in the demo inbox. Returns True when the address belongs to the demo (it is then never
+    sent): an account of a demo environment, or any address at the reserved demo domain (second guard)."""
+    from .db import SessionLocal
+    from .models import DemoMail, User
+    db = SessionLocal()
+    try:
+        u = db.query(User).filter(User.email == to).first()
+        if not (u and u.demo_env_id) and not to.lower().endswith(DEMO_DOMAIN):
+            return False
+        if u and u.demo_env_id:
+            text = _text_env().get_template(f'email/{template}.txt').render(site_url='', site_name=site_name(), **ctx)
+            db.add(DemoMail(demo_env_id=u.demo_env_id, to_user_id=u.id, to_addr=to, from_name=ctx.get('from_name') or config.MAIL_FROM_NAME,
+                            subject=subject[:300], text=text, template=template[:40]))
+            db.commit()
+        record(to, subject, template, 'skipped', 'demo address: captured in the demo inbox, not sent')
+        return True
+    finally:
+        db.close()
+
+
 def send(to, subject, template, **ctx):
-    """Send now (called from the worker). Returns 'sent', 'skipped' or raises."""
+    """Send now (called from the worker). Returns 'sent', 'skipped', 'captured' (demo) or raises."""
+    if capture_demo(to, subject, template, **ctx):
+        return 'captured'
     if not config.email_configured():
         record(to, subject, template, 'failed', 'email not configured')
         raise EmailNotConfigured()
@@ -99,6 +125,8 @@ def send(to, subject, template, **ctx):
 
 
 def _send(to, subject, template, **ctx):
+    if to.lower().endswith(DEMO_DOMAIN):                     # never hand a demo address to a mail server
+        raise RuntimeError('refusing to send to a demo address')
     msg = build(to, subject, template, **ctx)
     if config.MAIL_BACKEND == 'memory':
         OUTBOX.append(msg)

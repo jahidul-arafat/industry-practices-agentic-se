@@ -22,7 +22,7 @@ Full detail for each issue (observed, root cause, resolution, tests, verificatio
 | LMS-016 | P2 | VERIFIED | Teacher 'deactivate' was global; course membership 'active' ignored | with_role/in_team honour CourseMember.active; teacher action is per course. |
 | LMS-017 | P1 | VERIFIED | Locking a quiz lost students' unsubmitted answers | Attempts started before the lock may be handed in for the 5-minute grace period after it. No autosave yet (limitation). |
 | LMS-018 | P1 | VERIFIED | 'Show results immediately' revealed the answer key while another attempt was allowed | Answers stay hidden while the student may still attempt an open quiz. |
-| LMS-019 | P2 | REQUIRES_POLICY_DECISION | Quiz time limit not enforced | Not changed: needs a policy decision (auto-submit vs penalty vs flag). |
+| LMS-019 | P2 | FIXED (2.4.0) | Quiz time limit not enforced | Decided 18 Dec 2026 (decisions-2026-12.md g): autosave, auto-submit at the limit with a 30-second grace; saved answers count. |
 | LMS-020 | P1 | VERIFIED | Reseal left a scheduled release in place | Reseal clears release_at, notify flag and immediate mode. |
 | LMS-021 | P3 | IMPLEMENTED | Double submit of an attempt could race | Row lock before the check. |
 | LMS-022 | P3 | VERIFIED | Practice attempt numbers repeated after a void | max(number)+1. |
@@ -45,7 +45,7 @@ Full detail for each issue (observed, root cause, resolution, tests, verificatio
 | LMS-039 | P3 | DISCOVERED | Team rename leaves team announcements behind | Not changed. |
 | LMS-040 | P3 | DISCOVERED | Hard-coded 'agentic-se' export names for every course | Not changed. |
 | LMS-041 | P3 | DISCOVERED | Past-term switch uses the server date (UTC), not course time | Not changed. |
-| LMS-042 | P2 | REQUIRES_POLICY_DECISION | Course is read-only the day after the term ends (no grading window) | Needs a decision (grading grace on Term). |
+| LMS-042 | P2 | FIXED (2.4.0) | Course is read-only the day after the term ends (no grading window) | Decided 18 Dec 2026 (decisions-2026-12.md h): terms.grading_until = end + 14 days; only marking is allowed in the window. |
 | LMS-043 | P2 | IMPLEMENTED | Admin student-ID edit could crash on a clash | Checks the account-level ID too. |
 | LMS-044 | P2 | DISCOVERED | Rollover can fail half-way and leave an orphan ZIP | Not changed. |
 | LMS-045 | P3 | IMPLEMENTED | Form type errors returned raw JSON | Readable error page. |

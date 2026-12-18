@@ -1,2 +1,3 @@
 {% extends 'base.html' %}
-{% block content %}<h1>{{ title }}</h1><p>{{ detail }}</p><p><a href="/">Back to the start page</a></p>{% endblock %}
+{% block content %}<h1>{{ title }}</h1><p>{{ detail }}</p><p><a href="/">Back to the start page</a></p>
+{% if request.session.get('demo_presenter') %}<form method="post" action="/demo/return"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Return to Demo Centre</button></form>{% endif %}{% endblock %}

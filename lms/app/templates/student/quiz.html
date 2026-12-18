@@ -9,10 +9,11 @@
 {% if quiz.content.pass_mark %} · pass mark {{ quiz.content.pass_mark }}%{% endif %}</p>
 
 {% if questions %}
-  {% if attempt %}<p class="note">Attempt {{ attempt.number }} started {{ attempt.started_at|dt }}.{% if deadline %} Please submit by <b>{{ deadline|dt }}</b>. Late submissions are flagged to your teacher.{% endif %}
-  Answer every question, then press Submit once. Do not open this quiz in two tabs.</p>
+  {% if attempt %}<p class="note">Attempt {{ attempt.number }} started {{ attempt.started_at|dt }}.{% if deadline %} Time ends at <b>{{ deadline|dt }}</b>: then your answers are submitted automatically.{% endif %}
+  Your answers are saved as you go. Answer every question, then press Submit once. Do not open this quiz in two tabs.</p>
+  <p class="quizbar" id="quizbar" aria-live="polite">{% if deadline %}<span>Time left: <b id="quiz-left">…</b></span> · {% endif %}<span id="quiz-saved">{% if attempt.saved_at %}Answers saved {{ attempt.saved_at|dt }}{% else %}Not saved yet{% endif %}</span></p>
   {% elif not preview %}<p class="note">Practice attempt {{ used + 1 }} of {{ allowed }}. You see your score and explanations straight away.</p>{% endif %}
-  <form method="post" action="{{ action }}">
+  <form method="post" action="{{ action }}"{% if attempt and save_url %} id="quizform" data-save="{{ save_url }}"{% if deadline %} data-deadline="{{ deadline.isoformat() }}"{% endif %}{% endif %}>
     <input type="hidden" name="csrf" value="{{ csrf }}">
     {% for p in questions %}{{ question_input(quiz, p, loop.index, attempt) }}{% endfor %}
     {% if not preview %}<p><button class="btn">Submit my answers</button></p>{% endif %}
@@ -35,4 +36,6 @@
   {% elif state == 'open' %}<p>You have used all {{ allowed }} practice attempts for this set.</p>{% endif %}
 {% endif %}
 <p><a href="{{ '/teacher/quiz/' ~ quiz.id if preview else '/student/week/' ~ quiz.week }}">← Back</a></p>
+{% if attempt and save_url %}<script type="application/json" id="quiz-draft">{{ draft|tojson }}</script>
+<script src="/static/quiz.js" defer></script>{% endif %}
 {% endblock %}

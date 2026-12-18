@@ -279,7 +279,8 @@ def test_practice_form_has_no_key_for_any_type(content, login):
                     assert secret not in page, (key, x['id'], secret)
 
 
-def test_over_time_is_flagged(content, login):
+def test_late_submission_counts_only_saved_answers(content, login):
+    """LMS-019 (2.4): past the time limit and the 30-second grace, what arrives does not count; the saved answers are submitted."""
     make_user(content, 'stu')
     s = login('stu')
     q = unlock(content, 'week-01/graded')
@@ -289,7 +290,8 @@ def test_over_time_is_flagged(content, login):
     content.commit()
     s.post(f'/student/attempt/{aid}/submit', full_answers(q))
     content.expire_all()
-    assert content.get(Attempt, aid).over_time
+    a = content.get(Attempt, aid)
+    assert a.status == 'submitted' and a.auto_submitted and not a.over_time and a.score == 0
 
 
 def test_graded_only_from_private_folder(content, tmp_path):

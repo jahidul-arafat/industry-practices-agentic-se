@@ -69,6 +69,9 @@ def enrol(db: Session, user: User, course_id, role='student', student_id=None, t
     """Add (or reactivate) the person's role in a course. Idempotent: never a second row for the same role."""
     if role not in COURSE_ROLES:
         raise ValueError(role)
+    c = db.get(Course, course_id)
+    if c is not None and (user.demo_env_id or None) != (c.demo_env_id or None):
+        raise ValueError('Demo accounts and real accounts are never enrolled across the demo boundary.')
     m = db.scalar(select(CourseMember).where(CourseMember.course_id == course_id, CourseMember.user_id == user.id,
                                              CourseMember.role == role))
     created = m is None

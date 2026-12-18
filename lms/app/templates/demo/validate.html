@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% set title = 'Demo data validation' %}
+{% block content %}
+<h1>Demo data validation</h1>
+{% if not v %}<p class="muted">No demo yet.</p>{% else %}
+<p class="muted small">Every number is counted from the database now.</p>
+<table><tr><th>Record type</th><th>Target</th><th>Actual</th></tr>{% for name, target, actual in v.rows %}<tr><td>{{ name }}</td><td>{{ target if target is not none else 'varied' }}</td><td class="{{ 'ok-t' if target is none or actual == target else 'bad-t' }}">{{ actual }}</td></tr>{% endfor %}</table>
+<h2>Integrity checks</h2><ul>{% for name, ok in v.checks.items() %}<li class="{{ 'ok-t' if ok else 'bad-t' }}">{{ '✓' if ok else '✗' }} {{ name }}</li>{% endfor %}</ul>
+<h2>Team sizes</h2><p class="small">{% for t, n in v.team_sizes.items() %}{{ t }}: {{ n }}{{ ' · ' if not loop.last }}{% endfor %}</p>{% endif %}
+<p><a href="/admin/demo">← Demo Centre</a></p>
+{% endblock %}

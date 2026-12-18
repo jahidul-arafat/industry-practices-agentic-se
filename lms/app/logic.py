@@ -189,7 +189,25 @@ def deadline_of(attempt: Attempt):
     return attempt.started_at + timedelta(minutes=limit) if limit else None
 
 
-def record_answers(db: Session, attempt: Attempt, form):
+TIME_GRACE = timedelta(seconds=30)      # LMS-019: network grace after the time limit; then the saved answers are submitted
+
+
+def time_up(attempt: Attempt, t=None):
+    """The time limit has run out (with the 30-second network grace): the attempt can only be finalised from saved answers."""
+    dl = deadline_of(attempt)
+    return bool(dl and (t or now()) > dl + TIME_GRACE)
+
+
+def save_draft(db: Session, attempt: Attempt, form):
+    """Autosave (LMS-019): keep the answers as they are now. Refused once the time is up."""
+    if attempt.status != 'in_progress' or time_up(attempt):
+        return False
+    attempt.draft = {k: [str(x)[:2000] for x in v][:50] for k, v in form.items() if k.startswith('q_')}
+    attempt.saved_at = now()
+    return True
+
+
+def _record(db: Session, attempt: Attempt, form, t):
     content = attempt.snapshot
     responses = {q['id']: quizfmt.response_from_form(q, form) for q in content['questions']}
     result = quizfmt.grade(content, responses)
@@ -199,15 +217,46 @@ def record_answers(db: Session, attempt: Attempt, form):
         r = result['results'][q['id']]
         attempt.answers.append(Answer(question_id=q['id'], position=i, response=responses[q['id']], status=r['status'],
                                       auto_points=r['points'], max_points=r['max']))
-    t = now()
     attempt.status = 'submitted'
     attempt.submitted_at = t
-    dl = deadline_of(attempt)
-    attempt.over_time = bool(dl and t > dl + timedelta(minutes=config.SUBMIT_GRACE_MIN))
     attempt.auto_points = result['points']
     attempt.max_score = result['max']
     recompute(attempt)
     return attempt
+
+
+def record_answers(db: Session, attempt: Attempt, form):
+    """Submit. If the time limit has run out (beyond the 30-second grace), what arrives now does not count: the answers
+    saved before the limit are submitted instead (LMS-019)."""
+    t = now()
+    if time_up(attempt, t):
+        return finalize_expired(db, attempt, t)
+    _record(db, attempt, form, t)
+    attempt.over_time = False
+    return attempt
+
+
+def finalize_expired(db: Session, attempt: Attempt, t=None):
+    """Time is up: submit the attempt with the answers saved so far (unanswered questions score nothing). Idempotent."""
+    if attempt.status != 'in_progress' or not time_up(attempt, t):
+        return attempt
+    _record(db, attempt, attempt.draft or {}, deadline_of(attempt))
+    attempt.auto_submitted = True
+    attempt.over_time = False
+    return attempt
+
+
+def finalize_all_expired(db: Session, quiz=None):
+    """Sweep (worker, quiz and grading pages): finalise every timed attempt whose time ran out. Returns how many."""
+    q = select(Attempt).where(Attempt.status == 'in_progress')
+    if quiz is not None:
+        q = q.where(Attempt.quiz_id == quiz.id)
+    n = 0
+    for a in db.scalars(q):
+        if time_up(a):
+            finalize_expired(db, a)
+            n += 1
+    return n
 
 
 def recompute(attempt: Attempt):

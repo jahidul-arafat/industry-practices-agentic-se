@@ -294,3 +294,16 @@ kbd{font:12px/1 -apple-system,"Segoe UI",Arial,sans-serif;border:1px solid var(-
 .bdcard.compact{padding:10px 12px}.bdcard.compact .bdduo{height:36px;margin:0 0 2px}.bdcard.compact .bddisc{width:34px;height:34px}
 .bdcard.compact .bdstats,.bdcard.compact .bdlead{display:none}.bdcard.compact .bdline{display:block}.bdcard.compact h2{font-size:16px}
 @media (prefers-reduced-motion:reduce){.bddisc{transition:none;transform:none!important;opacity:1}}
+/* 2.4: demo environment */
+.demobar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:7px 24px;background:#22262B;color:#fff;font-size:14px}
+.demobar a,.demobar .linkbtn{color:#fff}.demobar .linkbtn{background:transparent;border:0;text-decoration:underline;font-weight:600;cursor:pointer;padding:0}.demobar select{width:auto;max-width:220px;padding:3px 6px;margin:0}
+.badge.demo{background:var(--accent);color:#fff}
+.row.spread{justify-content:space-between;align-items:flex-start}
+.personas{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.persona{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);cursor:pointer;min-width:170px}
+.persona:hover{border-color:var(--accent)}.persona.scen{min-width:0;color:var(--accent)}
+ol.guide li{margin:3px 0}
+
+/* 2.4 graded quiz timer and autosave (LMS-019) */
+.quizbar{position:sticky;top:0;z-index:5;background:var(--card,#fff);border:1px solid var(--line,#d6d9de);border-radius:8px;padding:.4rem .7rem;font-size:.92rem}
+.quizbar .urgent b{color:#b42318}

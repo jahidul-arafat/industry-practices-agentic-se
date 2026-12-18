@@ -144,12 +144,22 @@ def _attention(db):
 
 
 @router.get('/grading')
-def grading(request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
+def grading(request: Request, group: str = '', user=Depends(require_staff), db: Session = Depends(get_db)):
     atts = list(db.scalars(select(Attempt).join(Quiz, Quiz.id == Attempt.quiz_id)
                            .where(Quiz.course_id == cid(), Attempt.needs_grading.is_(True), Attempt.status == 'submitted').order_by(Attempt.submitted_at)))
     subs = list(db.scalars(select(Submission).join(Task, Task.id == Submission.task_id)
                            .where(Task.course_id == cid(), Submission.graded_at.is_(None)).order_by(Submission.submitted_at)))
-    return render(request, 'teacher/grading.html', user=user, atts=atts, subs=subs)
+    # 2.4: a teaching assistant starts with their own tutorial group; provisional marks wait for faculty approval
+    from ..models import CourseMember as _CM
+    ta = db.scalar(select(_CM).where(_CM.course_id == cid(), _CM.user_id == user.id, _CM.role == 'ta')) if not user.is_staff else None
+    mine = ta.section if ta and ta.section else None
+    groups = sorted({x for x in db.scalars(select(_CM.section).where(_CM.course_id == cid(), _CM.role == 'student', _CM.section.is_not(None)))})
+    group = group if group in groups or group == 'all' else (mine or 'all')
+    if group != 'all':
+        subs = [s for s in subs if s.user.section == group]
+    to_approve = [s for s in subs if s.prov_grade is not None] if user.is_staff else []
+    return render(request, 'teacher/grading.html', user=user, atts=atts, subs=subs, group=group, groups=groups, mine=mine, to_approve=to_approve,
+                  is_ta=not user.is_staff)
 
 
 # ---------------- students ----------------
@@ -313,6 +323,8 @@ def reset_student_password(sid: int, request: Request, user=Depends(require_staf
 
 
 def _reset(request, db, actor, target):
+    if target.demo_env_id:                                 # QA04 D1: demo personas have no password at all
+        raise HTTPException(403, 'Demo personas have no password; they are reached only through the Demo Centre.')
     pw = random_password()
     target.password_hash = hash_password(pw)
     target.must_change_password = True
@@ -380,6 +392,8 @@ def get_quiz(db, qid):
 @router.get('/quiz/{qid}')
 def quiz_page(qid: int, request: Request, user=Depends(require_staff), db: Session = Depends(get_db)):
     q = get_quiz(db, qid)
+    if logic.finalize_all_expired(db, q):        # LMS-019: time-limit attempts whose time ran out count as submitted
+        db.commit()
     atts = list(db.scalars(select(Attempt).where(Attempt.quiz_id == q.id).order_by(Attempt.user_id, Attempt.number)))
     grants = list(db.execute(select(AttemptGrant, User).join(User, User.id == AttemptGrant.user_id).where(AttemptGrant.quiz_id == q.id)).all())
     return render(request, 'teacher/quiz.html', user=user, q=q, state=logic.quiz_state(q), stats=logic.quiz_stats(db, q), atts=atts,
@@ -762,12 +776,27 @@ def grade_submission(sid: int, request: Request, grade: str = Form(''), feedback
             g = -1
         if not 0 <= g <= s.task.max_points:
             return back(f'/teacher/submission/{sid}', request, f'Grade must be 0 to {s.task.max_points:g}.', 'error')
+    if not user.is_staff:                                   # 2.4: a teaching assistant's mark is provisional until faculty release it
+        if g is None:
+            return back(f'/teacher/submission/{sid}', request, 'Enter a provisional mark.', 'error')
+        s.prov_grade, s.prov_feedback, s.prov_by, s.prov_at = g, feedback.strip()[:10000] or None, user.id, now()
+        audit(db, request, user, 'submission_provisional', f'submission:{s.id}', student=s.user.username, task=s.task_id, mark=g)
+        db.commit()
+        return back(f'/teacher/submission/{sid}', request, 'Provisional mark saved. Faculty review it and release it to the student.')
     before = s.grade
     s.grade, s.feedback = g, feedback.strip()[:10000] or None
     s.graded_by, s.graded_at = (user.id, now()) if g is not None else (None, None)
-    audit(db, request, user, 'submission_grade', f'submission:{s.id}', student=s.user.username, task=s.task_id, before=before, after=g)
+    approved = g is not None and s.prov_grade is not None
+    audit(db, request, user, 'submission_grade', f'submission:{s.id}', student=s.user.username, task=s.task_id, before=before, after=g,
+          approved_provisional=approved or None)
+    if g is not None and before != g:                      # 2.4: the student is told in the LMS that the mark is released
+        from .. import automation as _auto
+        _auto.notify(db, s.user, 'notice', f'grade:{s.id}:{g}', f'Your mark for {s.task.title} is released: {g:g} / {s.task.max_points:g}.',
+                     f'/student/task/{s.task_id}', email=False)
     db.commit()
-    return back(f'/teacher/submission/{sid}', request, 'Saved.' if g is not None else 'Feedback saved; no grade yet, so the student can still resubmit.')
+    msg = ('Approved and released: the student now sees the mark and feedback.' if approved else 'Saved and released to the student.') if g is not None \
+        else 'Feedback saved; no grade yet, so the student can still resubmit.'
+    return back(f'/teacher/submission/{sid}', request, msg)
 
 
 # ---------------- grades, audit, staff ----------------

@@ -1,0 +1,213 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analytics metric definitions (LMS 2.3)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/lms-v3/analytics-metric-definitions.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/lms-v3/analytics-metric-definitions.md">source</a></p><h1 id="analytics-metric-definitions-lms-23">Analytics metric definitions (LMS 2.3)</h1>
+<p>Every number below is computed from the same records the grade book, the student pages and the CSV exports use. Missing data is
+shown as "–" (no data), never as 0. Nothing is predicted, ranked or inferred. The course-wide views of 2.2 keep their definitions
+(<a href="/industry-practices-agentic-se/view/docs/lms-enhancements/analytics-metric-definitions.html">2.2 definitions</a>); this file adds what 2.3 introduced.</p>
+<h2 id="who-counts">Who counts</h2>
+<ul>
+<li><strong>Class students</strong>: people with the student role in this course offering, an active membership and an active account, who are
+  not a staff preview record. The Individual-student list shows every class student, <strong>whether or not they are in a team</strong>.</li>
+<li>A student sees <strong>only their own</strong> record, and only marked work whose results the teacher has released.</li>
+</ul>
+<h2 id="the-explorer-faculty-analytics">The explorer (faculty: Analytics)</h2>
+<table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>What you choose next</th>
+<th>Views</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Course</td>
+<td>a view</td>
+<td>Overview, Weekly progress, Overall grades, Reflections, Peer feedback, Students who may need help</td>
+</tr>
+<tr>
+<td>Individual student</td>
+<td>a student (search by name or student ID; no team needed), then a category and a period</td>
+<td>the eight categories below</td>
+</tr>
+<tr>
+<td>Team</td>
+<td>a view and (optionally) a team</td>
+<td>Team formation, Weekly progress, Overall grades, Reflections, Team meetings, Peer feedback</td>
+</tr>
+<tr>
+<td>Assessment</td>
+<td>a view and a quiz</td>
+<td>Quizzes, Assignments</td>
+</tr>
+</tbody>
+</table>
+<p>One view is shown at a time: one primary chart, a few figures, a "How this is calculated" line and a table of the same numbers.
+Views of a feature that is switched off, or with no data source at all, are not offered.</p>
+<h2 id="individual-student-and-my-progress-the-eight-categories">Individual student and "My progress": the eight categories</h2>
+<p>Faculty see the staff wording; the student sees "My …". The header figures are the same for every category.</p>
+<table>
+<thead>
+<tr>
+<th>Figure</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Overall so far</td>
+<td>The weighted course grade computed from <strong>marked</strong> work only (the same function as Overall grades). For a student: only released results.</td>
+</tr>
+<tr>
+<td>Submitted x/y</td>
+<td>Assignments with a due date already passed that the student submitted (x) out of all such assignments visible to them (y).</td>
+</tr>
+<tr>
+<td>Outstanding</td>
+<td>Observable open items: assignments past their due date without a submission; reflections/documents past their due time not submitted; "not in a team" while self-formation is open. Listed by name, described neutrally.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Primary chart</th>
+<th>Figures</th>
+<th>Table</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Learning progress</td>
+<td>line per week: best counted graded-quiz %, and assignments submitted as % of that week's assignments</td>
+<td>weeks with activity; assignments submitted x of y</td>
+<td>week by week: graded quiz (or "awaiting release"), best practice % and attempts, assignments</td>
+</tr>
+<tr>
+<td>Assessment results</td>
+<td>bar per marked assessment: result as % of maximum (late penalty applied)</td>
+<td>marked results; missing</td>
+<td>each assignment (due, status: submitted / submitted late / missing / not due yet, result) and graded quiz (best counted attempt)</td>
+</tr>
+<tr>
+<td>Quiz attempts</td>
+<td>line: score % of each submitted, marked attempt in time order</td>
+<td>attempts; voided; attempts left in open quizzes; being marked</td>
+<td>attempt history: quiz, number, status (counted / voided / in progress), score, submitted</td>
+</tr>
+<tr>
+<td>Submission history</td>
+<td>cumulative submissions by week</td>
+<td>submitted; late</td>
+<td>every submission: when, on time or late, marked or waiting</td>
+</tr>
+<tr>
+<td>Reflections</td>
+<td>bar per weekly reflection: submitted (100) or not (0)</td>
+<td>submitted x of y; drafts</td>
+<td>item, week, due, status (Not started / Draft saved / Submitted), teacher feedback (released; staff also see "written, not released")</td>
+</tr>
+<tr>
+<td>Team participation</td>
+<td>bar: the student's own assigned team tasks by status</td>
+<td>team; tasks done x of y</td>
+<td>team, size, tasks assigned and done, meetings with attendance recorded, present / apologies / absent</td>
+</tr>
+<tr>
+<td>Feedback</td>
+<td>teacher notes per month</td>
+<td>teacher notes; unread; assignments with feedback</td>
+<td>notes (first 120 characters) and marked assignments with feedback</td>
+</tr>
+<tr>
+<td>Outstanding and upcoming work</td>
+<td>items due per day for the next 14 days</td>
+<td>overdue; next 14 days</td>
+<td>every open dated item (assignments, quiz windows, reflections, peer feedback, meetings, team deadline)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Period</strong>: "Whole term" or "Last 4 weeks" (the four course weeks up to the current one) for the week-based categories.</p>
+<p><strong>Individual and team are kept apart</strong>: the Team participation category uses only the student's own records (tasks assigned to
+them, their attendance). Team results are never used to describe an individual, and an individual is never used to describe a
+team.</p>
+<p><strong>Class median (student view only)</strong>: the Learning progress chart may add the anonymised class median of graded-quiz scores,
+but only when the class has at least 5 students (small cohorts are never compared).</p>
+<h2 id="home-pages">Home pages</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Student: "things on your list"</td>
+<td>open quizzes with attempts left, overdue and upcoming assignments, open reflections/documents (current week), peer feedback asked of the student, own open team tasks, the next team meeting, unread teacher feedback, team needed, invitations</td>
+</tr>
+<tr>
+<td>Student: Project team required</td>
+<td>shown while self-formation is open and the student has no team: teams with a free place out of all teams, free places in total, the deadline and days left</td>
+</tr>
+<tr>
+<td>Student: Coming up</td>
+<td>timeline items not done, due within 14 days, all the student's courses</td>
+</tr>
+<tr>
+<td>Student: Since your last visit</td>
+<td>notifications, announcements (respecting team targeting) and teacher feedback created after the previous sign-in</td>
+</tr>
+<tr>
+<td>Faculty: Requires attention</td>
+<td>quiz scripts to mark; submissions to grade; unanswered questions; students without a team (while formation is used); teams below the minimum; reflections missing after their due time; reflections waiting for feedback; peer feedback not finished after closing; meetings without minutes after 3 days</td>
+</tr>
+<tr>
+<td>Faculty: Next 7 days</td>
+<td>assignments due, quizzes closing, reflections due, peer feedback closing, the team deadline in this course</td>
+</tr>
+<tr>
+<td>Admin: Requires attention</td>
+<td>sign-ups waiting; current offerings without faculty; draft offerings in the current term; emails failed in the last 7 days; open team invitations whose email failed; failed background jobs; no backup in 2 days</td>
+</tr>
+</tbody>
+</table>
+<h2 id="notifications-and-email">Notifications and email</h2>
+<ul>
+<li>A notification is a pointer. Marking it read never completes the activity; "Action required" lists those whose activity is still
+  open (an invitation still pending, a team still missing, a reflection or feedback still not submitted).</li>
+<li>Invitation email states: <strong>queued</strong> (waiting for the worker), <strong>sent</strong> (handed to the mail server; Gmail gives no delivery
+  confirmation, so the LMS never says "delivered"), <strong>failed</strong> (with the error), <strong>skipped</strong> (email not set up, no address, or the
+  address is outside the server's allow list). The invitation itself does not depend on the email.</li>
+</ul></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

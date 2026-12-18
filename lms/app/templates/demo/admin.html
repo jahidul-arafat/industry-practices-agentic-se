@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% set title = 'Demo administration' %}
+{% block content %}
+<div class="hello"><h1>Administration (demo)</h1><p class="note small">Synthetic data of the demonstration environment only. This persona cannot see or change any real course or person.</p></div>
+<div class="stats"><div class="stat"><b>{{ st.students }}</b>enrolled students</div><div class="stat"><b>{{ st.faculty }}</b>faculty</div><div class="stat"><b>{{ st.tas }}</b>teaching assistants</div>
+<div class="stat"><b>{{ st.teams }}</b>project teams</div><div class="stat"><b>{{ st.placed }} / {{ st.unplaced }}</b>in a team / without</div></div>
+<div class="grid two"><section class="card"><h2>Course information</h2><table class="kv"><tr><td>Course</td><td>{{ st.course.code }} · {{ st.course.title }}</td></tr>
+<tr><td>Level</td><td>{{ st.course.settings.level }}</td></tr><tr><td>Credit points</td><td>{{ st.course.settings.credit_points }}</td></tr><tr><td>Delivery</td><td>{{ st.course.settings.delivery }}</td></tr>
+<tr><td>Term</td><td>{{ st.course.term.start }} to {{ st.course.term.end }}{% if adate %} (demo date: week {{ adate.week }}){% endif %}</td></tr></table>
+<p class="small">{{ st.course.settings.description }}</p></section>
+<section class="card"><h2>Teaching staff and tutorial groups</h2><ul>{% for m in staff %}<li>{{ m.user.full_name }} · {{ {'faculty': 'faculty', 'ta': 'teaching assistant'}[m.role] }}{% if m.section %} · {{ m.section }}{% endif %}</li>{% endfor %}</ul>
+<p class="small">{% for g, n in groups.items() %}{{ g }}: {{ n }} students{{ ' · ' if not loop.last }}{% endfor %}</p></section></div>
+<section><h2>Records (counted now)</h2><table><tr><th>Record type</th><th>Count</th></tr>{% for name, target, actual in v.rows %}<tr><td>{{ name }}</td><td>{{ actual }}</td></tr>{% endfor %}</table></section>
+{% endblock %}

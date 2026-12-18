@@ -1,0 +1,197 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Acceptance test results (LMS 2.3.0-rc.1)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/lms-v3/acceptance-test-results.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/lms-v3/acceptance-test-results.md">source</a></p><h1 id="acceptance-test-results-lms-230-rc1">Acceptance test results (LMS 2.3.0-rc.1)</h1>
+<p>Local stack, synthetic course <strong>SE-V3</strong> that copies the live course 1 team set-up (open self-selection, a student-made "Team 2"
+with one member, an empty "Test Team", sizes 1–6, no deadline) plus a large class (six Group teams). Every journey starts at
+<code>/login</code> and reaches the feature by clicking from the role's home page. Mail went to a local capture server only (Mailpit).</p>
+<p>Two passes: my own click-through while building, then an <strong>independent QA pass by a fresh agent</strong> that had not seen the code
+(40 checks for the acceptance tests, 26 earlier features). Its defects were fixed and re-tested before release.</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Result</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01 New student first login: layout, greeting, tour offered, completed, not restarted after a new sign-in, replay from Help</td>
+<td>PASS</td>
+<td>evidence/login, evidence/onboarding/tour-student-*</td>
+</tr>
+<tr>
+<td>02 Student finds the matrix from Home, chooses a free place, confirms, refresh keeps it, Home updates; a team member still sees all teams</td>
+<td>PASS</td>
+<td>evidence/student/01, evidence/team-formation</td>
+</tr>
+<tr>
+<td>03 Alex creates Team 02, searches Jamie, invites with a message; email captured (recipient, "Alex Rahman via Orangebd LMS", subject, review link); Jamie notified; review from the email link; accept; both see membership; matrix 2 taken; Alex notified; faculty analytics shows Jamie's team</td>
+<td>PASS (after fix D1)</td>
+<td>evidence/invitations, evidence/email</td>
+</tr>
+<tr>
+<td>04 Decline: statuses for both, student stays free</td>
+<td>PASS (after fix D9: the inviter now sees the answer)</td>
+<td>test_decline_keeps_student_free_and_tells_inviter</td>
+</tr>
+<tr>
+<td>05 Last place: invitation vs direct join, and two simultaneous joins</td>
+<td>PASS: no over-capacity; the second gets "Sorry, Group 02 is full" with alternatives</td>
+<td>test_last_place_goes_to_the_first_and_invitation_explains; test_v22 race tests</td>
+</tr>
+<tr>
+<td>06 Faculty individual analytics: no-team student, team student, every category, switch to Team and back</td>
+<td>PASS (after fix D6: the team is kept)</td>
+<td>evidence/analytics/faculty-*</td>
+</tr>
+<tr>
+<td>07 Student My progress: one view, change view and period, no faculty controls, own data only</td>
+<td>PASS</td>
+<td>evidence/analytics/student-*</td>
+</tr>
+<tr>
+<td>08 Faculty tour</td>
+<td>PASS</td>
+<td>evidence/onboarding/tour-faculty-*</td>
+</tr>
+<tr>
+<td>09 Administrator tour</td>
+<td>PASS</td>
+<td>evidence/onboarding/tour-admin-*</td>
+</tr>
+<tr>
+<td>10 Dashboard intelligence (student, faculty, admin: what to do now within ~10 s; accurate counts)</td>
+<td>PASS (after fix D2: institution-wide counts)</td>
+<td>evidence/student, faculty, administrator</td>
+</tr>
+<tr>
+<td>11 Email failure: invitation persists, LMS notice stays, failure recorded, resend works once, no duplicate, never "delivered"</td>
+<td>PASS</td>
+<td>test_email_failure_keeps_invitation_and_retry_sends_once</td>
+</tr>
+<tr>
+<td>12 Cross-device: login and student home at 320×568 to 1920×1080; command palette</td>
+<td>PASS (after fix D12: the navigation scrolls sideways on phones)</td>
+<td>evidence/login, evidence/responsive</td>
+</tr>
+</tbody>
+</table>
+<h2 id="defects-found-by-the-independent-qa-pass-and-what-happened">Defects found by the independent QA pass, and what happened</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Severity</th>
+<th>Defect</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>major</td>
+<td>The invitation email's Reply-To gave the invitee the inviter's address</td>
+<td>Fixed: Reply-To only when the inviter ticks "let them reply to my email" (off by default); test added</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>major</td>
+<td>Admin overview counted one course only; People role filter too</td>
+<td>Fixed: counts and the filter use the account's roles in every course; test added</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>minor</td>
+<td>Switching Individual ↔ Team lost the context</td>
+<td>Fixed: the student's team is carried into Team scope</td>
+</tr>
+<tr>
+<td>D7</td>
+<td>minor</td>
+<td>An invitation to a team that has since filled still said "waiting" on Home</td>
+<td>Fixed: labelled "team is now full" and not counted as waiting</td>
+</tr>
+<tr>
+<td>D8</td>
+<td>minor</td>
+<td>The local email link used localhost while testing on 127.0.0.1</td>
+<td>Local set-up only (SITE_URL); the live server uses its own address</td>
+</tr>
+<tr>
+<td>D9</td>
+<td>minor</td>
+<td>The inviter's page did not show declines</td>
+<td>Fixed: "Answered recently" list</td>
+</tr>
+<tr>
+<td>D10</td>
+<td>minor</td>
+<td>Esc in a tour left focus on the page body</td>
+<td>Fixed: focus returns to Help or the page heading</td>
+</tr>
+<tr>
+<td>D11</td>
+<td>minor</td>
+<td>Period needed "Show" on My progress</td>
+<td>Not reproduced: every select applies on change (the Show button stays for keyboard and no-script use)</td>
+</tr>
+<tr>
+<td>D12</td>
+<td>minor</td>
+<td>At 320×568 the header and navigation filled most of the first screen</td>
+<td>Fixed: the navigation scrolls sideways on phones</td>
+</tr>
+<tr>
+<td>D13</td>
+<td>minor</td>
+<td>A released mark did not count in "My grade so far"</td>
+<td>Seed data had no weighting category; seed fixed and the figure now says "marked work in the course weighting"</td>
+</tr>
+<tr>
+<td>D14</td>
+<td>minor</td>
+<td>"1 no database backup…" wording</td>
+<td>Fixed</td>
+</tr>
+<tr>
+<td>D15</td>
+<td>minor</td>
+<td>"Invitation not found" offered "Log in" to a signed-in user</td>
+<td>Fixed: "← Home"</td>
+</tr>
+</tbody>
+</table>
+<h2 id="automated-tests">Automated tests</h2>
+<p><code>docker compose --profile test run --rm test python -m pytest -q</code>: <strong>274 passed</strong> (252 from earlier releases, 4 for 2.2.2 sign-in,
+18 for 2.3 in <code>tests/test_v23.py</code>).</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

@@ -44,7 +44,7 @@ def active_admins(db):
 
 @router.get('')
 def dashboard(request: Request, user=Depends(require_admin), db: Session = Depends(get_db)):
-    users = list(db.scalars(select(User)))
+    users = list(db.scalars(select(User).where(User.demo_env_id.is_(None))))    # 2.4: demo data stays out of real figures
     counts = {r: sum(1 for u in users if u.has(r) and u.active and not (r == 'student' and u.is_preview)) for r in ROLE_NAMES}
     pending = sum(1 for u in users if u.approval == 'pending')
     backups = backup_list()
@@ -62,8 +62,8 @@ def _operations(db, users, pending, backups):
     from datetime import timedelta
     from ..models import Course, CourseMember, EmailLog, TeamInvite, Term
     t = now()
-    terms = [x for x in db.scalars(select(Term)) if x.phase() == 'current']
-    current = [c for c in db.scalars(select(Course).where(Course.term_id.in_([x.id for x in terms] or [-1])))]
+    terms = [x for x in db.scalars(select(Term).where(Term.demo_env_id.is_(None))) if x.phase() == 'current']
+    current = [c for c in db.scalars(select(Course).where(Course.term_id.in_([x.id for x in terms] or [-1]), Course.demo_env_id.is_(None)))]
     staff = {c for c, in db.execute(select(CourseMember.course_id).where(CourseMember.role == 'faculty', CourseMember.active.is_(True)))}
     alerts = []
     if pending:
@@ -307,7 +307,7 @@ def archive_download(aid: int, request: Request, user=Depends(require_admin), db
 # ---------------- people ----------------
 
 def people_query(db, q='', role='', team='', status='', verified='', login=''):
-    stmt = select(User)
+    stmt = select(User).where(User.demo_env_id.is_(None))      # 2.4: demo personas are not people of the institution
     if q:
         like = f'%{q.lower()}%'
         stmt = stmt.where(or_(func.lower(User.username).like(like), func.lower(User.email).like(like), func.lower(User.full_name).like(like),

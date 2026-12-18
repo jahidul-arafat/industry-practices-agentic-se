@@ -42,10 +42,12 @@ DEFAULTS = {
                  'analytics': True, 'reminders': False},
     # 2.2: automated reminders (only when the 'reminders' feature is on); days before a deadline
     'reminders': {'team_days': 2, 'reflection_days': 1, 'feedback_days': 1},
+    # 2.4: when a weekly reflection is due if its template sets no day: {'weekday': 0-6 (Monday 0), 'time': 'HH:MM'}; None = no rule
+    'reflection_due': None,
 }
 # settings that belong to a course (2.0): inside a course they live in courses.settings
 COURSE_KEYS = ('weights', 'weights_locked', 'digest', 'semester', 'weeks', 'calendar', 'teams', 'course', 'insights', 'defaults',
-               'course_ai', 'structure', 'attempt_rules', 'team_rules', 'features', 'reminders')
+               'course_ai', 'structure', 'attempt_rules', 'team_rules', 'features', 'reminders', 'reflection_due')
 
 
 def course_value(course, key):
@@ -54,6 +56,7 @@ def course_value(course, key):
         return {'name': course.title, 'code': course.code, 'department': course.department or '', 'institution': course.institution or '',
                 'partner': s.get('partner', ''), 'semester_label': course.term.name if course.term else '', 'id': course.id,
                 'logos': list((course.branding or {}).get('logos') or []), 'status': course.status, 'read_only': course.read_only(),
+                'grading_until': (course.term.grading_end().strftime('%d %b %Y') if course.term and course.term.grading_open() and course.status != 'archived' else ''),
                 'join_code': course.join_code, 'website': s.get('website') or (_site() if s.get('sync_repo') else '')}
     if key == 'semester':
         # 2.1: the term's dates are the course's dates (one source: read-only, My courses, Course page, digest and weeks agree)

@@ -37,6 +37,15 @@ def scheduler(q):
                         except Exception:
                             db.rollback()
                             log.exception('reminders failed for course %s', course.code)
+                try:                             # 2.4 (LMS-019): timed attempts whose time ran out are submitted with the saved answers
+                    from . import logic
+                    n = logic.finalize_all_expired(db)
+                    db.commit()
+                    if n:
+                        log.info('%s timed attempts auto-submitted', n)
+                except Exception:
+                    db.rollback()
+                    log.exception('auto-submit sweep failed')
             finally:
                 db.close()
             for qid in tasks.due_release_notices():

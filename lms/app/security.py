@@ -194,7 +194,12 @@ def read_only_guard(request: Request, db: Session):
     from .models import Course
     c = db.get(Course, request.state.course_id)
     if c is not None and c.read_only():
-        raise HTTPException(403, 'This course belongs to a past term and is read-only.')
+        # LMS-042: after the term, staff may still mark (and only mark) until the term's grading date
+        if c.status != 'archived' and c.term.grading_open() and GRADING_POSTS.match(request.url.path):
+            return
+        g = c.term.grading_end() if c.term else None
+        raise HTTPException(403, 'This course belongs to a past term and is read-only.'
+                            + (f' Marking was open until {g:%d %B %Y}.' if g and c.status != 'archived' else ''))
 
 
 def require_student(request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):
@@ -222,7 +227,8 @@ def require_student(request: Request, user: User = Depends(require_user), db: Se
     return user
 
 
-GRADING_POSTS = re.compile(r'^/teacher/(attempt/\d+/(grade|void|restore)|submission/\d+/grade|answer/\d+/ai|submission/\d+/ai(-feedback)?)$')
+GRADING_POSTS = re.compile(r'^/teacher/(attempt/\d+/(grade|void|restore)|submission/\d+/grade|answer/\d+/ai|submission/\d+/ai(-feedback)?'
+                           r'|forms/response/\d+/feedback)$')      # 2.4 (QA04 D2): TAs give reflection feedback too
 
 
 def require_staff(request: Request, user: User = Depends(require_user), db: Session = Depends(get_db)):

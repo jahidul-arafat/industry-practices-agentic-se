@@ -11,7 +11,7 @@ By the end of Week 1, you can:
 1. explain the four parts of an industry project: client, product, team and delivery;
 2. describe how a software company takes a project from tender to release and support;
 3. give common reasons why projects fail, and explain what ownership means;
-4. work in a team of 4 or 5 with a clear starting role;
+4. work in a team of 4 or 5 with a clear starting role (a team of 3 only when the class numbers do not divide; the LMS proposes it);
 5. use Git and GitHub to clone a repository, commit, open a pull request and review a teammate's work;
 6. use two free AI agents, GitHub Copilot (Track 1) and a local model with Ollama and Aider (Track 2), from the course image;
 7. direct an agent to make a change on a branch, read its diff, explain it, decide whether to keep it, and log it;
@@ -61,7 +61,7 @@ Agree every section: goal, roles, working agreements, how you decide, disagreeme
 
 ### T2. Problem ranking
 
-Use this structure:
+Fill it in as a team in the LMS (**Team › Problem ranking**; every member signs it) by **Saturday 12:00** of Week 1. It follows this structure:
 
 ```markdown
 # Problem ranking
@@ -77,7 +77,7 @@ Use this structure:
 
 An agent may summarise [problem-pack.csv](stream-b/examples/problem-pack.csv) or list risks; check it is faithful to the pack. The ranking and reasons must be the team's own.
 Good reasons mention the users, the size of the pain, and what your team can learn. "It looks easy" is not a good reason.
-The SME assigns problems before Week 2. You may not get your first choice.
+The SME assigns problems after the rankings are in (Saturday noon) and before the Week 2 class. You may not get your first choice.
 
 ### T3 and T4. Setup check and agent proof
 
@@ -96,7 +96,7 @@ Track 2: <one-line summary of what Aider + qwen2.5-coder did for you in Experime
 ### I1. Reflection prompts
 
 Answer the questions of the [weekly reflection template](../../templates/weekly-reflection.md). In question 1, explain **one** Stream A idea in your own words: the four boxes, the project life cycle, why projects fail, or ownership. In question 2, you may link to your setup-check pull request or mention your team charter. In question 5, write one question you would ask a working software engineer.
-If an AI tool helps with your English, log it (I3); the ideas must be yours.
+If an AI tool helps with your English, log it (I3); the ideas must be yours. Due Friday 23:59 (Asia/Dhaka).
 
 ### I2. Explain-back template
 
@@ -132,7 +132,7 @@ Include the experiments, the charter draft and the Stream A exercise. Row format
 
 ## Feeds into
 
-- **Gate 1 (Week 5, 15%):** your charter, problem choice and Git history are the start of your Gate 1 evidence.
+- **Gate 1 (Week 5, 15%):** your signed LMS charter, your ranking and your Git history are the start of your Gate 1 evidence.
 - **AI usage log (5%)** and **participation (5%)** start this week.
 
 [← Week 1 overview](README.md) · [Week 2 →](../week-02/)

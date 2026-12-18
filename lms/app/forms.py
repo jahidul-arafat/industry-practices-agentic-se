@@ -65,7 +65,7 @@ def from_markdown(md):
         nonlocal section, buf
         if section and section.lower() == 'signatures':
             qs.append({'id': 'signatures', 'label': 'Signatures', 'type': 'signatures', 'required': False,
-                       'help': 'Each member confirms they agree to this charter (replaces signing in the repository).'})
+                       'help': 'Each member confirms they agree to this document (replaces signing in the repository).'})
         elif section:
             help_ = ' '.join(x for x in buf if not x.startswith('|')).strip()
             qs.append({'id': slug(section, taken), 'label': section, 'type': 'long', 'help': help_[:500], 'required': True})
@@ -140,8 +140,8 @@ def import_repo_template(db, user, name, kind='document', owner='team', weeks=No
 
 
 def ensure_course_defaults(db, log=print):
-    """Repo-synced course: create, once, the weekly reflection and the team charter from the course's own files
-    (templates/weekly-reflection.md, templates/team-charter.md). Never overwrites a teacher's later edits."""
+    """Repo-synced course: create, once, the weekly reflection, the team charter and the problem ranking from the course's own
+    files (templates/weekly-reflection.md, team-charter.md, problem-ranking.md). Never overwrites a teacher's later edits."""
     have = {t.source for t in db.scalars(select(FormTemplate).where(FormTemplate.course_id == cid()))}
     made = []
     n = policy.n_units()
@@ -151,6 +151,10 @@ def ensure_course_defaults(db, log=print):
         made.append(t.title)
     if 'team-charter.md' in repo_templates() and 'repo:templates/team-charter.md' not in have:
         t = import_repo_template(db, None, 'team-charter.md', kind='document', owner='team', weeks=None)
+        t.visibility = 'team'
+        made.append(t.title)
+    if 'problem-ranking.md' in repo_templates() and 'repo:templates/problem-ranking.md' not in have:   # 2.4 (decision c)
+        t = import_repo_template(db, None, 'problem-ranking.md', kind='document', owner='team', weeks=None)
         t.visibility = 'team'
         made.append(t.title)
     for m in made:
@@ -169,6 +173,10 @@ def week_start(w):
 
 
 def due_of(t: FormTemplate, week):
+    rule = policy.get('reflection_due') if (t.weeks and t.due_days is None and t.kind == 'reflection') else None
+    if rule:                                   # 2.4 (decision f): e.g. the Friday of each week at 23:59, course time
+        from .teams import week_day_time
+        return week_day_time({**rule, 'week': week}) or t.due_at
     if t.weeks and t.due_days is not None:
         ws = week_start(week)
         if ws:
@@ -394,7 +402,7 @@ def sign(db, t, week, user, agree=True):
     if agree:
         missing = [q['label'] for q in t.questions if q.get('required') and q.get('type') != 'signatures' and not (a.get(q['id']) or '').strip()]
         if missing:
-            raise FormError('Fill in the charter before signing: ' + '; '.join(missing[:4]) + ('…' if len(missing) > 4 else ''))
+            raise FormError('Fill in the document before signing: ' + '; '.join(missing[:4]) + ('…' if len(missing) > 4 else ''))
     sigs = dict(a.get('signatures') or {})
     if agree:
         sigs[str(user.id)] = now().isoformat()

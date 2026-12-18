@@ -39,8 +39,8 @@ The model download (1.9 to 4.7 GB) must happen at home, not on the lab Wi-Fi.
 | Time | Activity | Who | Output |
 |---|---|---|---|
 | 0:00–0:05 | Welcome. How Stream B works: one lab a week, then mentor check-in. | SME | — |
-| 0:05–0:15 | **Form teams.** 4 or 5 students each. Mix skills and backgrounds. Each student joins their team in the LMS (**Team**). Agree starting roles (see table below). | Students, SME | Team list with roles (in the LMS) |
-| 0:15–0:25 | **Release the problem pack.** Walk through it. Teams start ranking their top three. | SME | Draft ranking |
+| 0:05–0:15 | **Form teams.** 4 or 5 students each (3 only when the numbers do not divide; the LMS proposes the split). Names show in the matrix once a student has joined. Formation closes Friday 23:59 of Week 1. Mix skills and backgrounds. Each student joins their team in the LMS (**Team**). Agree starting roles (see table below). | Students, SME | Team list with roles (in the LMS) |
+| 0:15–0:25 | **Release the problem pack.** Walk through it. Teams start ranking their top three (LMS **Team › Problem ranking**, due Saturday 12:00; the SME assigns problems after that, before Week 2). | SME | Draft ranking |
 | 0:25–0:32 | **Setup check.** Everyone runs the check script and asks Copilot CLI to explain it ([Experiment 1](experiments.md#experiment-1-check-your-setup-and-let-the-agent-explain-it-individual-10-min)). Mentors help anyone with a `FAIL`. | All | Setup-check output |
 | 0:32–0:47 | **Team repository.** Create the repo, add starter files, clone; the agent explains the repo, students check its answer ([Experiment 2](experiments.md#experiment-2-create-the-team-repository-and-let-the-agent-explain-it-team-15-min)). | Release lead, team | Repo with starter layout |
 | 0:47–0:57 | **First pull request with the agent.** Each member asks the agent to add their row to the team table, reads the diff, opens a pull request ([Experiment 3](experiments.md#experiment-3-your-first-pull-request-made-with-the-agent-every-member-10-min)). | All | At least one merged pull request |

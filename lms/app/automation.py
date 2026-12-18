@@ -21,16 +21,21 @@ def email_on():
     return config.email_configured() and policy.feature('reminders')
 
 
+def _mailable(user):
+    """2.4 (decision on reminders): reminder email goes only to a verified address; everyone still sees it in the LMS."""
+    return bool(user.email and user.email_verified and (policy.get('reminders') or {}).get('email', True))
+
+
 def notify(db, user, kind, key, text, link=None, email=True):
     """Record (and email) one reminder unless this exact one was already given. Returns True if new."""
     try:
         with db.begin_nested():
             db.add(Notification(course_id=cid(), user_id=user.id, kind=kind, key=key, text=text[:300], link=link,
-                                channel='email' if (email and email_on() and user.email) else 'inapp'))
+                                channel='email' if (email and email_on() and _mailable(user)) else 'inapp'))
             db.flush()
     except IntegrityError:
         return False
-    if email and email_on() and user.email:
+    if email and email_on() and _mailable(user):
         from . import jobs
         course = policy.get('course')
         jobs.enqueue('app.tasks.send_email', user.email, f'Reminder: {text[:80]}', 'reminder',

@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo quick start (LMS 2.4)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/demo/DEMO-QUICK-START.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/demo/DEMO-QUICK-START.md">source</a></p><h1 id="demo-quick-start-lms-24">Demo quick start (LMS 2.4)</h1>
+<p>The LMS has a permanent, built-in demonstration course: <strong>DEMO-SE301 Software Engineering</strong>, a 12-week semester with 60
+students, 2 faculty, 3 teaching assistants and a demo administrator, 15 project teams, 5 assignments, 6 quizzes, weekly
+reflections, meetings, peer feedback, discussions and notifications. Everything is synthetic and stored in the real database,
+kept apart from real courses and people. Work done in the demo persists until you reset it.</p>
+<h2 id="open-it">Open it</h2>
+<ol>
+<li>Sign in as an administrator.</li>
+<li>Open <strong>Demo Centre</strong> in the admin navigation (<code>/admin/demo</code>). The first time, press <strong>Create the demo course</strong> (about a second).</li>
+<li>Choose a persona under <strong>Experience as</strong>, a <strong>featured scenario</strong>, or a step of the <strong>guided demonstration</strong>.</li>
+<li>A dark <strong>DEMO MODE</strong> banner stays on every page: switch persona, go to the next guided step, open the <strong>demo inbox</strong>, or
+   <strong>Return to Demo Centre</strong>.</li>
+</ol>
+<p>There are no demo passwords. Personas cannot sign in at the login page; only an administrator reaches them, through the Centre.</p>
+<h2 id="before-a-presentation">Before a presentation</h2>
+<table>
+<thead>
+<tr>
+<th>You want</th>
+<th>Do this in the Centre</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The original Week 6 state</td>
+<td><strong>Semester stage</strong> → Week 6 → tick the confirm box → <strong>Load stage</strong> (this is the reset)</td>
+</tr>
+<tr>
+<td>Another point of the semester</td>
+<td>Load Week 1, 3, 10, 12 or Completed</td>
+</tr>
+<tr>
+<td>Keep your own prepared state</td>
+<td><strong>Snapshots</strong> → name → <strong>Save snapshot</strong>; restore it later</td>
+</tr>
+<tr>
+<td>Dates that look current again</td>
+<td><strong>Demo clock</strong> → <strong>Refresh dates to today</strong></td>
+</tr>
+<tr>
+<td>Show time passing</td>
+<td><strong>Advance one day</strong> / <strong>Advance one week</strong> (demo dates only)</td>
+</tr>
+<tr>
+<td>Check the data</td>
+<td><strong>Data validation report</strong> (<code>/admin/demo/validate</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="five-minute-tour">Five-minute tour</h2>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th>Persona</th>
+<th>Show</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0:00</td>
+<td>(Centre)</td>
+<td>60 students, 15 teams, the stage and validation report</td>
+</tr>
+<tr>
+<td>0:30</td>
+<td>Alex Morgan</td>
+<td>Home: next activity, coming up, since your last visit; My progress</td>
+</tr>
+<tr>
+<td>1:30</td>
+<td>Sofia Ahmed</td>
+<td>Team matrix: free, taken, locked places; join one</td>
+</tr>
+<tr>
+<td>2:30</td>
+<td>Olivia Hassan</td>
+<td>Demo inbox → "Open the link as Olivia" → accept the invitation</td>
+</tr>
+<tr>
+<td>3:30</td>
+<td>Dr Amelia Rahman</td>
+<td>Grading: provisional marks from the TAs → approve and release; Analytics → Individual student</td>
+</tr>
+<tr>
+<td>4:30</td>
+<td>(Centre)</td>
+<td>Load Week 6 again: everything is back</td>
+</tr>
+</tbody>
+</table>
+<p>Longer scripts (15 and 30 minutes) are in <a href="/industry-practices-agentic-se/view/docs/demo/DEMO-SCENARIOS.html">DEMO-SCENARIOS.md</a>.</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

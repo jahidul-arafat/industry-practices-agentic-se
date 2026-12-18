@@ -8,7 +8,7 @@
 {% if user and not user.must_change_password %}<a href="/courses">My courses</a>{% endif %}</div>
 {% if course and user and not user.must_change_password %}<div class="coursebar">{% for l in course.logos %}<img src="/brand/course/{{ course.id }}/{{ l }}" alt="">{% endfor %}
 <span class="ctitle">{{ course.code }} · {{ course.name }}</span><span class="muted">{{ course.semester_label }}{% if course.department %} · {{ course.department }}{% endif %}</span>
-{% if course.read_only %}<span class="badge ro">read-only (past term)</span>{% endif %}<a href="/courses">Switch course</a></div>{% endif %}
+{% if course.read_only %}<span class="badge ro">read-only (past term){% if course.grading_until %}: marking until {{ course.grading_until }}{% endif %}</span>{% endif %}<a href="/courses">Switch course</a></div>{% endif %}
 {% if user %}<nav aria-label="Main">
 {% set path = request.url.path %}
 {% set portal = 'admin' if path.startswith('/admin') else ('teacher' if path.startswith('/teacher') else ('student' if path.startswith('/student') else
@@ -18,7 +18,7 @@
   {# one navigation per role, same order and wording in every course (LMS audit issue 1); the current page is marked #}
   {% macro nl(href, label, match=None) %}<a href="{{ href }}"{% if path == href or (match and path.startswith(match)) %} aria-current="page" class="active"{% endif %}>{{ label }}</a>{% endmacro %}
   {% if portal == 'admin' and user.has('admin') %}
-  {{ nl('/admin', 'Admin home') }}{{ nl('/admin/courses', 'Courses', '/admin/courses') }}{{ nl('/admin/terms', 'Terms') }}{{ nl('/admin/people', 'People', '/admin/people') }}{{ nl('/admin/bulk', 'Bulk setup', '/admin/bulk') }}{{ nl('/admin/audit', 'Audit log') }}
+  {{ nl('/admin', 'Admin home') }}{{ nl('/admin/courses', 'Courses', '/admin/courses') }}{{ nl('/admin/terms', 'Terms') }}{{ nl('/admin/people', 'People', '/admin/people') }}{{ nl('/admin/bulk', 'Bulk setup', '/admin/bulk') }}{{ nl('/admin/audit', 'Audit log') }}{{ nl('/admin/demo', 'Demo Centre', '/admin/demo') }}
   {% elif portal in ('teacher', 'admin') and user.is_grader and course %}
   {{ nl('/teacher', 'Dashboard') }}{{ nl('/teacher/students', 'Students', '/teacher/student') }}{% if feature('teams') %}{{ nl('/teacher/teams', 'Teams', '/teacher/teams') }}{% endif %}{% if feature('quizzes') %}{{ nl('/teacher/quizzes', 'Quizzes', '/teacher/quiz') }}{% endif %}{% if feature('assignments') %}{{ nl('/teacher/tasks', 'Assignments', '/teacher/task') }}{% endif %}{% if feature('reflections') or feature('templates') or feature('peer_feedback') %}{{ nl('/teacher/forms', 'Reflections and feedback', '/teacher/f') }}{% endif %}{{ nl('/teacher/grading', 'Grading', '/teacher/grading') }}{% if feature('discussions') %}{{ nl('/discussions', 'Discussions', '/discussions') }}{% endif %}{{ nl('/teacher/announcements', 'Announcements') }}{% if feature('analytics') %}{{ nl('/teacher/analysis', 'Analytics') }}{% endif %}{{ nl('/teacher/course', 'Course setup') }}
   {% elif (user.is_student or view_as) and course %}
@@ -41,6 +41,13 @@
   <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkbtn">Log out</button></form></span>
 {% endif %}
 </nav>{% endif %}
+{% if demo_banner %}<div class="demobar" role="region" aria-label="Demo mode"><span><b>DEMO MODE</b> · viewing as {{ user.full_name }} ({{ demo_banner.role }})</span>
+<form method="post" action="/demo/switch" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><label for="demo-p" class="sr-only">Switch persona</label>
+<select id="demo-p" name="uid">{% for group, people in demo_banner.personas %}<optgroup label="{{ group }}">{% for u, note in people %}<option value="{{ u.id }}"{% if u.id == user.id %} selected{% endif %}>{{ u.full_name }}</option>{% endfor %}</optgroup>{% endfor %}</select>
+<button class="btn small">Switch persona</button></form>
+{% if demo_banner.step %}<form method="post" action="/demo/guide/{{ demo_banner.step.n }}" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small secondary">Next: {{ demo_banner.step.title }} ›</button></form>{% endif %}
+<a href="/demo/inbox">Demo inbox</a>
+<form method="post" action="/demo/return" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkbtn">Return to Demo Centre</button></form></div>{% endif %}
 {% if view_as %}<div class="viewas">Read-only view as <b>{{ user.full_name if path.startswith('/student') else 'a student' }}</b>: you see exactly what this student sees; nothing can be submitted or changed.
 <form class="inline" method="post" action="/admin/view-as-stop"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">Stop viewing</button></form></div>{% endif %}
 <main id="main" class="{% block mainclass %}{% endblock %}">

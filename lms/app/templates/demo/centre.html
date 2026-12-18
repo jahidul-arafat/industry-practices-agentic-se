@@ -1,0 +1,48 @@
+{% extends 'base.html' %}{% set title = 'Demo Experience Centre' %}
+{% block content %}
+<div class="hello"><h1>Demo Experience Centre</h1>
+<p class="muted">A complete, synthetic Software Engineering course for presenting, testing and training. Everything here is demo data, kept apart from real courses and people.</p></div>
+{% if not st %}
+<div class="card"><h2>No demo yet</h2><p>Create DEMO-SE301 at Week 6 (60 students, 2 faculty, 3 teaching assistants, 15 teams, 5 assignments, 6 quizzes, 12 weeks).</p>
+<form method="post" action="/admin/demo/build"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="stage" value="w06"><input type="hidden" name="confirm" value="1"><button class="btn">Create the demo course</button></form></div>
+{% else %}
+<section class="card democard"><div class="row spread"><div><h2>Software Engineering · {{ st.course.code }}</h2>
+<p class="muted">{% for k, lab, w in stages if k == env.stage %}{{ lab }}{% endfor %}{% if adate %} · demo date: {{ adate.day }}, week {{ adate.week }}{% endif %}</p></div>
+<span class="badge demo">● Demo active</span></div>
+<div class="stats">
+<div class="stat"><b>{{ st.students }}</b>students</div><div class="stat"><b>{{ st.faculty }}</b>faculty</div><div class="stat"><b>{{ st.tas }}</b>teaching assistants</div>
+<div class="stat"><b>{{ st.teams }}</b>teams ({{ st.placed }} placed, {{ st.unplaced }} without)</div><div class="stat"><b>{{ st.assignments }}</b>assignments</div><div class="stat"><b>{{ st.quizzes }}</b>quizzes</div></div>
+<p class="small"><a href="/admin/demo/validate">Data validation report</a>{% if inbox %} · <a href="/demo/inbox">Demo email inbox</a>{% endif %}</p></section>
+
+<section><h2>Experience as</h2>
+<p class="small muted">Switching signs you in as the persona with exactly their permissions. A banner lets you switch again or return here.</p>
+{% for group, people in personas %}{% if people and group != 'All other students' %}<h3 class="small">{{ group }}</h3>
+<div class="personas">{% for u, note in people %}<form method="post" action="/demo/switch"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="uid" value="{{ u.id }}">
+<button class="persona"><b>{{ u.full_name }}</b><span class="small muted">{{ note }}</span></button></form>{% endfor %}</div>{% endif %}{% endfor %}
+<details class="small"><summary>All other students</summary><form method="post" action="/demo/switch" class="inline-form"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="anyp">Student</label> <select id="anyp" name="uid">{% for group, people in personas if group == 'All other students' %}{% for u, _ in people %}<option value="{{ u.id }}">{{ u.full_name }}</option>{% endfor %}{% endfor %}</select> <button class="btn small secondary">Switch</button></form></details></section>
+
+<section><h2>Featured scenarios</h2><div class="personas">
+{% for label, key, path in scenarios %}<form method="post" action="/demo/switch"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="key" value="{{ key }}"><input type="hidden" name="next" value="{{ path }}"><button class="persona scen">{{ label }}</button></form>{% endfor %}</div></section>
+
+<section><h2>Guided demonstration</h2><p class="small muted">{{ steps|length }} steps; each opens the real page as the right persona. The banner shows the next step.</p>
+<ol class="guide">{% for key, path, title, text in steps %}<li><form method="post" action="/demo/guide/{{ loop.index }}" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkbtn">{{ title }}</button></form> <span class="small muted">{{ text }}</span></li>{% endfor %}</ol></section>
+
+<section class="grid two">
+<div class="card"><h2>Semester stage</h2>
+<form method="post" action="/admin/demo/build"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="stg">Stage</label><select id="stg" name="stage">{% for k, lab, w in stages %}<option value="{{ k }}"{% if k == env.stage %} selected{% endif %}>{{ lab }}</option>{% endfor %}</select>
+<label class="plain"><input type="checkbox" name="keep" value="1" checked> Save a snapshot of the current state first</label>
+<label class="plain"><input type="checkbox" name="confirm" value="1" required> Replace the demo course's current data (real courses are never touched)</label>
+<p><button class="btn">Load stage</button> <span class="small muted">Reset = load the same stage again.</span></p></form></div>
+<div class="card"><h2>Demo clock</h2><p class="small">Dates are rebased: built relative to the day the stage was loaded. Real time is never changed.</p>
+<form method="post" action="/admin/demo/clock" class="row"><input type="hidden" name="csrf" value="{{ csrf }}">
+<button class="btn small secondary" name="action" value="refresh">Refresh dates to today</button> <button class="btn small secondary" name="action" value="day">Advance one day</button> <button class="btn small secondary" name="action" value="week">Advance one week</button></form></div>
+</section>
+<section class="card"><h2>Snapshots</h2>
+<form method="post" action="/admin/demo/snapshot" class="inline-form"><input type="hidden" name="csrf" value="{{ csrf }}"><label for="snm">Name</label> <input type="text" id="snm" name="name" maxlength="120" placeholder="University presentation"> <button class="btn small">Save snapshot</button></form>
+{% if snaps %}<table><tr><th>Snapshot</th><th>Stage</th><th>Records</th><th>Saved</th><th></th></tr>{% for s in snaps %}<tr><td>{{ s.name }}</td><td>{{ s.stage }}</td><td>{{ s.rows }}</td><td class="small">{{ s.created_at|dt }}</td>
+<td><form class="inline" method="post" action="/admin/demo/snapshot/{{ s.id }}/restore"><input type="hidden" name="csrf" value="{{ csrf }}"><label class="plain small"><input type="checkbox" name="confirm" value="1" required> confirm</label> <button class="btn small secondary">Restore</button></form>
+<form class="inline" method="post" action="/admin/demo/snapshot/{{ s.id }}/delete"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="linkbtn">Delete</button></form></td></tr>{% endfor %}</table>{% else %}<p class="muted small">No snapshots yet.</p>{% endif %}</section>
+{% endif %}
+{% endblock %}

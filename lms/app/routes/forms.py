@@ -264,10 +264,15 @@ def response_feedback(rid: int, request: Request, feedback: str = Form(''), grad
             return go(f'/teacher/forms/response/{rid}', request, f'The mark must be a number from 0 to {t.max_points:g}.', 'error')
     r.feedback, r.feedback_by, r.feedback_at = feedback.strip()[:10000] or None, user.id, now()
     r.grade = g if t.graded else None
-    r.feedback_released = bool(release)
+    r.feedback_released = bool(release) and user.is_staff         # a teaching assistant drafts; faculty release (2.4)
+    author = db.get(User, r.user_id) if r.user_id else None
+    if r.feedback_released and author:                             # QA04 D17: the student is told
+        from .. import automation
+        automation.notify(db, author, 'notice', f'form-feedback:{r.id}', f'Feedback on your {t.title.lower()} is ready to read.',
+                          f'/forms/{t.id}' + (f'?week={r.week}' if r.week else ''), email=False)
     audit(db, request, user, 'form_feedback', f'form_response:{r.id}', released=r.feedback_released, grade=r.grade)
     db.commit()
-    return go(f'/teacher/forms/{t.id}?week={r.week}', request, 'Feedback saved' + (' and released to the student.' if r.feedback_released else ' as a draft (the student does not see it yet).'))
+    return go(f'/teacher/forms/{t.id}?week={r.week}', request, 'Feedback saved' + (' and released to the student.' if r.feedback_released else (' as a draft: faculty release it to the student.' if not user.is_staff else ' as a draft (the student does not see it yet).')))
 
 
 @router.post('/teacher/forms/{tid}/release')

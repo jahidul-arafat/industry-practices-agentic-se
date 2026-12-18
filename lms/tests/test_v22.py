@@ -457,7 +457,7 @@ def test_qa_d5_every_member_signs_the_charter_in_the_lms(content, login):
     a, b = login('ana'), login('ben')
     a.get(f'/forms/{t.id}')
     r = a.post(f'/forms/{t.id}/sign', {'agree': '1'}, follow_redirects=True)
-    assert 'Fill in the charter before signing' in flashes(r)                                     # QA R2: no signing an empty charter
+    assert 'Fill in the document before signing' in flashes(r)                                     # QA R2: no signing an empty charter
     filled = {f'q_{q["id"]}': 'agreed text' for q in t.questions if q['type'] != 'signatures'}
     a.post(f'/forms/{t.id}/save', dict(filled, version='0', draft='1'))
     a.post(f'/forms/{t.id}/sign', {'agree': '1'})

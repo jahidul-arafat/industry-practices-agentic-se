@@ -89,6 +89,18 @@ def render(request: Request, name, status_code=200, **ctx):
             ctx['notif_unread'] = unread_count(s, u) if s is not None else 0
         except Exception:
             ctx['notif_unread'] = 0
+        try:                                                      # 2.4: the demo banner while a presenter uses a persona
+            if getattr(u, 'demo_env_id', None) and request.session.get('demo_presenter'):
+                from sqlalchemy.orm import object_session as _os
+                from .demo import guide as _G, service as _D
+                s_, e_ = _os(u), None
+                e_ = _D.env(s_)
+                n = request.session.get('demo_guide') or 0
+                ctx['demo_banner'] = {'role': {'faculty': 'faculty', 'ta': 'teaching assistant', 'demo_admin': 'administrator'}.get(u.role, 'student'),
+                                      'personas': [(g, p) for g, p in _D.personas(s_, e_) if g != 'All other students'] if e_ else [],
+                                      'step': {'n': n + 1, 'title': _G.STEPS[n][2]} if 0 < n < len(_G.STEPS) else None}
+        except Exception:
+            ctx.pop('demo_banner', None)
         try:                                                      # 2.3: the guided tour for this home page, when due
             from sqlalchemy.orm import object_session
             from . import tours

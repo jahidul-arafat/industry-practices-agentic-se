@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% set title = m.subject %}
+{% block mainclass %}narrow{% endblock %}
+{% block content %}
+<p class="note small">Demo email: captured in the LMS, not delivered to any mailbox.</p>
+<h1>{{ m.subject }}</h1>
+<p class="small muted">To {{ m.to_user.full_name if m.to_user else m.to_addr }} &lt;{{ m.to_addr }}&gt; · from {{ m.from_name or 'Orangebd LMS' }} · {{ m.created_at|dt }}</p>
+<div class="card prewrap">{{ m.text }}</div>
+{% if link %}{% if presenter and m.to_user %}<form method="post" action="/demo/switch"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="uid" value="{{ m.to_user.id }}"><input type="hidden" name="next" value="{{ link }}"><button class="btn">Open the link as {{ m.to_user.full_name }}</button></form>
+{% else %}<p><a class="btn" href="{{ link }}">Open the link</a></p>{% endif %}{% endif %}
+<p><a href="/demo/inbox">← Inbox</a></p>
+{% endblock %}
