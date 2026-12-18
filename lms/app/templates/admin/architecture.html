@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% set title = 'Architecture' %}
+{% block content %}
+<h1>Solution architecture</h1>
+<p class="muted">Generated from version <b>{{ facts.version }}</b> (database migration {{ facts.migration or '?' }}): the diagram and texts below ship with this release, and the facts at the end are read from the running code and database. Also in the repository as <code>docs/architecture/</code>.</p>
+<nav class="archtoc" aria-label="Contents"><ol>{% for s in sections %}<li><a href="#{{ s.id }}">{{ s.title }}</a></li>{% endfor %}<li><a href="#facts">Facts from the running system</a></li></ol></nav>
+<section id="hld-diagram"><h2>High-level diagram</h2><div class="hldwrap">{% include 'admin/_hld.svg' %}</div></section>
+{% for s in sections %}<section id="{{ s.id }}" class="card archsec"><h2>{{ s.title }}</h2>{{ s.html|safe }}</section>{% endfor %}
+<section id="facts" class="card archsec"><h2>Facts from the running system</h2>
+<p>Application version {{ facts.version }} · migration {{ facts.migration or '?' }} · {{ facts.tables|length }} tables · {{ facts.routes|map(attribute=1)|sum }} routes.</p>
+<details><summary>Routes per module</summary><table><tr><th>Module (app/routes)</th><th>Routes</th></tr>{% for m, n in facts.routes %}<tr><td>{{ m }}</td><td>{{ n }}</td></tr>{% endfor %}</table></details>
+<details><summary>Tables (columns)</summary><table><tr><th>Table</th><th>Columns</th></tr>{% for t, n in facts.tables %}<tr><td>{{ t }}</td><td>{{ n }}</td></tr>{% endfor %}</table></details>
+</section>
+<p><a href="/admin/system/grid">Live system grid →</a></p>
+{% endblock %}

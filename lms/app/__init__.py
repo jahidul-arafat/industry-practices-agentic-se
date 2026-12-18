@@ -1,2 +1,2 @@
 """Orangebd LMS: many courses and terms, one account per person, student, teacher and admin portals."""
-__version__ = '2.5.7-rc.1'
+__version__ = '2.6.0-rc.1'

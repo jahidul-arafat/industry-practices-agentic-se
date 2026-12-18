@@ -319,3 +319,33 @@ ol.prio,ul.prio{padding-left:1.2rem}ol.prio li,ul.prio li{margin:.6rem 0}
 .chat .msg.user{background:#f4f6f8;margin-left:15%}.chat .msg.assistant{margin-right:15%}.chat .who{font-size:.8rem;color:#555;display:block}
 .suggest form{margin:0 6px 6px 0}.askform textarea{width:100%}
 @media (max-width:600px){.chat .msg.user{margin-left:0}.chat .msg.assistant{margin-right:0}}
+
+/* 2.6 architecture diagram (HLD) */
+svg.hld .b{fill:#fff;stroke:#1F2F4D;stroke-width:1.6;rx:10}
+svg.hld .o{fill:#F4F6F8;stroke:#8A94A3;stroke-width:1.2;stroke-dasharray:6 5}
+svg.hld .t{font-size:15px;font-weight:600;fill:#14213A}
+svg.hld .s{font-size:12px;fill:#4A5568}
+svg.hld .l{stroke:#1F2F4D;stroke-width:1.6;fill:none;marker-end:url(#ar)}
+svg.hld .lo{stroke:#8A94A3;stroke-width:1.4;fill:none;stroke-dasharray:5 4;marker-end:url(#ar)}
+svg.hld .zone{font-size:12px;font-weight:600;fill:#5B6575;letter-spacing:.04em}
+svg.hld{width:100%;min-width:960px;height:auto;display:block}
+.hldwrap{overflow-x:auto;border:1px solid var(--line,#d6d9de);border-radius:10px;background:#fff;padding:8px}
+
+/* 2.6 live system grid: light ash, navy lines, green/amber/red status */
+.gridwrap{position:relative;overflow-x:auto;border:1px solid var(--line,#d6d9de);border-radius:12px;background:#F7F8FA;padding:8px}
+svg.grid{width:100%;min-width:980px;height:auto;display:block}
+svg.grid .wire{stroke:#C9CED6;fill:none;stroke-linecap:round}
+svg.grid .pulse{stroke:#1F2F4D;fill:none;stroke-linecap:round;stroke-dasharray:6 22;animation:gridflow 1.6s linear infinite}
+svg.grid .pulse.idle{stroke:#AEB5C0;stroke-dasharray:2 10;animation:none}
+@keyframes gridflow{to{stroke-dashoffset:-56}}
+svg.grid .gnode rect{fill:#fff;stroke:#1F2F4D;stroke-width:1.4}
+svg.grid .gnode{cursor:pointer}svg.grid .gnode:focus rect,svg.grid .gnode:hover rect{stroke-width:2.6}
+svg.grid .gnode.fixed{cursor:default}svg.grid .gnode.fixed rect{fill:#EEF1F5;stroke:#8A94A3;stroke-dasharray:5 4}
+svg.grid .nt{font:600 14px system-ui,sans-serif;fill:#14213A}svg.grid .na{font:12px system-ui,sans-serif;fill:#3E4A5C}svg.grid .nm{font:11px system-ui,sans-serif;fill:#6B7585}
+svg.grid .s-healthy .dot{fill:#2E8B57}svg.grid .s-degraded .dot{fill:#D99A00}svg.grid .s-down .dot{fill:#C0392B}svg.grid .s-unknown .dot{fill:#9AA3AF}
+svg.grid .s-degraded rect{stroke:#D99A00}svg.grid .s-down rect{stroke:#C0392B;stroke-width:2.4}
+.badge.s-healthy{background:#E3F4EA;color:#1D6B40}.badge.s-degraded{background:#FFF3D6;color:#7A5800}.badge.s-down{background:#FBE3E0;color:#8E2418}.badge.s-unknown{background:#EEF0F2;color:#555}
+.gridpanel{position:absolute;top:12px;right:12px;width:320px;max-height:90%;overflow:auto;background:#fff;border:1px solid var(--line,#d6d9de);border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgba(20,33,58,.12)}
+@media (max-width:700px){.gridpanel{position:static;width:auto;margin-top:8px}}
+@media (prefers-reduced-motion:reduce){svg.grid .pulse{animation:none}}
+.archtoc ol{columns:2;max-width:820px}.archsec table{font-size:.92rem}

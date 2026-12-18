@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import __version__, config, ctx
-from .routes import admin, admin_courses, assist, auth, authoring, common, community, course_settings, courses, demo, forms, manage, materials, me, peer, student, teacher, workspace
+from .routes import admin, admin_courses, assist, auth, system, authoring, common, community, course_settings, courses, demo, forms, manage, materials, me, peer, student, teacher, workspace
 from .security import LoginRequired, NoCourse, PasswordChangeRequired
 from .web import render
 
@@ -23,10 +23,17 @@ MAX_BODY = 34 * 1024 * 1024   # just under nginx's client_max_body_size (35 MB);
 async def guard(request: Request, call_next):
     ctx.set_request(request)
     request.state.course_id = request.session.get('course_id') if 'session' in request.scope else None
+    from . import telemetry                     # 2.6: requests per minute for Admin > Live system grid (one pipelined Redis call)
     length = request.headers.get('content-length')
     if length and length.isdigit() and int(length) > MAX_BODY:
+        telemetry.count_request(413, request.url.path)
         return PlainTextResponse('Upload too large.', status_code=413)
-    response = await call_next(request)
+    try:
+        response = await call_next(request)
+    except Exception:
+        telemetry.count_request(500, request.url.path)        # an unhandled error still counts as one
+        raise
+    telemetry.count_request(response.status_code, request.url.path)
     response.headers.setdefault('X-Content-Type-Options', 'nosniff')
     response.headers.setdefault('X-Frame-Options', 'DENY')
     response.headers.setdefault('Referrer-Policy', 'same-origin')
@@ -44,7 +51,7 @@ app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, session_cook
                    max_age=14 * 24 * 3600,   # the admin's session timeout is checked on every request (security.current_user)
                    same_site='lax', https_only=config.COOKIE_SECURE)
 app.mount('/static', StaticFiles(directory=os.path.join(os.path.dirname(__file__), 'static')), name='static')
-for r in (auth.router, common.router, courses.router, admin_courses.router, course_settings.router, authoring.router, student.router, teacher.router, manage.router, admin.router, materials.router, community.router, workspace.router, forms.router, peer.router, me.router, demo.router, assist.router):
+for r in (auth.router, common.router, courses.router, admin_courses.router, course_settings.router, authoring.router, student.router, teacher.router, manage.router, admin.router, materials.router, community.router, workspace.router, forms.router, peer.router, me.router, demo.router, assist.router, system.router):
     app.include_router(r)
 
 

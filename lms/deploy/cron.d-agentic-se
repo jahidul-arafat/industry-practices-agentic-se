@@ -1,0 +1,9 @@
+# /etc/cron.d/agentic-se: course LMS jobs on the host (2.6)
+# Nightly database backup (keeps 7 days), backups an admin asks for, the model manager, and the status collector for
+# Admin -> System and Admin -> Live system grid (about every 10 seconds; flock: never two runs at once).
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+30 2 * * * root /opt/agentic-se/backup.sh >> /opt/agentic-se/backup.log 2>&1
+* * * * * root [ -f /opt/agentic-se/backups/.backup-requested ] && rm -f /opt/agentic-se/backups/.backup-requested && /opt/agentic-se/backup.sh >> /opt/agentic-se/backup.log 2>&1
+* * * * * root flock -n /opt/agentic-se/status/.lock sh -c 'for i in 1 2 3 4 5; do /opt/agentic-se/status.sh; sleep 10; done' > /dev/null 2>&1
+* * * * * root /opt/agentic-se/model.sh >> /opt/agentic-se/model.log 2>&1

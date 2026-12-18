@@ -34,5 +34,6 @@ USER root
 COPY lms/requirements-dev.txt .
 RUN pip install -r requirements-dev.txt
 COPY lms/tests ./tests
+COPY lms/deploy ./deploy
 USER lms
 CMD ["test"]

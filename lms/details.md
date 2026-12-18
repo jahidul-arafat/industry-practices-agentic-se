@@ -222,7 +222,7 @@ OrangeAIServer (62.171.148.12), folder `/opt/agentic-se/` (root only):
 | `pgdata/`, `uploads/` | database files and submitted files |
 | `assessments/` | the private graded quizzes (mode 700, owned by the app user), filled by `tools/sync_assessments.sh` |
 | `backups/` | nightly `pg_dump` at 02:30, kept 7 days; `backup.log` records sizes and disk use |
-| `status.sh`, `status/` | every 5 minutes, writes the LMS containers' state and the model files for Admin → System and AI (read-only) |
+| `status.sh`, `status_collect.py`, `status/` | about every 10 seconds (cron, see `deploy/cron.d-agentic-se`), writes the LMS's own containers' state, the host totals and the model files for Admin → System, Live grid and AI (read-only mount) |
 | `model.sh`, `model.log` | every minute: if an admin switched the marker model on Admin → AI, sets it in `.env` and recreates only `llm` |
 | `archives/` | semester archives made by the rollover (read-only ZIPs) |
 | `initial-credentials.txt` | the first teacher passwords (chmod 600); delete it once both teachers have logged in |

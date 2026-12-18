@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% set title = 'Live system grid' %}
+{% block content %}
+<h1>Live system grid</h1>
+<p class="muted">What each part of the LMS on the server is doing now. Lines carry real traffic: thicker and faster means busier. Updated every 4 seconds; container figures come from the host collector (about every 10 seconds). Only this LMS's components are shown; other services on the server appear only in the anonymous "host" total. <span id="grid-at">Data from {{ snap.at }}</span>.</p>
+<div class="gridwrap">
+<svg id="grid" class="grid" viewBox="0 0 1200 640" role="img" aria-labelledby="gt" xmlns="http://www.w3.org/2000/svg">
+<title id="gt">Live map of the LMS components; the table below has the same information</title>
+<g id="edges">
+{% set P = {'browser': (90,310), 'nginx': (280,310), 'app': (500,200), 'worker': (500,430), 'db': (760,90), 'redis': (760,260), 'llm': (760,430), 'embed': (760,570), 'ai': (1010,200), 'openrouter': (1010,60), 'mail': (1010,430), 'backup': (280,540), 'host': (280,80)} %}
+{% for e in snap.edges %}{% set a = P[e['from']] %}{% set b = P[e['to']] %}<path class="wire{{ ' idle' if not e.flow }}" data-from="{{ e['from'] }}" data-to="{{ e['to'] }}" d="M{{ a[0] }},{{ a[1] }} L{{ b[0] }},{{ b[1] }}"/><path class="pulse{{ ' idle' if not e.flow }}" data-flow="{{ e.flow }}" data-from="{{ e['from'] }}" data-to="{{ e['to'] }}" d="M{{ a[0] }},{{ a[1] }} L{{ b[0] }},{{ b[1] }}"/>
+{% endfor %}</g>
+<g id="nodes">
+<g class="gnode fixed" transform="translate(10,278)"><rect width="160" height="64" rx="12"/><text x="80" y="28" text-anchor="middle" class="nt">Browsers</text><text x="80" y="48" text-anchor="middle" class="na">users</text></g>
+<g class="gnode fixed" transform="translate(930,28)"><rect width="160" height="64" rx="12"/><text x="80" y="28" text-anchor="middle" class="nt">OpenRouter</text><text x="80" y="48" text-anchor="middle" class="na">free models, $0</text></g>
+{% for n in snap.nodes %}{% set c = P[n.id] %}<g class="gnode s-{{ n.status }}" data-id="{{ n.id }}" tabindex="0" role="button" aria-label="{{ n.label }}: {{ n.status }}. {{ n.activity }}" transform="translate({{ c[0] - 100 }},{{ c[1] - 38 }})">
+<rect width="200" height="76" rx="12"/><circle cx="16" cy="18" r="6" class="dot"/><text x="28" y="23" class="nt">{{ n.label }}</text>
+<text x="12" y="44" class="na" data-k="activity">{{ n.activity[:32] }}</text><text x="12" y="64" class="nm" data-k="metrics">{% if n.cpu is not none %}CPU {{ n.cpu }}%{% endif %}{% if n.mem_pct is not none %} · mem {{ n.mem_pct }}%{% endif %}</text></g>
+{% endfor %}</g>
+</svg>
+<aside id="gridpanel" class="gridpanel" hidden aria-labelledby="gp-title" tabindex="-1"><button type="button" class="linkbtn" id="gridclose">Close</button><h2 id="gp-title" class="h3"></h2><p id="gp-status" class="small"></p><ol id="gp-events" class="small"></ol></aside>
+</div>
+<h2>The same as a table</h2>
+<table id="gridtable"><thead><tr><th>Component</th><th>Status</th><th>Now</th><th>CPU</th><th>Memory</th><th>Up for</th></tr></thead><tbody>
+{% for n in snap.nodes %}<tr data-id="{{ n.id }}"><td>{{ n.label }}</td><td><span class="badge s-{{ n.status }}">{{ n.status }}</span></td><td>{{ n.activity }}</td><td>{{ (n.cpu ~ '%') if n.cpu is not none else '–' }}</td><td>{{ n.mem or '–' }}</td><td>{{ ((n.uptime_s // 3600) ~ ' h') if n.uptime_s else '–' }}</td></tr>{% endfor %}
+</tbody></table>
+<p class="small muted">Collector data is {{ snap.collector_age_s if snap.collector_age_s is not none else '?' }} s old. Under "reduce motion" the lines stay still and only colours change. <a href="/admin/architecture">Architecture (HLD and LLDs) →</a></p>
+<script type="application/json" id="grid-pos">{{ P|tojson }}</script>
+<script src="/static/grid.js" defer></script>
+{% endblock %}

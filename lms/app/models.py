@@ -526,7 +526,7 @@ class AIJob(Base):
     course_id: Mapped[int | None] = mapped_column(ForeignKey('courses.id', ondelete='CASCADE'), index=True)
     kind: Mapped[str] = mapped_column(String(30))       # assess_answer, assess_submission, explain, draft_feedback, questions, digest, at_risk, similarity
     target: Mapped[str | None] = mapped_column(String(60))
-    status: Mapped[str] = mapped_column(String(10), default='queued')   # queued | running | done | failed
+    status: Mapped[str] = mapped_column(String(10), default='queued', index=True)   # queued | running | done | failed
     requested_by: Mapped[int | None] = mapped_column(ForeignKey('users.id', ondelete='SET NULL'))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -834,7 +834,7 @@ class DemoMail(Base):
     subject: Mapped[str] = mapped_column(String(300))
     text: Mapped[str] = mapped_column(Text)
     template: Mapped[str | None] = mapped_column(String(40))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     to_user: Mapped[User | None] = relationship(foreign_keys=[to_user_id])
 

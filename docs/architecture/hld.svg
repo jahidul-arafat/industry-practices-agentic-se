@@ -1,0 +1,45 @@
+<svg class="hld" viewBox="0 0 1200 760" role="img" aria-labelledby="hldt hldd" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+<title id="hldt">High-level design of the Orangebd LMS</title>
+<desc id="hldd">Browser to host nginx with TLS, to the app container; the app and the worker use PostgreSQL, Redis and the local llama.cpp model servers; outbound only to Gmail SMTP and, for personal AI, OpenRouter through the guarded gateway; backups, the status collector, Docker Hub images, the GitHub Pages site and the private assessments repository around it.</desc>
+<defs><style>.b{fill:#fff;stroke:#1F2F4D;stroke-width:1.6;rx:10}
+.o{fill:#F4F6F8;stroke:#8A94A3;stroke-width:1.2;stroke-dasharray:6 5}
+.t{font-size:15px;font-weight:600;fill:#14213A}
+.s{font-size:12px;fill:#4A5568}
+.l{stroke:#1F2F4D;stroke-width:1.6;fill:none;marker-end:url(#ar)}
+.lo{stroke:#8A94A3;stroke-width:1.4;fill:none;stroke-dasharray:5 4;marker-end:url(#ar)}
+.zone{font-size:12px;font-weight:600;fill:#5B6575;letter-spacing:.04em}</style>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1F2F4D"/></marker>
+
+</defs>
+<rect x="250" y="60" width="700" height="560" class="o" rx="14"/><text x="266" y="82" class="zone">HOST SERVER (CPU only) · trust boundary 1</text>
+<rect x="420" y="100" width="510" height="500" class="o" rx="12"/><text x="436" y="122" class="zone">DOCKER PROJECT agentic-se · internal network</text>
+<rect x="30" y="150" width="170" height="70" class="b"/><text x="115" y="180" text-anchor="middle" class="t">Browser</text><text x="115" y="200" text-anchor="middle" class="s">students · staff · admins</text>
+<rect x="270" y="150" width="130" height="70" class="b"/><text x="335" y="180" text-anchor="middle" class="t">nginx</text><text x="335" y="200" text-anchor="middle" class="s">TLS · 301 old host</text>
+<rect x="450" y="140" width="210" height="90" class="b"/><text x="555" y="172" text-anchor="middle" class="t">app</text><text x="555" y="192" text-anchor="middle" class="s">FastAPI + Jinja · pages, roles</text><text x="555" y="210" text-anchor="middle" class="s">assistant engine · AI gateway</text>
+<rect x="710" y="140" width="190" height="90" class="b"/><text x="805" y="172" text-anchor="middle" class="t">worker</text><text x="805" y="192" text-anchor="middle" class="s">RQ jobs · e-mail · digest</text><text x="805" y="210" text-anchor="middle" class="s">AI marking · reminders</text>
+<rect x="450" y="300" width="200" height="70" class="b"/><text x="550" y="330" text-anchor="middle" class="t">PostgreSQL 17</text><text x="550" y="350" text-anchor="middle" class="s">all records · migrations</text>
+<rect x="710" y="300" width="190" height="70" class="b"/><text x="805" y="330" text-anchor="middle" class="t">Redis 7</text><text x="805" y="350" text-anchor="middle" class="s">job queue · counters</text>
+<rect x="450" y="440" width="200" height="70" class="b"/><text x="550" y="470" text-anchor="middle" class="t">llm (llama.cpp)</text><text x="550" y="490" text-anchor="middle" class="s">Qwen · AI Assessment</text>
+<rect x="710" y="440" width="190" height="70" class="b"/><text x="805" y="470" text-anchor="middle" class="t">embed (llama.cpp)</text><text x="805" y="490" text-anchor="middle" class="s">similarity embeddings</text>
+<rect x="270" y="300" width="130" height="80" class="b"/><text x="335" y="328" text-anchor="middle" class="t">backups</text><text x="335" y="348" text-anchor="middle" class="s">nightly pg_dump</text><text x="335" y="364" text-anchor="middle" class="s">+ before deploys</text>
+<rect x="270" y="430" width="130" height="80" class="b"/><text x="335" y="458" text-anchor="middle" class="t">collector</text><text x="335" y="478" text-anchor="middle" class="s">status.sh → JSON</text><text x="335" y="494" text-anchor="middle" class="s">read-only to app</text>
+<rect x="270" y="540" width="130" height="62" class="b"/><text x="335" y="566" text-anchor="middle" class="t">assessments</text><text x="335" y="584" text-anchor="middle" class="s">private sync (ro)</text>
+<rect x="990" y="120" width="180" height="70" class="b"/><text x="1080" y="150" text-anchor="middle" class="t">Gmail SMTP</text><text x="1080" y="170" text-anchor="middle" class="s">real accounts only</text>
+<a href="ai-orchestrator.md"><rect x="990" y="220" width="180" height="80" class="b"/><text x="1080" y="250" text-anchor="middle" class="t">OpenRouter</text><text x="1080" y="270" text-anchor="middle" class="s">user's own key</text><text x="1080" y="286" text-anchor="middle" class="s">strict $0 · orchestrator ↓</text></a>
+<rect x="990" y="340" width="180" height="62" class="b"/><text x="1080" y="366" text-anchor="middle" class="t">Docker Hub</text><text x="1080" y="384" text-anchor="middle" class="s">published tags only</text>
+<rect x="990" y="430" width="180" height="62" class="b"/><text x="1080" y="456" text-anchor="middle" class="t">GitHub Pages</text><text x="1080" y="474" text-anchor="middle" class="s">public course site</text>
+<rect x="30" y="300" width="170" height="70" class="b"/><text x="115" y="328" text-anchor="middle" class="t">Demo inbox</text><text x="115" y="348" text-anchor="middle" class="s">demo mail, never sent</text>
+<path d="M200,185 L266,185" class="l"/><path d="M400,185 L446,185" class="l"/>
+<path d="M660,170 L706,170" class="l"/><path d="M550,230 L550,296" class="l"/><path d="M620,230 L770,296" class="l"/>
+<path d="M805,230 L805,296" class="l"/><path d="M760,230 L620,296" class="l"/>
+<path d="M550,370 L550,436" class="l"/><path d="M830,370 L830,436" class="lo"/><path d="M780,230 C730,330 700,420 640,446" class="l"/>
+<path d="M900,165 L986,155" class="l"/><path d="M660,210 C760,260 900,262 986,262" class="lo"/>
+<path d="M986,371 C930,371 930,360 930,300 L930,250 L904,250" class="lo"/><path d="M450,330 L404,335" class="lo"/>
+<path d="M404,470 L446,470" class="lo"/><path d="M404,570 C430,570 440,540 470,515" class="lo"/>
+<path d="M450,200 C300,250 210,280 200,310" class="lo"/>
+<g transform="translate(30,650)"><rect width="1140" height="86" rx="10" fill="#F4F6F8" stroke="#D6D9DE"/>
+<text x="16" y="26" class="zone">LEGEND</text>
+<path d="M16,48 L70,48" class="l"/><text x="80" y="52" class="s">request or data flow inside the trust boundary</text>
+<path d="M430,48 L484,48" class="lo"/><text x="494" y="52" class="s">outbound, scheduled or read-only flow</text>
+<text x="16" y="74" class="s">Only the app is published (127.0.0.1:8110 behind nginx). Outbound: Gmail SMTP and, for personal AI, OpenRouter or an approved endpoint (https, public addresses, port 443). No Docker socket in any container.</text></g>
+</svg>

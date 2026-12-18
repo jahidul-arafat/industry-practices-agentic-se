@@ -1,29 +1,16 @@
 #!/bin/sh
-# Writes the state of the LMS's own containers (project agentic-se only) for Admin → System.
-# Read-only: it lists and measures, it never starts, stops or changes anything. Run by cron every 5 minutes.
+# Writes the state of the LMS's own containers (project agentic-se only) for Admin -> System and Admin -> Live system grid.
+# Read-only: it lists and measures, it never starts, stops or changes anything. No container ever gets the Docker socket:
+# this runs on the host and writes a JSON file the app reads through a read-only mount (/host/status).
+# 2.6: cron runs it about every 10 seconds; numeric CPU and memory, uptime and health per container (agentic-se-* only),
+# one anonymous host total (load, memory, disk; no other service is named) and nginx's state. Logic: status_collect.py.
 set -eu
-OUT=/opt/agentic-se/status/status.json
-mkdir -p /opt/agentic-se/status
-cd /opt/agentic-se
+DIR=/opt/agentic-se
+OUT=$DIR/status/status.json
+mkdir -p "$DIR/status"
+cd "$DIR"
 IDS=$(docker compose ps -q)
 [ -n "$IDS" ] || exit 0
-docker stats --no-stream --format '{{json .}}' $IDS > /opt/agentic-se/status/.stats
-docker inspect --format '{{json .}}' $IDS | python3 -c '
-import json, sys, datetime
-stats = {}
-for line in open("/opt/agentic-se/status/.stats"):
-    d = json.loads(line); stats[d["Name"]] = d
-out = []
-for line in sys.stdin:
-    c = json.loads(line); name = c["Name"].lstrip("/"); s = stats.get(name, {})
-    h = (c["State"].get("Health") or {}).get("Status")
-    out.append({"name": name, "state": c["State"]["Status"] + (" (" + h + ")" if h else ""), "mem": s.get("MemUsage", ""), "cpu": s.get("CPUPerc", "")})
-import os
-models = []
-for f in sorted(os.listdir("/opt/agentic-se/models")) if os.path.isdir("/opt/agentic-se/models") else []:
-    if f.endswith(".gguf"):
-        models.append({"file": f, "size": "%.1f GB" % (os.path.getsize(os.path.join("/opt/agentic-se/models", f)) / 1e9)})
-json.dump({"at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"), "containers": sorted(out, key=lambda x: x["name"]), "models": models}, open("'"$OUT"'.tmp", "w"))
-'
-mv "$OUT.tmp" "$OUT"
-chmod 644 "$OUT"
+docker stats --no-stream --format '{{json .}}' $IDS > "$DIR/status/.stats"
+NGINX=$(systemctl is-active nginx 2>/dev/null || true)
+docker inspect --format '{{json .}}' $IDS | NGINX="$NGINX" python3 "$DIR/status_collect.py" "$DIR/status/.stats" "$OUT"
