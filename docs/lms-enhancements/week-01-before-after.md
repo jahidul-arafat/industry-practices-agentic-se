@@ -2,7 +2,7 @@
 
 Scope: Week 1 student path simplified around the LMS (version 2.2); Week 1 and Week 2 changed for LMS-053 (reflections in the LMS) and team admin.
 Decision applied: **LMS-053**, weekly reflections move into the LMS (**Reflections**). LMS-053 is **closed** by the course owner's ruling. (`docs/lms-audit` is updated separately.)
-Two passes: pass 1 moved admin to the LMS; pass 2 cut Layer 1 to six steps and gave each repeated instruction one home.
+Three rounds: **rc.1** (committed in d888244) moved admin to the LMS, cut Layer 1 to six steps and gave each repeated instruction one home in the Markdown pages; **rc.2** (Jahidul: "Yes, shorten first") made `homework.md` a short task list, `details.md` the one reference page, and the journey cards short pointers.
 No grading weight, deadline or course rule was added or changed. Where the course is silent, the gap is listed below.
 
 ## 1. How it was measured
@@ -50,35 +50,51 @@ Words and headings per file are from the "before" tree. GitHub links are `github
 
 ## 3. Before and after measurements (Week 1 student path)
 
-| Measurement | Before | After | Change |
+| Measurement | Before (096342e) | rc.1 | rc.2 | Change before → rc.2 |
+|---|---|---|---|---|
+| Words, visible (= total; nothing is collapsed) | 3,673 | 3,741 | 2,345 | -1,328 (-36%) |
+| Estimated reading time, min (200 wpm) | 18.4 | 18.7 | 11.7 | -6.7 |
+| Headings | 30 | 35 | 32 | +2 |
+| Journey cards | 9 | 9 | 9 | +0 |
+| Links (all) | 99 | 109 | 75 | -24 |
+| External links | 6 | 4 | 4 | -2 |
+| `github.com` links | 0 | 0 | 0 | +0 |
+| Instructions needing a repo/GitHub action | 74 | 67 | 42 | -32 |
+| of which ordinary admin | 16 | 3 | 3 | -13 |
+| Templates to download or copy | 7 | 7 | 6 | -1 |
+| Distinct submission places | 4 | 5 | 5 | +1 |
+| Required activities (homework tasks) | 8 | 8 | 8 | +0 |
+| Optional activities (now labelled "optional") | 4 | 4 | 6 | +2 |
+| Repeated instruction details | 8 | 8 | 4 | -4 |
+| Repeated instruction copies (files carrying a repeated detail) | 22 | 17 | 8 | -14 |
+| Steps in the landing page's first list | 4 | 6 | 6 | +2 |
+| Landing-page links | 9 | 18 | 11 | +2 |
+| Decisions before starting (estimated) | 4 | 2 | 2 | -2 |
+
+**Words per page** (visible = total in every column; the tool-built figure block is excluded in all three):
+
+| Page | Before (096342e) | rc.1 | rc.2 |
 |---|---|---|---|
-| Pages | 6 | 6 | 0 |
-| Words | 3,673 | 3,741 | +68 (+1.9%) |
-| Words on the landing page (README) | 143 | 326 | +183 |
-| Words in homework.md | 1,240 | 1,097 | −143 |
-| Words in details.md | 1,179 | 1,195 | +16 |
-| Words in the Stream B page | 161 | 139 | −22 |
-| Estimated reading time (200 wpm) | 18.4 min | 18.7 min | +0.3 min |
-| Headings | 30 | 35 | +5 (README Layer 2 subsections) |
-| Journey cards | 9 | 9 | 0 |
-| Links (all) | 99 | 109 | +10 |
-| External links (distinct URLs) | 6 (3) | 4 (3) | −2 |
-| `github.com` links | 0 | 0 | 0 |
-| Instructions needing a repo/GitHub action | 74 | 67 | −7 |
-| of which ordinary admin (reflection, charter, team, help) | 16 | 3 | −13 |
-| Templates to download or copy | 7 | 7 | 0 |
-| Distinct submission places | 4 | 5 | +1 (LMS Reflections added; the repo PR for reflection and charter removed) |
-| Required activities (homework tasks) | 8 | 8 | 0 |
-| Optional activities | 4 | 4 | 0 |
-| Repeated instruction details (files carrying them) | 8 (22) | 8 (17) | −5 copies |
-| Steps in the landing page's first list | 4 | 6 | +2 (each a required activity with its place) |
-| Decisions before starting (estimated) | 4 | 2 | −2 (no "journey, details or homework?" choice) |
+| README.md | 143 | 326 | 206 |
+| homework.md | 1,240 | 1,097 | 429 |
+| details.md | 1,179 | 1,195 | 1,135 |
+| stream-a/README.md | 129 | 136 | 102 |
+| stream-b/README.md | 161 | 139 | 95 |
+| journey.json | 821 | 848 | 378 |
+| **Sum** | **3,673** | **3,741** | **2,345** |
 
-The 3 remaining "admin" lines after the change are keyword false positives: a reflection prompt ("you may link to your setup-check pull request or mention your team charter"), the link to the charter template in details.md, and the journey hand-in "what" line, whose "where" line sends the reflection to the LMS.
+rc.2 is -36% against the 3,673-word baseline (it was -41% before the fresh-reader fixes below added 172 words of clarity). The target was about half (~1,850); the rest is rule text and templates that rc.2 keeps word for word (see "Not cut" below).
 
-**Repeated details after pass 2.** Among the Markdown pages each detail now has one home: reflection length, Signatures, explain-back rules, AI-log row and `RESULT: PASS` in `homework.md`; quiz rules and the practice-set route in `details.md#quiz`; the five-step method in `stream-b/experiments.md`; joining a team in README step 2. Copies in the Stream B page and the details checklist were replaced by links, and the homework checklist (which repeated every "Done when" line) by one line pointing to the LMS Week 1 page. The 8 details still count as repeated because the **journey card** for each task restates it: journey cards are designed to stand alone, and this task only allowed journey changes that route admin to the LMS. Two of the 17 are keyword false positives ("Create the team repository" in the Stream B page; "we read every diff" as a sample charter agreement in homework).
+**Fresh-reader check (independent agent reading as a first-year student): MOSTLY.** Its top three fixes were applied: README now says to start with steps 1–2 and lists the LMS home task with its place; the quiz is "when your teacher opens it" everywhere (README no longer implies a fixed due date for it); a short "Words you will meet" list in details.md glosses pull request, branch, SME, explain-back, Gate 1, Track and Path, and marks Track 4 and Path B optional. Not changed because they are open course questions: ranking (T2) is due before Week 2 while details says the SME assigns problems before Week 2 (problem ranking/assignment order is the owner's call).
+No content is hidden in `<details>` blocks, so visible and total words are the same.
 
-What did **not** improve: total words are still slightly higher (+1.9%) because the landing page now carries six steps and a "what goes where" table; homework lost more words than the README gained.
+The 3 remaining "admin" lines in rc.2 are keyword false positives: the "Course files" line in details.md (links to the charter and reflection templates), the I1 reflection prompt ("you may link to your setup-check pull request or mention your team charter"), and the journey hand-in "what" line, whose "where" line sends the reflection to the LMS.
+
+**Repeated copies in rc.2 (8).** Reflection length, quiz rules, practice-set route, explain-back rules and the branch/diff rule each appear once. Four details appear twice: `RESULT: PASS` (homework T3 and its how-to in details), AI-log row (homework I3 "Where" and its how-to in details), Signatures (homework T1 "Done when" and the T1 how-to), joining a team (README step 2 and the journey card). The first three pairs are the task line and its one reference entry.
+
+**Not cut in rc.2 (would change a course rule or an open question; left exactly as it was):** the whole "How it is assessed" section of homework.md, including "at least three commits of their own …" and "Charter (in the LMS), ranking and pull request history → Gate 1 … and the individual Git record"; the "Done when" lines of T1–T4; the ranking by pull request (T2); "Feeds into" in details.md ("your charter, problem choice and Git history are the start of your Gate 1 evidence"); the eight learning outcomes; "team of 4 or 5"; the due line ("before the start of the Week 2 class"); the T2 and I2 templates and the I2 rule "If you cannot, the change does not count".
+
+**Removed in rc.2 as duplicates or filler (nothing academic):** the details "Student checklist" (its items are in the setup guides, the README steps and the experiments; the LMS Week 1 page tracks progress); the three separate file tables in details.md (merged into one); Stream A/B tables repeating their own "Do this" lists; the T3 example commands (Experiment 1 has them); the journey cards' "Don't" lines and restated rules (each card now names the action and links to its home).
 
 ### Week 2 (reflection and team-admin fixes only)
 
@@ -90,18 +106,21 @@ What did **not** improve: total words are still slightly higher (+1.9%) because 
 | Distinct submission places | 4 | 5 | +1 (LMS Reflections) |
 | Repeated instruction details (files) | 5 (13) | 5 (13) | 0 |
 
-## 4. New Week 1 structure
+## 4. New Week 1 structure (rc.2)
 
-`weeks/week-01/README.md`, under the unchanged figure block:
+- **`README.md` (landing, 156 words):** the unchanged figure block, two sentences of purpose, "What you need to do": six one-line steps, each with its place and a stated time (set up about 60 minutes plus downloads; join a team in LMS **Team**; Stream A, 2 hours; Stream B lab, 1 hour, and experiments in the team repo; hand in the homework; quiz, 25 minutes, LMS **Quizzes**). Then one line for help (Discussions) and the journey, and one line of reference links.
+- **`homework.md` (task list):** due, feeds, then T1–T4 and I0–I3, each with **Where** and **Done when** (or the deliverable), and one link to the task reference; "How it is assessed" unchanged.
+- **`details.md` (the one reference page):** goals (all eight learning outcomes), class schedule, before class, one files table, quiz rules and practice sets, **Task reference** (T1 charter, T2 ranking template, T3/T4 setup check and Track lines, I1 reflection prompts, I2 explain-back template, I3 log), feeds into.
+- **Stream A and Stream B pages:** three or four "Do this" lines and one line of links for teachers.
+- **`journey.json`:** same nine cards, ids, kinds and minutes; each card has a one-sentence why, one or two actions, a done-when line and a link to the rule's home. No "Don't" lines.
 
-1. **Purpose** in two sentences.
-2. **What you need to do** (Layer 1): due line and six steps, one line each with its place and a time only where the course already states one: (1) set up your laptop, about 60 minutes plus downloads; (2) join your team in LMS **Team**; (3) Stream A session, 2 hours, and exercise; (4) Stream B lab, 1 hour, then the seven experiments in the team repo; (5) hand in; (6) Week 1 quiz, 25 minutes, LMS **Quizzes**. A line points to LMS **Home**, the LMS Week 1 page and the journey.
-3. **How to** (Layer 2): "Hand in: what goes where" (table: reflection → LMS Reflections; charter → LMS Team › Charter; setup check, ranking, explain-back, AI log → repo pull requests, links in the home task in Assignments; each row links to its homework task), working with an agent (link to the five steps), and where to ask for help (**Discussions**). Plain headings, not `<details>`: the course portal and the LMS Materials renderer do not enable `md_in_html`, so Markdown inside `<details>` would show as raw text.
-4. **Reference** (Layer 3): details (learning outcomes stay there, under Goals), homework, Stream A and B, slides.
-
-`homework.md` keeps each assessed task once (T1–T4, I0–I3, "How it is assessed"); its "Where" line links to the README table, and its checklist is one line pointing to the LMS Week 1 page.
+Plain headings only: Markdown inside `<details>` renders as raw text in the portal and the LMS.
 
 ## 5. Files changed
+
+**rc.2 (this round, Week 1 only):** `weeks/week-01/README.md`, `homework.md`, `details.md`, `journey.json`, `stream-a/README.md`, `stream-b/README.md`; this document; Pages export `docs/journey/week-01.html`, `docs/files/weeks/week-01/journey.json`, `docs/view/weeks/week-01/{README,details,homework}.html`, `docs/view/weeks/week-01/stream-{a,b}/README.html`. Anchors changed: homework task headings keep their ids; the journey now links to `details.md#t1-charter`, `#i1-reflection-prompts`, `#i2-explain-back-template` and `#quiz`.
+
+**rc.1:**
 
 Week 1:
 - `weeks/week-01/README.md` (rewritten; figure block byte-identical)
@@ -161,5 +180,5 @@ Website (rebuilt with `tools/build_site.sh`, kept only in the allowed folders): 
 3. **Starter `CHARTER.md`.** Kept because Experiment 7 (merge conflict) and practice set 1 use it; its note now says the real charter is in the LMS. Keep it, or switch Experiment 7 to another file?
 4. **Problem ranking** stays in the repo by pull request (project document). Confirm, or move it to the LMS?
 5. **Assignments vs "home task".** Confirm that the Week 1 and Week 2 home tasks are set up in **Assignments**.
-6. **Journey duplication.** Each journey card restates its task's key rule (8 details). Decide whether the journey should keep self-contained cards or link to `homework.md` instead.
+6. **Journey cards** now point to the rule's home instead of restating it (rc.2). If students use the journey offline or printed, they lose the rule text.
 7. **Homework checklist.** It is now one line pointing to the LMS Week 1 page; confirm that page's checklist covers T1–T4 and I0–I3.

@@ -7,21 +7,13 @@
 <!-- figure:end -->
 
 A 1-hour lab plus a mentor check-in: form teams, set up two free AI agents, and make your first agent change.
-The agent does the work; you check it, explain it and decide.
 
 ## Do this
 
 1. Set up before the lab: [macOS](setup/macos.md), [Windows](setup/windows.md) or [Linux](setup/linux.md) (start with the course image).
-2. Run the setup check ([Experiment 1](experiments.md#experiment-1-check-your-setup-and-let-the-agent-explain-it-individual-10-min)).
-3. Join your team in the LMS (**Team**; steps in the [Week 1 page](../README.md#what-you-need-to-do)). Then rank the [problem pack](examples/problem-pack.md).
-4. Create the team repository from the [starter files](examples/team-repo-starter/).
-5. Do the seven [experiments](experiments.md).
+2. Join your team in the LMS (**Team**), then rank the [problem pack](examples/problem-pack.md).
+3. Do the seven [experiments](experiments.md), starting with the setup check and the team repository.
 
-| Page | For |
-|---|---|
-| [Lab plan](lab-plan.md) | Orangebd SME and mentors: timings, roles, common problems |
-| [Experiments](experiments.md) | Students: seven agentic experiments |
-| [Setup scripts](scripts/) | `check-setup.sh` (macOS, Linux, course image) and `check-setup.ps1` (Windows) |
-| [Reference hello checks](examples/hello-reference/) | One correct answer for Experiment 4 |
+For the SME and mentors: [lab plan](lab-plan.md). Setup scripts: [scripts/](scripts/). One correct answer for Experiment 4: [hello-reference](examples/hello-reference/).
 
 [← Week 1](../README.md) · [← Stream A](../stream-a/README.md)

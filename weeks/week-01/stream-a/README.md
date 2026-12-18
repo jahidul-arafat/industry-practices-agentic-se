@@ -6,21 +6,15 @@
 *Click the figure to open the interactive version.*
 <!-- figure:end -->
 
-A 2-hour session led by Md. Shamim Hossain (Orangebd): how real projects run, why they fail, and what ownership means.
-No coding and no tool training; the group exercise uses an AI chat assistant.
+A 2-hour session led by Md. Shamim Hossain (Orangebd): how real projects run, why they fail, and what ownership means. No coding; the group exercise uses an AI chat assistant.
 
 ## Do this
 
 1. Bring a laptop: each group needs one with an AI chat assistant.
-2. Follow the talk and the Orangebd cases ([session plan](session-plan.md)).
-3. Do the [group exercise](exercise.md): the AI maps who does what; your group checks and fixes it.
-4. Discuss the [questions](discussion-questions.md) with your team.
-5. Write and submit your reflection in the LMS (**Reflections**); see task I1 in the [homework](../homework.md#i1-weekly-reflection).
+2. Do the [group exercise](exercise.md): the AI maps who does what; your group checks and fixes it.
+3. Discuss the [questions](discussion-questions.md) with your team.
+4. Submit your reflection in the LMS (**Reflections**; task [I1](../homework.md#i1-weekly-reflection)).
 
-| Page | For |
-|---|---|
-| [Session plan](session-plan.md) | Stream A lead: timed agenda, key points, case slots |
-| [Group exercise](exercise.md) | Students: prompt, checklist, timings |
-| [Discussion questions](discussion-questions.md) | Class, team or reflection |
+For the lead: [session plan](session-plan.md) (timed agenda, key points, case slots).
 
 [← Week 1](../README.md) · [Stream B →](../stream-b/README.md)

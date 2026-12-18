@@ -2,12 +2,7 @@
 
 [← Week 1 overview](README.md)
 
-Everything about Week 1 in one place: goals, schedule, files, datasets, checklist and what it feeds into.
-
-This week you meet the industry view of software, form your team, see the problems you can choose from, and start working with AI agents.
-By the end of the week, your team has a shared GitHub repository, two working AI agents on every laptop, and every member has reviewed and explained an agent's change.
-
-How you learn: see the [learning method and free toolchain](../../docs/agentic-toolchain.md).
+Week 1 reference: goals, schedule, files, quiz, and how to do each task. Method: [learning method and free toolchain](../../docs/agentic-toolchain.md).
 
 ## Goals
 
@@ -30,100 +25,110 @@ By the end of Week 1, you can:
 | Stream B lab | 1 hour | Orangebd subject-matter expert | Team formation, problem pack, setup check (both agent tracks), team repository explained by the agent, first agent-made pull request |
 | Mentor check-in | about 15 minutes per team | Team mentor(s) | Roles, setup and agent problems, first explain-backs, first questions about the problems |
 
-**Before class:** set up at home. The easiest way is **Path A, the course image**.
-Install Docker, then start the image with Codespaces, VS Code Dev Containers or `docker run`. See [the course image guide](../../docker/README.md) and Path A in your setup guide.
-Then install Ollama on your own computer and pull the model (1.9 to 4.7 GB). The lab Wi-Fi cannot handle 40 downloads at once.
-Path B, the native install, is the alternative for students who cannot run Docker.
-**Bring your laptop to both streams.** The Stream A exercise needs one laptop per group with an AI chat assistant.
+**Before class:** set up at home with Path A, the [course image](../../docker/README.md), and pull the Ollama model (1.9 to 4.7 GB) there: the lab Wi-Fi cannot handle 40 downloads at once. Path B (native install) is optional: only for students who cannot run Docker.
+**Bring your laptop to both streams.**
 
-## Stream A: How industry really works
+## Files
 
-| File | What it is |
-|---|---|
-| [stream-a/session-plan.md](stream-a/session-plan.md) | Session plan with timed agenda and key points |
-| [stream-a/discussion-questions.md](stream-a/discussion-questions.md) | Questions for class, team or reflection |
-| [stream-a/exercise.md](stream-a/exercise.md) | AI-assisted group exercise: who does what when a citizen service goes online |
-
-## Stream B: Team formation, tool setup and first agents
+In the course image this folder is `/course/weeks/week-01/`.
 
 | File | What it is |
 |---|---|
-| [stream-b/lab-plan.md](stream-b/lab-plan.md) | Lab plan: teams, roles, timings |
-| [stream-b/setup/macos.md](stream-b/setup/macos.md) | Setup guide for macOS: tools, Track 1 (Copilot), Track 2 (Ollama + Aider), optional Track 4 |
-| [stream-b/setup/windows.md](stream-b/setup/windows.md) | Setup guide for Windows: same tracks |
-| [stream-b/setup/linux.md](stream-b/setup/linux.md) | Setup guide for Linux (Ubuntu/Debian, with Fedora notes): same tracks |
-| [stream-b/scripts/check-setup.sh](stream-b/scripts/check-setup.sh) | Setup check for macOS and Linux |
-| [stream-b/scripts/check-setup.ps1](stream-b/scripts/check-setup.ps1) | Setup check for Windows |
-| [stream-b/examples/problem-pack.md](stream-b/examples/problem-pack.md) | Sample problem pack (to be replaced by Orangebd) |
-| [stream-b/examples/team-repo-starter/](stream-b/examples/team-repo-starter/) | Starter files for your team repository, with a planted bug to fix |
-| [stream-b/examples/hello-reference/](stream-b/examples/hello-reference/) | One correct answer for Experiment 4 (look after you finish) |
-| [stream-b/experiments.md](stream-b/experiments.md) | Seven agentic experiments: the agent explains the repo, writes code and tests, fixes a bug; local vs Copilot; a merge conflict |
+| Setup: [macOS](stream-b/setup/macos.md) · [Windows](stream-b/setup/windows.md) · [Linux](stream-b/setup/linux.md) | Track 1 (Copilot), Track 2 (Ollama + Aider), optional Track 4 |
+| [check-setup.sh](stream-b/scripts/check-setup.sh) · [check-setup.ps1](stream-b/scripts/check-setup.ps1) | Setup check (Experiment 1, task T3) |
+| [problem-pack.md](stream-b/examples/problem-pack.md) · [.csv](stream-b/examples/problem-pack.csv) | Sample problem pack (Orangebd gives the real one), task T2 |
+| [team-repo-starter/](stream-b/examples/team-repo-starter/) | Starter files for your team repository, with a planted bug in `fees/` |
+| [Slides](slides/week-01-slides.pdf) · [LaTeX](slides/week-01-slides.tex) | Week 1 slides |
+
+Course files: [team charter template](../../templates/team-charter.md) · [AI usage log template](../../templates/ai-usage-log.md) · [weekly reflection template](../../templates/weekly-reflection.md) · [AI tools policy](../../policies/ai-tools-policy.md).
 
 ## Quiz
 
 The graded Week 1 quiz is in **Quizzes** in the [course LMS](https://agentic-se.62-171-148-12.sslip.io) (25 minutes). It mixes question types, half Stream A and half Stream B, and most questions ask you to judge agent output. One or two ask you to explain a decision in your own words.
 It opens when the teacher unlocks it. Each student gets one attempt.
 
-Three practice sets help you prepare. Each shows your score and an explanation for every answer straight away.
+Three practice sets give your score and an explanation for every answer at once. Set 1 is public ([set-1.json](practice/set-1.json)): take it in the LMS, or run `course-portal` in the course image and open <http://localhost:8080/quiz/week-01> (instructors can project it this way). Sets 2 and 3 are in the LMS only.
 
-- Practice set 1 is public: [practice/set-1.json](practice/set-1.json). Take it in the LMS, or in the course image: run `course-portal` and open <http://localhost:8080/quiz/week-01>.
-- Practice sets 2 and 3 are in the LMS only.
-- Instructors can show practice set 1 on the projector with `course-portal`.
+## Task reference
 
-## Files and datasets
+How to do each [homework](homework.md) task. Every agent task follows the five steps at the top of the [experiments](stream-b/experiments.md).
 
-Everything you need this week is in this folder. In the course image it is at `/course/weeks/week-01/`.
-In the course portal (`course-portal`), follow the links on this page, or open **All datasets** for the data files.
+### T1. Charter
 
-| File | What it is | Used in |
-|---|---|---|
-| [stream-b/examples/problem-pack.md](stream-b/examples/problem-pack.md) | Sample problem pack: six anonymised problems | Stream B lab, homework T2 |
-| [stream-b/examples/problem-pack.csv](stream-b/examples/problem-pack.csv) | The same six problems as a table, for agents to summarise and compare | Homework T2 |
-| [stream-b/examples/team-repo-starter/](stream-b/examples/team-repo-starter/) | Starter files for your team repository: charter, AI usage log, folders | Experiment 2 |
-| [stream-b/examples/team-repo-starter/fees/](stream-b/examples/team-repo-starter/fees/) | Practice code with a planted bug, and its tests | Experiments 5 and 6 |
-| [stream-b/examples/hello-reference/](stream-b/examples/hello-reference/) | One correct answer for the hello checks (look after you finish) | Experiment 4 |
-| [stream-b/scripts/check-setup.sh](stream-b/scripts/check-setup.sh) and [check-setup.ps1](stream-b/scripts/check-setup.ps1) | Setup check scripts | Experiment 1, homework T3 |
-| [stream-a/exercise.md](stream-a/exercise.md) | Starting prompt and checklist for the AI-assisted "who does what" map | Stream A exercise |
-| [stream-b/experiments.md](stream-b/experiments.md) | Every prompt and specification for the seven experiments | Stream B lab and homework |
-| [practice/set-1.json](practice/set-1.json) | Practice set 1 (the graded quiz and sets 2–3 are in the LMS) | Quiz |
+In **Team › Charter** in the LMS ([template](../../templates/team-charter.md)), let an agent draft each section from your notes; fix anything generic or wrong.
+Agree every section: goal, roles, working agreements, how you decide, disagreement and non-contribution. Add one working agreement about AI agents (for example: "we read every diff before we merge").
+**Every** member reads the whole charter and adds their name and the date under **Signatures**. One member submits it.
 
-## Homework and slides
+### T2. Problem ranking
 
-- [Homework](homework.md): team charter (LMS), problem ranking, setup checks with agent proof, explain-back note, quiz (LMS), reflection (LMS), AI usage log. Due before the Week 2 class.
-- [Slides (PDF)](slides/week-01-slides.pdf) and [LaTeX source](slides/week-01-slides.tex)
+Use this structure:
 
-## Course files used this week
+```markdown
+# Problem ranking
 
-- [Team charter template](../../templates/team-charter.md)
-- [AI usage log template](../../templates/ai-usage-log.md)
-- [Weekly reflection template](../../templates/weekly-reflection.md)
-- [AI tools policy](../../policies/ai-tools-policy.md)
-- [Learning method and free toolchain](../../docs/agentic-toolchain.md)
+| Rank | Problem | Why we want it (2-3 sentences) | What worries us about it |
+|---|---|---|---|
+| 1 |  |  |  |
+| 2 |  |  |  |
+| 3 |  |  |  |
 
-## Student checklist
+**How we decided:** (one or two sentences: discussion, vote, ...)
+```
 
-Before the lab:
+An agent may summarise [problem-pack.csv](stream-b/examples/problem-pack.csv) or list risks; check it is faithful to the pack. The ranking and reasons must be the team's own.
+Good reasons mention the users, the size of the pain, and what your team can learn. "It looks easy" is not a good reason.
+The SME assigns problems before Week 2. You may not get your first choice.
 
-- [ ] GitHub account created, two-factor authentication on
-- [ ] Student Developer Pack applied for
-- [ ] Git, VS Code, Python 3.10+ and Node.js 20+ installed with your setup guide
-- [ ] Git configured with your name and GitHub email
-- [ ] Course image running (Path A), or every tool installed natively (Path B)
-- [ ] Track 1: signed in to Copilot in VS Code (agent mode works) and Copilot CLI installed
-- [ ] Track 2: Ollama installed on your computer, `qwen2.5-coder` model pulled, context set to 8192; Aider ready (in the image, or installed)
-- [ ] Setup check run and passing ([task T3](homework.md#t3-every-members-setup-check-committed))
+### T3 and T4. Setup check and agent proof
 
-In class:
+Save the output of the setup check ([Experiment 1](stream-b/experiments.md#experiment-1-check-your-setup-and-let-the-agent-explain-it-individual-10-min)) as `docs/setup-checks/<your-github-username>.txt`, then commit it on a branch; a teammate reviews and merges it.
+`RESULT: PASS` means Git, Python, Node.js, **Track 1** (Copilot CLI) and **Track 2** (Ollama running, a `qwen2.5-coder` model, Aider) all work.
+No `PASS`? Commit what you have, say in the pull request what fails and what you tried, and ask in **Discussions** in the LMS.
+The output shows your Git name and email; to keep your email out of the repository, use your GitHub `noreply` email (see the setup guide).
 
-- [ ] Stream A: mapped "who does what" with an AI assistant, found its mistakes and explained one part
-- [ ] Joined a team of 4 or 5 in the LMS (**Team**) and agreed a starting role
-- [ ] Read the problem pack with your team
-- [ ] Cloned the team repository and asked the agent to explain it
-- [ ] Opened your first agent-made pull request, read the diff, and reviewed a teammate's
+In the same pull request, end the file with two lines:
 
-Before Week 2:
+```text
+Track 1: <one-line summary of what Copilot did for you in Experiment 1, 3 or 4>
+Track 2: <one-line summary of what Aider + qwen2.5-coder did for you in Experiment 5 or 6>
+```
 
-- [ ] Experiments 1 to 7 and every [homework](homework.md) task done (the Week 1 page in the LMS ticks them off)
+### I1. Reflection prompts
+
+Answer the questions of the [weekly reflection template](../../templates/weekly-reflection.md). In question 1, explain **one** Stream A idea in your own words: the four boxes, the project life cycle, why projects fail, or ownership. In question 2, you may link to your setup-check pull request or mention your team charter. In question 5, write one question you would ask a working software engineer.
+If an AI tool helps with your English, log it (I3); the ideas must be yours.
+
+### I2. Explain-back template
+
+Choose **one** agent change you accepted (Experiments 3 to 7):
+
+```markdown
+# Explain-back: <short title>
+
+**Pull request:** <link>
+**Agent and model:** <for example Copilot agent mode, or Aider + qwen2.5-coder:3b>
+**What I asked:** <your prompt, short>
+**What the agent changed:** <in your own words, file by file>
+**Why it works:** <the reasoning, in your own words>
+**What I checked:** <tests run, diff read, anything you compared>
+**One weakness I found and what we did about it:**
+```
+
+Your mentor may ask you to explain it out loud. If you cannot, the change does not count.
+
+### I3. AI usage log
+
+Include the experiments, the charter draft and the Stream A exercise. Row format: [experiments](stream-b/experiments.md); rules: [AI tools policy](../../policies/ai-tools-policy.md).
+
+## Words you will meet
+
+- **Pull request (PR):** a proposed change to the team repo that a teammate reviews before it is **merged** (added). A **branch** is your own copy to work on.
+- **SME:** subject matter expert from Orangebd; your **mentor** guides your team.
+- **Explain-back:** you explain an agent's change in your own words; if you cannot, the change does not count.
+- **Gate 1:** the first project checkpoint (Week 5).
+- **Track 1 / Track 2:** the two AI agent set-ups (Copilot; Ollama + Aider). Track 4 is optional.
+- **Path A / Path B:** set up with the course image (Path A, recommended) or a native install (Path B, optional).
+- **Home task:** the Week 1 item in LMS **Assignments** where you paste your pull-request links.
 
 ## Feeds into
 

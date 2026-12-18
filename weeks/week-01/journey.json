@@ -11,17 +11,11 @@
       "title": "Set up your laptop",
       "kind": "step",
       "minutes": 60,
-      "why": "The free AI agents must run on your laptop. Downloads can take 1 to 3 hours.",
+      "why": "The free AI agents must run on your laptop.",
       "do": [
-        "Make a GitHub account (guide step A1).",
-        "Install Docker Desktop and Ollama, then start the course image (steps A2 to A5).",
-        "In the terminal (the window where you type commands), run the setup check (step A6)."
+        "Follow the setup guide for your computer, at home on good Wi-Fi."
       ],
-      "dont": [
-        "Don't use mobile data. Start at home on good Wi-Fi.",
-        "Don't ignore a FAIL line. Ask your mentor."
-      ],
-      "done_when": "The last line of the setup check says RESULT: PASS. Save that output.",
+      "done_when": "The setup check passes.",
       "tabs": [
         {
           "text": "macOS",
@@ -43,14 +37,9 @@
       "title": "Meet your AI agent",
       "kind": "step",
       "minutes": 15,
-      "why": "An agent is an AI helper that reads and writes code for you. You stay the boss.",
+      "why": "An agent reads and writes code for you. You stay the boss.",
       "do": [
-        "In VS Code, open /course/weeks/week-01/stream-b/scripts/check-setup.sh.",
-        "Ask Copilot Chat: \"Explain this file line by line.\"",
-        "Write down one thing it got right and one you doubt. Keep it for your AI log."
-      ],
-      "dont": [
-        "Don't paste passwords or keys into any AI chat."
+        "Ask Copilot to explain the setup check (Experiment 1)."
       ],
       "done_when": "You can say in your own words what the setup check does.",
       "links": [
@@ -66,17 +55,12 @@
       "title": "Join your team and its repository",
       "kind": "step",
       "minutes": 30,
-      "why": "Your team forms in the LMS and keeps its code in one shared GitHub repository (repo).",
+      "why": "Your team forms in the LMS and keeps its code in one GitHub repository.",
       "do": [
         "In the LMS, open Team. Pick a free place and press Confirm and join team.",
-        "Accept the repo invite from your release lead. Clone it to your laptop and make a branch.",
-        "Ask the agent to add your table row and docs/setup-checks/<username>.txt. Open a pull request."
+        "Then do Experiments 2 and 3: your first pull request."
       ],
-      "dont": [
-        "Don't change the main branch directly.",
-        "Don't skip the AI log: one row in AI_USAGE_LOG.md per agent session."
-      ],
-      "done_when": "A teammate reviewed and merged your pull request (a change for review).",
+      "done_when": "A teammate merged your first pull request.",
       "links": [
         {
           "text": "Experiments 2 and 3",
@@ -92,15 +76,9 @@
       "minutes": 20,
       "why": "In industry, agents write much of the code. People check it.",
       "do": [
-        "Make a branch. Give Copilot the prompt from Experiment 4.",
-        "Type python3 -m unittest discover -s hello -v and read the result.",
-        "Read every line and ask about anything unclear. Then open a pull request."
+        "Do Experiment 4."
       ],
-      "dont": [
-        "Don't keep code you cannot explain.",
-        "Don't skip the AI log: one row in AI_USAGE_LOG.md per agent session."
-      ],
-      "done_when": "The tests pass and a teammate merged your pull request.",
+      "done_when": "The tests pass and your pull request is merged.",
       "links": [
         {
           "text": "Experiment 4",
@@ -116,15 +94,9 @@
       "minutes": 20,
       "why": "Agents make mistakes that look correct. Checking is your main job.",
       "do": [
-        "Make a branch. Ask the local agent (Aider) to fix the bug in fees/fee.py.",
-        "Type git diff. It shows the lines the agent changed. Only one line should change.",
-        "Type python3 -m unittest discover -s fees -v. Then open a pull request."
+        "Do Experiment 5."
       ],
-      "dont": [
-        "Don't accept a fix that changes the tests to make them pass.",
-        "Don't skip the AI log: one row in AI_USAGE_LOG.md per agent session."
-      ],
-      "done_when": "All fee tests pass, only fee.py changed, and the pull request is merged.",
+      "done_when": "All fee tests pass and your pull request is merged.",
       "links": [
         {
           "text": "Experiment 5",
@@ -138,24 +110,19 @@
       "title": "Explain one change in your own words",
       "kind": "submission",
       "minutes": 20,
-      "why": "If you can explain a change, you own it. If you can't, it does not count.",
+      "why": "If you can explain a change, you own it.",
       "do": [
-        "Pick one agent change you accepted this week.",
-        "Write about 150 words: what changed, why it works, what you checked.",
-        "Add it to the team repo through a pull request."
+        "Write your explain-back note (task I2)."
       ],
-      "dont": [
-        "Don't use AI to write this note."
-      ],
-      "done_when": "Your note is merged. You can explain it to a teammate without reading it.",
+      "done_when": "Your note is merged.",
       "submit": {
-        "what": "Your note: docs/explain-back/<your-username>-week-01.md",
-        "where": "Team repo pull request. Paste its link in the LMS Week 1 home task."
+        "what": "Your explain-back note",
+        "where": "Team repo pull request; link in the LMS Week 1 home task."
       },
       "links": [
         {
-          "text": "Note template (task I2)",
-          "href": "homework.md#i2-explain-back-note-on-one-agent-change"
+          "text": "Task I2",
+          "href": "details.md#i2-explain-back-template"
         }
       ]
     },
@@ -165,24 +132,20 @@
       "title": "Agree your team charter and problem",
       "kind": "submission",
       "minutes": 60,
-      "why": "A charter says who does what and how your team decides. It prevents fights later.",
+      "why": "A charter says who does what and how your team decides.",
       "do": [
-        "Let the agent draft the charter from your notes. Fix anything wrong or generic.",
-        "Your SME (Orangebd expert) gives a list of problems. Rank your top three, with reasons.",
-        "Fill it in at Team › Charter in the LMS. Each member adds name and date under Signatures."
+        "Agree the charter in the LMS (task T1).",
+        "Rank the problems with reasons (task T2)."
       ],
-      "dont": [
-        "Don't accept a rule your team does not really agree with."
-      ],
-      "done_when": "The charter is submitted in the LMS and the ranking is merged on main.",
+      "done_when": "The charter is submitted in the LMS and the ranking is merged.",
       "submit": {
-        "what": "Team task: the charter and docs/problem-ranking.md",
-        "where": "Charter: LMS, Team › Charter. Ranking: team repo; paste the pull request link in the LMS home task."
+        "what": "The charter and docs/problem-ranking.md",
+        "where": "Charter: LMS, Team › Charter. Ranking: pull request; link in the LMS home task."
       },
       "links": [
         {
-          "text": "Team tasks T1 and T2",
-          "href": "homework.md#t1-team-charter-filled-in-in-the-lms"
+          "text": "Tasks T1 and T2",
+          "href": "details.md#t1-charter"
         }
       ]
     },
@@ -192,18 +155,13 @@
       "title": "Practise, then take the quiz",
       "kind": "submission",
       "minutes": 40,
-      "why": "The quiz checks that you can judge agent work, not that you memorise facts.",
+      "why": "The quiz checks that you can judge agent work.",
       "do": [
-        "Do practice set 1. Read every explanation, even for right answers.",
-        "Log in to the LMS (your teacher gives you the login) and do practice sets 2 and 3.",
-        "Take the graded Week 1 quiz in the LMS when your teacher opens it."
-      ],
-      "dont": [
-        "Don't start the graded quiz in a hurry. You get one attempt."
+        "Do the practice sets, then the graded quiz when it opens."
       ],
       "done_when": "The LMS shows your Week 1 quiz as submitted.",
       "submit": {
-        "what": "The graded Week 1 quiz (25 minutes, one attempt)",
+        "what": "The graded Week 1 quiz",
         "where": "The course LMS"
       },
       "links": [
@@ -212,8 +170,8 @@
           "href": "practice:1"
         },
         {
-          "text": "Course LMS",
-          "href": "lms:"
+          "text": "Quiz rules",
+          "href": "details.md#quiz"
         }
       ]
     },
@@ -223,24 +181,20 @@
       "title": "Reflect and hand in",
       "kind": "submission",
       "minutes": 30,
-      "why": "A short reflection and an honest AI log show what you learned and how.",
+      "why": "A reflection and an honest AI log show what you learned and how.",
       "do": [
-        "Write about 200 words in Reflections in the LMS, then submit it.",
-        "Check AI_USAGE_LOG.md has a row for every agent session this week.",
-        "Merge the log through a pull request. Paste its link in the LMS home task."
+        "Submit your reflection in Reflections (task I1).",
+        "Merge your AI log rows (task I3)."
       ],
-      "dont": [
-        "Don't leave out an AI session. Using AI is fine; hiding it is not."
-      ],
-      "done_when": "The LMS shows your reflection submitted and your Week 1 home task handed in.",
+      "done_when": "Your reflection is submitted and your home task handed in.",
       "submit": {
         "what": "Your reflection and your AI_USAGE_LOG.md rows",
-        "where": "Reflection: LMS Reflections. Log: pull request link in the LMS home task. Before Week 2."
+        "where": "Reflection: LMS Reflections. Log: pull request link in the LMS home task."
       },
       "links": [
         {
-          "text": "Reflection template",
-          "href": "../../templates/weekly-reflection.md"
+          "text": "Reflection prompts",
+          "href": "details.md#i1-reflection-prompts"
         },
         {
           "text": "Course LMS",

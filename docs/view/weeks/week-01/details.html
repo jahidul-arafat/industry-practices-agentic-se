@@ -31,10 +31,7 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
 <main><p class="muted">weeks/week-01/details.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/weeks/week-01/details.md">source</a></p><h1 id="week-1-details">Week 1 details</h1>
 <p><a href="/industry-practices-agentic-se/view/weeks/week-01/README.html">← Week 1 overview</a></p>
-<p>Everything about Week 1 in one place: goals, schedule, files, datasets, checklist and what it feeds into.</p>
-<p>This week you meet the industry view of software, form your team, see the problems you can choose from, and start working with AI agents.
-By the end of the week, your team has a shared GitHub repository, two working AI agents on every laptop, and every member has reviewed and explained an agent's change.</p>
-<p>How you learn: see the <a href="/industry-practices-agentic-se/view/docs/agentic-toolchain.html">learning method and free toolchain</a>.</p>
+<p>Week 1 reference: goals, schedule, files, quiz, and how to do each task. Method: <a href="/industry-practices-agentic-se/view/docs/agentic-toolchain.html">learning method and free toolchain</a>.</p>
 <h2 id="goals">Goals</h2>
 <p>By the end of Week 1, you can:</p>
 <ol>
@@ -78,12 +75,10 @@ By the end of the week, your team has a shared GitHub repository, two working AI
 </tr>
 </tbody>
 </table>
-<p><strong>Before class:</strong> set up at home. The easiest way is <strong>Path A, the course image</strong>.
-Install Docker, then start the image with Codespaces, VS Code Dev Containers or <code>docker run</code>. See <a href="/industry-practices-agentic-se/view/docker/README.html">the course image guide</a> and Path A in your setup guide.
-Then install Ollama on your own computer and pull the model (1.9 to 4.7 GB). The lab Wi-Fi cannot handle 40 downloads at once.
-Path B, the native install, is the alternative for students who cannot run Docker.
-<strong>Bring your laptop to both streams.</strong> The Stream A exercise needs one laptop per group with an AI chat assistant.</p>
-<h2 id="stream-a-how-industry-really-works">Stream A: How industry really works</h2>
+<p><strong>Before class:</strong> set up at home with Path A, the <a href="/industry-practices-agentic-se/view/docker/README.html">course image</a>, and pull the Ollama model (1.9 to 4.7 GB) there: the lab Wi-Fi cannot handle 40 downloads at once. Path B (native install) is optional: only for students who cannot run Docker.
+<strong>Bring your laptop to both streams.</strong></p>
+<h2 id="files">Files</h2>
+<p>In the course image this folder is <code>/course/weeks/week-01/</code>.</p>
 <table>
 <thead>
 <tr>
@@ -93,174 +88,89 @@ Path B, the native install, is the alternative for students who cannot run Docke
 </thead>
 <tbody>
 <tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-a/session-plan.html">stream-a/session-plan.md</a></td>
-<td>Session plan with timed agenda and key points</td>
+<td>Setup: <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/macos.html">macOS</a> · <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/windows.html">Windows</a> · <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/linux.html">Linux</a></td>
+<td>Track 1 (Copilot), Track 2 (Ollama + Aider), optional Track 4</td>
 </tr>
 <tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-a/discussion-questions.html">stream-a/discussion-questions.md</a></td>
-<td>Questions for class, team or reflection</td>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/scripts/check-setup.sh">check-setup.sh</a> · <a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/scripts/check-setup.ps1">check-setup.ps1</a></td>
+<td>Setup check (Experiment 1, task T3)</td>
 </tr>
 <tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-a/exercise.html">stream-a/exercise.md</a></td>
-<td>AI-assisted group exercise: who does what when a citizen service goes online</td>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/problem-pack.html">problem-pack.md</a> · <a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/examples/problem-pack.csv">.csv</a></td>
+<td>Sample problem pack (Orangebd gives the real one), task T2</td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/team-repo-starter/README.html">team-repo-starter/</a></td>
+<td>Starter files for your team repository, with a planted bug in <code>fees/</code></td>
+</tr>
+<tr>
+<td><a href="/industry-practices-agentic-se/files/weeks/week-01/slides/week-01-slides.pdf">Slides</a> · <a href="/industry-practices-agentic-se/files/weeks/week-01/slides/week-01-slides.tex">LaTeX</a></td>
+<td>Week 1 slides</td>
 </tr>
 </tbody>
 </table>
-<h2 id="stream-b-team-formation-tool-setup-and-first-agents">Stream B: Team formation, tool setup and first agents</h2>
-<table>
-<thead>
-<tr>
-<th>File</th>
-<th>What it is</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/lab-plan.html">stream-b/lab-plan.md</a></td>
-<td>Lab plan: teams, roles, timings</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/macos.html">stream-b/setup/macos.md</a></td>
-<td>Setup guide for macOS: tools, Track 1 (Copilot), Track 2 (Ollama + Aider), optional Track 4</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/windows.html">stream-b/setup/windows.md</a></td>
-<td>Setup guide for Windows: same tracks</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/setup/linux.html">stream-b/setup/linux.md</a></td>
-<td>Setup guide for Linux (Ubuntu/Debian, with Fedora notes): same tracks</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/scripts/check-setup.sh">stream-b/scripts/check-setup.sh</a></td>
-<td>Setup check for macOS and Linux</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/scripts/check-setup.ps1">stream-b/scripts/check-setup.ps1</a></td>
-<td>Setup check for Windows</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/problem-pack.html">stream-b/examples/problem-pack.md</a></td>
-<td>Sample problem pack (to be replaced by Orangebd)</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/team-repo-starter/README.html">stream-b/examples/team-repo-starter/</a></td>
-<td>Starter files for your team repository, with a planted bug to fix</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/hello-reference/README.html">stream-b/examples/hello-reference/</a></td>
-<td>One correct answer for Experiment 4 (look after you finish)</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/experiments.html">stream-b/experiments.md</a></td>
-<td>Seven agentic experiments: the agent explains the repo, writes code and tests, fixes a bug; local vs Copilot; a merge conflict</td>
-</tr>
-</tbody>
-</table>
+<p>Course files: <a href="/industry-practices-agentic-se/view/templates/team-charter.html">team charter template</a> · <a href="/industry-practices-agentic-se/view/templates/ai-usage-log.html">AI usage log template</a> · <a href="/industry-practices-agentic-se/view/templates/weekly-reflection.html">weekly reflection template</a> · <a href="/industry-practices-agentic-se/view/policies/ai-tools-policy.html">AI tools policy</a>.</p>
 <h2 id="quiz">Quiz</h2>
 <p>The graded Week 1 quiz is in <strong>Quizzes</strong> in the <a href="https://agentic-se.62-171-148-12.sslip.io">course LMS</a> (25 minutes). It mixes question types, half Stream A and half Stream B, and most questions ask you to judge agent output. One or two ask you to explain a decision in your own words.
 It opens when the teacher unlocks it. Each student gets one attempt.</p>
-<p>Three practice sets help you prepare. Each shows your score and an explanation for every answer straight away.</p>
+<p>Three practice sets give your score and an explanation for every answer at once. Set 1 is public (<a href="/industry-practices-agentic-se/files/weeks/week-01/practice/set-1.json">set-1.json</a>): take it in the LMS, or run <code>course-portal</code> in the course image and open <a href="http://localhost:8080/quiz/week-01">http://localhost:8080/quiz/week-01</a> (instructors can project it this way). Sets 2 and 3 are in the LMS only.</p>
+<h2 id="task-reference">Task reference</h2>
+<p>How to do each <a href="/industry-practices-agentic-se/view/weeks/week-01/homework.html">homework</a> task. Every agent task follows the five steps at the top of the <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/experiments.html">experiments</a>.</p>
+<h3 id="t1-charter">T1. Charter</h3>
+<p>In <strong>Team › Charter</strong> in the LMS (<a href="/industry-practices-agentic-se/view/templates/team-charter.html">template</a>), let an agent draft each section from your notes; fix anything generic or wrong.
+Agree every section: goal, roles, working agreements, how you decide, disagreement and non-contribution. Add one working agreement about AI agents (for example: "we read every diff before we merge").
+<strong>Every</strong> member reads the whole charter and adds their name and the date under <strong>Signatures</strong>. One member submits it.</p>
+<h3 id="t2-problem-ranking">T2. Problem ranking</h3>
+<p>Use this structure:</p>
+<pre><code class="language-markdown"># Problem ranking
+
+| Rank | Problem | Why we want it (2-3 sentences) | What worries us about it |
+|---|---|---|---|
+| 1 |  |  |  |
+| 2 |  |  |  |
+| 3 |  |  |  |
+
+**How we decided:** (one or two sentences: discussion, vote, ...)
+</code></pre>
+<p>An agent may summarise <a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/examples/problem-pack.csv">problem-pack.csv</a> or list risks; check it is faithful to the pack. The ranking and reasons must be the team's own.
+Good reasons mention the users, the size of the pain, and what your team can learn. "It looks easy" is not a good reason.
+The SME assigns problems before Week 2. You may not get your first choice.</p>
+<h3 id="t3-and-t4-setup-check-and-agent-proof">T3 and T4. Setup check and agent proof</h3>
+<p>Save the output of the setup check (<a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/experiments.html#experiment-1-check-your-setup-and-let-the-agent-explain-it-individual-10-min">Experiment 1</a>) as <code>docs/setup-checks/&lt;your-github-username&gt;.txt</code>, then commit it on a branch; a teammate reviews and merges it.
+<code>RESULT: PASS</code> means Git, Python, Node.js, <strong>Track 1</strong> (Copilot CLI) and <strong>Track 2</strong> (Ollama running, a <code>qwen2.5-coder</code> model, Aider) all work.
+No <code>PASS</code>? Commit what you have, say in the pull request what fails and what you tried, and ask in <strong>Discussions</strong> in the LMS.
+The output shows your Git name and email; to keep your email out of the repository, use your GitHub <code>noreply</code> email (see the setup guide).</p>
+<p>In the same pull request, end the file with two lines:</p>
+<pre><code class="language-text">Track 1: &lt;one-line summary of what Copilot did for you in Experiment 1, 3 or 4&gt;
+Track 2: &lt;one-line summary of what Aider + qwen2.5-coder did for you in Experiment 5 or 6&gt;
+</code></pre>
+<h3 id="i1-reflection-prompts">I1. Reflection prompts</h3>
+<p>Answer the questions of the <a href="/industry-practices-agentic-se/view/templates/weekly-reflection.html">weekly reflection template</a>. In question 1, explain <strong>one</strong> Stream A idea in your own words: the four boxes, the project life cycle, why projects fail, or ownership. In question 2, you may link to your setup-check pull request or mention your team charter. In question 5, write one question you would ask a working software engineer.
+If an AI tool helps with your English, log it (I3); the ideas must be yours.</p>
+<h3 id="i2-explain-back-template">I2. Explain-back template</h3>
+<p>Choose <strong>one</strong> agent change you accepted (Experiments 3 to 7):</p>
+<pre><code class="language-markdown"># Explain-back: &lt;short title&gt;
+
+**Pull request:** &lt;link&gt;
+**Agent and model:** &lt;for example Copilot agent mode, or Aider + qwen2.5-coder:3b&gt;
+**What I asked:** &lt;your prompt, short&gt;
+**What the agent changed:** &lt;in your own words, file by file&gt;
+**Why it works:** &lt;the reasoning, in your own words&gt;
+**What I checked:** &lt;tests run, diff read, anything you compared&gt;
+**One weakness I found and what we did about it:**
+</code></pre>
+<p>Your mentor may ask you to explain it out loud. If you cannot, the change does not count.</p>
+<h3 id="i3-ai-usage-log">I3. AI usage log</h3>
+<p>Include the experiments, the charter draft and the Stream A exercise. Row format: <a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/experiments.html">experiments</a>; rules: <a href="/industry-practices-agentic-se/view/policies/ai-tools-policy.html">AI tools policy</a>.</p>
+<h2 id="words-you-will-meet">Words you will meet</h2>
 <ul>
-<li>Practice set 1 is public: <a href="/industry-practices-agentic-se/files/weeks/week-01/practice/set-1.json">practice/set-1.json</a>. Take it in the LMS, or in the course image: run <code>course-portal</code> and open <a href="http://localhost:8080/quiz/week-01">http://localhost:8080/quiz/week-01</a>.</li>
-<li>Practice sets 2 and 3 are in the LMS only.</li>
-<li>Instructors can show practice set 1 on the projector with <code>course-portal</code>.</li>
-</ul>
-<h2 id="files-and-datasets">Files and datasets</h2>
-<p>Everything you need this week is in this folder. In the course image it is at <code>/course/weeks/week-01/</code>.
-In the course portal (<code>course-portal</code>), follow the links on this page, or open <strong>All datasets</strong> for the data files.</p>
-<table>
-<thead>
-<tr>
-<th>File</th>
-<th>What it is</th>
-<th>Used in</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/problem-pack.html">stream-b/examples/problem-pack.md</a></td>
-<td>Sample problem pack: six anonymised problems</td>
-<td>Stream B lab, homework T2</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/examples/problem-pack.csv">stream-b/examples/problem-pack.csv</a></td>
-<td>The same six problems as a table, for agents to summarise and compare</td>
-<td>Homework T2</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/team-repo-starter/README.html">stream-b/examples/team-repo-starter/</a></td>
-<td>Starter files for your team repository: charter, AI usage log, folders</td>
-<td>Experiment 2</td>
-</tr>
-<tr>
-<td><a href="https://github.com/thinking-automata/industry-practices-agentic-se/tree/main/weeks/week-01/stream-b/examples/team-repo-starter/fees">stream-b/examples/team-repo-starter/fees/</a></td>
-<td>Practice code with a planted bug, and its tests</td>
-<td>Experiments 5 and 6</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/examples/hello-reference/README.html">stream-b/examples/hello-reference/</a></td>
-<td>One correct answer for the hello checks (look after you finish)</td>
-<td>Experiment 4</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/scripts/check-setup.sh">stream-b/scripts/check-setup.sh</a> and <a href="/industry-practices-agentic-se/files/weeks/week-01/stream-b/scripts/check-setup.ps1">check-setup.ps1</a></td>
-<td>Setup check scripts</td>
-<td>Experiment 1, homework T3</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-a/exercise.html">stream-a/exercise.md</a></td>
-<td>Starting prompt and checklist for the AI-assisted "who does what" map</td>
-<td>Stream A exercise</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/view/weeks/week-01/stream-b/experiments.html">stream-b/experiments.md</a></td>
-<td>Every prompt and specification for the seven experiments</td>
-<td>Stream B lab and homework</td>
-</tr>
-<tr>
-<td><a href="/industry-practices-agentic-se/files/weeks/week-01/practice/set-1.json">practice/set-1.json</a></td>
-<td>Practice set 1 (the graded quiz and sets 2–3 are in the LMS)</td>
-<td>Quiz</td>
-</tr>
-</tbody>
-</table>
-<h2 id="homework-and-slides">Homework and slides</h2>
-<ul>
-<li><a href="/industry-practices-agentic-se/view/weeks/week-01/homework.html">Homework</a>: team charter (LMS), problem ranking, setup checks with agent proof, explain-back note, quiz (LMS), reflection (LMS), AI usage log. Due before the Week 2 class.</li>
-<li><a href="/industry-practices-agentic-se/files/weeks/week-01/slides/week-01-slides.pdf">Slides (PDF)</a> and <a href="/industry-practices-agentic-se/files/weeks/week-01/slides/week-01-slides.tex">LaTeX source</a></li>
-</ul>
-<h2 id="course-files-used-this-week">Course files used this week</h2>
-<ul>
-<li><a href="/industry-practices-agentic-se/view/templates/team-charter.html">Team charter template</a></li>
-<li><a href="/industry-practices-agentic-se/view/templates/ai-usage-log.html">AI usage log template</a></li>
-<li><a href="/industry-practices-agentic-se/view/templates/weekly-reflection.html">Weekly reflection template</a></li>
-<li><a href="/industry-practices-agentic-se/view/policies/ai-tools-policy.html">AI tools policy</a></li>
-<li><a href="/industry-practices-agentic-se/view/docs/agentic-toolchain.html">Learning method and free toolchain</a></li>
-</ul>
-<h2 id="student-checklist">Student checklist</h2>
-<p>Before the lab:</p>
-<ul>
-<li>[ ] GitHub account created, two-factor authentication on</li>
-<li>[ ] Student Developer Pack applied for</li>
-<li>[ ] Git, VS Code, Python 3.10+ and Node.js 20+ installed with your setup guide</li>
-<li>[ ] Git configured with your name and GitHub email</li>
-<li>[ ] Course image running (Path A), or every tool installed natively (Path B)</li>
-<li>[ ] Track 1: signed in to Copilot in VS Code (agent mode works) and Copilot CLI installed</li>
-<li>[ ] Track 2: Ollama installed on your computer, <code>qwen2.5-coder</code> model pulled, context set to 8192; Aider ready (in the image, or installed)</li>
-<li>[ ] Setup check run and passing (<a href="/industry-practices-agentic-se/view/weeks/week-01/homework.html#t3-every-members-setup-check-committed">task T3</a>)</li>
-</ul>
-<p>In class:</p>
-<ul>
-<li>[ ] Stream A: mapped "who does what" with an AI assistant, found its mistakes and explained one part</li>
-<li>[ ] Joined a team of 4 or 5 in the LMS (<strong>Team</strong>) and agreed a starting role</li>
-<li>[ ] Read the problem pack with your team</li>
-<li>[ ] Cloned the team repository and asked the agent to explain it</li>
-<li>[ ] Opened your first agent-made pull request, read the diff, and reviewed a teammate's</li>
-</ul>
-<p>Before Week 2:</p>
-<ul>
-<li>[ ] Experiments 1 to 7 and every <a href="/industry-practices-agentic-se/view/weeks/week-01/homework.html">homework</a> task done (the Week 1 page in the LMS ticks them off)</li>
+<li><strong>Pull request (PR):</strong> a proposed change to the team repo that a teammate reviews before it is <strong>merged</strong> (added). A <strong>branch</strong> is your own copy to work on.</li>
+<li><strong>SME:</strong> subject matter expert from Orangebd; your <strong>mentor</strong> guides your team.</li>
+<li><strong>Explain-back:</strong> you explain an agent's change in your own words; if you cannot, the change does not count.</li>
+<li><strong>Gate 1:</strong> the first project checkpoint (Week 5).</li>
+<li><strong>Track 1 / Track 2:</strong> the two AI agent set-ups (Copilot; Ollama + Aider). Track 4 is optional.</li>
+<li><strong>Path A / Path B:</strong> set up with the course image (Path A, recommended) or a native install (Path B, optional).</li>
+<li><strong>Home task:</strong> the Week 1 item in LMS <strong>Assignments</strong> where you paste your pull-request links.</li>
 </ul>
 <h2 id="feeds-into">Feeds into</h2>
 <ul>
