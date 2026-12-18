@@ -72,18 +72,19 @@ def test_signin_css_lower_left_frosted_and_quiet_motion():
 
 
 def test_country_view_divisions_random_colours_and_no_capital_label():
-    """2.3.1: the map is the whole country: no "Dhaka" label or hub; the eight divisions carry BBS 2022 census figures that add
-    up to the national total; the pointer drawings get random colours outside the orange band."""
+    """2.3.1-2.3.2: the map is the whole country (no "Dhaka" label or hub); each division carries its schools, colleges and
+    universities (BANBEIS 2025; UGC 2022) and the eight add up to the national totals; random colours avoid the orange band."""
     assert "fillText('Dhaka'" not in JS and 'dhaka' not in JS.split('const BD = ')[1].split(';')[0].lower()
     divs = re.search(r'const DIVS = (\[.*?\]\]);', JS, re.S).group(1)
-    rows = re.findall(r"\['(\w+)', (\d+), ([\d.]+), (\d+)\]", divs)
+    rows = re.findall(r"\['(\w+)', (\d+), (\d+), (\d+), (\d+), (\d+) \+ (\d+), (\d+)\]", divs)
     assert [r[0] for r in rows] == ['Chattogram', 'Dhaka', 'Mymensingh', 'Rajshahi', 'Rangpur', 'Sylhet', 'Khulna', 'Barishal']
-    assert sum(int(r[1]) for r in rows) == 165158616 and sum(int(r[3]) for r in rows) == 64
-    assert 'while (h > 12 && h < 52)' in JS
+    col = lambda i: sum(int(r[i]) for r in rows)                  # noqa: E731
+    assert (col(1), col(2), col(3), col(4), col(5), col(6), col(7)) == (118607, 19211, 4936, 9296, 7439039, 4587188, 110)
+    assert 'Population' not in JS and 'while (h > 12 && h < 52)' in JS
 
 
 @pytest.mark.parametrize('path', ['/login', '/signup'])
 def test_country_card_markup(client, path):
     html = client.get(path).text
     assert 'id="bdcard"' in html and 'Across the country' in html and 'aria-live="polite"' in html
-    assert 'Population and Housing Census 2022' in html and 'Signing in from Dhaka' not in html
+    assert 'Bangladesh Education Statistics 2025' in html and 'UGC Annual Report 2022' in html and 'Signing in from Dhaka' not in html

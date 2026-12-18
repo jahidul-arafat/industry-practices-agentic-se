@@ -1,6 +1,6 @@
 /* Sign-in backdrop: a live pencil sketch of Bangladesh (LMS 2.2.1).
    A pencil map with ward-like nodes linked into a graph whose links vibrate like plucked strings, ink drifting on a
-   noise flow field, small packets travelling along the links, the eight divisions with their census figures, and things the pointer draws as it moves
+   noise flow field, small packets travelling along the links, the eight divisions with their schools, colleges and universities, and things the pointer draws as it moves
    (birds, butterflies, hilsa, rickshaws, boats, buses, elephants, bicycles, herons). A click drops a ripple; the sign-in
    card leans gently toward the pointer. Still sketch under prefers-reduced-motion; paused while the tab is hidden;
    fewer nodes and particles on phones. Map: division outlines from geoBoundaries ADM1 (CC0 1.0). No network calls. */
@@ -29,11 +29,15 @@
   const toS = (x, y) => ({ x: M.ox + x * M.s, y: M.oy + y * M.s });
   const inside = (sx, sy) => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const r = ctx.isPointInPath(country, (sx - M.ox) / M.s, (sy - M.oy) / M.s); ctx.restore(); return r; };
   let parts = [], nodes = [], edges = [], packets = [], ripples = [], beasts = [];
-  // 2.3.1: the eight divisions (same order as BD.paths), BBS Population and Housing Census 2022 (enumerated), areas from BBS
-  const DIVS = [['Chattogram', 33202326, 33908.55, 11], ['Dhaka', 44215107, 20593.74, 13], ['Mymensingh', 12225498, 10584.06, 4],
-    ['Rajshahi', 20353119, 18153.08, 8], ['Rangpur', 17610956, 16184.99, 8], ['Sylhet', 11034863, 12635.22, 4],
-    ['Khulna', 17416645, 22284.22, 10], ['Barishal', 9100102, 13225.2, 6]];
-  const NATION = { pop: 165158616, area: 147569, districts: 64, upazilas: 495 };
+  // 2.3.2: education in each division (same order as BD.paths). BANBEIS, Bangladesh Education Statistics 2025: primary-level
+  // institutions 2024 (from DPE APSS 2024, Table 2.4); secondary schools, colleges (incl. college sections), madrasahs (Dakhil to Kamil)
+  // and secondary + college students 2025 (Tables 3.1.5, 4.1.7, 5.2.5, 3.2.6); private universities by division: UGC Annual Report 2022.
+  //            name         primary  secondary  colleges  madrasahs  sec.+college students  private univ.
+  const DIVS = [['Chattogram', 20584, 3104, 761, 1671, 1588308 + 819044, 17], ['Dhaka', 24308, 3479, 1108, 1223, 1590031 + 1238545, 69],
+    ['Mymensingh', 10665, 1462, 319, 755, 555469 + 295492, 1], ['Rajshahi', 15447, 2799, 785, 1494, 984473 + 650866, 9],
+    ['Rangpur', 16934, 3071, 698, 1411, 937344 + 506624, 1], ['Sylhet', 8338, 940, 310, 412, 440865 + 276748, 5],
+    ['Khulna', 12777, 2720, 593, 1171, 863545 + 517593, 5], ['Barishal', 9554, 1636, 362, 1159, 479004 + 282276, 3]];
+  const NATION = { primary: 118607, secondary: 19211, colleges: 4936, madrasahs: 9296, students: 7439039 + 4587188, universities: 174, publicUni: 56 };
   let sel = -1, hov = -1;
   const divAt = (sx, sy) => { if (!mapOn) return -1; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); let r = -1;
     for (let i = 0; i < divs.length; i++) if (ctx.isPointInPath(divs[i], (sx - M.ox) / M.s, (sy - M.oy) / M.s)) { r = i; break; }
@@ -56,11 +60,14 @@
     const top = Math.max(16, bar ? bar.getBoundingClientRect().bottom + 12 : 16), gap = 28;
     const foot = document.querySelector('footer'), low = Math.max(cr.bottom, foot ? foot.getBoundingClientRect().bottom : 0);
     const slot = placeCard(cr, top);
-    const right = W - cr.right - 2 * gap - (slot === 'right' ? bdcard.offsetWidth + gap : 0), below = H - low - gap - 16;
+    let right = W - cr.right - 2 * gap, mapBottom = H - 16;
+    if (slot && slot.slot === 'side') right -= slot.w + gap;              // the card has its own column at the bottom right
+    if (slot && slot.slot === 'under') mapBottom = slot.y - gap;          // the card sits under the map
+    const below = H - low - gap - 16;
     mapOn = true;
     if (right >= 180) {
-      M.s = Math.min((H - top - 16) / BD.h, right / BD.w);
-      M.ox = cr.right + gap + (right - BD.w * M.s) / 2; M.oy = Math.max(top, (H - BD.h * M.s) / 2);
+      M.s = Math.min((mapBottom - top) / BD.h, right / BD.w);
+      M.ox = cr.right + gap + (right - BD.w * M.s) / 2; M.oy = Math.max(top, (top + mapBottom - BD.h * M.s) / 2);
     } else if (below >= 170) {
       M.s = Math.min(below / BD.h, (W * 0.8) / BD.w);
       M.ox = (W - BD.w * M.s) / 2; M.oy = low + gap;
@@ -265,7 +272,7 @@
   });
   // ---- "Across the country": two discs that come together, the eight divisions, one at a time ----
   const bdcard = document.getElementById('bdcard');
-  const fmtN = (n) => n.toLocaleString('en-US'), fmtM = (n) => (n / 1e6).toFixed(1) + ' million';
+  const fmtN = (n) => n.toLocaleString('en-US');
   function show(i) {
     if (!bdcard) return;
     sel = i;
@@ -273,19 +280,23 @@
     let rows;
     if (i < 0) {
       h.textContent = 'Eight divisions, one country';
-      lead.textContent = 'Select a division on the map or below.';
-      rows = [['People', fmtN(NATION.pop)], ['Area', fmtN(NATION.area) + ' km²'], ['Districts', NATION.districts], ['Upazilas', NATION.upazilas]];
-      line.textContent = fmtM(NATION.pop) + ' people · 8 divisions · 64 districts';
+      lead.textContent = 'Schools, colleges and universities across Bangladesh. Select a division on the map or below.';
+      rows = [['Primary-level institutions', fmtN(NATION.primary)], ['Secondary schools', fmtN(NATION.secondary)], ['Colleges', fmtN(NATION.colleges)],
+              ['Madrasahs', fmtN(NATION.madrasahs)], ['Secondary and college students', fmtN(NATION.students)],
+              ['Universities', fmtN(NATION.universities) + ' (' + NATION.publicUni + ' public)']];
+      line.textContent = fmtN(NATION.primary) + ' primary · ' + fmtN(NATION.secondary) + ' secondary · ' + fmtN(NATION.colleges) + ' colleges · ' + NATION.universities + ' universities';
     } else {
-      const [name, pop, area, dist] = DIVS[i];
+      const [name, prim, sec, col, mad, stu, pu] = DIVS[i];
       h.textContent = name + ' Division';
-      lead.textContent = (pop / NATION.pop * 100).toFixed(1) + '% of the country’s people.';
-      rows = [['People', fmtN(pop)], ['Area', fmtN(Math.round(area)) + ' km²'], ['Districts', dist], ['People per km²', fmtN(Math.round(pop / area))]];
-      line.textContent = name + ': ' + fmtM(pop) + ' people · ' + dist + ' districts · ' + fmtN(Math.round(pop / area)) + ' per km²';
+      lead.textContent = (stu / NATION.students * 100).toFixed(1) + '% of the country\u2019s secondary and college students.';
+      rows = [['Primary-level institutions', fmtN(prim)], ['Secondary schools', fmtN(sec)], ['Colleges', fmtN(col)], ['Madrasahs', fmtN(mad)],
+              ['Secondary and college students', fmtN(stu)], ['Private universities (2022)', pu]];
+      line.textContent = name + ': ' + fmtN(prim) + ' primary · ' + fmtN(sec) + ' secondary · ' + fmtN(col) + ' colleges · ' + pu + ' private universities';
     }
     stats.innerHTML = '';
     rows.forEach(([k, v]) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; stats.append(dt, dd); });
     bdcard.querySelectorAll('.bdbar button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.i === i)));
+    if (sel !== -2 && !bdcard.hidden && bdcard.classList.contains('meet')) meet(60);
     if (still) frame();
   }
   if (bdcard) {
@@ -297,23 +308,31 @@
     show(-1);
   }
   function placeCard(cr, top) {
-    // the card goes only where there is measured room: above the sign-in panel, or in a column right of the map; else it waits
+    // never at the top of the page: bottom right, in its own column beside the map, or under the map; else it waits (phones)
     if (!bdcard) return null;
     bdcard.hidden = true; bdcard.classList.remove('compact', 'meet');
     if (W < 900) return null;
-    const gap = 28, cw = Math.min(330, W - 32);
+    const gap = 28, cw = Math.min(340, W - 32), region = W - cr.right - 2 * gap;
     const fits = (compact) => {
       bdcard.classList.toggle('compact', compact); bdcard.hidden = false; bdcard.style.width = cw + 'px';
-      const ch = bdcard.offsetHeight;
-      if (top + ch + 18 <= cr.top) return { x: cr.left, y: top, slot: 'top' };
-      if (W - cr.right - 2 * gap - cw - gap >= 240) return { x: W - cw - 24, y: top + Math.max(0, (H - top - ch) / 2 - 40), slot: 'right' };
+      const ch = bdcard.offsetHeight, y = H - ch - 40;
+      if (y < top) return null;
+      if (region - cw - gap >= 260) return { x: W - cw - 24, y, w: cw, h: ch, slot: 'side' };
+      if (region >= cw && y - gap - top >= 230) return { x: W - cw - 24, y, w: cw, h: ch, slot: 'under' };
       return null;
     };
     const at = fits(false) || fits(true);
     if (!at) { bdcard.hidden = true; return null; }
     bdcard.style.left = at.x + 'px'; bdcard.style.top = at.y + 'px';
-    requestAnimationFrame(() => bdcard.classList.add('meet'));   // the two discs slide together (instantly under reduced motion)
-    return at.slot;
+    meet(700);
+    return at;
+  }
+  function meet(delay) {
+    // the Bangladesh disc and the Orangebd globe start apart and slide together (instantly under reduced motion)
+    if (!bdcard) return;
+    bdcard.classList.remove('meet');
+    void bdcard.offsetWidth;
+    setTimeout(() => bdcard.classList.add('meet'), still ? 0 : delay);
   }
   seed();
   if (still) { for (let i = 0; i < 200; i++) frame(); mouse.on = false; } else start();
