@@ -372,11 +372,14 @@ def connect(request: Request, provider: str = Form(''), endpoint_id: str = Form(
     c.key_enc, c.key_hint = blob, vault.hint(secret)
     c.consent_at = now()
     c.status = 'connected' if models else 'unverified'
-    c.price = {'models': [{'id': m['id'], 'name': m['name'], 'structured': m['structured'], 'context': m['context']} for m in models[:200]],
+    c.price = {'models': [{'id': m['id'], 'name': m['name'], 'structured': m['structured'], 'json': m.get('json'), 'context': m['context']}
+                          for m in models[:200]],
                'quota': info.get('quota')}
     c.price_checked_at = now()
     if c.model and c.model not in {m['id'] for m in models}:
         c.model, c.enabled = None, False
+    if not c.model and models:
+        c.model = models[0]['id']          # 2.5.3: proposed default: a real model with structured output (the user still saves)
     c.features = c.features or {k: True for k, _ in G.FEATURES}
     c.updated_at = now()
     db.add(c)

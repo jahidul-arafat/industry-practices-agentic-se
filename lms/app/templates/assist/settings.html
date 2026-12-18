@@ -28,7 +28,7 @@
 <section class="card"><h2 class="h3">Model, language and features</h2>
 <form method="post" action="/assistant/settings/save"><input type="hidden" name="csrf" value="{{ csrf }}">
 <label for="model">Verified free model</label>
-{% if models %}<select id="model" name="model">{% for m in models %}<option value="{{ m.id }}" {{ 'selected' if c.model == m.id }}>{{ m.name }} – free{% if m.structured %}, structured output{% endif %}</option>{% endfor %}</select>
+{% if models %}<select id="model" name="model">{% for m in models %}<option value="{{ m.id }}" {{ 'selected' if c.model == m.id }}>{{ m.name }} – free{% if m.structured %}, structured output{% elif m.json %}, JSON mode{% endif %}{% if loop.first %} (recommended){% endif %}</option>{% endfor %}</select>
 {% else %}<p class="note">No free model could be verified. AI stays off.</p>{% endif %}
 <label for="lang">Response language</label><select id="lang" name="language">{% for k, label in langs %}<option value="{{ k }}" {{ 'selected' if c.language == k }}>{{ label }}</option>{% endfor %}</select>
 <fieldset><legend>Available AI features</legend>{% for k, label in features %}<label class="check"><input type="checkbox" name="f_{{ k }}" value="1" {{ 'checked' if (c.features or {}).get(k, True) }}> {{ label }}</label>{% endfor %}</fieldset>

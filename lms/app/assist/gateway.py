@@ -37,6 +37,7 @@ FAIL_TEXT = {
     'invalid_output': 'The AI reply did not pass the LMS checks, so the built-in text is shown.',
     'charged': 'The provider reported a charge, so personal AI was switched off. Nothing more will be sent.',
     'busy': 'An identical request is already running.',
+    'model_busy': 'Your free model is busy at its provider right now. Try again in a minute, or choose another free model in AI settings. Your built-in summary is ready.',
     'vault': 'Personal AI keys cannot be used on this server yet.',
     'blocked': 'This provider or endpoint is not allowed.',
     'model': 'The selected model is not available any more. Choose another free model in AI settings.',
@@ -141,7 +142,7 @@ def run(db, user, feature, course_id, role, context, ids=(), request='', criteri
         try:
             text, usage = ad.generate(secret, c.model, system, prompt, schema, MAX_TOKENS.get(feature, 500))
         except ProviderError as e:
-            reason = {'auth': 'auth', 'quota': 'quota', 'timeout': 'timeout', 'model': 'model', 'blocked': 'blocked'}.get(e.kind, 'unavailable')
+            reason = {'auth': 'auth', 'quota': 'quota', 'timeout': 'timeout', 'model': 'model', 'blocked': 'blocked', 'busy': 'model_busy'}.get(e.kind, 'unavailable')
             _record(db, user, course_id, c, feature, reason, 'none' if reason != 'quota' else 'quota', t0)
             if reason in ('auth', 'model', 'quota'):
                 c.status = {'auth': 'invalid', 'model': 'model', 'quota': 'quota'}[reason]

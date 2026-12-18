@@ -38,6 +38,9 @@ def _call(method, url, hosts, key=None, body=None, headers=None):
         if isinstance(e.body, dict):
             err = e.body.get('error')
             msg = (err.get('message') if isinstance(err, dict) else err) or e.body.get('message') or ''
+            raw = str(((err or {}).get('metadata') or {}).get('raw') or '') if isinstance(err, dict) else ''
+            if e.status == 429 and 'upstream' in raw.lower():
+                kind, msg = 'busy', 'The free model is busy at its provider right now (rate-limited upstream).'
         raise ProviderError(kind, f'{e.status} {str(msg)[:200]}'.strip()) from e
     except (TimeoutError, OSError) as e:
         raise ProviderError('timeout' if isinstance(e, TimeoutError) or 'timed out' in str(e) else 'unavailable', 'The provider did not answer.') from e
@@ -104,9 +107,17 @@ class OpenRouter:
         for m in self._all():
             sp = m.get('supported_parameters') or []
             out.append({'id': m.get('id'), 'name': m.get('name') or m.get('id'), 'zero': self.priced_zero(m),
-                        'price': m.get('pricing'), 'structured': 'response_format' in sp or 'structured_outputs' in sp,
+                        'price': m.get('pricing'), 'structured': 'structured_outputs' in sp, 'json': 'response_format' in sp,
                         'context': m.get('context_length')})
+        # 2.5.3: best first: real models (not '~' aliases or routers) with structured output, then JSON mode, then the rest
+        out.sort(key=lambda m: (str(m['id']).startswith('~') or '/auto' in str(m['id']) or '/free' == str(m['id'])[-5:],
+                                not m['structured'], not m['json'], str(m['name']).lower()))
         return out
+
+    def capabilities(self, model):
+        m = next((x for x in self._all() if x.get('id') == model), None) or {}
+        sp = m.get('supported_parameters') or []
+        return {'structured': 'structured_outputs' in sp, 'json': 'response_format' in sp}
 
     def zero_cost(self, key, model):
         m = next((x for x in self._all() if x.get('id') == model), None)
@@ -120,11 +131,15 @@ class OpenRouter:
         body = {'model': model, 'temperature': 0.2, 'max_tokens': max_tokens,
                 'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}],
                 # no 'models' fallback list (a free model can fall back to a paid one and be billed); never pay: max_price 0;
-                # no provider that logs or trains on prompts
-                'provider': {'allow_fallbacks': False, 'require_parameters': True, 'data_collection': 'deny',
+                # no provider that logs or trains on prompts. Not 'require_parameters': with a JSON schema it filtered out every
+                # endpoint serving free models (404 "No endpoints found", live test 18 Dec 2026); the reply is validated here anyway.
+                'provider': {'allow_fallbacks': False, 'data_collection': 'deny',
                              'max_price': {'prompt': 0, 'completion': 0, 'request': 0, 'image': 0}}}
-        if schema:
+        cap = self.capabilities(model)
+        if schema and cap['structured']:
             body['response_format'] = {'type': 'json_schema', 'json_schema': {'name': 'reply', 'strict': True, 'schema': schema}}
+        elif schema and cap['json']:
+            body['response_format'] = {'type': 'json_object'}       # the prompt carries the schema; the LMS validates it
         _, out, _ = _call('POST', f'{OPENROUTER}/chat/completions', self.hosts, key, body)
         got = str((out or {}).get('model') or '') if isinstance(out, dict) else ''
         if got and got != model and got != model.removesuffix(':free'):

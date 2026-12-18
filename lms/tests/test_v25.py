@@ -441,3 +441,42 @@ def test_qa05_workload_question_and_admin_summary(db, demo, login):
     assert answers.intent('How much time should I allocate today?') == 'workload'
     a = presenter(login, db)
     assert 'Your administrative summary' in a.get('/assistant/summary?scope=admin').text
+
+
+# ---------------- 2.5.3: live-test fixes ----------------
+
+def test_253_no_require_parameters_schema_only_when_structured(db, demo, login, net):
+    a, alex = as_alex(login, db)
+    connect(a)
+    _, net.reply = _good_reply(db, alex)
+    a.post('/assistant/summary')
+    body = net.inference()[-1][2]
+    assert 'require_parameters' not in body['provider'] and body['provider']['data_collection'] == 'deny'
+    assert body['provider']['max_price']['prompt'] == 0 and body['response_format']['type'] == 'json_schema'
+    ad = PR.OpenRouter()
+    assert ad.capabilities('qwen/qwen3-14b:free') == {'structured': False, 'json': False}
+    text, _ = ad.generate('sk-test-key-1234', 'qwen/qwen3-14b:free', 's', 'u', schemas.SUMMARY, 50)
+    assert 'response_format' not in net.inference()[-1][2]                              # prompt-enforced JSON, validated here
+
+
+def test_253_upstream_rate_limit_is_explained(db, demo, login, net, monkeypatch):
+    a, alex = as_alex(login, db)
+    connect(a)
+
+    def busy(*x, **k):
+        raise N.HTTPError(429, {'error': {'message': 'Provider returned error', 'metadata': {'raw': 'x:free is temporarily rate-limited upstream.'}}})
+    orig = net.__call__
+    monkeypatch.setattr(N, 'request', lambda m, url, *x, **k: busy() if url.endswith('/chat/completions') else orig(m, url, *x, **k))
+    page = a.post('/assistant/summary').text
+    assert 'busy at its provider' in page and 'Your academic summary' in page
+
+
+def test_253_models_best_first():
+    PR.OpenRouter._cache.update(models=[{'id': '~recursive/flint-latest:free', 'name': 'Flint', 'pricing': {'prompt': '0', 'completion': '0'},
+                                         'supported_parameters': ['structured_outputs', 'response_format']},
+                                        {'id': 'b/plain:free', 'name': 'B', 'pricing': {'prompt': '0', 'completion': '0'}},
+                                        {'id': 'a/struct:free', 'name': 'A', 'pricing': {'prompt': '0', 'completion': '0'},
+                                         'supported_parameters': ['structured_outputs', 'response_format']}], at=__import__('time').time())
+    ids = [m['id'] for m in PR.OpenRouter().models()]
+    assert ids[0] == 'a/struct:free' and ids[-1] == '~recursive/flint-latest:free'
+    PR.OpenRouter._cache.update(models=None, at=0)

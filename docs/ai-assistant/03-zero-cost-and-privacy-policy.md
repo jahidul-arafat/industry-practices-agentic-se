@@ -11,7 +11,10 @@
   (`GET https://openrouter.ai/api/v1/models`, refreshed every 10 minutes) is exactly zero; missing or unknown prices,
   `-1` (routers) and any price override are refused. Each request names one model, sends no fallback list, and sets
   `provider.allow_fallbacks=false`, `max_price` 0 for prompt, completion, request and image, and
-  `data_collection="deny"`. After the call, the answering model must be the requested one, and the reported
+  `data_collection="deny"`. (2.5.3: `require_parameters` is not sent: with a JSON schema it excluded every endpoint serving
+  free models, so the live test on 18 Dec 2026 got "No endpoints found". The strict JSON schema is sent only to models that
+  list structured outputs, `json_object` to models with JSON mode, otherwise the prompt asks for JSON; the LMS validates
+  every reply against the schema either way.) After the call, the answering model must be the requested one, and the reported
   `usage.cost` must be 0; anything above zero switches that user's AI off and nothing more is sent.
 - **Approved endpoint** (administrator list): https only, public addresses only, and the administrator records why it costs
   users nothing (for example, hosted by the university). Its requests are labelled "approved as free", never "verified $0".
