@@ -32,9 +32,15 @@ def numbers(text):
     return {n.replace(',', '') for n in NUM.findall(str(text).translate(BN_DIGITS))}
 
 
+WORDS = {w: str(i) for i, w in enumerate('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen '
+                                         'fifteen sixteen seventeen eighteen nineteen twenty'.split())}
+WORDS.update({'thirty': '30', 'forty': '40', 'fifty': '50', 'hundred': '100'})
+
+
 def fact_numbers(facts):
-    import json
-    return numbers(json.dumps(facts, ensure_ascii=False, default=str))
+    """Numbers the LMS supplied, as digits or spelled out ("four components" allows 4)."""
+    text = json.dumps(facts, ensure_ascii=False, default=str)
+    return numbers(text) | {WORDS[w] for w in re.findall(r'[a-z]+', text.lower()) if w in WORDS}
 
 
 def clean_text(value, limit, allowed_numbers):

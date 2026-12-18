@@ -24,12 +24,12 @@ class ProviderError(Exception):
         self.kind = kind
 
 
-def _call(method, url, hosts, key=None, body=None, headers=None):
+def _call(method, url, hosts, key=None, body=None, headers=None, timeout=None):
     h = dict(headers or {})
     if key:
         h['Authorization'] = f'Bearer {key}'
     try:
-        return N.request(method, url, hosts, headers=h, body=body)
+        return N.request(method, url, hosts, headers=h, body=body, timeout=timeout)
     except N.Blocked as e:
         raise ProviderError('blocked', str(e)) from e
     except N.HTTPError as e:
@@ -133,26 +133,22 @@ class OpenRouter:
             return False, 'blocked', 'OpenRouter does not list this model at $0 for every price item.'
         return True, 'priced_zero', {k: m['pricing'].get(k) for k in m['pricing']}
 
-    def generate(self, key, model, system, user, schema, max_tokens, allow_training=False):
+    def generate(self, key, model, system, user, schema, max_tokens, allow_training=False, timeout=None):
         body = {'model': model, 'temperature': 0.2, 'max_tokens': max(max_tokens, 1200),
                 'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}],
                 # 2.5.4: reasoning models spent the whole budget thinking and returned empty content
                 'reasoning': {'enabled': False, 'exclude': True},
-                # no 'models' fallback list (a free model can fall back to a paid one and be billed); never pay: max_price 0;
-                # no provider that logs or trains on prompts. Not 'require_parameters': with a JSON schema it filtered out every
-                # endpoint serving free models (404 "No endpoints found", live test 18 Dec 2026); the reply is validated here anyway.
-                'provider': {'allow_fallbacks': False, 'data_collection': 'deny',
-                             'max_price': {'prompt': 0, 'completion': 0, 'request': 0, 'image': 0}}}
-        if allow_training and model.endswith(':free'):
-            # 2.5.4 decision (docs/ai-assistant/03): many free models are served only by providers that may log or train on
-            # prompts. Allowed for minimised, non-restricted context only; restricted requests keep 'deny'.
-            body['provider']['data_collection'] = 'allow'
+                # no 'models' fallback list (a free model can fall back to a paid one and be billed); never pay: max_price 0.
+                # Not 'require_parameters' (with a JSON schema it filtered out every free endpoint, live test 18 Dec 2026).
+                # No 'data_collection' field (2.5.6, Jahidul's decision): with 'deny' almost no free model could answer; the
+                # account's own OpenRouter privacy setting still applies, and the notice says providers may log prompts.
+                'provider': {'allow_fallbacks': False, 'max_price': {'prompt': 0, 'completion': 0, 'request': 0, 'image': 0}}}
         cap = self.capabilities(model)
         if schema and (cap['json'] or cap['structured']):
             # 2.5.4: JSON mode only, never the strict schema (with free endpoints it produced "No endpoints found"); the
             # prompt carries the schema and the LMS validates every reply against it
             body['response_format'] = {'type': 'json_object'}
-        _, out, _ = _call('POST', f'{OPENROUTER}/chat/completions', self.hosts, key, body)
+        _, out, _ = _call('POST', f'{OPENROUTER}/chat/completions', self.hosts, key, body, timeout=timeout)
         got = str((out or {}).get('model') or '') if isinstance(out, dict) else ''
         if got and got != model and got != model.removesuffix(':free'):
             raise ProviderError('model', f'OpenRouter answered with another model ({got}); the answer was not used.')

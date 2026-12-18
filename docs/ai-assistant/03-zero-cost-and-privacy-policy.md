@@ -20,8 +20,13 @@
   users nothing (for example, hosted by the university). Its requests are labelled "approved as free", never "verified $0".
 - **Free allowance used up** (402, or OpenRouter's own free-request limit): no retry, no other model, a clear message; the
   built-in assistant stays.
-- **Free model busy at its provider, or no text returned** (2.5.4): at most two other models from the user's own verified-free
-  list are tried, each checked against the price list again; never a paid model; every attempt is recorded on the usage page.
+- **Automatic model choice (2.5.6, the orchestrator)**: users need not pick a model. For each click the LMS takes the models
+  OpenRouter currently lists at $0 for every price item, ranks them by a shared health record (success rate, speed, empty
+  replies; built from real requests only, no user data or keys), skips models cooling down (2 to 30 minutes after a 429,
+  6 hours after a data-policy refusal) and tries at most 3 within 25 seconds (1 when the user has 3 or fewer free requests
+  left today), stopping at the first reply that passes the LMS checks. Every hop is checked as free first; never a paid model;
+  each attempt is recorded. If all fail, the built-in answer is shown with a calm note. A user may pin a model under
+  "Advanced", with or without falling back to Automatic.
 - The usage page says "Verified $0" only when the price list said free **and** the provider reported $0 for that request.
 - Not offered: GitHub Models (retired 30 July 2026), GitHub Copilot (bills the user's plan; no $0 price), Gemini and Groq
   (no price API; a billing-linked key is charged silently), Ollama on a laptop (the server cannot reach it; a browser-side
@@ -41,13 +46,13 @@
 
 Connecting needs explicit consent on the settings page, which says what is shared; the provider's own terms still apply.
 
-**Decision, 18 December 2026 (under Jahidul Arafat's delegation, after the live test):** many OpenRouter free models are
-served only by providers that may log or train on prompts; with `data_collection: deny` they answered "No endpoints found
-matching your data policy". For **unrestricted, minimised** requests (summaries, chat, analytics of a whole class or team)
-to a `:free` model, the LMS now sends `data_collection: allow`; for anything **restricted** (a grading suggestion where the
-course allows it, one student's analytics) it keeps `deny`. The consent notice says so in one line: "Free models' providers
-may log or use prompts; restricted records are never sent." Users who connected before this change must confirm the
-updated notice once before their AI is used again (consent version 2).
+**Decisions, 18 December 2026, after the live test.** Many OpenRouter free models are served only by providers that may log
+or train on prompts; with `data_collection: deny` almost none could answer ("No endpoints found matching your data policy").
+Jahidul Arafat decided: "if this is causing issues, then avoid this rule". Since 2.5.6 the LMS sends **no** data-collection
+filter; the account's own OpenRouter privacy setting still applies. The notice says plainly: "Free models may be run by
+providers that log prompts; the LMS never sends marks, submissions, private reflections, peer feedback or staff notes",
+with the one exception of a teacher's grading suggestion where a course explicitly allows outside-provider grading (off by
+default, and gated by calibration). Users confirm the updated notice once (consent version 3) before their AI runs again.
 
 ## Keys
 

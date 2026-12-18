@@ -38,6 +38,8 @@ FAIL_TEXT = {
     'charged': 'The provider reported a charge, so personal AI was switched off. Nothing more will be sent.',
     'busy': 'An identical request is already running.',
     'consent': 'The data-sharing notice for personal AI changed. Confirm it in AI settings to use your AI again; the built-in assistant works meanwhile.',
+    'all_busy': 'Free AI models are busy right now; here is your built-in summary. Try the ✨ button again in a few minutes.',
+    'model_policy': 'No provider of your free model accepts this request under the data rules (for restricted data the LMS allows only providers that do not keep prompts). Choose another free model in AI settings; your built-in assistant is ready.',
     'model_busy': 'Your free model is busy at its provider right now. Try again in a minute, or choose another free model in AI settings. Your built-in summary is ready.',
     'vault': 'Personal AI keys cannot be used on this server yet.',
     'blocked': 'This provider or endpoint is not allowed.',
@@ -49,7 +51,7 @@ def connection(db, user):
     return db.scalar(select(AIConnection).where(AIConnection.user_id == user.id))
 
 
-CONSENT_VERSION = 2       # 2.5.4: free models' providers may log or use prompts (restricted records are never sent)
+CONSENT_VERSION = 3       # 2.5.6: no data-collection filter at all; providers of free models may log prompts
 
 
 def consent_current(c):
@@ -137,76 +139,104 @@ def run(db, user, feature, course_id, role, context, ids=(), request='', criteri
             return {'ok': False, 'reason': 'vault', 'text': FAIL_TEXT['vault']}
         except ProviderError:
             return {'ok': False, 'reason': 'blocked', 'text': FAIL_TEXT['blocked']}
-        try:
-            free, cost_status, evidence = ad.zero_cost(secret, c.model)
-        except ProviderError as e:
-            _record(db, user, course_id, c, feature, 'blocked_unverified', 'unknown', t0)
-            db.commit()
-            return {'ok': False, 'reason': 'unverified', 'text': FAIL_TEXT['unverified'], 'detail': vault.redact(str(e), secret)}
-        if not free:
-            _record(db, user, course_id, c, feature, 'blocked_paid', 'blocked', t0)
-            db.commit()
-            return {'ok': False, 'reason': 'unverified', 'text': FAIL_TEXT['unverified'], 'detail': evidence}
         schema = schemas.BY_FEATURE[feature if feature in schemas.BY_FEATURE else 'chat']
         system, prompt = prompts.compose(feature if feature in prompts.FEATURE else 'chat', role, context, schema, request, c.language)
-        used = c.model
-        try:
-            if hasattr(ad, 'generate_free'):
-                listed = [m['id'] for m in ((c.price or {}).get('models') or [])]
-                order = [c.model, (c.price or {}).get('last_ok')] + listed
+        vfeature = feature if feature in schemas.BY_FEATURE else 'chat'
+        from ..ai import parse_json
 
-                def attempt(m, kind, u):                       # every attempt is recorded (not the prompt or the answer)
-                    if kind != 'ok':
-                        db.add(AIUsage(user_id=user.id, course_id=course_id, provider=c.provider, model=m, feature=feature, ok=False,
-                                       outcome={'busy': 'model_busy', 'empty': 'empty_reply'}.get(kind, kind), cost_status='none'))
-                # restricted data (submissions, one student's analytics) never go to a provider that may keep prompts
-                text, usage, used = ad.generate_free(secret, order, system, prompt, schema, MAX_TOKENS.get(feature, 500), attempt,
-                                                     allow_training=not restricted)
-            else:
-                text, usage = ad.generate(secret, c.model, system, prompt, schema, MAX_TOKENS.get(feature, 500))
-        except ProviderError as e:
-            reason = {'auth': 'auth', 'quota': 'quota', 'timeout': 'timeout', 'model': 'model', 'blocked': 'blocked', 'busy': 'model_busy',
-                      'empty': 'model_busy', 'policy': 'model_busy'}.get(e.kind, 'unavailable')
-            if not hasattr(ad, 'generate_free'):
-                _record(db, user, course_id, c, feature, reason, 'none' if reason != 'quota' else 'quota', t0)
-            if reason in ('auth', 'model', 'quota'):
-                c.status = {'auth': 'invalid', 'model': 'model', 'quota': 'quota'}[reason]
-                c.last_error = vault.redact(str(e), secret)[:300]
-            db.commit()
-            return {'ok': False, 'reason': reason, 'text': FAIL_TEXT[reason]}
-        reported = usage.get('cost')
-        if reported not in (None, '', 0, '0'):
+        def check(text, usage):
+            try:
+                data = parse_json(text)
+            except Exception:
+                data = None
+            return schemas.validate(vfeature, data, context, ids, criteria)
+
+        def charged_stop(usage, used):
+            reported = usage.get('cost')
+            if reported in (None, '', 0, '0'):
+                return None
             try:
                 charged = float(reported) > 0
             except (TypeError, ValueError):
                 charged = True
-            if charged:                                         # belt and braces: stop everything for this user
-                c.enabled = False
-                c.status = 'error'
-                c.last_error = f'The provider reported a cost of {reported}; personal AI was switched off.'
-                _record(db, user, course_id, c, feature, 'charged', 'charged', t0, usage, model=used)
-                db.commit()
-                return {'ok': False, 'reason': 'charged', 'text': FAIL_TEXT['charged']}
-        if cost_status == 'priced_zero' and reported is not None:
-            cost_status = 'verified_zero'                       # $0 in the price list AND $0 reported for this request
-        from ..ai import parse_json
-        try:
-            data = parse_json(text)
-        except Exception:
-            data = None
-        clean, problems = schemas.validate(feature if feature in schemas.BY_FEATURE else 'chat', data, context, ids, criteria)
-        if clean is None:
-            _record(db, user, course_id, c, feature, 'invalid_output', cost_status, t0, usage, model=used)
+            if not charged:
+                return None
+            c.enabled = False                                  # belt and braces: stop everything for this user
+            c.status = 'error'
+            c.last_error = f'The provider reported a cost of {reported}; personal AI was switched off.'
+            _record(db, user, course_id, c, feature, 'charged', 'charged', t0, usage, model=used)
             db.commit()
-            return {'ok': False, 'reason': 'invalid_output', 'text': FAIL_TEXT['invalid_output'], 'problems': problems}
+            return {'ok': False, 'reason': 'charged', 'text': FAIL_TEXT['charged']}
+
+        if c.provider == 'openrouter':
+            from . import orchestrator as O
+
+            def attempt(m, kind, u):                           # every attempt is recorded (not the prompt or the answer)
+                db.add(AIUsage(user_id=user.id, course_id=course_id, provider=c.provider, model=m, feature=feature, ok=False,
+                               outcome={'busy': 'model_busy', 'empty': 'empty_reply', 'policy': 'data_policy'}.get(kind, kind),
+                               in_tokens=u.get('in'), out_tokens=u.get('out'), cost_status='none',
+                               reported_cost=None if u.get('cost') is None else str(u.get('cost'))[:20]))
+            free_left = ((c.price or {}).get('quota') or {}).get('free_daily_remaining')
+            try:
+                clean, usage, used, problems = O.run(db, ad, secret, c, system, prompt, schema, MAX_TOKENS.get(feature, 500),
+                                                     check, attempt, free_left)
+            except O.AllFailed as e:
+                db.commit()
+                if not e.kinds or all(k == 'blocked' for k in e.kinds):
+                    reason = 'unverified'                      # no model could be verified as free: nothing was sent
+                elif all(k == 'invalid' for k in e.kinds):
+                    reason = 'invalid_output'
+                else:
+                    reason = 'all_busy'
+                return {'ok': False, 'reason': reason, 'text': FAIL_TEXT[reason], 'tried': e.kinds}
+            except ProviderError as e:
+                reason = {'auth': 'auth', 'quota': 'quota', 'blocked': 'blocked'}.get(e.kind, 'unavailable')
+                if reason in ('auth', 'quota'):
+                    c.status = {'auth': 'invalid', 'quota': 'quota'}[reason]
+                    c.last_error = vault.redact(str(e), secret)[:300]
+                db.commit()
+                return {'ok': False, 'reason': reason, 'text': FAIL_TEXT[reason]}
+            stop = charged_stop(usage, used)
+            if stop:
+                return stop
+            cost_status = 'verified_zero' if usage.get('cost') is not None else 'priced_zero'
+        else:
+            try:
+                free, cost_status, evidence = ad.zero_cost(secret, c.model)
+            except ProviderError as e:
+                _record(db, user, course_id, c, feature, 'blocked_unverified', 'unknown', t0)
+                db.commit()
+                return {'ok': False, 'reason': 'unverified', 'text': FAIL_TEXT['unverified'], 'detail': vault.redact(str(e), secret)}
+            if not free:
+                _record(db, user, course_id, c, feature, 'blocked_paid', 'blocked', t0)
+                db.commit()
+                return {'ok': False, 'reason': 'unverified', 'text': FAIL_TEXT['unverified'], 'detail': evidence}
+            used = c.model
+            try:
+                text, usage = ad.generate(secret, c.model, system, prompt, schema, MAX_TOKENS.get(feature, 500))
+            except ProviderError as e:
+                reason = {'auth': 'auth', 'quota': 'quota', 'timeout': 'timeout', 'model': 'model', 'blocked': 'blocked',
+                          'busy': 'model_busy', 'empty': 'model_busy', 'policy': 'model_policy'}.get(e.kind, 'unavailable')
+                _record(db, user, course_id, c, feature, reason, 'none' if reason != 'quota' else 'quota', t0)
+                if reason in ('auth', 'model', 'quota'):
+                    c.status = {'auth': 'invalid', 'model': 'model', 'quota': 'quota'}[reason]
+                    c.last_error = vault.redact(str(e), secret)[:300]
+                db.commit()
+                return {'ok': False, 'reason': reason, 'text': FAIL_TEXT[reason]}
+            stop = charged_stop(usage, used)
+            if stop:
+                return stop
+            clean, problems = check(text, usage)
+            if clean is None:
+                _record(db, user, course_id, c, feature, 'invalid_output', cost_status, t0, usage, model=used)
+                db.commit()
+                return {'ok': False, 'reason': 'invalid_output', 'text': FAIL_TEXT['invalid_output'], 'problems': problems}
         clean['_problems'] = problems
         _record(db, user, course_id, c, feature, 'ok', cost_status, t0, usage, model=used)
-        if used != c.model or (c.price or {}).get('last_ok') != used:
-            c.price = dict(c.price or {}, last_ok=used)          # prefer a model that recently answered
         if c.status != 'connected':
             c.status, c.last_error = 'connected', None
         if use_cache:
-            db.add(AICache(user_id=user.id, course_id=course_id, feature=feature, version=version, payload=clean, model=c.model))
+            db.add(AICache(user_id=user.id, course_id=course_id, feature=feature, version=version, payload=clean, model=used))
         db.commit()
         return {'ok': True, 'data': clean, 'model': used, 'cost_status': cost_status, 'cached': False, 'at': now()}
     finally:

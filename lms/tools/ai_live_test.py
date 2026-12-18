@@ -2,7 +2,7 @@
 the LMS (My AI assistant). The key is read only from that user's encrypted connection, never from a file or the command
 line, and never printed.
 
-    docker compose exec -T app python tools/ai_live_test.py <username> [second_free_model_id]
+    docker compose exec -T app python tools/ai_live_test.py <username>
 
 Preflight: the selected model must be in OpenRouter's current model list with every price item exactly 0, the request
 carries no fallback and max_price 0. Then at most 3 (or 6 with a second model) requests with synthetic data only:
@@ -31,32 +31,45 @@ SUB = ('Components: Web UI, Booking API, Room Service, Notification Service (RES
        'Quality: availability (stateless API behind two instances).')
 
 
-def one(ad, key, models, feature, ctx, ids=(), criteria=None, req='', allow_training=False):
-    """models: the model to use, or a list (the chosen one first, then at most 2 other verified-free ones, as the gateway does)."""
+class _Pin:
+    """A connection-like object that pins one model (no fallback), for C and D."""
+    def __init__(self, model):
+        self.model, self.features = model, {'_fallback': False}
+
+
+def one(db, ad, key, conn, feature, ctx, ids=(), criteria=None, req=''):
+    """One request through the 2.5.6 orchestrator (Automatic: at most 3 free models in 25 s; a pinned conn: one model)."""
+    from app.ai import parse_json
+    from app.assist import orchestrator as O
     schema = schemas.BY_FEATURE[feature]
     system, user = prompts.compose(feature, 'STUDENT' if feature != 'rubric' else 'FACULTY', ctx, schema, req)
-    t0 = time.time()
     attempts = []
+
+    def check(text, usage):
+        try:
+            data = parse_json(text)
+        except Exception:
+            data = None
+        return schemas.validate(feature, data, ctx, ids, criteria)
+    t0 = time.time()
     try:
-        text, usage, model = ad.generate_free(key, models if isinstance(models, list) else [models], system, user, schema,
-                                              400 if feature != 'rubric' else 700, lambda m, k, u: attempts.append((m, k)),
-                                              allow_training=allow_training)
+        clean, usage, model, problems = O.run(db, ad, key, conn, system, user, schema, 400 if feature != 'rubric' else 700, check,
+                                              lambda m, k, u: attempts.append((m, k, u.get('cost') if u else None)))
+    except O.AllFailed as e:
+        db.commit()
+        return {'feature': feature, 'ok': False, 'error': 'all candidates failed: ' + ', '.join(e.kinds), 'attempts': attempts}
     except PR.ProviderError as e:
+        db.commit()
         return {'feature': feature, 'ok': False, 'error': f'{e.kind}: {vault.redact(str(e), key)}', 'attempts': attempts}
-    try:
-        from app.ai import parse_json
-        data = parse_json(text)
-    except Exception:
-        data = None
-    clean, problems = schemas.validate(feature, data, ctx, ids, criteria)
-    out = {'feature': feature, 'ok': clean is not None, 'model': model, 'attempts': attempts, 'secs': round(time.time() - t0, 1),
-           'usage': usage, 'problems': problems, 'validated': clean}
-    if feature == 'rubric' and clean:
+    db.commit()
+    out = {'feature': feature, 'ok': True, 'model': model, 'attempts': attempts + [(model, 'ok', usage.get('cost'))],
+           'secs': round(time.time() - t0, 1), 'usage': usage, 'problems': problems, 'validated': clean}
+    if feature == 'rubric':
         out['total'] = sum(c['mark'] for c in clean['criteria'])
     return out
 
 
-def main(username, second=None):
+def main(username):
     db = SessionLocal()
     u = db.query(User).filter_by(username=username).one()
     c = db.query(AIConnection).filter_by(user_id=u.id).one()
@@ -65,24 +78,19 @@ def main(username, second=None):
     ad = PR.OpenRouter()
     report = {'provider': 'OpenRouter', 'user': username, 'auth': 'personal API key (entered by its owner in the LMS)',
               'key_before': ad.check(key)['quota'], 'runs': []}
-    listed = [m['id'] for m in ((c.price or {}).get('models') or [])]
-    for model in [c.model] + ([second] if second else []):
-        free, status, evidence = ad.zero_cost(key, model)
-        run = {'model': model, 'preflight': {'free': free, 'status': status, 'evidence': evidence}}
-        if not free:
-            run['skipped'] = 'not verifiably free: no request sent'
-        else:
-            # B may move on to at most 2 other verified-free models (busy or empty reply); C and D then use the model that answered
-            # summary and chat are unrestricted (free providers may keep prompts); the rubric is restricted: data_collection deny
-            run['B'] = one(ad, key, [model] + listed, 'summary', TASKS, ids=['T1', 'T2'], allow_training=True)
-            m2 = run['B'].get('model') or model
-            if run['B']['ok'] or run['B'].get('model'):
-                run['C'] = one(ad, key, m2, 'chat', SOURCE, ids=['S1'], req=SOURCE['question'], allow_training=True)
-                run['D'] = one(ad, key, m2, 'rubric', {'assignment': 'Architecture', 'criteria': CRIT, 'submission': SUB, 'maxPoints': 20}, criteria=CRIT)
-        report['runs'].append(run)
+    from app.assist import orchestrator as O
+    run = {'mode': 'Automatic' if c.model == 'auto' else f'pinned {c.model}',
+           'candidates_now': O.candidates(db, ad, c, (report['key_before'] or {}).get('free_daily_remaining'))}
+    # B: through the orchestrator (at most 3 free models); C and D: one request each on the model that answered B
+    run['B'] = one(db, ad, key, c, 'summary', TASKS, ids=['T1', 'T2'])
+    if run['B']['ok']:
+        pin = _Pin(run['B']['model'])
+        run['C'] = one(db, ad, key, pin, 'chat', SOURCE, ids=['S1'], req=SOURCE['question'])
+        run['D'] = one(db, ad, key, pin, 'rubric', {'assignment': 'Architecture', 'criteria': CRIT, 'submission': SUB, 'maxPoints': 20}, criteria=CRIT)
+    report['runs'].append(run)
     report['key_after'] = ad.check(key)['quota']
     print(json.dumps(report, indent=1, default=str))
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else None)
+    main(sys.argv[1])

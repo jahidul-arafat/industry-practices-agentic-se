@@ -376,10 +376,10 @@ def connect(request: Request, provider: str = Form(''), endpoint_id: str = Form(
                           for m in models[:200]],
                'quota': info.get('quota')}
     c.price_checked_at = now()
-    if c.model and c.model not in {m['id'] for m in models}:
-        c.model, c.enabled = None, False
+    if c.model and c.model != 'auto' and c.model not in {m['id'] for m in models}:
+        c.model = None
     if not c.model and models:
-        c.model = models[0]['id']          # 2.5.3: proposed default: a real model with structured output (the user still saves)
+        c.model = 'auto'                   # 2.5.6: Automatic: the LMS picks a free model for each request
     c.features = dict(c.features or {k: True for k, _ in G.FEATURES}, _consent=G.CONSENT_VERSION)
     c.updated_at = now()
     db.add(c)
@@ -395,13 +395,14 @@ async def save(request: Request, user=Depends(require_user), db: Session = Depen
     c = G.connection(db, user)
     if not c or not c.key_enc:
         return go('/assistant/settings', request, 'Connect a provider first.', 'error')
-    model = (form.get('model') or '').strip()
-    allowed = {m['id'] for m in (c.price or {}).get('models') or []}
+    model = (form.get('pin') or '').strip() if form.get('mode') == 'pin' else 'auto'
+    allowed = {m['id'] for m in (c.price or {}).get('models') or []} | {'auto'}
     if model not in allowed:
         return go('/assistant/settings', request, 'Choose one of the verified free models.', 'error')
     c.model = model
     c.language = form.get('language') if form.get('language') in dict(LANGS) else 'en'
-    c.features = dict({k: bool(form.get(f'f_{k}')) for k, _ in G.FEATURES}, _consent=(c.features or {}).get('_consent'))
+    c.features = dict({k: bool(form.get(f'f_{k}')) for k, _ in G.FEATURES}, _consent=(c.features or {}).get('_consent'),
+                      _fallback=bool(form.get('fallback')) if form.get('mode') == 'pin' else True)
     c.enabled = bool(form.get('enabled'))
     c.strict = True                                   # strict zero-cost mode cannot be switched off in 2.5
     c.updated_at = now()
@@ -434,7 +435,11 @@ def test(request: Request, user=Depends(require_user), db: Session = Depends(get
         secret = vault.open_(c.key_enc, user.id)
         ad = PR.adapter(c, db)
         info = ad.check(secret)
-        free, status, evidence = ad.zero_cost(secret, c.model) if c.model else (False, 'blocked', 'No model chosen yet.')
+        if c.model == 'auto':
+            n = len([m for m in ad.models(secret) if m['zero']])
+            free, status, evidence = (n > 0), 'auto', f'Automatic: {n} free models available; each request checks its model again.'
+        else:
+            free, status, evidence = ad.zero_cost(secret, c.model) if c.model else (False, 'blocked', 'No model chosen yet.')
     except (vault.VaultUnavailable, PR.ProviderError) as e:
         try:
             secret = vault.open_(c.key_enc, user.id)
@@ -452,7 +457,7 @@ def test(request: Request, user=Depends(require_user), db: Session = Depends(get
     c.price_checked_at = now()
     db.commit()
     rem = q.get('free_daily_remaining')
-    return go('/assistant/settings', request, ('Connected. ' + (f'The model is listed at $0. ' if free else f'Not verifiably free: {evidence} ')
+    return go('/assistant/settings', request, ('Connected. ' + ((evidence + ' ') if status == 'auto' else 'The model is listed at $0. ' if free else f'Not verifiably free: {evidence} ')
               + (f'Free requests left today (reported by the provider): {rem}.' if rem is not None else 'Remaining provider allowance unavailable.')),
               'ok' if free else 'error')
 

@@ -945,3 +945,19 @@ class StudyPlan(Base):
     plan: Mapped[list | None] = mapped_column(JSON)
     done: Mapped[list | None] = mapped_column(JSON)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class AIModelHealth(Base):
+    """2.5.6: shared health of one free model, from real requests only (no user data, no keys)."""
+    __tablename__ = 'ai_model_health'
+    model: Mapped[str] = mapped_column(String(200), primary_key=True)
+    ok: Mapped[int] = mapped_column(Integer, default=0)
+    fail: Mapped[int] = mapped_column(Integer, default=0)
+    empty: Mapped[int] = mapped_column(Integer, default=0)
+    latency_ms: Mapped[int | None] = mapped_column(Integer)
+    last_ok_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_busy_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_policy_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    cooldown_s: Mapped[int] = mapped_column(Integer, default=0)
+    cooldown_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

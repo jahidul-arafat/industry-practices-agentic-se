@@ -137,15 +137,15 @@ def test_connect_lists_only_verified_free_models_and_stores_the_key_encrypted(db
     a, alex = as_alex(login, db)
     connect(a)
     c = db.query(AIConnection).filter_by(user_id=alex.id).one()
-    assert c.model == FREE and c.enabled and c.consent_at and c.key_hint.endswith('1234')
+    assert c.model == 'auto' and c.enabled and c.consent_at and c.key_hint.endswith('1234')
     assert b'sk-test-key-1234' not in bytes(c.key_enc) and vault.open_(c.key_enc, alex.id) == 'sk-test-key-1234'
     listed = {m['id'] for m in c.price['models']}
     assert listed == {FREE, 'qwen/qwen3-14b:free'}                                   # paid, priced extras, routers, no pricing: out
     page = a.get('/assistant/settings').text
     assert 'sk-test-key-1234' not in page and '••••••••1234' in page and 'Strict zero-cost mode: on' in page
-    r = a.post('/assistant/settings/save', {'model': 'openai/gpt-4o-mini', 'enabled': '1'})
+    r = a.post('/assistant/settings/save', {'mode': 'pin', 'pin': 'openai/gpt-4o-mini', 'enabled': '1'})
     db.refresh(c)
-    assert c.model == FREE                                                            # a paid model cannot be chosen
+    assert c.model == 'auto'                                                          # a paid model cannot be pinned
     assert not any('sk-test-key-1234' in (x.detail or '') for x in db.query(__import__('app.models', fromlist=['AuditLog']).AuditLog))
 
 
@@ -210,13 +210,13 @@ def test_paid_or_unverifiable_model_is_never_called(db, demo, login, net, monkey
     a, alex = as_alex(login, db)
     connect(a)
     _, net.reply = _good_reply(db, alex)
-    gone = {'data': [m for m in MODELS['data'] if m['id'] != FREE]}
+    gone = {'data': [m for m in MODELS['data'] if not PR.OpenRouter.priced_zero(m)]}   # no free model left at all
     monkeypatch.setitem(MODELS, 'data', gone['data'])
     PR.OpenRouter._cache.update(models=None, at=0)
     page = a.post('/assistant/summary').text
     assert 'cannot currently be verified as free' in page and 'Your academic summary' in page
     assert net.inference() == []
-    assert db.query(AIUsage).filter_by(user_id=alex.id).one().outcome == 'blocked_paid'
+    assert db.query(AIUsage).filter_by(user_id=alex.id).count() == 0                   # nothing was sent
 
 
 def test_reported_charge_switches_ai_off(db, demo, login, net):
@@ -451,7 +451,7 @@ def test_253_no_require_parameters_schema_only_when_structured(db, demo, login, 
     _, net.reply = _good_reply(db, alex)
     a.post('/assistant/summary')
     body = net.inference()[-1][2]
-    assert 'require_parameters' not in body['provider'] and body['provider']['data_collection'] == 'allow'   # unrestricted, :free (2.5.4)
+    assert 'require_parameters' not in body['provider'] and 'data_collection' not in body['provider']
     assert body['provider']['max_price']['prompt'] == 0 and body['response_format']['type'] == 'json_object'
     assert body['reasoning']['enabled'] is False and body['max_tokens'] >= 1200
     ad = PR.OpenRouter()
@@ -469,7 +469,7 @@ def test_253_upstream_rate_limit_is_explained(db, demo, login, net, monkeypatch)
     orig = net.__call__
     monkeypatch.setattr(N, 'request', lambda m, url, *x, **k: busy() if url.endswith('/chat/completions') else orig(m, url, *x, **k))
     page = a.post('/assistant/summary').text
-    assert 'busy at its provider' in page and 'Your academic summary' in page
+    assert 'Free AI models are busy right now' in page and 'Your academic summary' in page
 
 
 def test_253_models_best_first():
@@ -506,8 +506,6 @@ def test_254_busy_or_empty_moves_to_another_free_model_never_paid(db, demo, logi
     assert 'Your day at a glance.' in page and seen == [FREE, 'qwen/qwen3-14b:free']          # the paid model was never called
     rows = db.query(AIUsage).filter_by(user_id=alex.id).order_by(AIUsage.id).all()
     assert [(r.model, r.outcome) for r in rows] == [(FREE, 'model_busy'), ('qwen/qwen3-14b:free', 'ok')]
-    db.refresh(c)
-    assert c.price['last_ok'] == 'qwen/qwen3-14b:free'
 
 
 def test_254_quota_does_not_move_on(db, demo, login, net):
@@ -530,12 +528,7 @@ def test_254_data_collection_allowed_only_for_unrestricted_free_requests(db, dem
     connect(a)
     _, net.reply = _good_reply(db, alex)
     a.post('/assistant/summary')
-    assert net.inference()[-1][2]['provider']['data_collection'] == 'allow'
-    ad = PR.OpenRouter()
-    ad.generate('sk-test-key-1234', FREE, 's', 'u', schemas.RUBRIC, 50)                       # restricted path: default deny
-    assert net.inference()[-1][2]['provider']['data_collection'] == 'deny'
-    ad.generate('sk-test-key-1234', 'openai/gpt-4o-mini', 's', 'u', None, 50, allow_training=True)
-    assert net.inference()[-1][2]['provider']['data_collection'] == 'deny'                   # never for a non-free id
+    assert 'data_collection' not in net.inference()[-1][2]['provider']                      # 2.5.6: no data filter at all
 
 
 def test_254_old_consent_must_be_confirmed(db, demo, login, net):
@@ -550,3 +543,74 @@ def test_254_old_consent_must_be_confirmed(db, demo, login, net):
     a.post('/assistant/settings/consent', {'consent': '1'})
     db.refresh(c)
     assert G.consent_current(c)
+
+
+def test_256_spelled_numbers_and_policy_message(db, demo, login, net, monkeypatch):
+    clean, _ = schemas.validate('chat', {'answer': 'Show 4 components and 2 decisions.', 'sourceIds': ['S1'], 'uncertain': False},
+                                {'sources': [{'id': 'S1', 'text': 'at least four components and two design decisions'}]}, ids=['S1'])
+    assert clean and clean['answer'].startswith('Show 4')
+    assert schemas.validate('chat', {'answer': 'Show 7 components.', 'sourceIds': [], 'uncertain': False},
+                            {'sources': [{'text': 'four components'}]}, ids=[])[0] is None
+    a, alex = as_alex(login, db)
+    connect(a)
+    orig = net.__call__
+
+    def pol(m, url, hosts, headers=None, body=None, **k):
+        if url.endswith('/chat/completions'):
+            raise N.HTTPError(404, {'error': {'message': 'No endpoints found matching your data policy (Free model training).'}})
+        return orig(m, url, hosts, headers=headers, body=body, **k)
+    monkeypatch.setattr(N, 'request', pol)
+    assert 'Free AI models are busy right now' in a.post('/assistant/summary').text
+
+
+# ---------------- 2.5.6: the free-model orchestrator ----------------
+
+def test_256_breaker_cools_a_busy_model_and_picks_others(db, demo, login, net, monkeypatch):
+    from app.assist import orchestrator as O
+    from app.models import AIModelHealth
+    a, alex = as_alex(login, db)
+    connect(a)
+    _, net.reply = _good_reply(db, alex)
+    orig = net.__call__
+    seen = []
+
+    def fake(m, url, hosts, headers=None, body=None, **k):
+        if url.endswith('/chat/completions'):
+            seen.append(body['model'])
+            if body['model'] == FREE:
+                raise N.HTTPError(429, {'error': {'message': 'Provider returned error'}})
+        return orig(m, url, hosts, headers=headers, body=body, **k)
+    monkeypatch.setattr(N, 'request', fake)
+    assert 'Your day at a glance.' in a.post('/assistant/summary').text
+    h = db.get(AIModelHealth, FREE)
+    db.refresh(h)
+    assert h.cooldown_until is not None and h.cooldown_s == O.COOL_MIN
+    c = db.query(AIConnection).filter_by(user_id=alex.id).one()
+    assert O.candidates(db, PR.OpenRouter(), c) == ['qwen/qwen3-14b:free']               # the busy model is cooling down
+    assert O.candidates(db, PR.OpenRouter(), c, free_left=2) == ['qwen/qwen3-14b:free']   # few free requests left: one try
+    assert seen == [FREE, 'qwen/qwen3-14b:free']
+
+
+def test_256_pinned_without_fallback_and_all_fail_gives_builtin(db, demo, login, net):
+    from app.assist import orchestrator as O
+    a, alex = as_alex(login, db)
+    connect(a)
+    c = db.query(AIConnection).filter_by(user_id=alex.id).one()
+    c.model, c.features = 'qwen/qwen3-14b:free', dict(c.features, _fallback=False)
+    db.commit()
+    assert O.candidates(db, PR.OpenRouter(), c) == ['qwen/qwen3-14b:free']
+    net.reply = {'headline': 'You have 99 tasks.', 'summary': 'x', 'items': []}            # invalid (invented number)
+    c.model, c.features = 'auto', dict(c.features, _fallback=True)
+    db.commit()
+    page = a.post('/assistant/summary').text
+    assert 'did not pass the LMS checks' in page and 'Your academic summary' in page
+    assert len(net.inference()) == 2                                                     # both free models tried, both rejected
+
+
+def test_256_budget_is_respected(db, demo, login, net, monkeypatch):
+    from app.assist import orchestrator as O
+    a, alex = as_alex(login, db)
+    connect(a)
+    monkeypatch.setattr(O, 'BUDGET_S', 2)                                                 # under 3 s left: no request at all
+    assert 'busy right now' in a.post('/assistant/summary').text or 'cannot currently be verified' in a.post('/assistant/summary').text
+    assert net.inference() == []
