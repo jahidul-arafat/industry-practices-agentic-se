@@ -1,0 +1,447 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QA05: LMS 2.5.0-rc.1 &quot;LMS assistant&quot;: independent security and QA review (18 Dec 2026)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://orange-lms.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/ai-assistant/evidence/qa05-independent-report.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/ai-assistant/evidence/qa05-independent-report.md">source</a></p><h1 id="qa05-lms-250-rc1-lms-assistant-independent-security-and-qa-review-18-dec-2026">QA05: LMS 2.5.0-rc.1 "LMS assistant": independent security and QA review (18 Dec 2026)</h1>
+<p>Scope: app/assist/<em>, app/routes/assist.py, app/templates/assist/</em>, hooks. Local only, with synthetic and demo data. No external provider was contacted: the browser contacted only 127.0.0.1:8110, and the probes stubbed netguard.request and the socket layer.
+Evidence sources:
+- <code>tests/test_v25.py</code> (22 passed).
+- Throwaway probes <code>/private/tmp/claude-501/s/138988828632/scratchpad/qa05/test_qa05.py</code> and <code>test_qa05b.py</code>, run in the test container. Output is in <code>probe1.txt</code> and <code>probe2.txt</code>.
+- Playwright run <code>ui1.py</code> against http://127.0.0.1:8110 as the admin, Alex Morgan, Dr Amelia Rahman and Sarah Ahmed. Output is in <code>ui1.txt</code>, screenshots in <code>shots/</code>.
+No repository file was edited.</p>
+<h2 id="checks">Checks</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Area</th>
+<th>Check</th>
+<th>Result</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Cost</td>
+<td>Strict zero-cost mode is on by default and cannot be switched off</td>
+<td>PASS</td>
+<td>assist.py:360 forces <code>c.strict=True</code>. There is no toggle in the UI. gateway.py:130 runs the zero_cost preflight on every request.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Cost</td>
+<td>Only models whose id ends in <code>:free</code> and whose price items are all exactly 0 are offered or called</td>
+<td>PASS</td>
+<td>providers.py:78-96 and connect filters <code>m['zero']</code> (assist.py:324). The probe ran 16 pricing cases (probe1).</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Cost</td>
+<td>Unknown or missing price, "-1", overrides, nonzero web_search, NaN and nested price items are refused</td>
+<td>PASS</td>
+<td>probe1 <code>priced_zero</code>: minus1, missing completion, web_search, overrides (dict and list), NaN, None, empty and nested all return False.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Cost</td>
+<td>No paid fallback (no <code>models</code> list, <code>allow_fallbacks</code> false, <code>max_price</code> 0, the reply model is checked)</td>
+<td>PASS</td>
+<td>providers.py:116-127. test_v25 <code>test_ai_summary_only_on_click...</code> asserts the request body.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Cost</td>
+<td>A reported cost above 0 switches the connection off</td>
+<td>PASS</td>
+<td>gateway.py:151-163. test_v25 <code>test_reported_charge_switches_ai_off</code>.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Cost</td>
+<td>No AI request on page load (dashboards, summary/settings/chat GET)</td>
+<td>PASS</td>
+<td>No GET handler calls G.run (grep). test_v25 asserts <code>net.inference()==[]</code> after GETs.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Cost</td>
+<td>Cache keyed by user, course, feature and data version</td>
+<td>PASS</td>
+<td>gateway.py:111-116. The version covers context, request, language, model and prompt version.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Cost</td>
+<td>Duplicate and in-flight guard</td>
+<td>PARTIAL</td>
+<td>gateway.py:117-120 is per-process and check-then-set (sync handlers run in a threadpool). Rubric POST queues one job per click: 3 clicks gave 3 jobs (probe2). See D13.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Cost</td>
+<td>Quota errors (402/429) fall back to the built-in answer</td>
+<td>PASS</td>
+<td>providers.py:36 and gateway.py:144-150. test_v25 <code>test_quota_exhausted_keeps_builtin</code>.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Cost</td>
+<td>Usage page never claims "$0" without evidence</td>
+<td>PASS</td>
+<td>usage.html counts only <code>verified_zero</code>. test_v25 <code>test_usage_page_never_claims_unverified_zero</code>. Live page shows "Verified $0 charge: 0 requests".</td>
+</tr>
+<tr>
+<td>11</td>
+<td>SSRF</td>
+<td>https only; IP literals and credentials in the URL refused; decimal, hex and octal IPs</td>
+<td>PASS</td>
+<td>probe1 check_url. <code>https://2130706433/</code>, <code>0x7f000001</code>, <code>017700000001</code>, <code>127.1</code> and <code>localhost.</code> are all refused by the DNS step (probe2 resolve). Live admin form refuses http, 127.0.0.1, localhost and userinfo.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>SSRF</td>
+<td>Host allow-list (case, trailing dot, IDN or fullwidth, <code>#@</code> and <code>\@</code> tricks)</td>
+<td>PASS</td>
+<td>probe1. Uppercase and trailing-dot spellings of an allowed host are normalised. All other hosts are refused.</td>
+</tr>
+<tr>
+<td>13</td>
+<td>SSRF</td>
+<td>Every resolved address must be public (IPv4/IPv6, IPv4-mapped, 6to4, NAT64, Teredo, CGNAT, 169.254.169.254, 0.0.0.0, ::, multicast, site-local)</td>
+<td>PASS</td>
+<td>probe1 <code>public</code>: all 23 private or special cases are False.</td>
+</tr>
+<tr>
+<td>14</td>
+<td>SSRF</td>
+<td>Connection pinned to the checked IP (no second lookup); TLS verified against the host name</td>
+<td>PASS</td>
+<td>probe1: <code>connect()</code> went to ('104.18.2.3',443) with 0 getaddrinfo calls; verify_mode=CERT_REQUIRED; check_hostname=True. netguard.py:73-80.</td>
+</tr>
+<tr>
+<td>15</td>
+<td>SSRF</td>
+<td>Each redirect re-validated, at most 3</td>
+<td>PARTIAL</td>
+<td>Scheme, host, IP and userinfo are re-checked. The chain stops after 3 redirects (4 requests). Ports are not restricted: a 307 to <code>https://openrouter.ai:8443/</code> is followed and resends the Authorization header and body (probe1). See D10.</td>
+</tr>
+<tr>
+<td>16</td>
+<td>SSRF</td>
+<td>Timeouts and response size cap (also for chunked responses)</td>
+<td>PARTIAL</td>
+<td>The size cap works (<code>read(max+1)</code>, probe1). The timeout applies to each socket operation, not to the whole request, so a slow trickle can hold the request open. See D12.</td>
+</tr>
+<tr>
+<td>17</td>
+<td>SSRF</td>
+<td>Admin endpoint approval uses the same rules</td>
+<td>PARTIAL</td>
+<td>Uses check_url and resolve. A port over 65535 gives HTTP 500, reproduced live. A trailing-dot host is refused with a misleading message. Any port is accepted. See D11.</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Keys</td>
+<td>Encrypted with Fernet (AI_KEY_KEK) and bound to the owner's user id</td>
+<td>PASS</td>
+<td>vault.py:30-46. test_v25 <code>test_keys_are_per_user</code>.</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Keys</td>
+<td>Key never logged, echoed or rendered (audit, AIUsage, errors, flashes)</td>
+<td><strong>FAIL</strong></td>
+<td>Audit, usage and the generate path are clean (gen echo gives <code>[key removed]</code>). <strong>Test connection</strong> stores and flashes the provider error unredacted: probe1 <code>TEST echo: settings page has key True; last_error '401 Invalid API key sk-test-key-1234'</code>. See D1.</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Keys</td>
+<td>Key removed on disconnect</td>
+<td>PASS</td>
+<td>assist.py:396-404. test_v25.</td>
+</tr>
+<tr>
+<td>21</td>
+<td>Keys</td>
+<td>Without AI_KEY_KEK nothing can be saved, and the settings page says so</td>
+<td>PASS</td>
+<td>test_v25 <code>test_no_kek_no_key_storage</code>. The live server has a KEK set, so the form is shown with its consent notice.</td>
+</tr>
+<tr>
+<td>22</td>
+<td>Isolation</td>
+<td>Connection, cache, messages, usage and plan are per user</td>
+<td>PASS</td>
+<td>All queries filter on <code>user_id</code>. probe2: Emma does not see Alex's chat. vault refuses another user's id.</td>
+</tr>
+<tr>
+<td>23</td>
+<td>Isolation</td>
+<td>A student cannot reach <code>/assistant/explain</code>, ai-rubric, <code>/teacher/ai-policy</code> POST or <code>/admin/ai-endpoints</code></td>
+<td>PASS</td>
+<td>probe1: all return 403 (GET and POST). Live: explain GET 405, policy 403, endpoints 403.</td>
+</tr>
+<tr>
+<td>24</td>
+<td>Isolation</td>
+<td>A TA's summary is scoped to their tutorial group</td>
+<td>PARTIAL</td>
+<td>Submissions are filtered by group (Tutorial A: 7 of 20). Reflections (197) and quiz scripts are course-wide for every TA (probe1, live Sarah Ahmed). See D7.</td>
+</tr>
+<tr>
+<td>25</td>
+<td>Isolation</td>
+<td>Faculty only for courses they teach</td>
+<td>PASS</td>
+<td>probe2: a non-member faculty member gets 403 on ai-rubric POST and GET, and 404 on explain for another course's student.</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Privacy</td>
+<td>The AI never receives names, IDs, e-mails, others' marks, reflections, peer feedback or staff notes</td>
+<td><strong>FAIL</strong></td>
+<td>Peer-feedback task titles carry teammates' full names into the summary and chat context: probe2 <code>'Sprint peer review: Noah Williams'</code>. Analytics "Explain this student's progress" sends one student's overall %, submitted/due and outstanding count to the faculty member's personal provider. See D2 and D6. Rubric context has no name or e-mail (probe1).</td>
+</tr>
+<tr>
+<td>27</td>
+<td>Privacy</td>
+<td>Restricted data (submissions) go out only with the external_grading switch on</td>
+<td>PASS</td>
+<td>grading.py:46 and gateway.py:109. Default is off (gateway.py:72).</td>
+</tr>
+<tr>
+<td>28</td>
+<td>Policy</td>
+<td>AI blocked during an active graded quiz attempt (backend)</td>
+<td>PASS</td>
+<td>gateway.py:107 and assist.py:110. test_v25 <code>test_no_ai_during_an_active_graded_quiz</code>.</td>
+</tr>
+<tr>
+<td>29</td>
+<td>Policy</td>
+<td>Course and assessment AI policies respected</td>
+<td><strong>FAIL</strong></td>
+<td>(a) The assessment policy is never applied, because no caller passes <code>task=</code>. All tasks set to "prohibited" still produced an AI call that included their titles (probe1). (b) A student in two courses: a course with AI disabled still has its tasks sent when the current course allows AI (probe2 <code>disabled-course task sent True</code>). See D3 and D4.</td>
+</tr>
+<tr>
+<td>30</td>
+<td>Output</td>
+<td>Validation: unknown ids dropped, invented numbers and links rejected, length limits</td>
+<td>PARTIAL</td>
+<td>Works for summary, explain and chat (probe1). Rubric <code>overallFeedback</code> and <code>uncertainties</code> are not validated: a link, <code>&lt;b&gt;</code> and the invented number 999 passed through on the external path (probe1). <code>javascript:</code>, <code>mailto:</code>, <code>ftp://</code>, bare domains and markdown links pass <code>clean_text</code>. See D8 and D9.</td>
+</tr>
+<tr>
+<td>31</td>
+<td>Output</td>
+<td>Rendered escaped (model output, chat messages, stored links)</td>
+<td>PASS</td>
+<td>No <code>|safe</code> in the assist templates. Live: <code>&lt;b&gt;</code>/<code>&lt;script&gt;</code> in chat rendered as text (0 elements). Stored links must start with "/".</td>
+</tr>
+<tr>
+<td>32</td>
+<td>Output</td>
+<td>Grading suggestion total recalculated and bounded</td>
+<td><strong>FAIL</strong></td>
+<td>A duplicate criterion id is accepted more than once: 3×C1=10 gives 30/20, and the scaled total 30 exceeds max_points 20 (probe2). See D5.</td>
+</tr>
+<tr>
+<td>33</td>
+<td>Output</td>
+<td>Nothing saved as a mark by a suggestion</td>
+<td>PASS</td>
+<td>tasks.py:284-291 writes only the job result. test_v25 asserts the submission is unchanged.</td>
+</tr>
+<tr>
+<td>34</td>
+<td>Output</td>
+<td>CSRF on every POST</td>
+<td>PASS</td>
+<td>Router-level <code>csrf_protect</code> (assist.py:15). probe1: 9 POSTs without a token all return 403.</td>
+</tr>
+<tr>
+<td>35</td>
+<td>UX</td>
+<td>"✨ Summarise my day" built-in for student, TA, faculty and admin</td>
+<td>PARTIAL</td>
+<td>Works for all four, live. The admin (v3.admin) gets "Your teaching summary" for the current course, not the administrative summary. See D15.</td>
+</tr>
+<tr>
+<td>36</td>
+<td>UX</td>
+<td>Chat built-in answers in English and Bengali</td>
+<td>PARTIAL</td>
+<td>EN and BN answers are correct, live. "How much time should I allocate today?" is answered with a task list, not the workload estimate. See D16.</td>
+</tr>
+<tr>
+<td>37</td>
+<td>UX</td>
+<td>Study planner</td>
+<td>PASS</td>
+<td>Live as Alex: slots fitted to the evening and the deadline.</td>
+</tr>
+<tr>
+<td>38</td>
+<td>UX</td>
+<td>Analytics "Explain"</td>
+<td>PARTIAL</td>
+<td>Faculty: built-in figures shown, live. TA: the button is shown but returns 403 "This page is for teachers". See D14.</td>
+</tr>
+<tr>
+<td>39</td>
+<td>UX</td>
+<td>AI settings page (consent notice; message when there is no KEK)</td>
+<td>PASS</td>
+<td>Live: consent notice and "Strict zero-cost mode: on" shown. The no-KEK message is covered by test_v25.</td>
+</tr>
+<tr>
+<td>40</td>
+<td>UX</td>
+<td>Usage page</td>
+<td>PASS</td>
+<td>Live, as admin and Alex.</td>
+</tr>
+<tr>
+<td>41</td>
+<td>UX</td>
+<td>Course AI policy page</td>
+<td>PASS</td>
+<td>Live as faculty, with defaults matching the gateway. TA gets read-only (no Save button). Students get 403.</td>
+</tr>
+<tr>
+<td>42</td>
+<td>UX</td>
+<td>Admin endpoints page</td>
+<td>PARTIAL</td>
+<td>Works and refuses unsafe URLs, live. A port over 65535 gives HTTP 500 (D11).</td>
+</tr>
+<tr>
+<td>43</td>
+<td>UX</td>
+<td>Mobile 375 px (chat, settings, summary, plan)</td>
+<td>PASS</td>
+<td><code>scrollWidth</code>=375 on all 4 pages. Screenshots <code>shots/mobile-*.png</code>.</td>
+</tr>
+<tr>
+<td>44</td>
+<td>UX</td>
+<td>Console errors</td>
+<td>PASS</td>
+<td>Only the expected 403/405 responses from deliberate probes, plus the D11 500. No JavaScript page errors.</td>
+</tr>
+<tr>
+<td>45</td>
+<td>Tests</td>
+<td><code>tests/test_v25.py</code></td>
+<td>PASS</td>
+<td>22 passed in 14.3 s.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Totals: 31 PASS, 10 PARTIAL, 4 FAIL.</strong></p>
+<h2 id="defects">Defects</h2>
+<ol>
+<li><strong>D1 (major). The API key can leak through "Test connection".</strong>
+   - Where: <code>app/routes/assist.py:379-382</code>.
+   - Problem: <code>c.last_error = str(e)[:300]</code> and <code>flash(f'Test failed: {e}')</code> are not passed through <code>vault.redact</code>. The settings page then renders <code>c.last_error</code> (settings.html:7).
+   - Steps: the provider's 401 reply echoes the key, then the user clicks Test connection.
+   - Expected: <code>[key removed]</code>. Actual: the full key is in the DB, the page and the flash (probe1).
+   - Fix: <code>vault.redact(str(e), secret)</code> in both places. Use generic per-kind messages, as connect() does.</li>
+<li><strong>D2 (major). Teammates' full names are sent to the outside provider.</strong>
+   - Where: peer-feedback task titles <code>f'{f.title}: {label}'</code>, with label = <code>m.full_name</code> (timeline.py:48, peer.py:53). They enter <code>facts.tasks[].title</code> (engine.py:175) and <code>_context_for_ai</code> (assist.py:58-66) for the summary and chat.
+   - Expected: no names, as the consent notice promises. Actual: "Sprint peer review: Noah Williams" is sent (probe2).
+   - Fix: build titles for the AI from form title + kind only (e.g. "Peer feedback (teammate 1)"). Add a test that checks every other user's name is absent.</li>
+<li><strong>D3 (major). Assessment-level AI policy is never enforced.</strong>
+   - Where: <code>G.run</code> callers (assist.py:81, 124, 228) never pass <code>task=</code>, so <code>gateway.py:74</code> never fires. The levels "clarify", "brainstorm" and the rest have no effect at all.
+   - Expected: no AI for prohibited assessments. Actual: an AI call is made with those titles (probe1).
+   - Fix: filter prohibited tasks out of the AI context, and refuse chat that targets them (match by excerpt or task).</li>
+<li><strong>D4 (major). Course AI policy can be bypassed by a student in several courses.</strong>
+   - Where: the summary and chat contexts include tasks from every course (engine.student_tasks), but only the current course's policy is checked (gateway.py:105).
+   - Expected: tasks from a course with AI disabled are excluded. Actual: they are sent (probe2).
+   - Fix: drop tasks whose course fails <code>course_policy</code>, or check the policy per course in the context.</li>
+<li><strong>D5 (major). A grading suggestion can exceed the maximum.</strong>
+   - Where: <code>schemas.validate('rubric')</code> (schemas.py:89-104) accepts repeated criterion ids, and <code>grading.total</code> sums them all.
+   - Expected: the total is at most the maximum. Actual: 30/20 (probe2).
+   - Fix: keep the first valid entry per id, and clamp <code>got</code> to <code>full</code>.</li>
+<li><strong>D6 (major). An individual student's analytics are sent to a personal provider.</strong>
+   - Where: <code>/assistant/explain</code> with scope=student sends overallPercent, submittedOfDue and outstanding for one named-in-UI student (assist.py:210-216) without any restricted or privacy gate (assist.py:228).
+   - Expected: other people's marks never leave the server without an explicit course switch. Actual: they are sent.
+   - Fix: pass <code>restricted=True</code> for scope=student, or only allow the institution's model for it.</li>
+<li><strong>D7 (minor). A TA's summary is not fully group-scoped.</strong>
+   - Where: engine.py:211-215. Reflections without feedback (197) and quiz scripts are counted course-wide, and the TA's estimated workload includes them. Live: Sarah Ahmed sees 197.
+   - Fix: filter both counts by <code>section</code>.</li>
+<li><strong>D8 (minor). Rubric free text is not validated.</strong>
+   - Where: <code>overallFeedback</code> and <code>uncertainties</code> skip <code>clean_text</code> (schemas.py:108-110). Evidence and feedback whitelist their own numbers (schemas.py:102-103). The overall text is then put into the URL <code>ai_feedback=</code> and pre-filled into the student feedback box (rubric.html:16, submission.html:24), which also puts feedback text in a query string.
+   - Fix: run <code>clean_text</code> on these fields, and pass the suggestion by job id instead of the URL.</li>
+<li><strong>D9 (minor). The link check misses several link forms.</strong>
+   - Where: the <code>URL</code> regex (schemas.py:27) only blocks <code>http(s)://</code> and <code>www.</code>. <code>javascript:</code>, <code>mailto:</code>, <code>ftp://</code>, bare domains and markdown links pass (probe1). Separately, stored chat links accept "//host" because the check is only <code>startswith('/')</code> (assist.py:143). Both are hardening issues only, since output is rendered as text.
+   - Fix: block <code>\w+:</code> schemes, domain patterns and <code>](</code>. Require <code>startswith('/') and not startswith('//')</code>.</li>
+<li><strong>D10 (minor). Any port is allowed on an allowed host.</strong><ul>
+<li>Where: <code>check_url</code> accepts any port (netguard.py:70). A redirect to the same host on another port is followed with the Authorization header and body resent (probe1).</li>
+<li>Fix: allow only port 443, or the port of the approved base_url.</li>
+</ul>
+</li>
+<li><strong>D11 (minor). Malformed endpoint ports crash the admin form.</strong><ul>
+<li>Where: <code>p.port</code> raises ValueError for ports over 65535, which is unhandled in <code>check_url</code> and <code>endpoint_add</code>. Reproduced live: HTTP 500.</li>
+<li>Also: the naive host split (assist.py:472) refuses a trailing-dot host with "not an approved AI endpoint".</li>
+<li>Fix: catch ValueError and raise Blocked. Derive the allow-host from <code>urlsplit(...).hostname</code>.</li>
+</ul>
+</li>
+<li><strong>D12 (minor). No overall request deadline.</strong><ul>
+<li>Where: netguard.py:79 and 87. The timeout applies to each socket operation, so a slow-drip response can last well beyond AI_PROVIDER_TIMEOUT.</li>
+<li>Fix: enforce a total deadline and read in chunks.</li>
+</ul>
+</li>
+<li><strong>D13 (minor). The duplicate guard is incomplete.</strong><ul>
+<li>Where: rubric POST (assist.py:248-266) queues a new job on every click (3 jobs, probe2), and each job is a provider call. <code>_inflight</code> (gateway.py:117-120) is a non-atomic check-then-set and is per process.</li>
+<li>Fix: refuse when a queued or running job exists for the same target. Use a lock, or a Redis SETNX.</li>
+</ul>
+</li>
+<li><strong>D14 (minor). TAs see an Explain button they cannot use.</strong><ul>
+<li>Where: analysis.html:29 and analysis_student.html:37. The POST is refused by <code>require_staff</code> (security.py:247) with 403. Live: Sarah Ahmed.</li>
+<li>Fix: hide the button for TAs, or allow the route for TAs.</li>
+</ul>
+</li>
+<li><strong>D15 (minor). An admin gets the teaching summary.</strong><ul>
+<li>Where: <code>_role</code> (assist.py:30-43) returns FACULTY for an admin while a course is selected. Live: v3.admin gets "Your teaching summary".</li>
+<li>Fix: return ADMINISTRATOR on the admin dashboard, or offer both summaries.</li>
+</ul>
+</li>
+<li><strong>D16 (minor). Built-in chat picks the wrong intent for a workload question.</strong><ul>
+<li>Where: answers.py:8-15. The intent order matches "today" before "workload", so "How much time should I allocate today?" lists tasks instead of the estimate. Also, "today" and "this week" include items overdue since 01 Dec.</li>
+<li>Fix: test "workload" first, and exclude overdue items from today/week (or label them).</li>
+</ul>
+</li>
+<li><strong>D17 (minor; code reading only, not reproduced).</strong> If the provider returns a non-JSON or non-object body with status 200, <code>OpenRouter.check</code> and <code>_all</code> (providers.py:64 and 74, <code>(out or {}).get</code>) raise AttributeError, which gives a 500 on connect or test.<ul>
+<li>Fix: type-check the payload and raise <code>ProviderError('bad_reply')</code>.</li>
+</ul>
+</li>
+</ol></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

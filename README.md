@@ -15,7 +15,7 @@ AI agents do most of the work; students brainstorm, understand, explain and deci
 
 1. **Students:** open [Week 1](weeks/week-01/) and set up with the [course image](docker/README.md).
 2. **Instructors:** read the [course overview](docs/course-overview.md).
-3. **Students and teachers:** log in to the [course LMS](https://agentic-se.62-171-148-12.sslip.io) for quizzes, practice, home tasks and feedback.
+3. **Students and teachers:** log in to the [course LMS](https://orange-lms.62-171-148-12.sslip.io) for quizzes, practice, home tasks and feedback.
 4. **Everyone:** browse the [course website](https://thinking-automata.github.io/industry-practices-agentic-se/) for weeks, quizzes and slides.
 
 ## Weeks

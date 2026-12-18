@@ -28,7 +28,7 @@ input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper
 footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
 </style></head><body>
 <div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
-<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://orange-lms.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
 <main><p class="muted">docs/lms-audit/issue-register.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/lms-audit/issue-register.md">source</a></p><h1 id="issue-register-lms-210-rc1">Issue register (LMS 2.1.0-rc.1)</h1>
 <p>Full detail for each issue (observed, root cause, resolution, tests, verification) is in <a href="/industry-practices-agentic-se/files/docs/lms-audit/issue-register.csv">issue-register.csv</a>. Severity: P0 means unauthorised access to academic data or a wrong academic record; P1 blocks a core workflow; P2 is an inconsistency or confusion; P3 is low impact. Status uses the values from the brief. VERIFIED means a test plus a browser, HTTP or QA check.</p>
 <table>
@@ -171,9 +171,9 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <tr>
 <td>LMS-019</td>
 <td>P2</td>
-<td>REQUIRES_POLICY_DECISION</td>
+<td>FIXED (2.4.0)</td>
 <td>Quiz time limit not enforced</td>
-<td>Not changed: needs a policy decision (auto-submit vs penalty vs flag).</td>
+<td>Decided 18 Dec 2026 (decisions-2026-12.md g): autosave, auto-submit at the limit with a 30-second grace; saved answers count.</td>
 </tr>
 <tr>
 <td>LMS-020</td>
@@ -332,9 +332,9 @@ footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font
 <tr>
 <td>LMS-042</td>
 <td>P2</td>
-<td>REQUIRES_POLICY_DECISION</td>
+<td>FIXED (2.4.0)</td>
 <td>Course is read-only the day after the term ends (no grading window)</td>
-<td>Needs a decision (grading grace on Term).</td>
+<td>Decided 18 Dec 2026 (decisions-2026-12.md h): terms.grading_until = end + 14 days; only marking is allowed in the window.</td>
 </tr>
 <tr>
 <td>LMS-043</td>

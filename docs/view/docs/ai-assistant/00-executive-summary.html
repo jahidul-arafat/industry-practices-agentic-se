@@ -1,0 +1,211 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LMS assistant: executive summary and readiness (LMS 2.5.0-rc.1)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://orange-lms.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/ai-assistant/00-executive-summary.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/ai-assistant/00-executive-summary.md">source</a></p><h1 id="lms-assistant-executive-summary-and-readiness-lms-250-rc1">LMS assistant: executive summary and readiness (LMS 2.5.0-rc.1)</h1>
+<p><strong>Readiness: CONDITIONALLY READY</strong> for demonstration and a controlled pilot of the built-in assistant; the personal-AI
+layer is built and tested with recorded replies, but its <strong>live provider test is pending</strong> (04).</p>
+<h2 id="what-every-user-gets-with-no-ai-and-no-cost">What every user gets, with no AI and no cost</h2>
+<ul>
+<li><strong>✨ Summarise my day</strong> on every dashboard: students see their open work from all their courses, ordered by a
+  transparent priority (Do now, Complete first, Next, Coming up, When you can) with the reason, deadline, estimate and
+  weight; workload today and this week. Faculty see their marking queue, provisional marks to approve, reflections without
+  feedback, team exceptions and quizzes opening, with an estimated review time; teaching assistants the same for their
+  tutorial group; administrators their operational exceptions.</li>
+<li><strong>Assistant chat</strong> that answers common questions (what first, what is due, how much time, team items, feedback) from the
+  records, in English or Bengali, and points to open course material for content questions.</li>
+<li><strong>Plan my week</strong>: the student's open work placed into the hours they say they have, never past a deadline.</li>
+<li><strong>Explain these results</strong> on analytics: the figures in plain words, without guessing causes.</li>
+</ul>
+<h2 id="optional-the-users-own-ai-layer-2">Optional: the user's own AI (Layer 2)</h2>
+<p>A user may connect their own provider in <strong>My AI assistant</strong>: OpenRouter (free models only) or an OpenAI-compatible endpoint
+the university approved. The AI only rephrases or explains what the LMS calculated; every reply is checked against a
+schema and the LMS's own facts, and anything that fails is replaced by the built-in text. It runs only when the user
+presses a ✨ button.</p>
+<ul>
+<li><strong>Strict zero-cost mode</strong> is always on: the model must be listed at $0 for every price item in OpenRouter's official
+  price list before each request; no fallback; a reported charge switches the user's AI off; the usage page never claims
+  "$0" without evidence.</li>
+<li><strong>Privacy</strong>: consent first; no names, IDs, e-mails, marks, submissions, private reflections, peer feedback or staff notes
+  leave the LMS (submissions only for grading suggestions, and only if the course turns that on).</li>
+<li><strong>Keys</strong> are encrypted with a server-only key (<code>AI_KEY_KEK</code>), shown masked, deleted on disconnect, used only for their owner.</li>
+<li><strong>Integrity</strong>: course and per-assessment AI policy; no AI while a graded quiz attempt is open; AI never releases a grade.</li>
+<li><strong>Outbound requests</strong> go only to approved https hosts with public addresses (SSRF guard).</li>
+</ul>
+<h2 id="providers-official-documentation-checked-on-18-december-2026-see-01">Providers (official documentation checked on 18 December 2026, see 01)</h2>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Official support</th>
+<th>Integrated</th>
+<th>Live tested</th>
+<th>Free eligibility verified</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenRouter</td>
+<td>Yes (API key)</td>
+<td>Yes</td>
+<td><strong>Pending</strong></td>
+<td>Per request, from the official price list</td>
+<td>Ready for the live test</td>
+</tr>
+<tr>
+<td>GitHub Models</td>
+<td><strong>Retired 30 Jul 2026</strong></td>
+<td>No</td>
+<td>–</td>
+<td>–</td>
+<td>Not available</td>
+</tr>
+<tr>
+<td>GitHub Copilot</td>
+<td>Copilot SDK bills the user's plan</td>
+<td>No</td>
+<td>–</td>
+<td>No $0 price API</td>
+<td>Not feasible under strict zero cost</td>
+</tr>
+<tr>
+<td>Gemini</td>
+<td>Yes</td>
+<td>No</td>
+<td>–</td>
+<td>No price API; free tier may use data to improve products</td>
+<td>Not feasible under strict zero cost</td>
+</tr>
+<tr>
+<td>Groq</td>
+<td>Yes</td>
+<td>No</td>
+<td>–</td>
+<td>No price API</td>
+<td>Not feasible under strict zero cost</td>
+</tr>
+<tr>
+<td>Ollama (laptop)</td>
+<td>Local only</td>
+<td>No</td>
+<td>–</td>
+<td>Free, but the server cannot reach a laptop</td>
+<td>Browser-side connection would be a separate feature</td>
+</tr>
+<tr>
+<td>Custom endpoint</td>
+<td>OpenAI-compatible</td>
+<td>Yes (admin-approved)</td>
+<td>No</td>
+<td>Administrator states why it is free</td>
+<td>Available, none approved</td>
+</tr>
+</tbody>
+</table>
+<h2 id="features-372">Features (§37.2)</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Without LLM</th>
+<th>With LLM</th>
+<th>Tested</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dashboard summary (student, TA, faculty, admin)</td>
+<td>Yes</td>
+<td>AI wording</td>
+<td>Automated + browser</td>
+<td>Built-in done; AI live test pending</td>
+</tr>
+<tr>
+<td>Pending tasks, deadlines, priority, workload</td>
+<td>Yes</td>
+<td>–</td>
+<td>Automated + browser</td>
+<td>Done</td>
+</tr>
+<tr>
+<td>Study planner</td>
+<td>Yes</td>
+<td>–</td>
+<td>Browser</td>
+<td>Done</td>
+</tr>
+<tr>
+<td>Chat</td>
+<td>Yes (common questions, en/bn)</td>
+<td>Grounded answers with sources</td>
+<td>Automated + browser</td>
+<td>Built-in done; AI live test pending</td>
+</tr>
+<tr>
+<td>Course explanations</td>
+<td>Excerpts</td>
+<td>Yes</td>
+<td>Automated</td>
+<td>AI live test pending</td>
+</tr>
+<tr>
+<td>Analytics explanation</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Automated + browser</td>
+<td>Built-in done; AI live test pending</td>
+</tr>
+<tr>
+<td>AI grading suggestions</td>
+<td>–</td>
+<td>Criterion-level, totals by the LMS</td>
+<td>Automated + calibration</td>
+<td><strong>Off</strong>: no model has passed calibration (the local 1.5B model failed)</td>
+</tr>
+<tr>
+<td>AI feedback, quiz generation, reflection review</td>
+<td>Existing local-model tools only</td>
+<td>Not new in 2.5</td>
+<td>–</td>
+<td>Known limitation (05)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="release-and-deployment-notes">Release and deployment notes</h2>
+<p>Published as <code>jahidularafat/agentic-se-lms:2.5.0-rc.1</code>; not deployed. Migration 0011 adds tables and one column. Before a
+deploy: the usual copy-of-live-database test; then <strong>on the server</strong> generate the key-encryption key
+(<code>docker compose run --rm --no-deps app python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"</code>),
+add <code>AI_KEY_KEK=…</code> to <code>/opt/agentic-se/.env</code> and make sure the server's compose file passes <code>AI_KEY_KEK</code> to the app and worker
+(as <code>lms/deploy/docker-compose.yml</code> does). Without it the built-in assistant works and nobody can save a personal key.</p>
+<p>Documents: 01 provider feasibility · 02 architecture and response schema · 03 zero-cost and privacy policy · 04 test
+results (live test steps, calibration, QA) · 05 known limitations · <code>evidence/</code> screenshots and raw results.</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

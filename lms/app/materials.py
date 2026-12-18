@@ -18,7 +18,8 @@ SITE = 'https://thinking-automata.github.io/industry-practices-agentic-se/'
 SITE_PATH = '/industry-practices-agentic-se/'          # root-relative links inside the GitHub Pages html files
 REPO = 'https://github.com/thinking-automata/industry-practices-agentic-se'
 _GH = re.compile(r'^https?://(?:www\.)?github\.com/thinking-automata/industry-practices-agentic-se/(?:blob|tree)/[^/]+/?(.*)$')
-_LMS_HOSTS = {'agentic-se.62-171-148-12.sslip.io', urlsplit(config.SITE_URL).netloc.lower()}   # host[:port]: a localhost portal on another port stays external
+_LMS_HOSTS = {'orange-lms.62-171-148-12.sslip.io', 'agentic-se.62-171-148-12.sslip.io',   # the old address (redirects since 18 Dec 2026)
+              urlsplit(config.SITE_URL).netloc.lower()}   # host[:port]: a localhost portal on another port stays external
 
 MD_EXT = {'.md'}
 FILE_EXT = {'.png', '.jpg', '.jpeg', '.gif', '.svg', '.pdf', '.csv', '.txt'}

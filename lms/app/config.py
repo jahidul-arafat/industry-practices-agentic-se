@@ -15,7 +15,7 @@ CONTENT_DIR = os.environ.get('CONTENT_DIR', os.path.abspath(os.path.join(os.path
 ASSESSMENTS_DIR = os.environ.get('ASSESSMENTS_DIR', '/assessments')
 UPLOAD_DIR = os.environ.get('UPLOAD_DIR', '/data/uploads')
 TIMEZONE = os.environ.get('TIMEZONE', 'Asia/Dhaka')
-SITE_URL = os.environ.get('SITE_URL', 'https://agentic-se.62-171-148-12.sslip.io')
+SITE_URL = os.environ.get('SITE_URL', 'https://orange-lms.62-171-148-12.sslip.io')
 COURSE_SITE = 'https://thinking-automata.github.io/industry-practices-agentic-se/'
 
 MAX_FILE_BYTES = int(os.environ.get('MAX_FILE_MB', '10')) * 1024 * 1024

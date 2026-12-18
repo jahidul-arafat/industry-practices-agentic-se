@@ -1,0 +1,299 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test results (LMS 2.5.0-rc.1)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://orange-lms.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/ai-assistant/04-test-results.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/ai-assistant/04-test-results.md">source</a></p><h1 id="test-results-lms-250-rc1">Test results (LMS 2.5.0-rc.1)</h1>
+<p>Local stack, 18 December 2026, synthetic data only (the DEMO-SE301 demo course).</p>
+<h2 id="live-provider-test-live-provider-test-pending">Live provider test: <strong>LIVE PROVIDER TEST PENDING</strong></h2>
+<p>No personal provider key has been connected yet, so <strong>no live request has been made</strong> and no zero-cost result is claimed.
+What remains, in order:</p>
+<ol>
+<li>Jahidul signs in to a local or demo instance <strong>with his own account</strong> (not a demo persona), opens <strong>Assistant › AI
+   settings</strong> (<code>/assistant/settings</code>), chooses OpenRouter, pastes his own OpenRouter key there (never in a chat), ticks the
+   notice and presses <strong>Check key and connect</strong>; then chooses one of the listed free models and saves with "Use my AI" ticked.
+   (The instance needs <code>AI_KEY_KEK</code>; locally: <code>export AI_KEY_KEK=…</code> before <code>docker compose up</code>.)</li>
+<li>The operator runs, inside the app container: <code>python tools/ai_live_test.py &lt;his username&gt; [a second :free model id]</code>.
+   The script reads the key only from his encrypted connection, checks again that each model is listed at $0 for every
+   price item, then sends at most 3 requests per model (6 with a second model) with synthetic data:
+   <strong>A</strong> connection and model discovery (no inference), <strong>B</strong> structured summary of two synthetic tasks,
+   <strong>C</strong> a course question with one synthetic excerpt, <strong>D</strong> rubric scoring of a synthetic submission;
+   <strong>E</strong> repeats B–D on the second model for consistency; <strong>F</strong> compares the key's free-allowance counters
+   (<code>free_model_daily_requests</code>) before and after and lists the provider-reported <code>usage.cost</code> of each request.</li>
+<li>The results go into this section (the 37.3 table below), and the AI-wording screenshots are added.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Measurement (§37.3)</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Provider tested</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>Model tested</td>
+<td>pending</td>
+</tr>
+<tr>
+<td>Authentication method</td>
+<td>personal OpenRouter key entered by its owner in the LMS</td>
+</tr>
+<tr>
+<td>Live requests completed</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Input / output tokens</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Provider-reported cost</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Free allowance consumed</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Paid fallback enabled</td>
+<td>No (no fallback list; <code>allow_fallbacks=false</code>; <code>max_price</code> 0)</td>
+</tr>
+<tr>
+<td>Billing activation required</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Central GPU required</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Central paid subscription required</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<h2 id="automated-tests">Automated tests</h2>
+<p>326 tests pass (<code>python -m pytest</code>), 31 of them new in <code>lms/tests/test_v25.py</code>. CI never calls a provider: OpenRouter
+is replaced by recorded replies (<code>tests/fixtures/ai/</code>), and <code>AI_OUTBOUND=off</code> blocks real requests.</p>
+<table>
+<thead>
+<tr>
+<th>Area (§35)</th>
+<th>Covered by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Provider configuration</td>
+<td>connect lists only verified-free models; key stored encrypted, bound to the owner, shown masked; bad key and missing consent refused; no <code>AI_KEY_KEK</code> = nothing saved; disconnect deletes the key; per-user isolation; a paid model cannot be chosen</td>
+</tr>
+<tr>
+<td>Cost controls</td>
+<td>no request on page load; a model gone from the $0 list is never called; <code>:free</code> + every price item 0 (routers <code>-1</code>, extra priced items and missing prices refused); no fallback list, <code>allow_fallbacks=false</code>, <code>max_price</code> 0; a reported charge switches AI off; 429 handled with the built-in text; cached answers reused; "Verified $0" only with evidence</td>
+</tr>
+<tr>
+<td>Academic correctness</td>
+<td>engine tasks exclude done work; priority order and rules; staff counts equal the database; TA scoped to the tutorial group; admin summary excludes demo; invented numbers, unknown ids, links and markup dropped</td>
+</tr>
+<tr>
+<td>AI scoring</td>
+<td>criterion bounds, repeated criteria, unknown criteria; total recalculated; nothing saved; uncalibrated models refused; no names or IDs sent; students refused</td>
+</tr>
+<tr>
+<td>Roles and policy</td>
+<td>student, TA, faculty, admin summaries; course switch off; per-assessment "prohibited" left out of the context; another course's AI-off tasks left out; graded quiz attempt blocks AI (backend)</td>
+</tr>
+<tr>
+<td>SSRF guard</td>
+<td>private, loopback, link-local, CGNAT, IPv6 and mapped addresses; http, IP literals, credentials, other hosts, other ports, invalid ports; DNS answers pointing inside; outbound switch; admin endpoint approval (https, public addresses)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="rubric-calibration-196">Rubric calibration (§19.6)</h2>
+<p><code>tools/ai_calibrate.py</code>: 8 synthetic responses (excellent, good, average, incomplete, irrelevant, ambiguous, partially correct,
+formatting problems) to a 20-point, 3-criterion requirements rubric with reference marks, run twice on the institution's
+local model (qwen2.5-1.5b-instruct, llama.cpp, CPU). Raw results: <code>evidence/calibration-qwen2.5-1.5b-2026-12-18.jsonl</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Result</th>
+<th>Pass rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Valid criterion suggestions</td>
+<td>43 of 48 (5 rejected: marks above the maximum)</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Mean absolute deviation per criterion</td>
+<td><strong>2.43 points</strong></td>
+<td>≤ 1.5</td>
+</tr>
+<tr>
+<td>Irrelevant answer (reference 1/20)</td>
+<td>13/20 and 8/20</td>
+<td>≤ 20% (4/20)</td>
+</tr>
+<tr>
+<td>Ambiguous answer (reference 6/20)</td>
+<td>18/20 both runs</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Repeatability (largest difference between runs)</td>
+<td>2 points</td>
+<td>≤ 1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Verdict: unsuitable.</strong> The model gives near-full marks regardless of quality. Grading suggestions are therefore switched
+off for it (and for every model not yet calibrated); the page says why (<code>evidence/08b-…</code>). <code>evidence/08a-…</code> shows the
+suggestion it produced before the gate: full marks with generic evidence. The existing "AI Assessment" of written quiz
+answers is unchanged (it was benchmarked separately in 2.0).</p>
+<h2 id="independent-qa">Independent QA</h2>
+<p>A separate agent checked 45 requirements (cost controls, SSRF guard, key handling, per-user isolation, role scoping, output
+handling, UX): 31 PASS, 10 PARTIAL, 4 FAIL (<a href="/industry-practices-agentic-se/view/docs/ai-assistant/evidence/qa05-independent-report.html">report</a>). All 17 defects were fixed
+and have regression tests:</p>
+<table>
+<thead>
+<tr>
+<th>Defect</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1 provider-echoed key could reach the settings page</td>
+<td>every provider error is passed through <code>vault.redact</code></td>
+</tr>
+<tr>
+<td>D2 teammates' names in peer-feedback task titles</td>
+<td>every name of a person in the user's courses is replaced by "a classmate" before sending</td>
+</tr>
+<tr>
+<td>D3 per-assessment "prohibited" not enforced</td>
+<td>such assessments are left out of AI context</td>
+</tr>
+<tr>
+<td>D4 another course's AI-off setting bypassed</td>
+<td>each task's own course policy is applied</td>
+</tr>
+<tr>
+<td>D5 repeated criterion inflated the total</td>
+<td>one suggestion per criterion; total capped per criterion</td>
+</tr>
+<tr>
+<td>D6 one student's analytics sent without the restricted-data rule</td>
+<td>individual-student explanations need the course's outside-provider switch</td>
+</tr>
+<tr>
+<td>D7 TA counts course-wide</td>
+<td>scripts and reflections filtered to the TA's group</td>
+</tr>
+<tr>
+<td>D8 overall feedback not validated</td>
+<td>validated like every other field</td>
+</tr>
+<tr>
+<td>D9 link check too narrow</td>
+<td>schemes, bare domains, markdown links and <code>//</code> refused; stored links must be local</td>
+</tr>
+<tr>
+<td>D10 other ports and cross-host redirects</td>
+<td>port 443 only; redirects only to the same host</td>
+</tr>
+<tr>
+<td>D11 invalid port gave HTTP 500</td>
+<td>refused with a message</td>
+</tr>
+<tr>
+<td>D12 timeout per read</td>
+<td>one deadline for the whole request</td>
+</tr>
+<tr>
+<td>D13 repeated rubric jobs</td>
+<td>one queued request per submission</td>
+</tr>
+<tr>
+<td>D14 TA saw an Explain button that refused</td>
+<td>shown to faculty only</td>
+</tr>
+<tr>
+<td>D15 admin summary showed a course summary</td>
+<td>admin dashboard opens the administrative summary</td>
+</tr>
+<tr>
+<td>D16 "how much time" answered with a list; overdue items in "today"</td>
+<td>intent order fixed; "today/this week" are upcoming only</td>
+</tr>
+<tr>
+<td>D17 non-object provider reply could crash</td>
+<td>defensive parsing</td>
+</tr>
+</tbody>
+</table>
+<h2 id="demo-scenarios-33-on-demo-se301">Demo scenarios (§33) on DEMO-SE301</h2>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Demo 01 student summary</td>
+<td>built-in: PASS (<code>evidence/02-…</code>); AI wording: pending the live test</td>
+</tr>
+<tr>
+<td>Demo 02 faculty summary</td>
+<td>PASS, counts equal the database (<code>evidence/07-…</code>); TA: <code>evidence/06-…</code></td>
+</tr>
+<tr>
+<td>Demo 03 AI-assisted grading</td>
+<td>runs end to end; refused for the uncalibrated local model by design (<code>evidence/08a/08b</code>)</td>
+</tr>
+<tr>
+<td>Demo 04 analytics explanation</td>
+<td>built-in: PASS (<code>evidence/09-…</code>); AI wording: pending the live test</td>
+</tr>
+<tr>
+<td>Demo 05 AI-disabled experience</td>
+<td>PASS: everything works with no provider (<code>evidence/01–05, 09</code>)</td>
+</tr>
+</tbody>
+</table></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

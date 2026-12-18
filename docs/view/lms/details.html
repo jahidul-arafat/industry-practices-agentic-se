@@ -28,7 +28,7 @@ input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper
 footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
 </style></head><body>
 <div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
-<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://agentic-se.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://orange-lms.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
 <main><p class="muted">lms/details.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/lms/details.md">source</a></p><h1 id="orangebd-lms-details-and-operations">Orangebd LMS: details and operations</h1>
 <p>The LMS is a small Python web app (FastAPI, server-rendered pages, no JavaScript) with a PostgreSQL 17 database.
 Practice sets live in this repo; graded quizzes live in the private repo <code>agentic-se-assessments</code> (<a href="/industry-practices-agentic-se/view/docs/assessments.html">assessments</a>).
@@ -422,8 +422,10 @@ Third-party images (Postgres, Redis, llama.cpp) are official images pinned by ve
 <code>redis</code> (64 MB; queue and cache), <code>llm</code> (2 GB; llama.cpp with Qwen3-1.7B Q4_K_M, 3 CPUs, no thinking) and <code>embed</code> (512 MB; nomic-embed-text-v1.5).
 Both model servers use the <code>llama.cpp:server</code> image already on the server and unload their model after 5 idle minutes
 (<code>--sleep-idle-seconds 300</code>). Model files live in <code>/opt/agentic-se/models</code>. The production Ollama on the host is not used.</p>
-<p>The app listens on 127.0.0.1:8110; host nginx serves <code>agentic-se.62-171-148-12.sslip.io</code> with a Let's Encrypt certificate
-(site file in <a href="/industry-practices-agentic-se/files/lms/deploy/nginx-agentic-se.conf">deploy/</a>, TLS added by <code>certbot --nginx</code>). Memory limits: app 384 MB, database 256 MB.</p>
+<p>The app listens on 127.0.0.1:8110; host nginx serves <code>orange-lms.62-171-148-12.sslip.io</code> with a Let's Encrypt certificate
+(site file in <a href="/industry-practices-agentic-se/files/lms/deploy/nginx-orange-lms.conf">deploy/</a>, TLS added by <code>certbot --nginx</code>). Memory limits: app 384 MB, database 256 MB.
+The address was <code>agentic-se.62-171-148-12.sslip.io</code> until 18 December 2026; that host keeps its certificate and answers every
+request with a 301 to the same path on the new host, so old links and bookmarks still work. Links in emails use <code>SITE_URL</code>.</p>
 <p>Useful commands (in <code>/opt/agentic-se</code>):</p>
 <pre><code class="language-bash">docker compose ps
 docker compose logs --tail 50 app

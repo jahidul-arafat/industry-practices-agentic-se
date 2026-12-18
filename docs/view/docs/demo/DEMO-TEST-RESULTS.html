@@ -1,0 +1,321 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo test results (LMS 2.4.0-rc.1)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://orange-lms.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/demo/DEMO-TEST-RESULTS.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/demo/DEMO-TEST-RESULTS.md">source</a></p><h1 id="demo-test-results-lms-240-rc1">Demo test results (LMS 2.4.0-rc.1)</h1>
+<p>Local stack (Docker, PostgreSQL 17), 18 December 2026. All data synthetic.</p>
+<h2 id="counts-against-the-targets-master-prompt-04-30-week-6">Counts against the targets (Master Prompt 04, §30), Week 6</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Target</th>
+<th>Actual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Demo course offerings</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Demo administrators</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Faculty members</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Teaching assistants</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Students</td>
+<td>60</td>
+<td>60</td>
+</tr>
+<tr>
+<td>Student enrolments</td>
+<td>60</td>
+<td>60</td>
+</tr>
+<tr>
+<td>Tutorial groups</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Teaching weeks</td>
+<td>12</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Project teams</td>
+<td>15</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Assigned students</td>
+<td>54</td>
+<td>54</td>
+</tr>
+<tr>
+<td>Unassigned students</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Assignments</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Quizzes</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Quiz questions</td>
+<td>60</td>
+<td>60</td>
+</tr>
+<tr>
+<td>Scheduled weekly reflections</td>
+<td>12</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Reflection responses</td>
+<td>—</td>
+<td>313</td>
+</tr>
+<tr>
+<td>Quiz attempts</td>
+<td>—</td>
+<td>133</td>
+</tr>
+<tr>
+<td>Assignment submissions</td>
+<td>—</td>
+<td>105</td>
+</tr>
+<tr>
+<td>Team meetings</td>
+<td>—</td>
+<td>69</td>
+</tr>
+<tr>
+<td>Peer feedback responses</td>
+<td>—</td>
+<td>199</td>
+</tr>
+<tr>
+<td>Peer feedback forms</td>
+<td>—</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Discussion threads</td>
+<td>—</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Team invitations</td>
+<td>—</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Notifications</td>
+<td>—</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Demo inbox messages</td>
+<td>—</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>Week 6 holds 2457 records (announcements 8, answers 1320, attempt_grants 1, attempts 133, course_members 65, courses 1, demo_envs 1, demo_mail 2, feedback 3, form_responses 313, form_templates 2, meetings 69, notifications 15, peer_forms 2, peer_responses 199, posts 13, quizzes 6, submissions 105, tasks 5, team_invites 6, team_tasks 54, terms 1, threads 6, tour_progress 61, users 66), built in 0.5 s.</p>
+<h2 id="every-stage">Every stage</h2>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Records</th>
+<th>Course 1 unchanged</th>
+<th>Boundary leaks</th>
+<th>Validation checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>w06</td>
+<td>2457</td>
+<td>yes</td>
+<td>none</td>
+<td>all pass</td>
+</tr>
+<tr>
+<td>w01</td>
+<td>244</td>
+<td>yes</td>
+<td>none</td>
+<td>all pass</td>
+</tr>
+<tr>
+<td>w03</td>
+<td>1079</td>
+<td>yes</td>
+<td>none</td>
+<td>all pass</td>
+</tr>
+<tr>
+<td>w10</td>
+<td>3833</td>
+<td>yes</td>
+<td>none</td>
+<td>all pass</td>
+</tr>
+<tr>
+<td>w12</td>
+<td>4593</td>
+<td>yes</td>
+<td>none</td>
+<td>all pass</td>
+</tr>
+<tr>
+<td>done</td>
+<td>4888</td>
+<td>yes</td>
+<td>none</td>
+<td>all pass</td>
+</tr>
+</tbody>
+</table>
+<h2 id="isolation-proof-for-course-1">Isolation proof for course 1</h2>
+<p><code>lms/tools/demo_proof.py</code> fingerprints every row of course 1 and its people (25 tables, 323 rows on the local copy: md5 of each
+table's rows in id order, then one digest), builds the demo, resets it, and fingerprints again.</p>
+<table>
+<thead>
+<tr>
+<th>When</th>
+<th>Digest</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before</td>
+<td><code>889d035c907c54a982b57f3ef8b89055c50eabc2a71a7c056c03db9ebe2b9f9d</code></td>
+</tr>
+<tr>
+<td>After building Week 6</td>
+<td><code>889d035c907c54a982b57f3ef8b89055c50eabc2a71a7c056c03db9ebe2b9f9d</code></td>
+</tr>
+<tr>
+<td>After a reset</td>
+<td><code>889d035c907c54a982b57f3ef8b89055c50eabc2a71a7c056c03db9ebe2b9f9d</code></td>
+</tr>
+</tbody>
+</table>
+<p>The same holds for every stage above, and in the automated test for build → snapshot → clock → other stage → restore.
+<code>ownership.leaks()</code> (real rows pointing at demo rows, or demo rows pointing at real people or courses) is empty in every case.</p>
+<h2 id="reset-proof">Reset proof</h2>
+<p>Reset deleted 2456 owned rows (by id) and rebuilt 2457; the counts are identical to the first build (<code>reset_same_counts: true</code>;
+the environment row itself is kept, hence one fewer deleted). The independent QA pass reloaded Week 6 after its own changes and
+got a validation report byte-identical to its starting baseline.</p>
+<h2 id="automated-tests">Automated tests</h2>
+<p>298 tests pass, including 21 for 2.4 in <code>lms/tests/test_v24.py</code>: target counts and all stages; course 1 untouched by build,
+reset, stage, clock and snapshot; reset deletes only owned rows; snapshot and clock; switching is admin-only, demo-only,
+audited, returns and grants no admin rights; personas cannot sign in or be given a password; the presenter's password change
+ends "Return"; demo mail is captured and <code>demo.example</code> is refused before SMTP; TA marks are provisional until faculty release,
+with a notification; no enrolment across the boundary; demo people absent from Admin › People and search; the Centre's controls
+refuse a persona session; TA reflection feedback stays a draft; and the course decisions of December 2026 (quiz auto-submit,
+grading window, team split, Friday 23:59 rules, verified-only reminder email).</p>
+<h2 id="independent-qa-29-journeys-17">Independent QA (§29 journeys 1–7)</h2>
+<p>A separate agent clicked through every journey as a presenter: 10 PASS, 0 FAIL, 4 PARTIAL
+(<a href="/industry-practices-agentic-se/view/docs/demo/evidence/qa04-independent-report.html">report</a>). Fixed after the pass:</p>
+<table>
+<thead>
+<tr>
+<th>QA defect</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 Reset password on a persona trapped the presenter (major)</td>
+<td>Refused for demo accounts; switching clears any forced change</td>
+</tr>
+<tr>
+<td>2 A TA could not save reflection feedback (major)</td>
+<td>Allowed as marking; a TA's feedback stays a draft until faculty release it</td>
+</tr>
+<tr>
+<td>3 "Return to Demo Centre" nearly invisible (major)</td>
+<td>High-contrast underlined link in the banner</td>
+</tr>
+<tr>
+<td>4 Reset POSTed from a persona session crashed (major)</td>
+<td>The Centre's controls work only from the administrator's own session (403 otherwise)</td>
+</tr>
+<tr>
+<td>5 Clock and validation reachable from a persona session</td>
+<td>as 4</td>
+</tr>
+<tr>
+<td>6 "By" column showed a date</td>
+<td>Shows the TA's name and the time</td>
+</tr>
+<tr>
+<td>10 A persona's inbox showed all mail</td>
+<td>Only the persona's own mail</td>
+</tr>
+<tr>
+<td>17 No notice when reflection feedback is released</td>
+<td>The student is notified</td>
+</tr>
+</tbody>
+</table>
+<p>Known, minor and left for later: raw Markdown in assignment descriptions (7); past items in "Coming up" (8); "Since your last
+visit" always "Welcome!" for personas (9); the day label after "Advance one day" and due times after "Refresh" (11); validation
+shows legitimate changes in red (12); a few out-of-stage items in Week 10 and Completed (13); future weeks drawn as 0% (14); one
+duplicated seed task and Olivia's invitation outliving the team deadline (15); the demo course listed in Admin › Courses and
+Terms (16); a stale reflection reminder (17); snapshot delete without confirmation.</p>
+<h2 id="evidence">Evidence</h2>
+<p><code>docs/demo/evidence/</code>: 01 Demo Centre · 02 validation report · 03 student (Alex) at Week 6 · 04 Week 6 page · 05 team matrix
+(Sofia) · 06 TA grading, Tutorial A · 07 faculty "Provisional marks to approve" · 08 faculty individual analytics (Liam) ·
+09 team analytics · 10–11 demo inbox (Olivia; the captured invitation) · 12 demo administrator · 13 presenter's inbox.</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

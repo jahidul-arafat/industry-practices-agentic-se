@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zero-cost and privacy policy (LMS 2.5)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://orange-lms.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/ai-assistant/03-zero-cost-and-privacy-policy.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/ai-assistant/03-zero-cost-and-privacy-policy.md">source</a></p><h1 id="zero-cost-and-privacy-policy-lms-25">Zero-cost and privacy policy (LMS 2.5)</h1>
+<h2 id="strict-zero-cost-mode-on-and-it-cannot-be-switched-off">Strict zero-cost mode: on, and it cannot be switched off</h2>
+<ul>
+<li>No GPU, no central AI subscription, no paid API key, no paid vector database or gateway. The server stays CPU-only.
+  (Hosting, database, storage and network still cost what they cost; this policy is about AI inference.)</li>
+<li>Nothing runs on its own: an AI request is sent only when the user presses a ✨ button. Dashboards, the summary page,
+  settings and chat history never call a provider. A summary is reused until the facts behind it change.</li>
+<li><strong>OpenRouter</strong> (the only hosted provider whose price can be verified through its own API, see 01): a model is offered and
+  used only if its id ends in <code>:free</code> <strong>and</strong> every price item in OpenRouter's current model list
+  (<code>GET https://openrouter.ai/api/v1/models</code>, refreshed every 10 minutes) is exactly zero; missing or unknown prices,
+  <code>-1</code> (routers) and any price override are refused. Each request names one model, sends no fallback list, and sets
+  <code>provider.allow_fallbacks=false</code>, <code>max_price</code> 0 for prompt, completion, request and image, and
+  <code>data_collection="deny"</code>. After the call, the answering model must be the requested one, and the reported
+  <code>usage.cost</code> must be 0; anything above zero switches that user's AI off and nothing more is sent.</li>
+<li><strong>Approved endpoint</strong> (administrator list): https only, public addresses only, and the administrator records why it costs
+  users nothing (for example, hosted by the university). Its requests are labelled "approved as free", never "verified $0".</li>
+<li><strong>Free allowance used up</strong> (402/429): no retry, no other model, a clear message; the built-in assistant stays.</li>
+<li>The usage page says "Verified $0" only when the price list said free <strong>and</strong> the provider reported $0 for that request.</li>
+<li>Not offered: GitHub Models (retired 30 July 2026), GitHub Copilot (bills the user's plan; no $0 price), Gemini and Groq
+  (no price API; a billing-linked key is charged silently), Ollama on a laptop (the server cannot reach it; a browser-side
+  connection is a possible later feature).</li>
+</ul>
+<h2 id="privacy">Privacy</h2>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Sent to a personal provider?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Published course material excerpts (open weeks only)</td>
+<td>Yes, when relevant to the question (at most 3 short excerpts)</td>
+</tr>
+<tr>
+<td>Your task titles, course codes, deadlines, priorities, estimates, statuses</td>
+<td>Yes, minimised, after consent</td>
+</tr>
+<tr>
+<td>Counts for staff (to mark, without a team …) and analytics figures</td>
+<td>Yes, as numbers, without names</td>
+</tr>
+<tr>
+<td>Names, student IDs, e-mails, passwords</td>
+<td>Never</td>
+</tr>
+<tr>
+<td>Marks, submissions, private reflections, peer feedback, staff notes</td>
+<td>Never, except: a submission for a grading suggestion, only if the course turned on outside-provider grading (off by default), without the student's name, ID or e-mail</td>
+</tr>
+<tr>
+<td>Quiz questions during a graded attempt</td>
+<td>Never: AI is blocked while the attempt is open</td>
+</tr>
+<tr>
+<td>Answer keys, unreleased marks, other students' records</td>
+<td>Never</td>
+</tr>
+</tbody>
+</table>
+<p>Connecting needs explicit consent on the settings page, which says what is shared. OpenRouter is asked to exclude
+providers that store or train on prompts (<code>data_collection: deny</code>); the provider's own terms still apply.</p>
+<h2 id="keys">Keys</h2>
+<p>Personal keys are encrypted with Fernet using <code>AI_KEY_KEK</code>, which is generated <strong>on the server</strong> and kept only in
+<code>/opt/agentic-se/.env</code> (never in git or the image); the owner's user id is bound into the ciphertext. Without
+<code>AI_KEY_KEK</code>, nobody can save a key (the built-in assistant still works). Keys are never logged, never shown again (only
+<code>••••••••</code> and the last 4 characters), stripped from provider error texts, and deleted on Disconnect. They are used only
+for their owner's own requests.</p>
+<h2 id="academic-integrity">Academic integrity</h2>
+<p>Course and assessment AI policies (Course setup › AI in this course) apply on the server; a personal key never overrides
+them. The AI drafts and explains; it never releases a grade, changes a deadline, voids an attempt, sends a message or
+changes a team. AI marks are suggestions with evidence; totals are recalculated by the LMS; the teacher saves and releases.</p>
+<h2 id="outbound-connections-ssrf-guard">Outbound connections (SSRF guard)</h2>
+<p>Only allow-listed hosts (openrouter.ai and approved endpoints), https only, no IP literals or credentials in URLs. The host
+is resolved by the LMS and every address must be public (private, loopback, link-local such as 169.254.169.254, CGNAT,
+multicast, reserved and IPv4-mapped forms are refused); the connection goes to that checked address with TLS verified for
+the host name. Each redirect is checked again (at most 3). 30-second timeout, 2 MB response cap. <code>AI_OUTBOUND=off</code> blocks
+everything (used in CI).</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

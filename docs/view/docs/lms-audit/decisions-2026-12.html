@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Course decisions, 18 December 2026 (course 1, CSE-AgenticSE)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://orange-lms.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/lms-audit/decisions-2026-12.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/lms-audit/decisions-2026-12.md">source</a></p><h1 id="course-decisions-18-december-2026-course-1-cse-agenticse">Course decisions, 18 December 2026 (course 1, CSE-AgenticSE)</h1>
+<p>Decided under Jahidul Arafat's delegation ("for deployment and any other decision dont need my approval"), recorded here with
+the reason for each, and applied in LMS 2.4.0 (migration <code>0010_course_decisions</code>, code and the Week 1–2 text).</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision</th>
+<th>Reason</th>
+<th>Where it is applied</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a</td>
+<td>The individual grade text no longer asks for "at least three commits". Real Git work stays on GitHub and is assessed by its quality, never by counting commits.</td>
+<td>A commit count rewards splitting work into many small commits and says nothing about the contribution; the course itself says counts must not measure individuals.</td>
+<td>Week 1 homework ("How it is assessed"), Week 2 homework</td>
+</tr>
+<tr>
+<td>b</td>
+<td>The LMS team charter, signed by every member, counts as the Gate 1 charter evidence.</td>
+<td>The charter moved into the LMS in 2.2; signatures there replace signing in the repository.</td>
+<td>Week 1 homework T1 and assessment table; Week 1 details "Feeds into"</td>
+</tr>
+<tr>
+<td>c</td>
+<td>Problem ranking (Week 1 T2) is a team document in the LMS (Team › Problem ranking, signed by every member), due Saturday 12:00 of Week 1. The SME assigns problems after the rankings and before the Week 2 class.</td>
+<td>Fixes the order problem a fresh reader found: rankings were due "before the Week 2 class" yet the SME was to assign "before Week 2", so assignment could come before the rankings.</td>
+<td><code>templates/problem-ranking.md</code> (created in the course at the next sync), Week 1 homework, details and lab plan</td>
+</tr>
+<tr>
+<td>d</td>
+<td>Teams of 4–5. A team of 3 only when the numbers do not divide evenly, with the LMS proposing the split. Names hidden in the matrix until the student joins. Formation closes at the end of Week 1, Friday 23:59 Asia/Dhaka.</td>
+<td>The course works in teams of 4–5 (five starting roles); small classes or late changes can leave a remainder.</td>
+<td>Course setting <code>team_rules</code> (min 4, max 5, <code>smaller_if_uneven</code>, <code>show_names</code> off, <code>deadline_rule</code> Week 1 Friday 23:59); the teacher's Teams page shows the proposed split</td>
+</tr>
+<tr>
+<td>e</td>
+<td>Peer feedback: communication, reliability, contribution to the work, collaboration, respect (1–5 each), plus "one thing they did well" and "one thing to improve". Ratings inform the 0.8–1.1 individual factor only through the teacher's review, never automatically.</td>
+<td>Short, behavioural questions; the LMS has never turned ratings into marks, and this keeps it so.</td>
+<td>An inactive "Peer feedback" form in course 1: a teacher sets its dates and opens it; Week 2 homework wording</td>
+</tr>
+<tr>
+<td>f</td>
+<td>Weekly reflections are due Friday 23:59 Asia/Dhaka.</td>
+<td>One fixed weekly rhythm, aligned with the team deadline.</td>
+<td>Course setting <code>reflection_due</code> (Friday 23:59); Week 1 homework and details</td>
+</tr>
+<tr>
+<td>g</td>
+<td>LMS-019: when a quiz time limit runs out the attempt is submitted automatically, with a 30-second network grace. Answers already saved count.</td>
+<td>A flag after the fact left the teacher to decide case by case; auto-submit is predictable for students.</td>
+<td>Autosave while answering, countdown, automatic submission, and a server rule: after the limit + 30 s only saved answers count; a sweep submits abandoned attempts</td>
+</tr>
+<tr>
+<td>h</td>
+<td>LMS-042: each term has "grading until" = term end + 14 days. Staff may still mark until then; the course is read-only after it. Students are read-only from the day after the term ends.</td>
+<td>Work handed in on the last day must be markable without moving the term end.</td>
+<td><code>terms.grading_until</code> (set for existing terms with an end date; editable in Admin › Terms); only marking actions are allowed in the window</td>
+</tr>
+<tr>
+<td>—</td>
+<td>Reminders ON for course 1, in the LMS and by email; email only to verified addresses.</td>
+<td>Students asked for reminders; unverified addresses may be wrong.</td>
+<td>Course setting <code>features.reminders</code>; reminder email requires a verified address on every course</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Dates.</strong> Course 1's term (2026-27) has no start date in the LMS yet. The Friday 23:59 rules are stored as rules ("Week 1,
+Friday 23:59"; "Friday of each week, 23:59") and become real dates as soon as an administrator enters the term start date in
+Admin › Terms. Until then no team deadline or reflection due time is shown.</p>
+<p><strong>Not changed.</strong> Marks, attempts, submissions, people and enrolments of course 1. The peer feedback form is created switched
+off. LMS-019 and LMS-042 move from REQUIRES_POLICY_DECISION to FIXED in 2.4.0.</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

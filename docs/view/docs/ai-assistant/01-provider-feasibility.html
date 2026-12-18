@@ -1,0 +1,402 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Provider feasibility for a BYOK AI gateway in STRICT ZERO-COST MODE</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://orange-lms.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/ai-assistant/01-provider-feasibility.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/ai-assistant/01-provider-feasibility.md">source</a></p><!-- Research by an independent agent on 2026-12-18 from official documentation only; GitHub Models retirement re-checked by hand the same day (github.blog changelog 2026-07-01). -->
+<h1 id="provider-feasibility-for-a-byok-ai-gateway-in-strict-zero-cost-mode">Provider feasibility for a BYOK AI gateway in STRICT ZERO-COST MODE</h1>
+<p>Research date: 2026-12-18. Sources are official docs or official changelogs only. Every URL below was fetched on 2026-12-18 ("verified 2026-12-18"). If the official docs are silent on something, this file says "not documented". Quotes are short phrases; everything else is paraphrased.</p>
+<p>Headline findings
+- <strong>GitHub Models was retired on 30 July 2026.</strong> Its playground, catalog, inference API and BYOK are gone for every customer. It cannot be a provider.
+- <strong>OpenRouter is the only hosted provider whose public API lets the gateway check that a model's price is $0</strong> (string <code>"0"</code> in <code>pricing.*</code>). It also reports <code>usage.cost</code> on every response and has a free-only router.
+- Gemini, Groq and Copilot have no API that returns a per-model price or says whether a key is on a free plan. Under the strict rule they cannot be used on the hosted server.
+- Ollama costs nothing when the model runs locally. A remote server cannot reach it unless the student exposes it. The only sensible route is a connection from the student's browser to their own machine.</p>
+<hr />
+<h2 id="1-openrouter">1. OpenRouter</h2>
+<h3 id="a-models-list-endpoint">(a) Models list endpoint</h3>
+<ul>
+<li><code>GET https://openrouter.ai/api/v1/models</code>. No auth needed; a Bearer key may be sent. <code>GET /api/v1/models/user</code> requires auth. Per-provider endpoints: <code>GET /api/v1/models/{author}/{slug}/endpoints</code>, auth optional. Each record has <code>provider_name</code>, <code>tag</code>, <code>context_length</code>, <code>pricing</code> (<code>prompt</code>, <code>completion</code>), <code>quantization</code>, <code>status</code>, <code>uptime_last_30m</code>, <code>supported_parameters</code>.</li>
+<li>Model object: <code>id</code>, <code>canonical_slug</code>, <code>name</code>, <code>created</code>, <code>description</code>, <code>context_length</code>, <code>architecture</code> (<code>input_modalities</code>, <code>output_modalities</code>, <code>tokenizer</code>, <code>instruct_type</code>), <code>pricing</code>, <code>top_provider</code> (<code>context_length</code>, <code>max_completion_tokens</code>, <code>is_moderated</code>), <code>per_request_limits</code> (object or null; sub-fields not documented), <code>supported_parameters</code> (string[]), <code>default_parameters</code>, <code>expiration_date</code>, optional <code>benchmarks</code>.</li>
+<li>Pricing object. <strong>Every value is a string</strong>, in USD per unit:</li>
+<li><code>prompt</code> is USD per input token. <code>completion</code> is USD per output token.</li>
+<li><code>request</code> is a fixed USD charge per API request. <code>image</code> is USD per image input. <code>web_search</code> is USD per web search operation.</li>
+<li><code>internal_reasoning</code> is USD per reasoning token.</li>
+<li><code>input_cache_read</code> and <code>input_cache_write</code> are USD per cached input token read or written.</li>
+<li><code>overrides</code> is an array of conditional prices, applied by <code>min_prompt_tokens</code>, <code>utc_start</code>/<code>utc_end</code> (HHMM) and <code>utc_days</code>. A key missing from an override inherits the base price.</li>
+<li><code>"0"</code> means free. <code>"-1"</code> on <code>prompt</code>/<code>completion</code> means no fixed price (routers such as <code>openrouter/auto</code>).</li>
+<li>Unit trap: the <code>/models</code> query filters <code>min_price</code>/<code>max_price</code> and the request-body <code>provider.max_price</code> are in <strong>$ per million tokens</strong>. The <code>pricing.*</code> strings are <strong>$ per token</strong>.</li>
+<li>URLs: https://openrouter.ai/docs/guides/overview/models ; https://openrouter.ai/docs/api-reference/list-available-models (verified 2026-12-18)</li>
+</ul>
+<h3 id="b-how-free-models-are-identified">(b) How free models are identified</h3>
+<ul>
+<li>Free variants have IDs ending in <code>:free</code> (e.g. <code>meta-llama/llama-3.2-3b-instruct:free</code>). A free variant is a separate catalog entry with its own pricing, context length and endpoints. Its pricing values are <code>"0"</code>.</li>
+<li>The Free Models Router <code>openrouter/free</code> picks a model at random from the free models currently available. It narrows the pool to models that support the request's features (images, tools, structured outputs). The response <code>model</code> field names the model that answered.</li>
+<li>Safe test for zero-cost mode: the id ends with <code>:free</code> <strong>and</strong> every key in <code>pricing</code> equals <code>"0"</code> <strong>and</strong> <code>pricing.overrides</code> is absent, empty, or all-zero. Reject <code>"-1"</code>.</li>
+<li>URLs: https://openrouter.ai/docs/guides/routing/model-variants/free ; https://openrouter.ai/docs/guides/routing/routers/free-router (verified 2026-12-18)</li>
+</ul>
+<h3 id="c-free-model-rate-limits">(c) Free-model rate limits</h3>
+<ul>
+<li>20 requests per minute for every account.</li>
+<li>Requests per day: 50 if all-time credit purchases are below 10, and 1000 if they are at least 10. The docs note that the higher ceiling starts slightly below the threshold.</li>
+<li>The tier depends on all-time credits purchased and is independent of <code>is_free_tier</code>.</li>
+<li>A negative credit balance can cause <code>402</code> errors, "including for free models". BYOK requests and exempt accounts are not limited by the free-model counter.</li>
+<li>URL: https://openrouter.ai/docs/api-reference/limits (verified 2026-12-18)</li>
+</ul>
+<h3 id="d-current-keys-usage-limits-and-credits">(d) Current key's usage, limits and credits</h3>
+<ul>
+<li><code>GET https://openrouter.ai/api/v1/key</code> with <code>Authorization: Bearer &lt;key&gt;</code>. Fields under <code>data</code>:</li>
+<li><code>label</code></li>
+<li><code>limit</code> (USD spending limit), <code>usage</code> (USD), <code>usage_daily</code>, <code>usage_weekly</code>, <code>usage_monthly</code></li>
+<li><code>limit_remaining</code>, <code>limit_reset</code>, <code>include_byok_in_limit</code></li>
+<li><code>byok_usage</code> and its daily, weekly and monthly variants</li>
+<li><code>is_free_tier</code>, which the spec defines as whether the user "has paid for credits before"</li>
+<li><code>rate_limit</code>, deprecated, always -1</li>
+<li><code>free_model_daily_requests</code> with <code>limit</code>, <code>used</code>, <code>remaining</code></li>
+<li><code>budgets</code>, <code>effective_budget</code>, <code>data_policy</code>, <code>allowed_data_regions</code></li>
+<li><code>is_management_key</code>, <code>is_provisioning_key</code> (deprecated), <code>expires_at</code>, <code>creator_user_id</code>, <code>organization_id</code>, <code>workspace_id</code></li>
+<li><code>GET /api/v1/credits</code> returns <code>total_credits</code> and <code>total_usage</code>. It needs a management or admin key and returns 403 for ordinary inference keys, so a gateway using a student's ordinary key should not rely on it.</li>
+<li>The older path <code>/api/v1/auth/key</code> is not documented in the pages fetched. Use <code>/api/v1/key</code>.</li>
+<li>URLs: https://openrouter.ai/docs/api/api-reference/api-keys/get-current-key ; https://openrouter.ai/docs/api-reference/limits (verified 2026-12-18)</li>
+</ul>
+<h3 id="e-preventing-fallback-or-routing-to-paid-models">(e) Preventing fallback or routing to paid models</h3>
+<ul>
+<li><code>models</code> array (fallback list): if the first model fails, OpenRouter tries the next in order. By default <strong>any</strong> error triggers fallback (context length, moderation, rate limit, downtime). You are billed at the price of the model that served the request, named in the response <code>model</code>.</li>
+<li>The docs warn that a <code>:free</code> model in a fallback list can fall back to a paid model, billed at the paid rate. To stay free, list <strong>only <code>:free</code> models</strong>.</li>
+<li><code>route</code>: not documented in the pages fetched. Do not send it.</li>
+<li><code>provider</code> preferences:</li>
+<li><code>allow_fallbacks</code> (default <code>true</code>): set it to <code>false</code>.</li>
+<li><code>require_parameters</code> (default <code>false</code>): set it to <code>true</code> so the request only goes to endpoints that support <code>response_format</code> and other sent parameters.</li>
+<li><code>data_collection</code>: <code>"allow"</code> (default) or <code>"deny"</code>. <code>"deny"</code> keeps the request on providers that do not collect user data.</li>
+<li><code>zdr: true</code> limits routing to Zero Data Retention endpoints.</li>
+<li>Other fields: <code>only</code>, <code>ignore</code>, <code>order</code>, <code>sort</code>, <code>quantizations</code>.</li>
+<li><code>max_price</code> is a <strong>hard</strong> limit: if no endpoint is within it, the request does not run. It takes <code>prompt</code> and <code>completion</code> in $ per million tokens, plus <code>request</code> and <code>image</code>. Send <code>{"prompt":0,"completion":0,"request":0,"image":0}</code> as defence in depth. The docs say endpoints with no listed per-request price count as 0 for <code>request</code>.</li>
+<li><code>openrouter/free</code> used <strong>on its own</strong> falls back only to other free models.</li>
+<li>URLs: https://openrouter.ai/docs/guides/routing/model-fallbacks ; https://openrouter.ai/docs/features/provider-routing ; https://openrouter.ai/docs/features/model-routing (verified 2026-12-18)</li>
+</ul>
+<h3 id="f-structured-output-and-streaming">(f) Structured output and streaming</h3>
+<ul>
+<li>Chat Completions takes <code>response_format: {"type":"json_schema","json_schema":{"name":..., "strict":true, "schema":{...}}}</code>. The Responses API uses <code>text.format</code> instead.</li>
+<li>Support is set <strong>per endpoint</strong>, so pair it with <code>provider.require_parameters: true</code>.</li>
+<li>You can filter the catalog with <code>supported_parameters</code> containing <code>structured_outputs</code>. Strict enforcement varies by provider, so always validate.</li>
+<li>Streaming: send <code>stream: true</code> and you get SSE.</li>
+<li>Ignore comment lines starting with <code>:</code> such as "OPENROUTER PROCESSING".</li>
+<li>A final chunk carrying <code>usage</code> arrives just before <code>[DONE]</code>.</li>
+<li>An error mid-stream arrives as a top-level <code>error</code> with <code>finish_reason: "error"</code>, even though the HTTP status was 200.</li>
+<li>The <code>X-Generation-Id</code> header carries the generation id.</li>
+<li>Structured output can be streamed; the partial JSON becomes valid when complete.</li>
+<li>URLs: https://openrouter.ai/docs/features/structured-outputs ; https://openrouter.ai/docs/api/reference/streaming (verified 2026-12-18)</li>
+</ul>
+<h3 id="g-usage-and-cost-reporting">(g) Usage and cost reporting</h3>
+<ul>
+<li>Usage is now <strong>always included</strong> in every response. <code>usage: {include: true}</code> and <code>stream_options.include_usage</code> are deprecated and have no effect.</li>
+<li>Chat Completions <code>usage</code> fields:</li>
+<li><code>prompt_tokens</code>, <code>completion_tokens</code>, <code>total_tokens</code></li>
+<li><code>prompt_tokens_details</code> (<code>cached_tokens</code>, <code>cache_write_tokens</code>, <code>audio_tokens</code>)</li>
+<li><code>completion_tokens_details.reasoning_tokens</code></li>
+<li><strong><code>cost</code></strong> (USD charged) and <code>cost_details</code> (<code>upstream_inference_cost</code>, <code>upstream_inference_prompt_cost</code>, <code>upstream_inference_completions_cost</code>)</li>
+<li>The Responses API also shows <code>is_byok</code>.</li>
+<li>After the fact: <code>GET https://openrouter.ai/api/v1/generation?id=gen-...</code> with Bearer auth. Fields under <code>data</code>:</li>
+<li>cost: <code>total_cost</code>, <code>usage</code>, <code>cache_discount</code>, <code>upstream_inference_cost</code></li>
+<li>tokens: <code>tokens_prompt</code>, <code>tokens_completion</code>, <code>native_tokens_*</code></li>
+<li>routing: <code>model</code>, <code>provider_name</code>, <code>router</code>, <code>is_byok</code>, <code>provider_responses</code> (fallback attempts)</li>
+<li>other: <code>finish_reason</code>, <code>streamed</code>, <code>cancelled</code>, <code>latency</code>, and more</li>
+<li>Cancellation: aborting a stream stops billing only on providers that support it. Non-streaming requests are always billed in full. For free models this doesn't matter.</li>
+<li>URLs: https://openrouter.ai/docs/use-cases/usage-accounting ; https://openrouter.ai/docs/api/api-reference/generations/get-generation (verified 2026-12-18)</li>
+</ul>
+<h3 id="h-error-codes">(h) Error codes</h3>
+<ul>
+<li><strong>429</strong>: <code>error.metadata.error_type</code> is <code>rate_limit_exceeded</code>. Free-model 429s carry <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code> and <code>X-RateLimit-Reset</code>. <code>Retry-After</code> appears when providers send a hint. A 429 mid-stream arrives as an SSE event with <code>finish_reason: "error"</code>. <code>error.metadata.provider_code</code> may hold the upstream code.</li>
+<li><strong>402</strong>: check <code>error.metadata.limit_source</code>, which is one of:</li>
+<li><code>openrouter_credits</code>; if <code>reason</code> is <code>weight_exceeds_budget</code>, retrying won't help</li>
+<li><code>openrouter_key_limit</code></li>
+<li><code>openrouter_in_flight_budget</code>, with reason <code>in_flight_budget_exhausted</code>; honour <code>Retry-After</code></li>
+<li>A 402 can occur on free models if the balance is negative.</li>
+<li>URL: https://openrouter.ai/docs/api-reference/limits (verified 2026-12-18)</li>
+</ul>
+<h3 id="i-privacy-and-data-policy-for-free-models">(i) Privacy and data policy for free models</h3>
+<ul>
+<li>OpenRouter does not store prompts or responses by default. Exceptions: opt-in logging, content flagged as potential CSAM, and Safety Retention endpoints. It always stores metadata such as token counts and latency.</li>
+<li>It samples a small number of prompts for categorization, stored anonymously unless the user opted in to training. There is an opt-in training use with a 1% discount, off by default.</li>
+<li>Each provider has its own policy, shown per endpoint. The account privacy settings have "separate settings for paid and free models".</li>
+<li>If the user opts out of training, OpenRouter will not route to providers that train.</li>
+<li>The docs do not say that all free models train on prompts. They do say policies vary and that "there are exceptions" to non-training. Some free-model listings state that the creator or provider logs prompts. The free-variant page itself does not cover data policy.</li>
+<li>Gateway rule: send <code>provider.data_collection: "deny"</code> (and optionally <code>zdr: true</code>). Tell students that some free endpoints may then be unavailable and that the request fails rather than falling back.</li>
+<li>URLs: https://openrouter.ai/docs/guides/privacy/provider-logging ; https://openrouter.ai/docs/guides/privacy/data-collection (verified 2026-12-18)</li>
+</ul>
+<hr />
+<h2 id="2-github-models-retired-not-usable">2. GitHub Models: retired, not usable</h2>
+<ul>
+<li>The official docs say that as of 30 July 2026 GitHub Models "has been fully retired". The playground, model catalog, inference API and BYOK are "no longer available to any customer". The docs point to Azure/Microsoft AI Foundry and GitHub Copilot instead.</li>
+<li>The changelog of 1 July 2026 announced the retirement, with brownouts on 16 and 23 July. The changelog of 30 July 2026 confirmed it.</li>
+<li>The REST reference pages for inference and catalog now show only the retirement notice. Endpoint, token permission, rate-limit tiers, structured output, streaming and data retention are <strong>not documented</strong> any more. Those questions are moot.</li>
+<li>Verdict: <strong>not feasible.</strong> Remove it from the gateway.</li>
+<li>URLs (verified 2026-12-18):</li>
+<li>https://docs.github.com/en/github-models</li>
+<li>https://docs.github.com/en/github-models/use-github-models/prototyping-with-ai-models</li>
+<li>https://docs.github.com/en/rest/models/inference</li>
+<li>https://docs.github.com/en/rest/models/catalog</li>
+<li>https://blog.github.com/changelog/2026-07-30-github-models-is-now-retired/</li>
+<li>https://github.blog/changelog/2026-07-01-github-models-is-being-fully-retired-on-july-30-2026/ (seen in search results)</li>
+</ul>
+<hr />
+<h2 id="3-github-copilot">3. GitHub Copilot</h2>
+<ul>
+<li><strong>An official API exists: the Copilot SDK.</strong></li>
+<li>It was announced in public preview on 2 April 2026. A changelog index lists it as generally available from 2 June. Its docs cover deploying to production.</li>
+<li>Languages: TypeScript, Python, Go, .NET, Java, Rust.</li>
+<li>For backend services, you run the Copilot CLI in headless server mode (<code>copilot --headless --port ...</code>), loopback only by default, and the SDK connects to it.</li>
+<li>For shared servers, the multi-tenancy docs recommend <code>mode: "empty"</code> and warn against the default <code>copilot-cli</code> mode.</li>
+<li><strong>Authentication options:</strong></li>
+<li><strong>GitHub OAuth App or GitHub App, per user.</strong> The server exchanges the code for a user token (<code>gho_</code> / <code>ghu_</code>, or fine-grained <code>github_pat_</code>; classic <code>ghp_</code> is unsupported). It passes a per-session token, so requests run under that user's identity and are charged to <strong>that user's Copilot plan</strong>. "Copilot subscription required." Rate limits are per user. The app must store and refresh tokens.</li>
+<li><strong>Server-to-server.</strong> A GitHub App installation token, billed to the organization. GA per a changelog of 3 December 2026.</li>
+<li><strong>BYOK.</strong> Billed by the model provider.</li>
+<li><strong>Billing:</strong></li>
+<li>Since 1 June 2026 Copilot uses usage-based billing with GitHub AI Credits. Plans: Free, Student, Pro, Pro+, Max, Business and Enterprise.</li>
+<li>Free and Student include an allowance with auto model selection only; the amount is not stated on the plans page.</li>
+<li>After the allowance, individuals can set a budget, charged at $0.01 per AI credit. Whether a budget exists by default is not documented, and neither is whether Free or Student users can buy extra usage.</li>
+<li>Annual Pro and Pro+ subscribers stay on legacy premium requests ($0.04 per extra request) until renewal.</li>
+<li>Whether SDK usage consumes AI credits is not documented on the individual billing page. The SDK docs only say a subscription is required.</li>
+<li><strong>No API returns a per-request price or confirms that a call cost $0.</strong> Not documented.</li>
+<li><strong>Terms:</strong></li>
+<li>The Copilot section of the Additional Products terms only points to the governing terms: the Generative AI Services Terms, or Section J of the GitHub Terms of Service.</li>
+<li>The pages fetched contain no explicit clause on using Copilot tokens outside supported clients (not documented there).</li>
+<li>The general ToS lets GitHub suspend API access for abuse or excessive use, at its sole discretion.</li>
+<li>Unofficial "Copilot as an OpenAI API" proxies are not supported by GitHub. Community threads report suspensions, but those threads are not policy text.</li>
+<li><strong>Verdict for a hosted LMS:</strong></li>
+<li>Technically feasible <strong>only</strong> through the official SDK with per-user OAuth.</li>
+<li><strong>Not feasible under STRICT ZERO-COST:</strong> the cost lands on the student's plan, it cannot be shown to be $0 through an API, and overage is possible if a budget is set.</li>
+<li>Do not use any reverse-engineered Copilot token proxy.</li>
+<li>URLs (verified 2026-12-18):</li>
+<li>https://docs.github.com/en/copilot/how-tos/copilot-sdk</li>
+<li>https://docs.github.com/en/copilot/how-tos/copilot-sdk/auth/authenticate</li>
+<li>https://docs.github.com/en/copilot/how-tos/copilot-sdk/setup/github-oauth</li>
+<li>https://docs.github.com/en/copilot/get-started/plans</li>
+<li>https://docs.github.com/en/copilot/concepts/billing-and-usage/individuals/billing</li>
+<li>https://docs.github.com/en/copilot/concepts/billing/copilot-requests</li>
+<li>https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features</li>
+<li>Seen in search results: https://docs.github.com/en/copilot/how-tos/copilot-sdk/set-up-copilot-sdk/backend-services ; https://docs.github.com/en/copilot/how-tos/copilot-sdk/setup/multi-tenancy ; https://blog.github.com/changelog/2026-04-02-copilot-sdk-in-public-preview/ ; https://blog.github.com/changelog/2026-12-03-github-copilot-server-to-server-authentication-is-now-generally-available/ ; https://blog.github.com/changelog/2026-06-01-updates-to-github-copilot-billing-and-plans/</li>
+</ul>
+<hr />
+<h2 id="4-google-gemini-api">4. Google Gemini API</h2>
+<p>Note: the ai.google.dev/gemini-api/docs/<em> URLs now redirect (301) to aistudio.google.com/docs/</em>.</p>
+<ul>
+<li><strong>Free tier exists.</strong> It needs an active project or a free trial; some projects need verification.</li>
+<li>The pricing page lists many Flash, Flash-Lite, Live, TTS and Transcribe models with free input and output on the Free Tier. Pro-class, image and Batch/Flex/Priority options are not free.</li>
+<li>The model list changes, so check it at the time you use it.</li>
+<li><strong>Rate limits:</strong></li>
+<li>Measured in RPM, TPM (input) and RPD, and sometimes IPM or TPD. Limits apply <strong>per project</strong>, not per key. RPD resets at midnight Pacific.</li>
+<li>Tiers: Free, then Tier 1, 2 and 3 (automatic upgrade).</li>
+<li>Actual limits appear in the AI Studio dashboard and are "not guaranteed".</li>
+<li>Exceeding a limit returns HTTP 429 <code>RESOURCE_EXHAUSTED</code>. Prepaid credits at $0 return 402.</li>
+<li><strong>Billing:</strong></li>
+<li>The tier is set per billing account. A key in a billing-linked project is on the <strong>paid</strong> tier and is charged. Unlinking returns the project to free.</li>
+<li><strong>There is no documented API to tell whether a key is free-tier</strong>; the AI Studio UI shows it.</li>
+<li><strong>Price via API:</strong> no.</li>
+<li>The native <code>GET /v1beta/models</code> returns <code>name</code>, <code>baseModelId</code>, <code>version</code>, <code>displayName</code>, <code>description</code>, <code>inputTokenLimit</code>, <code>outputTokenLimit</code>, <code>supportedGenerationMethods</code>, <code>temperature</code>, <code>maxTemperature</code>, <code>topP</code>, <code>topK</code> and <code>thinking</code>. There is no price or free-tier field.</li>
+<li>The OpenAI-compatible <code>/models</code> has no pricing either.</li>
+<li><strong>OpenAI-compatible endpoint:</strong> base URL <code>https://generativelanguage.googleapis.com/v1beta/openai/</code> with the API key as Bearer. It supports <code>chat/completions</code>, <code>stream: true</code>, <code>response_format</code> with a schema via <code>parse</code>, and <code>GET /models</code>.</li>
+<li><strong>Structured output:</strong> JSON Schema supported, a subset only, and it can be streamed.</li>
+<li><strong>Data use:</strong></li>
+<li>Unpaid Services: prompts and responses are used to improve products, human reviewers may read them, and "Do not submit sensitive, confidential, or personal information".</li>
+<li>Paid: not used to improve products.</li>
+<li><strong>Users must be 18+.</strong> Apps aimed at or likely used by under-18s are prohibited.</li>
+<li>Serving users in the EEA, Switzerland or UK requires Paid Services.</li>
+<li>These matter for a university LMS: minors, FERPA-style data, and international students.</li>
+<li>Verdict: free tier exists, but the price <strong>cannot be verified via API</strong> and the key's tier cannot be detected. A student key from a billed project would be charged silently. <strong>Not allowed under strict zero-cost.</strong></li>
+<li>URLs (verified 2026-12-18):</li>
+<li>https://aistudio.google.com/docs/rate-limits</li>
+<li>https://aistudio.google.com/docs/pricing</li>
+<li>https://aistudio.google.com/docs/billing</li>
+<li>https://aistudio.google.com/docs/openai</li>
+<li>https://aistudio.google.com/docs/structured-output</li>
+<li>https://aistudio.google.com/api-reference/models</li>
+<li>https://aistudio.google.com/docs/terms</li>
+<li>Original ai.google.dev URLs, which redirect: https://ai.google.dev/gemini-api/docs/rate-limits ; https://ai.google.dev/gemini-api/docs/pricing ; https://ai.google.dev/gemini-api/terms</li>
+</ul>
+<hr />
+<h2 id="5-groq">5. Groq</h2>
+<ul>
+<li><strong>Free tier:</strong> a "Free Plan" with its own limits table. Upgrading to the Developer plan needs a valid payment method, which implies Free needs none; the docs don't say so outright. Charges apply to Developer-tier usage.</li>
+<li><strong>Rate limits:</strong></li>
+<li>Measured in RPM, RPD, TPM, TPD (plus ASH and ASD for audio), per model, <strong>per organization</strong>.</li>
+<li>Headers: <code>x-ratelimit-limit-requests</code> and <code>x-ratelimit-remaining-requests</code> (RPD), <code>x-ratelimit-limit-tokens</code> and <code>x-ratelimit-remaining-tokens</code> (TPM), <code>x-ratelimit-reset-*</code>.</li>
+<li>Exceeding a limit returns 429 with <code>retry-after</code> in seconds.</li>
+<li>The extracted table did not clearly separate Free from Developer numbers, so the exact free numbers are unconfirmed; check the account limits page.</li>
+<li><strong>OpenAI-compatible base URL:</strong> <code>https://api.groq.com/openai/v1</code>.</li>
+<li>These fields return 400: <code>logprobs</code>, <code>logit_bias</code>, <code>top_logprobs</code>, <code>messages[].name</code>, and <code>n</code> other than 1.</li>
+<li>A Responses API is also available.</li>
+<li><strong>Models endpoint:</strong> <code>GET https://api.groq.com/openai/v1/models</code> with Bearer auth. Response fields are not documented. <strong>Pricing is not exposed via the API</strong>; it appears only on the docs Models page as "PRICE PER 1M TOKENS".</li>
+<li><strong>Structured output:</strong> <code>response_format</code> <code>json_schema</code>. <code>strict: true</code> (constrained decoding) works only on a few models, e.g. <code>openai/gpt-oss-20b</code> and <code>openai/gpt-oss-120b</code>. Other models get JSON Object mode. <strong>Streaming is not supported with Structured Outputs</strong>, and neither is tool use.</li>
+<li><strong>Data:</strong></li>
+<li>By default Groq does not retain inference data. It may log temporarily for troubleshooting or abuse investigations, up to 30 days.</li>
+<li>ZDR is available to all customers in Data Controls. Data is stored in US GCP.</li>
+<li>Training use is not documented on that page.</li>
+<li><strong>Billing or plan via API:</strong> not documented; the Dashboard only.</li>
+<li>Verdict: free plan exists, but the price and plan <strong>cannot be verified via API</strong>. <strong>Not allowed under strict zero-cost.</strong></li>
+<li>URLs (verified 2026-12-18):</li>
+<li>https://console.groq.com/docs/rate-limits</li>
+<li>https://console.groq.com/docs/openai</li>
+<li>https://console.groq.com/docs/models</li>
+<li>https://console.groq.com/docs/structured-outputs</li>
+<li>https://console.groq.com/docs/your-data</li>
+<li>https://console.groq.com/docs/billing-faqs</li>
+</ul>
+<hr />
+<h2 id="6-ollama">6. Ollama</h2>
+<ul>
+<li><strong>OpenAI-compatible API</strong> at <code>http://localhost:11434/v1/</code>.</li>
+<li>Endpoints: <code>/v1/chat/completions</code>, <code>/v1/completions</code>, <code>/v1/models</code>, <code>/v1/embeddings</code>, <code>/v1/responses</code> (non-stateful), and audio.</li>
+<li>Streaming is supported, with <code>stream_options.include_usage</code>.</li>
+<li>An API key must be sent but is ignored locally.</li>
+<li><strong>Structured output:</strong> native <code>format</code> (JSON schema) on <code>/api/chat</code>. The docs say <code>response_format</code> also works via the OpenAI API but give no example of the type. Ollama's cloud does not support structured outputs.</li>
+<li><strong>Network reach:</strong></li>
+<li>By default Ollama binds to <code>127.0.0.1:11434</code>, so a remote LMS server cannot reach it.</li>
+<li>Exposing it requires the user to act: set <code>OLLAMA_HOST</code> (e.g. <code>0.0.0.0:11434</code>), or put it behind a proxy or tunnel. The docs give examples for Nginx, ngrok (<code>--host-header="localhost:11434"</code>) and Cloudflare Tunnel.</li>
+<li>Built-in authentication is not documented, so exposure is risky.</li>
+<li><strong>CORS:</strong> by default Ollama allows cross-origin requests from <code>127.0.0.1</code> and <code>0.0.0.0</code>. Other origins, such as the LMS web origin or <code>chrome-extension://*</code>, must be added to <code>OLLAMA_ORIGINS</code>.</li>
+<li><strong>Implication:</strong></li>
+<li>The only practical zero-cost route is <strong>browser-side</strong>. The LMS page, running on the student's machine, calls <code>http://localhost:11434</code>, after the student adds the LMS origin to <code>OLLAMA_ORIGINS</code>.</li>
+<li>Browser limits on an HTTPS page calling an HTTP localhost (mixed content, local-network-access prompts) are <strong>not documented by Ollama</strong>. Test this in the target browsers.</li>
+<li><strong>Ollama Cloud models</strong> (signed-in, or <code>https://ollama.com/v1</code> with <code>OLLAMA_API_KEY</code>):</li>
+<li>Free or paid status and free-plan limits are not documented on the cloud page, which points to a Usage page for "balances, plans".</li>
+<li>Ollama says "We do not use them to train models".</li>
+<li><strong>Treat cloud models as excluded under strict zero-cost.</strong></li>
+<li>URLs (verified 2026-12-18): https://docs.ollama.com/faq ; https://docs.ollama.com/api/openai-compatibility ; https://docs.ollama.com/capabilities/structured-outputs ; https://docs.ollama.com/cloud</li>
+</ul>
+<hr />
+<h2 id="matrix">Matrix</h2>
+<table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>Official API</th>
+<th>Auth</th>
+<th>Free usage</th>
+<th>Price verifiable via API</th>
+<th>Structured output</th>
+<th>Streaming</th>
+<th>Data/training note</th>
+<th>Billing risk</th>
+<th>Verdict for strict zero-cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenRouter</td>
+<td>Yes, OpenAI-style <code>https://openrouter.ai/api/v1/chat/completions</code></td>
+<td>Bearer API key (student's)</td>
+<td><code>:free</code> variants and <code>openrouter/free</code>; 20 RPM; 50 RPD (&lt;10 credits bought) or 1000 RPD (≥10)</td>
+<td><strong>Yes.</strong> <code>GET /api/v1/models</code> <code>pricing.*</code> strings <code>"0"</code>; response <code>usage.cost</code>; <code>GET /api/v1/generation?id=</code> <code>total_cost</code></td>
+<td>Yes, <code>response_format</code> <code>json_schema</code> (per endpoint; use <code>require_parameters</code>)</td>
+<td>Yes (SSE, final usage chunk)</td>
+<td>No storage by default; provider policies vary, some free endpoints log or train; use <code>data_collection:"deny"</code> / <code>zdr:true</code></td>
+<td>Low if you send only <code>:free</code> ids (or <code>openrouter/free</code>), no paid models in <code>models</code>, <code>allow_fallbacks:false</code>, <code>max_price</code> 0; 402 possible if balance is negative</td>
+<td><strong>Feasible (primary)</strong></td>
+</tr>
+<tr>
+<td>GitHub Models</td>
+<td><strong>Retired 30 Jul 2026</strong></td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td>n/a</td>
+<td><strong>Not feasible (service gone)</strong></td>
+</tr>
+<tr>
+<td>GitHub Copilot</td>
+<td>Copilot SDK (GA per changelog), per-user OAuth or server-to-server</td>
+<td><code>gho_</code>/<code>ghu_</code>/fine-grained <code>github_pat_</code> per user; GitHub App installation token</td>
+<td>Free and Student plans have an AI-credit allowance (amount not stated)</td>
+<td><strong>No</strong> (no per-call price API)</td>
+<td>Not documented for SDK</td>
+<td>Not documented in pages read</td>
+<td>Governed by GitHub AI terms (not detailed here)</td>
+<td>Charges the student's plan; overage at $0.01/credit if budget set; org billing for server-to-server</td>
+<td><strong>Not feasible for strict zero-cost</strong> (possible only as an opt-in "user pays" mode)</td>
+</tr>
+<tr>
+<td>Google Gemini</td>
+<td>Yes, native + OpenAI-compatible <code>.../v1beta/openai/</code></td>
+<td>API key (Bearer for OpenAI-compatible)</td>
+<td>Free tier on many Flash/Lite models, per-project RPM/TPM/RPD</td>
+<td><strong>No</strong> (no price field; key tier not detectable via API)</td>
+<td>Yes (JSON Schema subset)</td>
+<td>Yes</td>
+<td>Free tier: used to improve products, human review; 18+ only; EEA/UK/CH users need Paid</td>
+<td>High: a key from a billed project is charged silently</td>
+<td><strong>Not feasible under strict rule</strong></td>
+</tr>
+<tr>
+<td>Groq</td>
+<td>Yes, OpenAI-compatible <code>https://api.groq.com/openai/v1</code></td>
+<td>Bearer API key</td>
+<td>Free Plan, per-org limits</td>
+<td><strong>No</strong> (pricing only on docs page)</td>
+<td>Yes (<code>strict</code> on few models); <strong>not with streaming</strong></td>
+<td>Yes (not with structured output)</td>
+<td>No retention by default; up to 30 days for abuse/troubleshooting; ZDR option; training not documented</td>
+<td>Developer plan is pay-as-you-go; plan not detectable via API</td>
+<td><strong>Not feasible under strict rule</strong></td>
+</tr>
+<tr>
+<td>Ollama (local)</td>
+<td>Yes, OpenAI-compatible <code>http://localhost:11434/v1</code></td>
+<td>None (dummy key)</td>
+<td>Free (student's own hardware)</td>
+<td>n/a (no provider charge for local models; cloud models excluded)</td>
+<td>Yes (<code>format</code> schema; <code>response_format</code>)</td>
+<td>Yes</td>
+<td>Stays on the student's machine</td>
+<td>None for local models; Ollama Cloud models unverified</td>
+<td><strong>Feasible only browser-side</strong> (LMS origin in <code>OLLAMA_ORIGINS</code>); not reachable from the server</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="implementation-facts">Implementation facts</h2>
+<h3 id="openrouter">OpenRouter</h3>
+<ol>
+<li><strong>Catalog check before every call (cached):</strong> <code>GET https://openrouter.ai/api/v1/models</code>, no auth. Allow a model only if <code>id</code> ends with <code>:free</code> and every <code>pricing</code> key (<code>prompt</code>, <code>completion</code>, <code>request</code>, <code>image</code>, <code>web_search</code>, <code>internal_reasoning</code>, <code>input_cache_read</code>, <code>input_cache_write</code>) is the string <code>"0"</code> and <code>overrides</code> is absent or all-zero. Reject <code>"-1"</code>. Prices are $ per token.</li>
+<li><strong>Request body guard:</strong> <code>model</code> set to one free id (or <code>openrouter/free</code>). Never send a <code>models</code> array containing a non-<code>:free</code> id. Send <code>provider: {"allow_fallbacks": false, "require_parameters": true, "data_collection": "deny", "max_price": {"prompt":0, "completion":0, "request":0, "image":0}}</code> (<code>max_price</code> is a hard limit in $ per million tokens). Optionally add <code>"zdr": true</code>. Don't send <code>route</code>, which is not documented.</li>
+<li><strong>Verify after the call:</strong> check the response <code>model</code> (it must be the allowed free id) and <code>usage.cost == 0</code> (usage is always returned; <code>usage.include</code> is deprecated). For an audit, <code>GET /api/v1/generation?id=&lt;gen-id&gt;</code> returns <code>data.total_cost</code>, <code>model</code>, <code>provider_name</code>, <code>is_byok</code>, <code>provider_responses</code>. The id is in <code>X-Generation-Id</code> or the response <code>id</code>. If the cost is ever non-zero, raise an alert and disable the key.</li>
+<li><strong>Key status:</strong> <code>GET https://openrouter.ai/api/v1/key</code> returns <code>data.usage</code>, <code>limit</code>, <code>limit_remaining</code>, <code>is_free_tier</code> ("has paid for credits before"), and <code>free_model_daily_requests.{limit,used,remaining}</code>. <code>rate_limit</code> is deprecated and always -1.</li>
+<li><strong>Errors and limits:</strong> 429 has <code>error.metadata.error_type = "rate_limit_exceeded"</code> and the headers <code>X-RateLimit-Limit</code>/<code>-Remaining</code>/<code>-Reset</code>. 402 has <code>error.metadata.limit_source</code> (<code>openrouter_credits</code> | <code>openrouter_key_limit</code> | <code>openrouter_in_flight_budget</code>), and a negative balance gives 402 even on free models. Limits are 20 RPM and 50 or 1000 RPD. In a stream, an error arrives as <code>finish_reason: "error"</code> with HTTP 200. Structured output uses <code>response_format: {"type":"json_schema","json_schema":{"name","strict":true,"schema"}}</code>.</li>
+</ol>
+<h3 id="github-models">GitHub Models</h3>
+<ol>
+<li>The service was <strong>retired on 30 July 2026</strong>. The playground, catalog, inference API and BYOK are unavailable to everyone. Remove the provider and any <code>models.github.ai</code> code paths.</li>
+<li>No official endpoint, token permission, rate-limit tier or data statement is documented any more. Every such question is "not documented / service retired".</li>
+<li>GitHub's suggested alternatives are Microsoft/Azure AI Foundry (paid) and GitHub Copilot. The Copilot route is the Copilot SDK, per-user OAuth, charged to the user's plan, with no API to verify a $0 price.</li>
+<li>Any LMS course material that tells students to use GitHub Models tokens is out of date and should be changed.</li>
+<li>The Copilot SDK is the only official GitHub inference route for third-party servers. It needs a Copilot subscription per user (or org billing via server-to-server), and the docs warn against the default <code>copilot-cli</code> mode on shared servers. It fails the strict zero-cost rule.</li>
+</ol></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

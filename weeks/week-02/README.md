@@ -13,7 +13,7 @@ The journey shows one small step at a time; agents do the labour, and you unders
 
 1. **Start here → [Week 2 journey](https://thinking-automata.github.io/industry-practices-agentic-se/journey/week-02.html)**: ten small steps on a spiral, one card at a time.
 2. Come to the Stream A session and the Stream B lab; the journey tells you what to do before and after.
-3. Hand in through the [LMS](https://agentic-se.62-171-148-12.sslip.io) when a journey step says so.
+3. Hand in through the [LMS](https://orange-lms.62-171-148-12.sslip.io) when a journey step says so.
 4. Need everything on one page? Open the [details](details.md) or the [homework](homework.md).
 
 | Page | What it is |

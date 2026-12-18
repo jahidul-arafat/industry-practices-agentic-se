@@ -14,7 +14,7 @@ Agents do the labour; you read their work, explain it and decide.
 Start with steps 1 and 2 at home. Everything is due before the Week 2 class, except the quiz (when your teacher opens it).
 
 1. Set up your laptop (about 60 minutes plus downloads): [setup](stream-b/README.md).
-2. Join your team in [the LMS](https://agentic-se.62-171-148-12.sslip.io): **Team**, pick a free place, **Confirm and join team**.
+2. Join your team in [the LMS](https://orange-lms.62-171-148-12.sslip.io): **Team**, pick a free place, **Confirm and join team**.
 3. Stream A session (2 hours) and exercise: [Stream A](stream-a/README.md).
 4. Stream B lab (1 hour): create the team repo and do the experiments: [Stream B](stream-b/README.md).
 5. Hand in the [homework](homework.md): reflection and charter in the LMS; repo work by pull request, with the links in the Week 1 home task (LMS **Assignments**).

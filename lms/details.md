@@ -232,8 +232,10 @@ Containers (all with memory caps): `app` (384 MB), `worker` (256 MB; runs jobs o
 Both model servers use the `llama.cpp:server` image already on the server and unload their model after 5 idle minutes
 (`--sleep-idle-seconds 300`). Model files live in `/opt/agentic-se/models`. The production Ollama on the host is not used.
 
-The app listens on 127.0.0.1:8110; host nginx serves `agentic-se.62-171-148-12.sslip.io` with a Let's Encrypt certificate
-(site file in [deploy/](deploy/nginx-agentic-se.conf), TLS added by `certbot --nginx`). Memory limits: app 384 MB, database 256 MB.
+The app listens on 127.0.0.1:8110; host nginx serves `orange-lms.62-171-148-12.sslip.io` with a Let's Encrypt certificate
+(site file in [deploy/](deploy/nginx-orange-lms.conf), TLS added by `certbot --nginx`). Memory limits: app 384 MB, database 256 MB.
+The address was `agentic-se.62-171-148-12.sslip.io` until 18 December 2026; that host keeps its certificate and answers every
+request with a 301 to the same path on the new host, so old links and bookmarks still work. Links in emails use `SITE_URL`.
 
 Useful commands (in `/opt/agentic-se`):
 

@@ -1,0 +1,163 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QA04: Demo Experience Centre, LMS 2.4.0-rc.1 (local, http://127.0.0.1:8110)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://orange-lms.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/demo/evidence/qa04-independent-report.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/demo/evidence/qa04-independent-report.md">source</a></p><h1 id="qa04-demo-experience-centre-lms-240-rc1-local-http1270018110">QA04: Demo Experience Centre, LMS 2.4.0-rc.1 (local, http://127.0.0.1:8110)</h1>
+<p>Tester: independent QA (browser automation, Playwright/Chromium, 1300x900). Presenter: <code>v3.admin</code>. Date: 17 Dec 2026 (real) / demo Friday week 6.
+No repository file was edited. Local only, synthetic data only. Scripts: <code>/private/tmp/claude-501/s/138988828632/scratchpad/qa04/s*.py</code>, helper <code>/private/tmp/claude-501/s/138988828632/scratchpad/qa04/lib.py</code>. Screenshots: <code>/private/tmp/claude-501/s/138988828632/scratchpad/qa04/shots/</code>.</p>
+<h2 id="baseline-admindemovalidate-week-6-at-start">Baseline (/admin/demo/validate, Week 6, at start)</h2>
+<p>Students 60, enrolments 60, faculty 2, TAs 3, tutorial groups 3, weeks 12, teams 15, assigned 54, unassigned 6, assignments 5, quizzes 6,
+questions 60, scheduled reflections 12, reflection responses 313, quiz attempts 133, submissions 105, meetings 69, peer feedback responses 199,
+peer feedback forms 2, discussion threads 6, invitations 6, notifications 15, demo inbox 2. All 4 integrity checks ✓. Team 02 = 2 members.
+Saved as <code>/private/tmp/claude-501/s/138988828632/scratchpad/qa04/baseline.txt</code>. Final state (<code>final_validate.txt</code>) is byte-identical to it.</p>
+<h2 id="summary">Summary</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Journey / check</th>
+<th>Result</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>Student → TA → faculty → student</td>
+<td><strong>PASS</strong></td>
+<td>Alex Morgan (Tutorial A) submitted text to Assignment 03 (01_alex_submitted.png). Sarah Ahmed: Grading shows "DEMO-24001 · Alex Morgan Tutorial A · Assignment 03 · not marked"; saved 24/30 + feedback → "Provisional mark saved…" (01_ta_saved.png). Alex: task shows no mark, tasks list "submitted –" (01_alex_before_release.png). Dr Amelia Rahman: row under "Provisional marks to approve" → "Review and release" → "Approve and release" (01_coord_review.png, 01_coord_released.png). Alex: "24 / 30 · Feedback: …", tasks list grade 24/30, notification "Your mark for Assignment 03 … is released: 24 / 30" (01_alex_released.png, 01_alex_notif.png). Analytics › Individual student › Alex: "Assignments submitted 2 of 5", table Week 8 "1 of 1", Overall 81.0% (01_analytics_alex.png). Minor issues: defects 3, 6, 7, 9, 14.</td>
+</tr>
+<tr>
+<td>02</td>
+<td>Team invitation</td>
+<td><strong>PASS</strong></td>
+<td>Noah › Team › Invite classmates › Sofia "Invite" → confirm page → "Send invitation" → "Invitation sent…", listed under "Invitations you sent" (02_noah_sent.png). Demo inbox shows mail to Sofia; page header "Demo email: captured in the LMS, not delivered to any mailbox" (02_inbox.png, 02_mail_sofia.png). Sofia: Home "1 invitation is waiting", Notifications "Team invitation · Action required" (02_sofia_notif.png) → /invite/109 → "Accept and join Team 02" → "You are now in team Team 02", Members 3 of 4, matrix "Team 02 … Alex Morgan, Noah Williams, Sofia Ahmed" (02_sofia_accepted.png); /team/meetings 200 (02_sofia_workspace.png). Faculty Teams: 55 in a team / 5 without / 0 below 3; dashboard "5 students without a team"; analytics student list "Sofia Ahmed · Team 02" (02_teacher_teams.png). Olivia: inbox mail › "Open the link as Olivia Hassan" opens /invite/104 as Olivia with the banner (02_olivia_link.png). Minor issues: defects 10, 15.</td>
+</tr>
+<tr>
+<td>03</td>
+<td>Quiz attempt management</td>
+<td><strong>PASS</strong></td>
+<td>Faculty › Students › Ethan Lee: Quiz 03 attempt 1 "Submitted 3/10 (30%)" → "Void…" → reason + "I understand" → "Void attempt" → "Attempt 1 of Ethan Lee voided… may start a new attempt now (1 left)" (03_void_form.png, 03_voided.png). Record W6 graded quiz changes 30% → "–", status "Voided" (03_record_after.png). Ethan: "attempts used 0 of 1 · Attempt 1: Voided · Start the quiz" (03_ethan_quiz_after.png); took and submitted attempt 2 → "Your answers were submitted" (03_ethan_submitted.png). Faculty: W6 100%, attempt history voided 30% / counted 100%, dashboard Quiz 03 students still 31, mean 76% → 79% (03_record_final.png, 03_analytics_ethan.png).</td>
+</tr>
+<tr>
+<td>04</td>
+<td>Reflection lifecycle</td>
+<td><strong>PARTIAL</strong></td>
+<td>Alex › Reflections › Week 6 "Draft saved · Continue"; added Q3 text → "Save draft" → "Draft saved." (04_draft_saved.png); Return to Demo Centre; switched to Alex again: Q3 text still there (04_draft_persisted.png); completed Q4 → Submit → "Submitted. Your teacher can see it now." (04_submitted.png). <strong>TA (Sarah Ahmed) sees the feedback form, but "Save feedback" returns 403 "This page is for teachers."</strong> (04_ta_feedback_403.png, defect 2). Faculty (Dr Daniel Carter) saved feedback with "Release to the student now" → "Feedback saved and released" (04_faculty_released.png); Alex sees "Feedback from your teacher …" (04_alex_sees_feedback.png).</td>
+</tr>
+<tr>
+<td>05</td>
+<td>Persistence across restart</td>
+<td><strong>PASS</strong></td>
+<td>Ran <code>docker compose -p agentic-se-lms-local restart app worker</code>, waited 15 s, signed in again. /admin/demo/validate identical before/after the restart (pre_restart_validate.txt = post_restart_validate.txt; 05_*.png). Still present: Alex A03 24/30 and reflection feedback; Sofia in Team 02 (3 of 4); Noah "Answered recently: Sofia accepted"; Ethan attempt 1 Voided / attempt 2 submitted. Analytics are the same as before the restart (Alex 81.0%, Ethan 79.4%, 5 attempts, 2 voided); faculty dashboard "5 students without a team", Quiz 03 31 / 79%.</td>
+</tr>
+<tr>
+<td>06</td>
+<td>Reset + snapshot</td>
+<td><strong>PASS</strong></td>
+<td>Centre › Semester stage "Week 6: mid-semester", snapshot box unticked, confirm ticked → "The demo is ready … 2457 records (2475 demo records replaced). Real courses were not touched." (06_reset_done.png). validate = baseline exactly (after_reset_validate.txt; diff empty; 15 persona buttons, 51 other students, no duplicates, team sizes as baseline). Changes gone: A03 "to do", reflection Q3 empty and no feedback, Sofia "You have not joined a project team", Ethan attempt 1 "submitted, awaiting release", inbox back to 2 mails. Snapshot: saved "QA04 snapshot" (2456 records), Noah invited Mia (invitations 6→7, notifications 15→16, inbox 2→3), Restore (confirm) → "Restored", validate identical to pre-change, Mia "Available" again (06_snapshot_saved.png, 06_snapshot_restored.png). The test snapshot was then deleted.</td>
+</tr>
+<tr>
+<td>07</td>
+<td>Stage switching</td>
+<td><strong>PARTIAL</strong></td>
+<td>Loaded Week 1, 3, 10, 12, Completed, Week 6 (each 0.3–1.1 s); for each: validate, Alex home + tasks, faculty home (07_<em>_validate/alex/faculty.png; text in stages_out.txt). Broadly consistent: W1 16 placed / 44 without, every quiz "Not open yet", nothing graded, 0 submissions; W3 Quiz 01 closed, A01 due; W10 A01–A03 graded, Quiz 05 open; W12 A05 submitted (ungraded), Quiz 06 open, 18 scripts to mark; Completed: all of Alex's grades released (A05 39.5/50), 0 to grade, all quizzes closed, "Nothing falls due". Integrity checks ✓ in every stage. </em><em>Chronology problems</em>* (defect 13), past items under "Coming up" (defect 8), and the validation table shows red in W1/W3 (defect 12).</td>
+</tr>
+<tr>
+<td>S1</td>
+<td>Persona select and Centre list only demo accounts</td>
+<td><strong>PASS</strong></td>
+<td>15 featured + 51 other-student options in the Centre, 15 in the banner select; none of them match any of the ~110 names in Admin › People (script s40/s41). A direct switch to a non-demo uid is refused server-side (code path <code>_enter</code> 403).</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>Persona cannot use admin powers</td>
+<td><strong>PARTIAL</strong></td>
+<td>As Alex and as Morgan Ellis: /admin, /admin/people, /admin/audit, /admin/courses, /admin/terms, /admin/bulk → 403 "This page is for the course admin" (the page offers Return to Demo Centre). /admin/demo → returns to the presenter (audit "demo_return") as designed. However /admin/demo/validate renders with the presenter's admin navigation while the session is still the persona; direct POSTs to /admin/demo/clock from a persona session are accepted, and POST /admin/demo/build from a persona session → <strong>HTTP 500</strong> (defects 4, 5).</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>Persona cannot sign in via /login</td>
+<td><strong>PASS</strong></td>
+<td>alex.morgan@, ethan.lee@, morgan.ellis@demo.example with '', 'password', 'demo', 'Password123!' → stays on /login (sec_persona_login_refused.png). Even after a faculty "Reset password" produced a first password for Ethan, /login with it is refused. That reset, though, breaks the persona (defect 1).</td>
+</tr>
+<tr>
+<td>S4</td>
+<td>Demo people hidden from Admin › People and search</td>
+<td><strong>PASS</strong> (note)</td>
+<td>/admin/people: no demo.example address, no demo names; ?q=demo.example / Alex Morgan / Morgan Ellis / Amelia / DEMO-24 → no rows. /search.json for "Alex Morgan", "Sofia Ahmed", "Morgan Ellis" → no results. Note: Admin › Courses lists DEMO-SE301 with demo staff names, and Terms lists the DEMO term (defect 16).</td>
+</tr>
+<tr>
+<td>S5</td>
+<td>Demo clock changes demo dates only</td>
+<td><strong>PARTIAL</strong></td>
+<td>Advance one day: Alex's Quiz 03 closes 20→19 Dec, A03 03→02 Jan; Advance one week: demo date "Friday, week 7", A03 26 Dec; Refresh: back to week 6. Admin › Terms: only the "DEMO semester" row's start/end moved (2026-11-11→11-10); real terms Spring 2027 and 2026-27 unchanged (s46). But the "demo date" label stays "Friday, week 6" after +1 day, and Refresh leaves due times at 00:01 the next day instead of 23:59 (defect 11) (clock_*.png).</td>
+</tr>
+<tr>
+<td>S6</td>
+<td>Guided demonstration opens the right persona and page</td>
+<td><strong>PASS</strong></td>
+<td>All 16 steps: 1 Ava /student (tour dialog appears), 2 Alex /student, 3 Alex /student/week/6, 4 Sofia /student/team#matrix, 5 Noah /student/team#invite, 6 Olivia /notifications, 7 Alex /team/meetings, 8 Alex /reflections, 9 Emma /student/tasks, 10 Ethan /student/week/6, 11 Sarah /teacher/grading (Tutorial A (mine)), 12 Dr Rahman /teacher/grading, 13–15 Dr Rahman analytics student/team/course, 16 Morgan Ellis /demo/admin. The banner's "Next: …" button moves to the next step correctly (guide_01..16.png).</td>
+</tr>
+<tr>
+<td>S7</td>
+<td>Console errors / broken links</td>
+<td><strong>PASS</strong></td>
+<td>No JS console errors or page errors in any script. The only ≥400 responses were the expected 403s, the TA feedback 403 (defect 2) and the 500 from the direct build POST (defect 4). After a reset, old ID-based URLs (for example /forms/40) return 404, which is expected because IDs are regenerated.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Totals: 10 PASS, 0 FAIL, 4 PARTIAL</strong> (journeys 5 PASS / 2 PARTIAL; checks 5 PASS / 2 PARTIAL).</p>
+<h2 id="defects">Defects</h2>
+<ol>
+<li><strong>Major: faculty "Reset password" on a demo persona traps the presenter.</strong> Steps: Experience as Dr Amelia Rahman › Students › Ethan Lee › Reset password (page says "Copy these first passwords now…"), then switch to Ethan. Expected: demo personas have no password, so the action is hidden or refused for demo accounts; persona switching keeps working. Actual: every page as Ethan redirects to "Change your password". The banner's "Switch persona" and "Return to Demo Centre" POSTs are also redirected to /account/password, so the presenter is stuck as Ethan. The only way out is Log out, sign in again and reload the stage. (The password cannot be used at /login.) Screenshots: sec_reset_password_demo.png, sec_ethan_forced_pw_change.png, sec_ethan_stuck_switch.png.</li>
+<li><strong>Major: a TA cannot give reflection feedback, but the form is offered.</strong> Steps: as Sarah Ahmed open /teacher/forms/40 › Alex Morgan › Open › type feedback › Save feedback. Expected: saved (provisional, or released), or no form shown to TAs. Actual: HTTP 403 "This page is for teachers." (<code>security.require_staff</code>: <code>/teacher/forms/response/{id}/feedback</code> is not in GRADING_POSTS). Screenshot: 04_ta_feedback_403.png.</li>
+<li><strong>Major (usability): the "Return to Demo Centre" button in the DEMO MODE banner is almost invisible.</strong> Computed style: white text (255,255,255) on a light grey background (239,239,239) inside the dark bar. It is the presenter's main way home. Screenshots: banner.png, guide_16.png, 01_analytics_alex.png.</li>
+<li><strong>Minor (major if reachable from the UI): POST /admin/demo/build from a persona session → 500.</strong> Steps: while acting as a persona, POST the stage form (fetch with the page's CSRF token). Log: <code>ForeignKeyViolation … audit_log … fk_audit_log_course, Key (course_id)=(24) is not present</code>. The session's course_id points at the demo course that the build just deleted. The transaction rolled back (state unchanged). The Centre UI returns to the presenter first, so presenters normally do not hit it, but any session whose course_id is the demo course would.</li>
+<li><strong>Minor: persona sessions keep the demo-control powers.</strong> While acting as a persona, POST /admin/demo/clock is accepted (it moved the demo 2 days during testing), and /admin/demo/validate renders with the presenter's Admin navigation while the session is still the persona (the next admin link → 403). Expected: either return to the presenter first (as /admin/demo does) or refuse.</li>
+<li><strong>Minor: "Provisional marks to approve" › "By" column shows a date/time, not the teaching assistant's name.</strong> The review page also does not say who gave the provisional mark. Screenshot: 01_coord_grading.png.</li>
+<li><strong>Minor: assignment descriptions render raw Markdown</strong> (<code>**Learning outcomes:**</code>, pipe tables) on the student task page. "Format: … (PDF, DOCX, ZIP)" also disagrees with the "Allowed:" list shown under it. Screenshot: 01_alex_task03_before.png.</li>
+<li><strong>Minor: the student home "Coming up" lists past items.</strong> Examples: Week 6 Alex: 17 Nov reflection, 24 Nov Quiz 01, 01 Dec A01. Week 12: Quiz 02 (27 Oct), Quiz 04 (24 Nov). Completed: Quiz 02 (20 Oct). Screenshot: 01_alex_home.png, 07_*_alex.png.</li>
+<li><strong>Minor: "Since your last visit" always says "Welcome! New feedback… will be listed here"</strong>, even right after Alex's mark was released or Sofia received an invitation.</li>
+<li><strong>Minor: the persona view of the demo inbox is not scoped.</strong> While acting as Olivia, /demo/inbox lists everyone's mail (Sofia, Emma) and /demo/inbox/32 (to Sofia) opens. The code comment says "a persona sees only their own mail".</li>
+<li><strong>Minor: demo clock display and rounding.</strong> After "Advance one day" the Centre still says "demo date: Friday, week 6" (dates did move). "Refresh dates to today" rebases by elapsed time, not whole days: Quiz 03 closes "23 Dec 2026, 00:01" and A03 "06 Jan 2027, 00:01" instead of 23:59.</li>
+<li><strong>Minor: the validation report shows red for expected values.</strong> Targets are the Week 6 seed values, so Assigned/Unassigned show red in Week 1 (16/44) and Week 3 (40/20), and after a legitimate team join (55/5).</li>
+<li><strong>Minor: chronology in the stages.</strong> Completed course: faculty still sees "6 students without a team while team formation is in use", "1 team below the minimum", "2 teams have not submitted Team charter", "407 … wait for your feedback". Alex still has open team tasks ("Implement the booking form" due 13 Dec). Week 10: Alex's next activity "Write initial user stories". Week 3: "Prepare the architecture diagram". Week 1 already has a "Team 02: Sprint review". The Week 6 reflection draft talks about equivalence classes (a Week 8 testing topic). Week 12/Completed: the "Week 6 learning materials published" announcement is still listed.</li>
+<li><strong>Minor: the analytics "Learning progress" chart plots future weeks as 0%.</strong> Week 10/12 assignments are not due yet but are drawn at 0, which looks like a collapse (the table says "0 of 1"). Screenshot: 01_analytics_alex.png.</li>
+<li><strong>Minor: seed data details.</strong> Team 02 "Open tasks" lists "Set up the repository and CI (Noah Williams)" twice. Olivia's invitation expires 23 Dec 11:43, after the team deadline of 22 Dec 23:59. A newly sent invitation shows "email queued" in "Email copy" while the seeded one shows "email captured in the demo inbox (not sent)".</li>
+<li><strong>Minor (isolation/clutter): the demo course shows up in real admin pages.</strong> Admin › Courses lists DEMO-SE301 with demo staff names and "Join code None". Admin › Terms lists "DEMO semester (DEMO-SE301)" with Save/Archive (editable from real admin). /search.json "demo" returns the DEMO term.</li>
+<li><strong>Minor: stale or missing notifications.</strong> After Alex submitted the reflection, "Your weekly reflection draft is not submitted yet" remains unread. No notification when reflection feedback is released, and /student/feedback does not list it.</li>
+<li><strong>Minor: wording.</strong> "1 teams have not submitted …" on the faculty dashboard.</li>
+<li><strong>Observation: the record counts differ by one.</strong> A fresh Week 6 build reports 2457 records, but reloading it reports "2456 demo records replaced" and a snapshot holds 2456 records. One built record is not tracked by delete/snapshot. No duplicates were visible in validate, but it may accumulate.</li>
+<li><strong>Observation:</strong> Snapshot "Delete" has no confirmation (one click).</li>
+</ol>
+<h2 id="end-state">End state</h2>
+<p>The demo was reloaded at "Week 6: mid-semester" from the Centre (confirm ticked, snapshot unticked). /admin/demo/validate equals the recorded baseline exactly. The QA snapshot was deleted. The app and worker are running.</p></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>

@@ -81,7 +81,7 @@ By the end of the week you can:
 
 - [Homework](homework.md) (due before Week 3; feeds Gate 1)
 - [Practice set 1](practice/set-1.json): 15 questions on judging agent output. In the image: `course-portal`, then http://localhost:8080/quiz/week-02
-- Graded quiz and practice sets 2–3: in the [course LMS](https://agentic-se.62-171-148-12.sslip.io) (log in)
+- Graded quiz and practice sets 2–3: in the [course LMS](https://orange-lms.62-171-148-12.sslip.io) (log in)
 - Slides: [PDF](slides/week-02-slides.pdf) · [LaTeX source](slides/week-02-slides.tex)
 
 **Course files used this week**
@@ -141,7 +141,7 @@ The portal lists every dataset at http://localhost:8080/datasets.
 - [ ] Took part in at least one interview
 - [ ] Ran at least one agent task and wrote its log row
 - [ ] Can explain any one theme, issue, arrow or canvas cell without notes
-- [ ] Took the graded Week 2 quiz in the [course LMS](https://agentic-se.62-171-148-12.sslip.io) and read every explanation
+- [ ] Took the graded Week 2 quiz in the [course LMS](https://orange-lms.62-171-148-12.sslip.io) and read every explanation
 - [ ] Reflection submitted in the LMS (**Reflections**)
 
 ## Where this leads

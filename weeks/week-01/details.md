@@ -44,7 +44,7 @@ Course files: [team charter template](../../templates/team-charter.md) · [AI us
 
 ## Quiz
 
-The graded Week 1 quiz is in **Quizzes** in the [course LMS](https://agentic-se.62-171-148-12.sslip.io) (25 minutes). It mixes question types, half Stream A and half Stream B, and most questions ask you to judge agent output. One or two ask you to explain a decision in your own words.
+The graded Week 1 quiz is in **Quizzes** in the [course LMS](https://orange-lms.62-171-148-12.sslip.io) (25 minutes). It mixes question types, half Stream A and half Stream B, and most questions ask you to judge agent output. One or two ask you to explain a decision in your own words.
 It opens when the teacher unlocks it. Each student gets one attempt.
 
 Three practice sets give your score and an explanation for every answer at once. Set 1 is public ([set-1.json](practice/set-1.json)): take it in the LMS, or run `course-portal` in the course image and open <http://localhost:8080/quiz/week-01> (instructors can project it this way). Sets 2 and 3 are in the LMS only.

@@ -9,7 +9,7 @@ x-app-env: &appenv
   SECRET_KEY: ${SECRET_KEY:?set in .env}
   AI_KEY_KEK: ${AI_KEY_KEK:-}          # 2.5: personal AI keys are encrypted with it; empty = nobody can save a key (fail closed)
   COOKIE_SECURE: "1"
-  SITE_URL: https://agentic-se.62-171-148-12.sslip.io
+  SITE_URL: https://orange-lms.62-171-148-12.sslip.io
   REDIS_URL: redis://redis:6379/0
   SMTP_USER: ${SMTP_USER:-}
   SMTP_PASSWORD: ${SMTP_PASSWORD:-}

@@ -1,0 +1,109 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Known limitations (LMS 2.5.0-rc.1)</title><link rel="icon" href="/industry-practices-agentic-se/assets/mbstu-logo.png"><style>
+:root{color-scheme:light;--bg:#EEF0F2;--paper:#FFFFFF;--fg:#22262B;--muted:#5C636B;--line:#C5CAD0;--accent:#1F3A5F;--ok:#2F6B3A;--bad:#8B2A2A;--card:#F8F9FA;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Segoe UI",Arial,sans-serif}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brandbar img{height:40px;width:auto} .brandbar .mbstu{display:flex;align-items:center;gap:10px;font-family:var(--serif);color:var(--muted);font-size:15px}
+nav{display:flex;gap:20px;flex-wrap:wrap;padding:8px 24px;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--fg);text-decoration:none;font-size:15px} nav a:hover{color:var(--accent);text-decoration:underline}
+main{max-width:960px;margin:24px auto;padding:28px 36px;background:var(--paper);border:1px solid var(--line)}
+@media (max-width:700px){main{margin:0;padding:18px 16px;border:0}.brandbar img{height:30px}}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--fg)} h1{font-size:28px;border-bottom:1px solid var(--line);padding-bottom:8px} h2{font-size:22px;margin-top:28px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px} th,td{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--card)} code,pre{background:var(--card);border:1px solid #E1E4E8} code{padding:0 4px} pre{padding:12px;overflow:auto}
+img{max-width:100%} .card{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.muted{color:var(--muted)} .btn{display:inline-block;background:var(--accent);color:#fff;border:0;padding:9px 18px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn.secondary{background:var(--paper);color:var(--accent);border:1px solid var(--accent)}
+.lead{font-size:18px} .start{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:18px 0}
+.start .card h3{margin:0 0 6px;font-size:19px}
+.note{border-left:3px solid var(--accent);background:var(--card);padding:10px 14px;margin:14px 0}
+.q{border-top:1px solid var(--line);padding:14px 0;margin:6px 0} .q h3{margin:0 0 8px;font-size:18px}
+.opt{display:block;padding:7px 10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;background:var(--paper)}
+.opt input{margin-right:8px} .right{border:2px solid var(--ok);background:#EEF5EF} .wrong{border:2px solid var(--bad);background:#F7EDED}
+.expl{margin-top:8px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--card);font-size:15px}
+input[type=text]{padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--fg);width:100%;max-width:320px}
+.score{font-family:var(--serif);font-size:30px}
+footer{max-width:960px;margin:0 auto 30px;padding:0 36px;color:var(--muted);font-size:14px}
+</style></head><body>
+<div class="brandbar"><span class="mbstu"><img src="/industry-practices-agentic-se/assets/mbstu-logo.png" alt="MBSTU logo">Department of CSE, MBSTU</span><img src="/industry-practices-agentic-se/assets/orangebd-logo.png" alt="Orangebd logo"></div>
+<nav><a href="/industry-practices-agentic-se/">Home</a><a href="/industry-practices-agentic-se/view/docs/course-overview.html">Course</a><a href="/industry-practices-agentic-se/#weeks">Weeks</a><a href="/industry-practices-agentic-se/#quizzes">Practice</a><a href="/industry-practices-agentic-se/datasets.html">Datasets</a><a href="/industry-practices-agentic-se/interactive/">Figures</a><a href="/industry-practices-agentic-se/view/docker/README.html">Course image</a><a href="https://orange-lms.62-171-148-12.sslip.io">Login</a><a href="https://github.com/thinking-automata/industry-practices-agentic-se">GitHub</a></nav>
+<main><p class="muted">docs/ai-assistant/05-known-limitations.md · <a href="https://github.com/thinking-automata/industry-practices-agentic-se/blob/main/docs/ai-assistant/05-known-limitations.md">source</a></p><h1 id="known-limitations-lms-250-rc1">Known limitations (LMS 2.5.0-rc.1)</h1>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Limitation</th>
+<th>Why / what would change it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Live provider test</td>
+<td><strong>LIVE PROVIDER TEST PENDING</strong> (see 04): no personal OpenRouter key has been connected yet, so no live request has been made.</td>
+<td>The account owner enters their own key in the LMS settings page; the operator then runs <code>tools/ai_live_test.py</code>.</td>
+</tr>
+<tr>
+<td>Providers</td>
+<td>Only OpenRouter (free models) and administrator-approved OpenAI-compatible endpoints.</td>
+<td>GitHub Models was retired on 30 July 2026; Copilot bills the user's plan with no $0 price API; Gemini and Groq have no price API (strict mode fails closed).</td>
+</tr>
+<tr>
+<td>Ollama on a laptop</td>
+<td>Not supported.</td>
+<td>The server cannot reach a student's <code>localhost</code>; a browser-side connection (with <code>OLLAMA_ORIGINS</code>) would be a separate feature.</td>
+</tr>
+<tr>
+<td>Grading suggestions</td>
+<td>Switched off for every model until it passes rubric calibration. The institution's local 1.5B model failed (mean deviation 2.43 points per criterion; an irrelevant answer scored 13 of 20). No outside model is calibrated yet.</td>
+<td>Run <code>tools/ai_calibrate.py</code> with a stronger model and record a pass in <code>app/assist/grading.py</code> <code>CALIBRATION</code>. The existing "AI Assessment" (orange) is unchanged.</td>
+</tr>
+<tr>
+<td>Reflection review, quiz generation, content rewriting (§20, §21)</td>
+<td>Not new in 2.5. The existing local-model tools remain (draft feedback, AI practice-set drafts); the brief's personal-provider versions are not built.</td>
+<td>Next iteration, behind the same gateway, calibration and privacy rules (reflections are restricted data).</td>
+</tr>
+<tr>
+<td>Chat</td>
+<td>One question and answer at a time; no streaming, no "stop generation"; history keeps the last 30 messages; no floating panel (a page, linked from every page's header).</td>
+<td>Streaming is supported by OpenRouter but would add JavaScript; kept simple for the release candidate.</td>
+</tr>
+<tr>
+<td>Knowledge retrieval</td>
+<td>Keyword overlap over open weeks' published material (no embeddings).</td>
+<td>Adequate for a course of this size; PostgreSQL full-text search is the next step.</td>
+</tr>
+<tr>
+<td>Workload estimates</td>
+<td>Transparent defaults (assignment 90–180 min, …); teachers cannot yet set an estimate per assignment.</td>
+<td>A per-assignment "expected time" field.</td>
+</tr>
+<tr>
+<td>Extensions</td>
+<td>The LMS has no individual-extension feature, so priorities cannot account for one.</td>
+<td>Same gap as noted in 2.4.</td>
+</tr>
+<tr>
+<td>Session-only keys</td>
+<td>Not offered; keys are stored encrypted (secure persistent mode) or not at all.</td>
+<td>If <code>AI_KEY_KEK</code> is not set, nobody can save a key (fail closed).</td>
+</tr>
+<tr>
+<td>Provider privacy</td>
+<td><code>data_collection: deny</code> asks OpenRouter to exclude providers that store or train on prompts; some free models may then refuse. The provider's own terms still apply.</td>
+<td>Users are told this before connecting.</td>
+</tr>
+<tr>
+<td>Usage counters</td>
+<td>The free daily allowance is shown only as OpenRouter reports it (<code>free_model_daily_requests</code>); otherwise "Remaining provider allowance unavailable".</td>
+<td>By design: no invented quota.</td>
+</tr>
+<tr>
+<td>Deployment</td>
+<td>The server's compose file must pass <code>AI_KEY_KEK</code> (<code>lms/deploy/docker-compose.yml</code> does) and the key must be generated on the server.</td>
+<td>See the release steps in 00.</td>
+</tr>
+</tbody>
+</table></main>
+<footer>Industry Practices in Agentic Software Engineering · Department of CSE, MBSTU, with Orangebd · <a href="https://github.com/thinking-automata/industry-practices-agentic-se">source on GitHub</a></footer></body></html>
