@@ -2,7 +2,7 @@
 
 **Candidate:** `jahidularafat/agentic-se-lms:2.1.0-rc.1` (amd64 + arm64, index digest `sha256:3ebd638b7d020174c9f5d352d756b9a396bb017ee68f732a95f519f68bc264cd`). Code commit is on `main`.
 
-**Not deployed.** The server still runs 2.0.2, and no real course data was touched. All testing used a local Docker stack with synthetic accounts.
+**Deployed 2026-12-18 02:41 (server time) after the owner's approval** ("Yes, after DB copy test"). Migration 0006 was first run on a throwaway copy of the production database (counts and checksums unchanged, app started). Backup: `/opt/agentic-se/backups/lms-pre-2.1-2026-12-18_0239.dump`. Live smoke test: 20 of 20 checks passed with a synthetic course, which was deleted afterwards. Course 1's counts are unchanged. `latest` now points to this tag.
 
 The other files in this folder:
 - [issue-register.md](issue-register.md) and [.csv](issue-register.csv)
